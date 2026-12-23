@@ -1,0 +1,7 @@
+{
+  "id": "devtools-plugin",
+  "name": "DevTools on F12",
+  "version": "1.0.0",
+  "description": "Toggle a detached DevTools console for the focused Claude window with F12 (or Ctrl/Cmd+Shift+I)",
+  "main": "main.cjs"
+}
