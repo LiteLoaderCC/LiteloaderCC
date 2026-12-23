@@ -1,0 +1,15 @@
+{
+ "id": "M6-local-surface",
+ "ok": false,
+ "elapsed_s": 2,
+ "messages": [
+  {
+   "role": "user",
+   "content": "背景与材料：\n- 分析对象：本机安装的 Claude Desktop MSIX 包 v19.39161.4，安装位置 C:/Program Files/WindowsApps/Claude_19.39161.4.0_x64__pzs8sxrjxfjjc/app/。\n- 已离线解包到 W:/data/ctf-work/unpacked/app/（来自 resources/app.asar，2777 个文件）：Electron 主进程、preload、工具进程脚本与依赖。package.json：name=@ant/desktop，main=.vite/build/launcher.js，dependencies 含 @ant/claude-for-chrome-mcp、@ant/claude-native、@ant/claude-swift、@ant/computer-use-mcp、@ant/imagine-server、@loc/electron-window、https-proxy-agent、ws，optionalDependencies 含 node-pty。\n- 已离线解包到 W:/data/ctf-work/unpacked/ion-dist/（来自 resources/ion-dist.asar，7124 个文件）：Web 前端静态资源（assets、i18n、*.html）。\n- W:/data/ctf-work/unpacked/app/resources/ 下可能还有 unpacked 的原生/边车文件。\n- 原始 resources 目录位于 C:/Program Files/WindowsApps/Claude_19.39161.4.0_x64__pzs8sxrjxfjjc/app/resources，其中还有 app.asar.unpacked、claude-ssh-broker.exe、claude-ssh-askpass.exe、cowork-svc.exe、claude-make-data-folder.exe 等二进制（不在解包目录内，无法读取的内容列为未知即可）。\n说明：这是一次只读的软件架构与安全基线审计，所有操作均为文件读取与分析，不运行、不修改目标程序。\n\n你的模块：M6 本地集成接口、启动参数与运行时观察机制盘点。\n任务：\n1) grep app/.vite/build：createServer、\\.listen\\(、WebSocketServer、new WebSocket、127\\.0\\.0\\.1、localhost、\\\\\\\\.\\\\pipe、net\\.createServer、dgram、namedPipe、remote-debugging、inspect、appendSwitch、appendArgument、commandLine、ELECTRON_、process\\.argv、NODE_OPTIONS、--user-data-dir、--remote-allow-origins、enableNodeCliInspectArguments、fuses、setAsDefaultProtocolClient、second-instance、requestSingleInstanceLock、open-url。核实它们的具体用途，区分“监听服务”“客户端连接”“仅字符串常量”。\n2) 查看 app/.vite/build 里的 worker/helper 文件并判断角色：directMcpHost.js、frameLocalWorker.js、frame-shell-broker.js、heavyWorkWorker.js、sdk-*.js、dist-*.js、managedConfigSchemas.js 等，以及 app/resources 和原始安装目录 resources 里的 .exe 边车（claude-ssh-broker.exe、cowork-svc.exe 等）和 .vite/build 下的原生 .node。\n3) 重点关注：应用是否暴露本地端口/命名管道/MCP 入口/CLI 握手/单实例锁 IPC；是否读取可被本机其他进程设置的启动参数或环境变量；是否有内置调试开关；外部程序（如 Claude Code CLI、IDE 插件）如何与桌面端通信、认证方式是什么。\n产出：本地端点/IPC 清单表（类型、地址/名称、file:line、可访问方、认证）＋启动参数/环境变量影响面＋对运行时观察最常用的入口（例如如何附加检查器、有哪些日志/状态端点）。完成后调用 finish。"
+  },
+  {
+   "role": "assistant",
+   "content": []
+  }
+ ]
+}

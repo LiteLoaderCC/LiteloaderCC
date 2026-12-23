@@ -1,0 +1,612 @@
+{
+ "id": "H1-preload-injection-research",
+ "ok": true,
+ "elapsed_s": 128,
+ "messages": [
+  {
+   "role": "user",
+   "content": "项目现场：\n- 沙箱副本根目录：W:/data/ctf-work/runtime/claude/\n- 应用代码目录（开发模式直接从这里加载）：W:/data/ctf-work/runtime/claude/resources/app/\n- 主入口：resources/app/package.json 的 main = plugin-loader.cjs（已改）\n- 现有 plugin-loader.cjs 内容请先 read_file。它写 inject-proof.log 后 require('./.vite/build/launcher.js')。\n- 插件宿主代码写入：W:/data/ctf-work/runtime/claude/resources/app/plugin-host/\n- 演示插件写入：W:/data/ctf-work/runtime/claude/plugins/（这就是默认的 plugin home，等于 path.dirname(process.execPath) + '/plugins'）\n- 日志统一写：W:/data/ctf-work/runtime/claude/plugins/plugin-host.log（追加写，UTF-8）\n- 当前测试实例已关闭/可随时重启；Electron 45.7.0 / Chromium 156 / Node 24.23.0。\n\n你的模块：H1 渲染进程（preload）注入方案调研（只读，只提交报告，不要写文件）。\n背景：loader 已能在主进程 app ready 之前运行我们的 JS。现在要给所有应用窗口注入一个我们自己的 preload 脚本（plugin-host/runtime-preload.cjs），它负责通过 contextBridge 暴露 window.claudePlugins，并执行插件渲染层脚本。\n请回答：\n1) 在 Electron 45 中，从主进程全局给已存在及后续创建的 webContents 注入 preload 的可行 API 是什么？请对比 session.registerPreloadScript({type:'frame', id, filePath}) / session.setPreloads / app.on('session-created') / app.on('web-contents-created') 的用法与限制，给出推荐的注册时机与代码骨架（CommonJS）。注意行号/文件名只是文档分析，API 名称以你对 Electron 45 的知识为准。\n2) 阅读本应用代码，确认主窗口等使用的是 defaultSession 还是自定义 partition/session；是否有代码会调用 setPreloads 或覆盖 preload；我们的注册是否会与应用原有 preload 冲突、执行顺序如何。\n3) 应用多数窗口 webPreferences 为 sandbox:true、contextIsolation:true、nodeIntegration:false（见 W:/data/ctf-work/reports/M4-window-security.md）。在这个前提下我们的 preload 里哪些能力可用（require('electron')、contextBridge、ipcRenderer.sendSync、process.isMainFrame、eval/new Function、document 访问）？给出避免踩坑的写法。\n4) 若要执行从主进程同步取回的插件 renderer 脚本文本，在 preload 隔离世界里用 (0, eval)(code) 或 new Function 是否可行？有没有更稳的替代（如 script 标签注入到主世界）？\n产出：简洁设计报告（≤1800 字）+ 可直接采用的注册代码片段 + 风险/未知点。完成后 finish。"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01FynXXa9nW3PcUmhrBNiRGa",
+     "name": "read_file",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/plugin-loader.cjs"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01788xtw8hHsSc7m1k6HJ4A2",
+     "name": "list_dir",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app",
+      "depth": 3
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01YEnZtvGob28UTXASZzPwPS",
+     "name": "grep",
+     "input": {
+      "pattern": "registerPreloadScript|setPreloads|getPreloadScripts|session-created|fromPartition|fromPath\\(",
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build",
+      "include": "*.js,*.cjs,*.mjs",
+      "max_results": 60
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01YFpqmazCNuNw4Gad5zYLuQ",
+     "name": "read_file",
+     "input": {
+      "path": "W:/data/ctf-work/reports/M4-window-security.md"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01FynXXa9nW3PcUmhrBNiRGa",
+     "content": "FILE W:/data/ctf-work/runtime/claude/resources/app/plugin-loader.cjs total_lines=49\n1: // Plugin host bootstrap (injection-layer proof of concept).\n2: // Loaded as the Electron main entry before the original Claude Desktop launcher.\n3: 'use strict';\n4: const fs = require('fs');\n5: const path = require('path');\n6: \n7: const LOG = 'W:/data/ctf-work/runtime/inject-proof.log';\n8: const t0 = Date.now();\n9: function log(msg) {\n10:   try { fs.appendFileSync(LOG, `[${new Date().toISOString()}] [pid ${process.pid}] ${msg}\\n`); } catch {}\n11: }\n12: \n13: log('=== plugin-loader entered ===');\n14: log('execPath=' + process.execPath);\n15: log('argv=' + JSON.stringify(process.argv));\n16: log('versions=' + JSON.stringify({ electron: process.versions.electron, node: process.versions.node, chrome: process.versions.chrome }));\n17: log('resourcesPath=' + process.resourcesPath);\n18: \n19: // Minimal plugin host stub that later plugin code can hook into.\n20: const host = {\n21:   version: '0.1.0',\n22:   plugins: [],\n23:   register(plugin) {\n24:     this.plugins.push(plugin);\n25:     log('registered plugin: ' + (plugin && (plugin.name || plugin.id)));\n26:   },\n27: };\n28: global.__CLAUDE_PLUGIN_HOST__ = host;\n29: \n30: // Writer used by the proof module.\n31: host.proof = (name, data) => {\n32:   log('PROOF ' + name + ' ' + (typeof data === 'string' ? data : JSON.stringify(data)));\n33: };\n34: \n35: // Expose a tiny hook for the Electron app lifecycle once electron is available.\n36: try {\n37:   const electron = require('electron');\n38:   const { app } = electron;\n39:   log('electron module loaded: app=' + app.getName() + ' version=' + app.getVersion() + ' userData=' + app.getPath('userData'));\n40:   app.on('ready', () => {\n41:     log('PROOF main-ready fired; uptimeMs=' + (Date.now() - t0));\n42:   });\n43: } catch (e) {\n44:   log('electron require failed: ' + e.message);\n45: }\n46: \n47: log('handing off to original entry .vite/build/launcher.js');\n48: require('./.vite/build/launcher.js');\n49: ",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01788xtw8hHsSc7m1k6HJ4A2",
+     "content": "d .vite/\nd .vite\\build/\nd .vite\\build\\cli-spawn-host/\nd .vite\\build\\emulator-grpc-worker/\nd .vite\\build\\file-index-worker/\nd .vite\\build\\frame-local-worker/\nd .vite\\build\\heavy-work-worker/\nd .vite\\build\\mcp-runtime/\nd .vite\\build\\msal-broker-worker/\nd .vite\\build\\pty-host/\nd .vite\\build\\shell-path-worker/\nd .vite\\build\\transcript-search-worker/\nf 88258\t.vite\\build\\aboutWindow.js\nf 17516\t.vite\\build\\artifactAppWindow.js\nf 11703\t.vite\\build\\artifactShell.js\nf 5400\t.vite\\build\\buddy.js\nf 102\t.vite\\build\\build-stamp.json\nf 1143\t.vite\\build\\claudePagePreview.js\nf 2890\t.vite\\build\\computerUseTeach.js\nf 3063\t.vite\\build\\computerUseWatchRecord.js\nf 6680\t.vite\\build\\configTemplateWindow.js\nf 3985\t.vite\\build\\coworkArtifact.js\nf 1230\t.vite\\build\\designWindow.js\nf 34194\t.vite\\build\\extensionWindow.js\nf 36205\t.vite\\build\\extensionWorker.js\nf 87670\t.vite\\build\\findInPage.js\nf 4334\t.vite\\build\\index.chunk-04oroki6.js\nf 6802\t.vite\\build\\index.chunk-0zeoriio.js\nf 9862\t.vite\\build\\index.chunk-184jrsvn.js\nf 1619\t.vite\\build\\index.chunk-1czhy368.js\nf 1055\t.vite\\build\\index.chunk-1ji3ari0.js\nf 38182\t.vite\\build\\index.chunk-1mxqxohy.js\nf 2466\t.vite\\build\\index.chunk-35m9nx3s.js\nf 748\t.vite\\build\\index.chunk-3ysrvuu9.js\nf 1778\t.vite\\build\\index.chunk-4kwvtbi1.js\nf 3852\t.vite\\build\\index.chunk-4mpjl8qx.js\nf 18585\t.vite\\build\\index.chunk-580n4083.js\nf 5926\t.vite\\build\\index.chunk-5c0e8nq2.js\nf 9276\t.vite\\build\\index.chunk-608yqmzo.js\nf 1971\t.vite\\build\\index.chunk-7886sujj.js\nf 7687\t.vite\\build\\index.chunk-7e6ru6u2.js\nf 50887\t.vite\\build\\index.chunk-7eao0uh6.js\nf 9967\t.vite\\build\\index.chunk-7fo6cu8z.js\nf 104755\t.vite\\build\\index.chunk-8n20w03j.js\nf 751\t.vite\\build\\index.chunk-8xjlzzkc.js\nf 4860\t.vite\\build\\index.chunk-8yc4h0pr.js\nf 9448\t.vite\\build\\index.chunk-9nnqhnvg.js\nf 17121\t.vite\\build\\index.chunk-abbful1u.js\nf 10202\t.vite\\build\\index.chunk-abofgr5f.js\nf 2603\t.vite\\build\\index.chunk-abu1xwcb.js\nf 22360\t.vite\\build\\index.chunk-abu8d9xi.js\nf 3667\t.vite\\build\\index.chunk-abvkwgck.js\nf 4134\t.vite\\build\\index.chunk-axkfire9.js\nf 5536\t.vite\\build\\index.chunk-b0239zff.js\nf 241368\t.vite\\build\\index.chunk-b0lgmnsc.js\nf 1650\t.vite\\build\\index.chunk-b2kuzk5x.js\nf 1812\t.vite\\build\\index.chunk-b2t63rtp.js\nf 910\t.vite\\build\\index.chunk-b3uilsp0.js\nf 83858\t.vite\\build\\index.chunk-b3vrr2ql.js\nf 2726\t.vite\\build\\index.chunk-b3ywa0l3.js\nf 1245\t.vite\\build\\index.chunk-b59vc90d.js\nf 4157\t.vite\\build\\index.chunk-b5g6oxw0.js\nf 793\t.vite\\build\\index.chunk-b5rrc20m.js\nf 1483\t.vite\\build\\index.chunk-b5s2wn0u.js\nf 1423\t.vite\\build\\index.chunk-b5sidlf2.js\nf 6111\t.vite\\build\\index.chunk-b79b8fh8.js\nf 1527\t.vite\\build\\index.chunk-b7i0xquy.js\nf 5109\t.vite\\build\\index.chunk-b7j6rqy1.js\nf 1759\t.vite\\build\\index.chunk-b7n21aut.js\nf 3589\t.vite\\build\\index.chunk-b83vy83n.js\nf 846\t.vite\\build\\index.chunk-b8f78j08.js\nf 1895\t.vite\\build\\index.chunk-b8jp3lxp.js\nf 2497\t.vite\\build\\index.chunk-b8niadrk.js\nf 3887\t.vite\\build\\index.chunk-b8zjvs9a.js\nf 24048\t.vite\\build\\index.chunk-b9fgezec.js\nf 1338\t.vite\\build\\index.chunk-balsafaj.js\nf 1911\t.vite\\build\\index.chunk-baw437rh.js\nf 8808\t.vite\\build\\index.chunk-bbjinlx5.js\nf 734\t.vite\\build\\index.chunk-bbk64y22.js\nf 817\t.vite\\build\\index.chunk-bbl456np.js\nf 5173\t.vite\\build\\index.chunk-bblfkil3.js\nf 13345\t.vite\\build\\index.chunk-bc6000b5.js\nf 3318\t.vite\\build\\index.chunk-bc93yqvp.js\nf 2330\t.vite\\build\\index.chunk-bcdjxydy.js\nf 12784\t.vite\\build\\index.chunk-bchduzkq.js\nf 26453\t.vite\\build\\index.chunk-bd4oep2q.js\nf 11774\t.vite\\build\\index.chunk-be7vk1op.js\nf 30256\t.vite\\build\\index.chunk-bec3dqcm.js\nf 20533\t.vite\\build\\index.chunk-bfsvj0ci.js\nf 706\t.vite\\build\\index.chunk-bguhs7yn.js\nf 733\t.vite\\build\\index.chunk-bhejdtbw.js\nf 128961\t.vite\\build\\index.chunk-bhoeg3ge.js\nf 4778\t.vite\\build\\index.chunk-bibl4pbe.js\nf 1141\t.vite\\build\\index.chunk-bijz0w0x.js\nf 2540\t.vite\\build\\index.chunk-biyymkpu.js\nf 658\t.vite\\build\\index.chunk-bjmsxrec.js\nf 3650\t.vite\\build\\index.chunk-bjuzix88.js\nf 875\t.vite\\build\\index.chunk-bk79rkgj.js\nf 28062\t.vite\\build\\index.chunk-bkkdndgm.js\nf 1489\t.vite\\build\\index.chunk-bkl9xj47.js\nf 1726\t.vite\\build\\index.chunk-blclbbwl.js\nf 2964\t.vite\\build\\index.chunk-blh2riln.js\nf 3283\t.vite\\build\\index.chunk-bm403aee.js\nf 5044\t.vite\\build\\index.chunk-bms0wbvv.js\nf 7306\t.vite\\build\\index.chunk-boaktodv.js\nf 6126\t.vite\\build\\index.chunk-booorvxh.js\nf 2660\t.vite\\build\\index.chunk-boygaylt.js\nf 5903\t.vite\\build\\index.chunk-bp13s7xe.js\nf 7295\t.vite\\build\\index.chunk-bp5qv7fb.js\nf 1220\t.vite\\build\\index.chunk-bpvmhoot.js\nf 13403\t.vite\\build\\index.chunk-bqn20bfb.js\nf 697\t.vite\\build\\index.chunk-br3rkcvw.js\nf 901\t.vite\\build\\index.chunk-bs0v0g2g.js\nf 1335\t.vite\\build\\index.chunk-bs35herk.js\nf 4288\t.vite\\build\\index.chunk-bs3co0h8.js\nf 17076\t.vite\\build\\index.chunk-bsqpovcg.js\nf 2644\t.vite\\build\\index.chunk-bsysz96d.js\nf 656\t.vite\\build\\index.chunk-bt38fbsn.js\nf 1124\t.vite\\build\\index.chunk-btgucna7.js\nf 721541\t.vite\\build\\index.chunk-btxmrfob.js\nf 2957\t.vite\\build\\index.chunk-bu7f9m7u.js\nf 863\t.vite\\build\\index.chunk-butxikif.js\nf 3245\t.vite\\build\\index.chunk-buukgy5t.js\nf 1297\t.vite\\build\\index.chunk-bvecbdvm.js\nf 24042\t.vite\\build\\index.chunk-bwshprdc.js\nf 2857\t.vite\\build\\index.chunk-bx5ck9u1.js\nf 1297\t.vite\\build\\index.chunk-bznamwqm.js\nf 56302\t.vite\\build\\index.chunk-bzr1e7ba.js\nf 44725\t.vite\\build\\index.chunk-c0kb4g6r.js\nf 890\t.vite\\build\\index.chunk-c0ng0i06.js\nf 1072\t.vite\\build\\index.chunk-c12f4m0e.js\nf 7572\t.vite\\build\\index.chunk-c1zd643i.js\nf 31924\t.vite\\build\\index.chunk-c21hnmn4.js\nf 3790\t.vite\\build\\index.chunk-c24e48r0.js\nf 5518\t.vite\\build\\index.chunk-c2qqje2b.js\nf 13484\t.vite\\build\\index.chunk-c38g5vzc.js\nf 18227\t.vite\\build\\index.chunk-c39e8nss.js\nf 830\t.vite\\build\\index.chunk-c3daex87.js\nf 1874\t.vite\\build\\index.chunk-c3f6ft0r.js\nf 771\t.vite\\build\\index.chunk-c4l95bwd.js\nf 4931\t.vite\\build\\index.chunk-c4qp0igx.js\nf 606\t.vite\\build\\index.chunk-c4rn3b57.js\nf 4213\t.vite\\build\\index.chunk-c596dp16.js\nf 4972\t.vite\\build\\index.chunk-c5at31wo.js\nf 4045\t.vite\\build\\index.chunk-c5z4eocf.js\nf 12624\t.vite\\build\\index.chunk-c68fsdxo.js\nf 53650\t.vite\\build\\index.chunk-c6k342dv.js\nf 735\t.vite\\build\\index.chunk-c7pu1wb8.js\nf 1526\t.vite\\build\\index.chunk-c8cwaizn.js\nf 798\t.vite\\build\\index.chunk-cah75u7a.js\nf 1237\t.vite\\build\\index.chunk-caov4xra.js\nf 7527\t.vite\\build\\index.chunk-cas91srf.js\nf 2152\t.vite\\build\\index.chunk-caw9apvn.js\nf 604\t.vite\\build\\index.chunk-cb76w7j5.js\nf 868\t.vite\\build\\index.chunk-cbazf1mw.js\nf 4957\t.vite\\build\\index.chunk-cbjpnca2.js\nf 3251\t.vite\\build\\index.chunk-ccbxw0qs.js\nf 237763\t.vite\\build\\index.chunk-ccv8x4h1.js\nf 1848\t.vite\\build\\index.chunk-cdf32gy8.js\nf 3760\t.vite\\build\\index.chunk-cdi47e5w.js\nf 50215\t.vite\\build\\index.chunk-cdoi3ph2.js\nf 3531\t.vite\\build\\index.chunk-cdpi97zo.js\nf 11267\t.vite\\build\\index.chunk-cepovqo8.js\nf 6994\t.vite\\build\\index.chunk-cet2vso4.js\nf 2739\t.vite\\build\\index.chunk-cg9ry1sx.js\nf 970\t.vite\\build\\index.chunk-cgkllfeu.js\nf 457686\t.vite\\build\\index.chunk-ci5emhze.js\nf 3661\t.vite\\build\\index.chunk-ci6mpzd6.js\nf 2827\t.vite\\build\\index.chunk-cijbkb0z.js\nf 1006\t.vite\\build\\index.chunk-cir9sgd0.js\nf 1141\t.vite\\build\\index.chunk-cjstfk69.js\nf 41699\t.vite\\build\\index.chunk-ck9ea2ia.js\nf 1678\t.vite\\build\\index.chunk-ckgbq0dl.js\nf 1133\t.vite\\build\\index.chunk-cl3fv3j8.js\nf 22727\t.vite\\build\\index.chunk-clr6dpw2.js\nf 1237\t.vite\\build\\index.chunk-clw3sjl1.js\nf 49185\t.vite\\build\\index.chunk-cneefia2.js\nf 18711\t.vite\\build\\index.chunk-co77i5rc.js\nf 1030\t.vite\\build\\index.chunk-cobd8kgw.js\nf 1358\t.vite\\build\\index.chunk-cp6v5732.js\nf 20473\t.vite\\build\\index.chunk-cp78i5yf.js\nf 186190\t.vite\\build\\index.chunk-cpntaxop.js\nf 1062\t.vite\\build\\index.chunk-cqckzq6g.js\nf 8193\t.vite\\build\\index.chunk-cqmo5ozh.js\nf 26953\t.vite\\build\\index.chunk-csuz9u5i.js\nf 1139\t.vite\\build\\index.chunk-cswzjurz.js\nf 3009\t.vite\\build\\index.chunk-ct0pc3su.js\nf 733\t.vite\\build\\index.chunk-ctabg2u9.js\nf 3824\t.vite\\build\\index.chunk-cu703etf.js\nf 3822\t.vite\\build\\index.chunk-cu9hhyid.js\nf 4338\t.vite\\build\\index.chunk-cves5r2w.js\nf 11575\t.vite\\build\\index.chunk-cvjnnu4v.js\nf 55332\t.vite\\build\\index.chunk-cwbz7o1a.js\nf 1436\t.vite\\build\\index.chunk-cwq0lthh.js\nf 27810\t.vite\\build\\index.chunk-cwsli5pl.js\nf 5636\t.vite\\build\\index.chunk-cww9oraa.js\nf 10990\t.vite\\build\\index.chunk-cx1w1tio.js\nf 18055\t.vite\\build\\index.chunk-cx1zb134.js\nf 468078\t.vite\\build\\index.chunk-cx4ojlxv.js\nf 775\t.vite\\build\\index.chunk-cx61k27z.js\nf 1681\t.vite\\build\\index.chunk-cxm8svof.js\nf 55576\t.vite\\build\\index.chunk-cya25dv1.js\nf 21051\t.vite\\build\\index.chunk-cybecb6t.js\nf 37862\t.vite\\build\\index.chunk-cye1hdre.js\nf 8378\t.vite\\build\\index.chunk-cypuzhbx.js\nf 97794\t.vite\\build\\index.chunk-cz0cy7ii.js\nf 16185\t.vite\\build\\index.chunk-d0h3uqhp.js\nf 171491\t.vite\\build\\index.chunk-d0z90bfr.js\nf 1251\t.vite\\build\\index.chunk-d1boosln.js\nf 14729\t.vite\\build\\index.chunk-d20wug1h.js\nf 581\t.vite\\build\\index.chunk-d2kyiadp.js\nf 18480\t.vite\\build\\index.chunk-d2p758jj.js\nf 30847\t.vite\\build\\index.chunk-d32hl2va.js\nf 2898\t.vite\\build\\index.chunk-d3jxkfrh.js\nf 2588\t.vite\\build\\index.chunk-d3p4l7qy.js\nf 18381\t.vite\\build\\index.chunk-d4sntzuf.js\nf 483\t.vite\\build\\index.chunk-d5dw8cou.js\nf 602\t.vite\\build\\index.chunk-d5f1xt58.js\nf 7110\t.vite\\build\\index.chunk-d6c5uxt7.js\nf 16541\t.vite\\build\\index.chunk-d6ux3ejo.js\nf 9524\t.vite\\build\\index.chunk-d7696lve.js\nf 11910\t.vite\\build\\index.chunk-d87lz746.js\nf 6966\t.vite\\build\\index.chunk-d8abom43.js\nf 664\t.vite\\build\\index.chunk-d8r8kcvi.js\nf 797\t.vite\\build\\index.chunk-d8x61g80.js\nf 927\t.vite\\build\\index.chunk-d95cv3i7.js\nf 4241\t.vite\\build\\index.chunk-d9pww159.js\nf 42563\t.vite\\build\\index.chunk-d9ri65xb.js\nf 5550\t.vite\\build\\index.chunk-datc22v4.js\nf 798\t.vite\\build\\index.chunk-daus12yq.js\nf 4870\t.vite\\build\\index.chunk-dbcq8c4k.js\nf 14802\t.vite\\build\\index.chunk-dc899q2l.js\nf 97054\t.vite\\build\\index.chunk-dcpdjszt.js\nf 2105\t.vite\\build\\index.chunk-ddwok9fg.js\nf 43755\t.vite\\build\\index.chunk-de5198pd.js\nf 842\t.vite\\build\\index.chunk-dexfqgdv.js\nf 1991\t.vite\\build\\index.chunk-dfdf484e.js\nf 19721\t.vite\\build\\index.chunk-dfma65n5.js\nf 10877\t.vite\\build\\index.chunk-dfrvjppw.js\nf 1633\t.vite\\build\\index.chunk-dga9ylvo.js\nf 20995\t.vite\\build\\index.chunk-dgf9e8nj.js\nf 2029\t.vite\\build\\index.chunk-dgvp8i0m.js\nf 17356\t.vite\\build\\index.chunk-dgzczaea.js\nf 1060\t.vite\\build\\index.chunk-dgzqxzwo.js\nf 56981\t.vite\\build\\index.chunk-dhg0vnxj.js\nf 1151\t.vite\\build\\index.chunk-dhsw6mk0.js\nf 5922\t.vite\\build\\index.chunk-di0q586a.js\nf 708\t.vite\\build\\index.chunk-disdbmy2.js\nf 1343\t.vite\\build\\index.chunk-diuxumh2.js\nf 6035\t.vite\\build\\index.chunk-divvwqe6.js\nf 787\t.vite\\build\\index.chunk-dj5emhdt.js\nf 3589\t.vite\\build\\index.chunk-djqotway.js\nf 778\t.vite\\build\\index.chunk-dkirix8g.js\nf 7738\t.vite\\build\\index.chunk-dl7ray36.js\nf 1174307\t.vite\\build\\index.chunk-dlon78nb.js\nf 5494\t.vite\\build\\index.chunk-dlwcs0gp.js\nf 1663\t.vite\\build\\index.chunk-dm2uypxx.js\nf 15614\t.vite\\build\\index.chunk-dm32s6nw.js\nf 1652\t.vite\\build\\index.chunk-dms818bu.js\nf 219712\t.vite\\build\\index.chunk-dnfz2hjf.js\nf 1600\t.vite\\build\\index.chunk-dnq5lzhs.js\nf 6255\t.vite\\build\\index.chunk-dnsybey2.js\nf 4090\t.vite\\build\\index.chunk-dnwuto1g.js\nf 3443\t.vite\\build\\index.chunk-dojreldi.js\nf 683\t.vite\\build\\index.chunk-dpjpo7tg.js\nf 112108\t.vite\\build\\index.chunk-dqm7cgdh.js\nf 2406\t.vite\\build\\index.chunk-dr605u0t.js\nf 665\t.vite\\build\\index.chunk-drg3rixi.js\nf 667\t.vite\\build\\index.chunk-drjt72qp.js\nf 653\t.vite\\build\\index.chunk-drl2dz2v.js\nf 28291\t.vite\\build\\index.chunk-drplju52.js\nf 2038\t.vite\\build\\index.chunk-druqje8d.js\nf 1172\t.vite\\build\\index.chunk-drxgua4e.js\nf 2504\t.vite\\build\\index.chunk-ds7p31yn.js\nf 1151\t.vite\\build\\index.chunk-dv1ohh8f.js\nf 2590\t.vite\\build\\index.chunk-dv9rzos3.js\nf 1156\t.vite\\build\\index.chunk-dvir5lm5.js\nf 3960\t.vite\\build\\index.chunk-dvrgyzn7.js\nf 11661\t.vite\\build\\index.chunk-dwe17jpf.js\nf 1547\t.vite\\build\\index.chunk-dwkajyxw.js\nf 1334\t.vite\\build\\index.chunk-dxik8pzo.js\nf 423909\t.vite\\build\\index.chunk-dxlf447l.js\nf 1421\t.vite\\build\\index.chunk-dxpu3eav.js\nf 63365\t.vite\\build\\index.chunk-dxqnj2zt.js\nf 5141\t.vite\\build\\index.chunk-dy8rdw58.js\nf 4540\t.vite\\build\\index.chunk-dy9y478g.js\nf 946\t.vite\\build\\index.chunk-dyeqan9g.js\nf 15853\t.vite\\build\\index.chunk-dzbqigjr.js\nf 1685\t.vite\\build\\index.chunk-dzf48c09.js\nf 606\t.vite\\build\\index.chunk-dzswnspu.js\nf 1590\t.vite\\build\\index.chunk-dzuqtc89.js\nf 547862\t.vite\\build\\index.chunk-e0113z8l.js\nf 5345\t.vite\\build\\index.chunk-e166ntkb.js\nf 9073955\t.vite\\build\\index.chunk-e1eazldm.js\nf 2256\t.vite\\build\\index.chunk-e1qqvygh.js\nf 3448\t.vite\\build\\index.chunk-e2fix9jr.js\nf 3925\t.vite\\build\\index.chunk-e2joiptq.js\nf 886\t.vite\\build\\index.chunk-e2lj7c2p.js\nf 571\t.vite\\build\\index.chunk-e3x6ipwn.js\nf 6257\t.vite\\build\\index.chunk-e4581std.js\nf 3243\t.vite\\build\\index.chunk-e49p027t.js\nf 1844\t.vite\\build\\index.chunk-e4vqw1ha.js\nf 5482\t.vite\\build\\index.chunk-e50l7gly.js\nf 762\t.vite\\build\\index.chunk-e53tagkt.js\nf 1730\t.vite\\build\\index.chunk-e5hoyx6m.js\nf 15070\t.vite\\build\\index.chunk-e62hdty7.js\nf 522\t.vite\\build\\index.chunk-e6xrcggh.js\nf 6698\t.vite\\build\\index.chunk-e7ggztr4.js\nf 2853\t.vite\\build\\index.chunk-e96ify0s.js\nf 5146\t.vite\\build\\index.chunk-e9ksusmt.js\nf 910\t.vite\\build\\index.chunk-eabvihz5.js\nf 1417\t.vite\\build\\index.chunk-eavhsxtn.js\nf 26841\t.vite\\build\\index.chunk-ebocqap5.js\nf 195874\t.vite\\build\\index.chunk-ebqe7fes.js\nf 10312\t.vite\\build\\index.chunk-ebsrd8rk.js\nf 929\t.vite\\build\\index.chunk-edtjma2q.js\nf 67073\t.vite\\build\\index.chunk-ee4rdheg.js\nf 2609\t.vite\\build\\index.chunk-ee6ksdlh.js\nf 10906\t.vite\\build\\index.chunk-eejq66qj.js\nf 1465\t.vite\\build\\index.chunk-efiitccn.js\nf 9180\t.vite\\build\\index.chunk-efqmt207.js\nf 11447\t.vite\\build\\index.chunk-efxkb38b.js\nf 1972\t.vite\\build\\index.chunk-eg0lfqe5.js\nf 1620\t.vite\\build\\index.chunk-eg3i1mdl.js\nf 5063\t.vite\\build\\index.chunk-egk6c6e7.js\nf 676\t.vite\\build\\index.chunk-egzx6puc.js\nf 6032\t.vite\\build\\index.chunk-eh8i0xqr.js\nf 845\t.vite\\build\\index.chunk-ehjvabww.js\nf 3197\t.vite\\build\\index.chunk-ehwv8bow.js\nf 27351\t.vite\\build\\index.chunk-ehz6h7ki.js\nf 1408\t.vite\\build\\index.chunk-eiiv9iv0.js\nf 11943\t.vite\\build\\index.chunk-ejg1ga3j.js\nf 2991\t.vite\\build\\index.chunk-ejr86lmv.js\nf 7726\t.vite\\build\\index.chunk-ek99pgj9.js\nf 11358\t.vite\\build\\index.chunk-ekfpesf7.js\nf 1919\t.vite\\build\\index.chunk-ekgejjbv.js\nf 11206\t.vite\\build\\index.chunk-ekov4kv0.js\nf 4364\t.vite\\build\\index.chunk-ekyakn0s.js\nf 17924\t.vite\\build\\index.chunk-ele3rdh1.js\nf 6916\t.vite\\build\\index.chunk-elom4pmw.js\nf 1293\t.vite\\build\\index.chunk-em9qfpoq.js\nf 18406\t.vite\\build\\index.chunk-emlxc5i1.js\nf 13502\t.vite\\build\\index.chunk-eneaiq2f.js\nf 2664\t.vite\\build\\index.chunk-eobcce53.js\nf 1451\t.vite\\build\\index.chunk-eobvcf5f.js\nf 10817\t.vite\\build\\index.chunk-eotrfmj8.js\nf 4773\t.vite\\build\\index.chunk-epah10w5.js\nf 751\t.vite\\build\\index.chunk-eql725h3.js\nf 12768\t.vite\\build\\index.chunk-eqmdpldz.js\nf 2222\t.vite\\build\\index.chunk-eqnvlxph.js\nf 2253\t.vite\\build\\index.chunk-erefhljh.js\nf 1003\t.vite\\build\\index.chunk-ermkpr8i.js\nf 9922\t.vite\\build\\index.chunk-esjsd8fr.js\nf 138891\t.vite\\build\\index.chunk-etcxurrc.js\nf 2909\t.vite\\build\\index.chunk-etphp2zj.js\nf 1486\t.vite\\build\\index.chunk-etrrofoc.js\nf 2143\t.vite\\build\\index.chunk-etuvqwxp.js\nf 819\t.vite\\build\\index.chunk-etwnkov9.js\nf 3594\t.vite\\build\\index.chunk-eu176fbt.js\nf 2200\t.vite\\build\\index.chunk-eug0v7gj.js\nf 115565\t.vite\\build\\index.chunk-eutgjizj.js\nf 2168\t.vite\\build\\index.chunk-ewkt1kfj.js\nf 19033\t.vite\\build\\index.chunk-exhac8mp.js\nf 2596\t.vite\\build\\index.chunk-exhhfxa5.js\nf 4562\t.vite\\build\\index.chunk-exyb5m5v.js\nf 533\t.vite\\build\\index.chunk-eywbacau.js\nf 16046\t.vite\\build\\index.chunk-eywke07c.js\nf 20779\t.vite\\build\\index.chunk-ez2zy8vf.js\nf 8092\t.vite\\build\\index.chunk-ezcl86mr.js\nf 5501\t.vite\\build\\index.chunk-f0mtns62.js\nf 1739\t.vite\\build\\index.chunk-f0smf89s.js\nf 24631\t.vite\\build\\index.chunk-f1wj5sz4.js\nf 1364\t.vite\\build\\index.chunk-f21m8ycx.js\nf 4079\t.vite\\build\\index.chunk-f2dye3kq.js\nf 30494\t.vite\\build\\index.chunk-f2emx8ks.js\nf 3628\t.vite\\build\\index.chunk-f2hnedhj.js\nf 70393\t.vite\\build\\index.chunk-f2kr05s4.js\nf 19969\t.vite\\build\\index.chunk-f3c5s9e7.js\nf 4503\t.vite\\build\\index.chunk-f3fcoq1y.js\nf 15287\t.vite\\build\\index.chunk-f3wcxocy.js\nf 3470127\t.vite\\build\\index.chunk-f4900zld.js\nf 7459\t.vite\\build\\index.chunk-f4ri3zug.js\nf 3913\t.vite\\build\\index.chunk-f4vnjzfj.js\nf 3302\t.vite\\build\\index.chunk-f4zp3ib7.js\nf 1421\t.vite\\build\\index.chunk-f5nm5rfn.js\nf 5786\t.vite\\build\\index.chunk-f648tm1s.js\nf 568\t.vite\\build\\index.chunk-f64ugsza.js\nf 1089\t.vite\\build\\index.chunk-f65srzag.js\nf 4470\t.vite\\build\\index.chunk-f6m85kee.js\nf 6051\t.vite\\build\\index.chunk-f6vtlgrc.js\nf 1132\t.vite\\build\\index.chunk-f6yq4twz.js\nf 128795\t.vite\\build\\index.chunk-f7v1sd43.js\nf 821\t.vite\\build\\index.chunk-f81vwulh.js\nf 41170\t.vite\\build\\index.chunk-f8ehogd2.js\nf 4822\t.vite\\build\\index.chunk-f8o6yf1u.js\nf 214846\t.vite\\build\\index.chunk-f8sopgwa.js\nf 4382\t.vite\\build\\index.chunk-f90wuvui.js\nf 13561\t.vite\\build\\index.chunk-f9ndp2ow.js\nf 7155\t.vite\\build\\index.chunk-f9uhe6gr.js\nf 1610\t.vite\\build\\index.chunk-fa6amhdn.js\nf 1975\t.vite\\build\\index.chunk-fbc6reh2.js\nf 80004\t.vite\\build\\index.chunk-fbhfr13l.js\nf 619\t.vite\\build\\index.chunk-fcdxxoc6.js\nf 1145\t.vite\\build\\index.chunk-fcrs0xu4.js\nf 1064\t.vite\\build\\index.chunk-fd6qunh7.js\nf 2712\t.vite\\build\\index.chunk-fdnvl1bu.js\nf 651\t.vite\\build\\index.chunk-fdqxyxxh.js\nf 11125\t.vite\\build\\index.chunk-fdsnm3ez.js\nf 1952\t.vite\\build\\index.chunk-feg919vu.js\nf 12355\t.vite\\build\\index.chunk-feh6r2v7.js\nf 632\t.vite\\build\\index.chunk-fff9svzb.js\nf 2440\t.vite\\build\\index.chunk-fffqa6ym.js\nf 6332\t.vite\\build\\index.chunk-ffgaecek.js\nf 591\t.vite\\build\\index.chunk-ffto74i7.js\nf 5619\t.vite\\build\\index.chunk-fgg2ezro.js\nf 648\t.vite\\build\\index.chunk-fh13npqt.js\nf 16986\t.vite\\build\\index.chunk-fibz9lum.js\nf 3954\t.vite\\build\\index.chunk-fjbxyx7b.js\nf 360285\t.vite\\build\\index.chunk-fjdme7xl.js\nf 682\t.vite\\build\\index.chunk-fkue3sjm.js\nf 1495\t.vite\\build\\index.chunk-fkxnqlt6.js\nf 691\t.vite\\build\\index.chunk-flrelx50.js\nf 1203\t.vite\\build\\index.chunk-fmcwslw2.js\nf 9028\t.vite\\build\\index.chunk-fmym8kbz.js\nf 13419\t.vite\\build\\index.chunk-fnlwpte9.js\nf 24406\t.vite\\build\\index.chunk-fohv89kb.js\nf 19213\t.vite\\build\\index.chunk-foqb9aq9.js\nf 665\t.vite\\build\\index.chunk-fpdviq65.js\nf 13795\t.vite\\build\\index.chunk-fq4c6tei.js\nf 1791\t.vite\\build\\index.chunk-fqussse1.js\nf 5233\t.vite\\build\\index.chunk-fqyhqtrk.js\nf 2820\t.vite\\build\\index.chunk-fr1ecuid.js\nf 1447\t.vite\\build\\index.chunk-frb265rq.js\nf 953\t.vite\\build\\index.chunk-fri3ozgs.js\nf 993\t.vite\\build\\index.chunk-frkjd3qy.js\nf 4978\t.vite\\build\\index.chunk-fslc7nng.js\nf 3109\t.vite\\build\\index.chunk-fsxjzxwk.js\nf 10328\t.vite\\build\\index.chunk-ftp323ux.js\nf 16966\t.vite\\build\\index.chunk-ftpyqn4k.js\nf 1042\t.vite\\build\\index.chunk-fud5rnlv.js\nf 1669\t.vite\\build\\index.chunk-fv9c733b.js\nf 3043\t.vite\\build\\index.chunk-fvnxdlbs.js\nf 1696\t.vite\\build\\index.chunk-fvrqo1bj.js\nf 965\t.vite\\build\\index.chunk-fwfvt2e7.js\nf 4791\t.vite\\build\\index.chunk-fwnmyp4d.js\nf 28457\t.vite\\build\\index.chunk-fwodt2xu.js\nf 494218\t.vite\\build\\index.chunk-fwx1kki1.js\nf 7327\t.vite\\build\\index.chunk-fwza0e9x.js\nf 11599\t.vite\\build\\index.chunk-fy8pglmz.js\nf 2771\t.vite\\build\\index.chunk-fyc90c2m.js\nf 7055\t.vite\\build\\index.chunk-fzra8m1e.js\nf 2967\t.vite\\build\\index.chunk-g1312y7t.js\nf 4716\t.vite\\build\\index.chunk-g13s6z9n.js\nf 3499\t.vite\\build\\index.chunk-g1nyb82m.js\nf 1346\t.vite\\build\\index.chunk-g2wt624s.js\nf 54742\t.vite\\build\\index.chunk-g32n1gxx.js\nf 1998\t.vite\\build\\index.chunk-g3zxgn2o.js\nf 7959\t.vite\\build\\index.chunk-g44vm37e.js\nf 7866\t.vite\\build\\index.chunk-g4ay1eoh.js\nf 3285\t.vite\\build\\index.chunk-g4mhq7zb.js\nf 11128\t.vite\\build\\index.chunk-g5ny1cbb.js\nf 10432\t.vite\\build\\index.chunk-g5yt111m.js\nf 4282\t.vite\\build\\index.chunk-g7ksmajh.js\nf 99901\t.vite\\build\\index.chunk-g7ljs56t.js\nf 1993\t.vite\\build\\index.chunk-g7p2pyc7.js\nf 446\t.vite\\build\\index.chunk-g8gwu8bl.js\nf 4431\t.vite\\build\\index.chunk-g8my4xdc.js\nf 2669\t.vite\\build\\index.chunk-g901iv97.js\nf 3507\t.vite\\build\\index.chunk-g9lnwze1.js\nf 3046\t.vite\\build\\index.chunk-ga3fo4fq.js\nf 1676\t.vite\\build\\index.chunk-ga4403gg.js\nf 5104\t.vite\\build\\index.chunk-gabi5wv4.js\nf 115397\t.vite\\build\\index.chunk-gae1r091.js\nf 15884\t.vite\\build\\index.chunk-gamelrqr.js\nf 742\t.vite\\build\\index.chunk-gbeb2t14.js\nf 1178\t.vite\\build\\index.chunk-gbwyrts3.js\nf 1698\t.vite\\build\\index.chunk-gc60cs95.js\nf 3608\t.vite\\build\\index.chunk-gc80msa6.js\nf 821\t.vite\\build\\index.chunk-gcbnu2uc.js\nf 7691\t.vite\\build\\index.chunk-gcc5ccfi.js\nf 1790\t.vite\\build\\index.chunk-gcl80kqi.js\nf 7509\t.vite\\build\\index.chunk-gdi2xhbx.js\nf 135898\t.vite\\build\\index.chunk-gdny02ui.js\nf 1135\t.vite\\build\\index.chunk-gdpm8310.js\nf 2502\t.vite\\build\\index.chunk-gekv7zo1.js\nf 4539\t.vite\\build\\index.chunk-gels4u0k.js\nf 6043\t.vite\\build\\index.chunk-gfx79ntb.js\nf 10428\t.vite\\build\\index.chunk-gg3q2bj7.js\nf 43813\t.vite\\build\\index.chunk-gg6q0636.js\nf 5470\t.vite\\build\\index.chunk-gga38kxd.js\nf 10782\t.vite\\build\\index.chunk-ggksorwe.js\nf 5538\t.vite\\build\\index.chunk-ggqn7kvi.js\nf 23642\t.vite\\build\\index.chunk-gh0dwdl9.js\nf 656\t.vite\\build\\index.chunk-ghegkrzt.js\nf 1395\t.vite\\build\\index.chunk-gi6rrhan.js\nf 18283\t.vite\\build\\index.chunk-gikk2jh7.js\nf 579\t.vite\\build\\index.chunk-gj0x6e9v.js\nf 628\t.vite\\build\\index.chunk-gj2vmpxm.js\nf 817\t.vite\\build\\index.chunk-gj5q34q0.js\nf 1079\t.vite\\build\\index.chunk-gjjls25d.js\nf 4077\t.vite\\build\\index.chunk-gjwfvkpk.js\nf 103983\t.vite\\build\\index.chunk-gk49v8rc.js\nf 5285\t.vite\\build\\index.chunk-gku6oyv7.js\nf 2668\t.vite\\build\\index.chunk-glrnu5sb.js\nf 27567\t.vite\\build\\index.chunk-gmcfuwpb.js\nf 1371\t.vite\\build\\index.chunk-gmlw9h6p.js\nf 971\t.vite\\build\\index.chunk-gncifrzl.js\nf 800\t.vite\\build\\index.chunk-go5bj6r5.js\nf 122642\t.vite\\build\\index.chunk-go6fzmnp.js\nf 10499\t.vite\\build\\index.chunk-gr6zhj1r.js\nf 8811\t.vite\\build\\index.chunk-gr78ma4o.js\nf 21268\t.vite\\build\\index.chunk-grx3dfid.js\nf 1451\t.vite\\build\\index.chunk-grxzayge.js\nf 3929\t.vite\\build\\index.chunk-gsb205bo.js\nf 11468\t.vite\\build\\index.chunk-gt17iuik.js\nf 3812\t.vite\\build\\index.chunk-gtcearcs.js\nf 60601\t.vite\\build\\index.chunk-gtl1fnlq.js\nf 1108\t.vite\\build\\index.chunk-gtmgiikp.js\nf 898\t.vite\\build\\index.chunk-gtpmobam.js\nf 15181\t.vite\\build\\index.chunk-gtym88b2.js\nf 2130\t.vite\\build\\index.chunk-gu4jhsg5.js\nf 644\t.vite\\build\\index.chunk-gux8sc9a.js\nf 1916\t.vite\\build\\index.chunk-gvg3u7qc.js\nf 2430\t.vite\\build\\index.chunk-gwldignm.js\nf 936\t.vite\\build\\index.chunk-gx3zpn8k.js\nf 6557\t.vite\\build\\index.chunk-gxfd6yg3.js\nf 3685\t.vite\\build\\index.chunk-gy6oencf.js\nf 3702\t.vite\\build\\index.chunk-gz6lh3dp.js\nf 1492\t.vite\\build\\index.chunk-gz7fq30m.js\nf 645\t.vite\\build\\index.chunk-gz7seo1v.js\nf 2766\t.vite\\build\\index.chunk-gzdrmlor.js\nf 3046\t.vite\\build\\index.chunk-gzgxjifw.js\nf 1828\t.vite\\build\\index.chunk-gzhogt3c.js\nf 1649\t.vite\\build\\index.chunk-h053d7qx.js\nf 765\t.vite\\build\\index.chunk-h0hymev2.js\nf 2477\t.vite\\build\\index.chunk-h0i04wb7.js\nf 12950\t.vite\\build\\index.chunk-h0imed0a.js\nf 15485\t.vite\\build\\index.chunk-h0n87v2i.js\nf 16830\t.vite\\build\\index.chunk-h13zwuk5.js\nf 1959\t.vite\\build\\index.chunk-h1969tvn.js\nf 120794\t.vite\\build\\index.chunk-h1ej9vcl.js\nf 2034\t.vite\\build\\index.chunk-h1usmk00.js\nf 1568\t.vite\\build\\index.chunk-h1walmid.js\nf 8342\t.vite\\build\\index.chunk-h2d00yai.js\nf 52860\t.vite\\build\\index.chunk-h2pn663o.js\nf 14121\t.vite\\build\\index.chunk-h3kme5fm.js\nf 20611\t.vite\\build\\index.chunk-h3lfzu8k.js\nf 3010\t.vite\\build\\index.chunk-h3szavcr.js\nf 2716\t.vite\\build\\index.chunk-h4v3qldo.js\nf 8696\t.vite\\build\\index.chunk-h4zvujkv.js\nf 8479\t.vite\\build\\index.chunk-h51xjt0t.js\nf 5503\t.vite\\build\\index.chunk-h65qsl1i.js\nf 6982\t.vite\\build\\index.chunk-h6a3wcrd.js\nf 13865\t.vite\\build\\index.chunk-h6df70oj.js\nf 5269\t.vite\\build\\index.chunk-h6q8787n.js\nf 1126\t.vite\\build\\index.chunk-h6ydfqwd.js\nf 3091\t.vite\\build\\index.chunk-h70jzg9a.js\nf 40392\t.vite\\build\\index.chunk-h7gg0epr.js\nf 2170\t.vite\\build\\index.chunk-h7hou4ba.js\nf 6929\t.vite\\build\\index.chunk-h7skcerx.js\nf 4839\t.vite\\build\\index.chunk-h8c7euuv.js\nf 529\t.vite\\build\\index.chunk-h8wce2t4.js\nf 1832\t.vite\\build\\index.chunk-h9f4ynsd.js\nf 1914\t.vite\\build\\index.chunk-h9hk1ts2.js\nf 8516\t.vite\\build\\index.chunk-h9jlqi73.js\nf 4331\t.vite\\build\\index.chunk-h9kewhn5.js\nf 1591\t.vite\\build\\index.chunk-h9kj4mdq.js\nf 5253\t.vite\\build\\index.chunk-h9mzu2co.js\nf 2332\t.vite\\build\\index.chunk-h9y3obk2.js\nf 2812\t.vite\\build\\index.chunk-halq22w9.js\nf 20137\t.vite\\build\\index.chunk-haqdkrlz.js\nf 533\t.vite\\build\\index.chunk-haqqwtyu.js\nf 34005\t.vite\\build\\index.chunk-hcopx46z.js\nf 638\t.vite\\build\\index.chunk-he5z0r6l.js\nf 6113\t.vite\\build\\index.chunk-hek1g82p.js\nf 7696\t.vite\\build\\index.chunk-hf55v7hr.js\nf 1549\t.vite\\build\\index.chunk-hfb7endc.js\nf 997\t.vite\\build\\index.chunk-hfu7m2s8.js\nf 593\t.vite\\build\\index.chunk-hfwafgms.js\nf 17417\t.vite\\build\\index.chunk-hg9m2k92.js\nf 10035\t.vite\\build\\index.chunk-hgd6gpvp.js\nf 1119\t.vite\\build\\index.chunk-hgvclz3m.js\nf 3796\t.vite\\build\\index.chunk-hgy6ir2l.js\nf 6688\t.vite\\build\\index.chunk-hh3af5np.js\nf 1980\t.vite\\build\\index.chunk-hhw77lxx.js\nf 2259\t.vite\\build\\index.chunk-hiwd6hsa.js\nf 10874\t.vite\\build\\index.chunk-hj6op2tl.js\nf 2722\t.vite\\build\\index.chunk-hj9t11ey.js\nf 3598\t.vite\\build\\index.chunk-hjw1g11m.js\nf 867\t.vite\\build\\index.chunk-hk166i8i.js\nf 40340\t.vite\\build\\index.chunk-hksd5iz7.js\nf 3723\t.vite\\build\\index.chunk-hl2sjul2.js\nf 4485\t.vite\\build\\index.chunk-hlcwj5mi.js\nf 655\t.vite\\build\\index.chunk-hltixfwz.js\nf 1677\t.vite\\build\\index.chunk-hlvii72d.js\nf 3285\t.vite\\build\\index.chunk-hm025xhz.js\nf 41757\t.vite\\build\\index.chunk-hn3o067i.js\nf 791\t.vite\\build\\index.chunk-hnm0v51j.js\nf 14934\t.vite\\build\\index.chunk-hnmpyv02.js\nf 775\t.vite\\build\\index.chunk-hnwgx26a.js\nf 4716\t.vite\\build\\index.chunk-ho1g1lm4.js\nf 3139\t.vite\\build\\index.chunk-ho1mqxgf.js\nf 748\t.vite\\build\\index.chunk-hoahplub.js\nf 727\t.vite\\build\\index.chunk-houe25ac.js\nf 11753\t.vite\\build\\index.chunk-hp6s9y6i.js\nf 2079\t.vite\\build\\index.chunk-hpin1ztr.js\nf 12787\t.vite\\build\\index.chunk-hpp0h2pl.js\nf 5334\t.vite\\build\\index.chunk-hq1o69uk.js\nf 9881\t.vite\\build\\index.chunk-hqs9g5mh.js\nf 13193\t.vite\\build\\index.chunk-hr1cl3n1.js\nf 2063\t.vite\\build\\index.chunk-hr4jvxgj.js\nf 18743\t.vite\\build\\index.chunk-hr5s6apf.js\nf 1579\t.vite\\build\\index.chunk-hr95wyju.js\nf 2232\t.vite\\build\\index.chunk-hrkfmw8i.js\nf 1317\t.vite\\build\\index.chunk-hrzoc6i2.js\nf 750\t.vite\\build\\index.chunk-hsrvkgar.js\nf 1907\t.vite\\build\\index.chunk-hswk43sw.js\nf 4377\t.vite\\build\\index.chunk-ht1rqsnb.js\nf 2506\t.vite\\build\\index.chunk-ht8y7zka.js\nf 23612\t.vite\\build\\index.chunk-htbilqlg.js\nf 2457\t.vite\\build\\index.chunk-htq3ee3g.js\nf 2287\t.vite\\build\\index.chunk-htuq2b3a.js\nf 12590\t.vite\\build\\index.chunk-hu6cuaa3.js\nf 2499\t.vite\\build\\index.chunk-hujfxbkb.js\nf 163295\t.vite\\build\\index.chunk-huk5qaz8.js\nf 3859\t.vite\\build\\index.chunk-hv5gecnu.js\nf 1214\t.vite\\build\\index.chunk-hvogf2mj.js\nf 9903\t.vite\\build\\index.chunk-hvusaoqd.js\nf 713\t.vite\\build\\index.chunk-hvv0pqt4.js\nf 2452\t.vite\\build\\index.chunk-hwd5un3g.js\nf 1069\t.vite\\build\\index.chunk-hwdlauhu.js\nf 1087\t.vite\\build\\index.chunk-hwnnki36.js\nf 18140\t.vite\\build\\index.chunk-hwu3y8ov.js\nf 13020\t.vite\\build\\index.chunk-hx7wahq3.js\nf 221760\t.vite\\build\\index.chunk-hy5c11iy.js\nf 5034\t.vite\\build\\index.chunk-hyp1eawz.js\nf 919\t.vite\\build\\index.chunk-hzsfvvwi.js\nf 2925\t.vite\\build\\index.chunk-i04e2p6e.js\nf 1495\t.vite\\build\\index.chunk-i10ucwbs.js\nf 61565\t.vite\\build\\index.chunk-i17pxn1u.js\nf 4187\t.vite\\build\\index.chunk-i1ig949r.js\nf 7172\t.vite\\build\\index.chunk-i2ncp19a.js\nf 708\t.vite\\build\\index.chunk-i3l9agbk.js\nf 741\t.vite\\build\\index.chunk-i3wt766k.js\nf 15049\t.vite\\build\\index.chunk-i4kmpwfu.js\nf 1103\t.vite\\build\\index.chunk-i4q8sl4v.js\nf 887\t.vite\\build\\index.chunk-i51dctf1.js\nf 1624\t.vite\\build\\index.chunk-i5cet92g.js\nf 12392\t.vite\\build\\index.chunk-i5kxucoz.js\nf 17112\t.vite\\build\\index.chunk-i6atri03.js\nf 13088\t.vite\\build\\index.chunk-i6cy1wly.js\nf 241259\t.vite\\build\\index.chunk-i6u4f5cn.js\nf 19870\t.vite\\build\\index.chunk-i706y9c8.js\nf 1074\t.vite\\build\\index.chunk-i86gsk1x.js\nf 219823\t.vite\\build\\index.chunk-i8exxnh4.js\nf 29593\t.vite\\build\\index.chunk-i8p4nssu.js\nf 22133\t.vite\\build\\index.chunk-i8p6zdyj.js\nf 16277\t.vite\\build\\index.chunk-i8qu8bz7.js\nf 3300\t.vite\\build\\index.chunk-i8sdq5id.js\nf 1940\t.vite\\build\\index.chunk-i92fsl31.js\nf 7565\t.vite\\build\\index.chunk-i9d5jy4f.js\nf 1628\t.vite\\build\\index.chunk-ia5yzqk9.js\nf 3560\t.vite\\build\\index.chunk-iafqj2w5.js\nf 4763\t.vite\\build\\index.chunk-iah8hmxs.js\nf 1602\t.vite\\build\\index.chunk-iasx6yga.js\nf 3800\t.vite\\build\\index.chunk-iauhwsb2.js\nf 784\t.vite\\build\\index.chunk-ibhr7183.js\nf 892\t.vite\\build\\index.chunk-icaer9wv.js\nf 959\t.vite\\build\\index.chunk-icdyca3o.js\nf 7577\t.vite\\build\\index.chunk-id2i8dzc.js\nf 986\t.vite\\build\\index.chunk-idi36jei.js\nf 601\t.vite\\build\\index.chunk-idzdkiqt.js\nf 2745\t.vite\\build\\index.chunk-iecxlw1p.js\nf 663\t.vite\\build\\index.chunk-ieph6ac8.js\nf 931\t.vite\\build\\index.chunk-ifi5invs.js\nf 170544\t.vite\\build\\index.chunk-igdf5r2h.js\nf 16606\t.vite\\build\\index.chunk-ighs78by.js\nf 4618\t.vite\\build\\index.chunk-ii4gtj0r.js\nf 18220\t.vite\\build\\index.chunk-ij7huuzo.js\nf 1089\t.vite\\build\\index.chunk-ijses87b.js\nf 3333\t.vite\\build\\index.chunk-ijsp88dk.js\nf 3300\t.vite\\build\\index.chunk-ikbjfdpg.js\nf 1167\t.vite\\build\\index.chunk-ikh3sncx.js\nf 29871\t.vite\\build\\index.chunk-ikp0o06d.js\nf 1848\t.vite\\build\\index.chunk-ikum47tr.js\nf 555\t.vite\\build\\index.chunk-il9zrdnn.js\nf 11794\t.vite\\build\\index.chunk-iltfy78a.js\nf 597\t.vite\\build\\index.chunk-ilwbrchs.js\nf 626\t.vite\\build\\index.chunk-ily3usic.js\nf 3536\t.vite\\build\\index.chunk-im6iwxsq.js\nf 1630\t.vite\\build\\index.chunk-imfh5lcz.js\nf 1168\t.vite\\build\\index.chunk-imrvsuib.js\nf 4086\t.vite\\build\\index.chunk-inm1fhbg.js\nf 5838\t.vite\\build\\index.chunk-inm4nxc0.js\nf 1841\t.vite\\build\\index.chunk-inqqr32h.js\nf 697\t.vite\\build\\index.chunk-inwi4hse.js\nf 1228\t.vite\\build\\index.chunk-ip5akq6c.js\nf 1373\t.vite\\build\\index.chunk-iq8f6t19.js\nf 592\t.vite\\build\\index.chunk-iqegg3m9.js\nf 44395\t.vite\\build\\index.chunk-iqgk5q95.js\nf 9274\t.vite\\build\\index.chunk-iqsqxdy5.js\n... truncated at 700 entries",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01YEnZtvGob28UTXASZzPwPS",
+     "content": "scanned_files=1236 skipped_big=0 hits=13\nindex.chunk-abofgr5f.js:1: 8,c=2,l=2e3,u=/\\bhref=[\"']([^\"'#?]+\\.whl)[\"'#]/gi;function d(e,t,n){return n.throwIfAborted(),new Promise(i=>{let o=r.net.request({url:e.href,session:r.session.fromPartition(a),redirect:\"manual\",credentials:\"omit\",cache:\"no-store\",...t!==void 0&&{headers:{authorization:`Basic ${Buffer.from(t).toString(\"base64\")}`}}}),c=e=>{i(e),o.abort()};n.addEventListener(\"abort\",()=>c(null),{once:!0}),o.on(\"redirect\",(e,t,n)=>c({r\nindex.chunk-b5g6oxw0.js:1: nline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; form-action 'none'; base-uri 'none'; ${s?\"sandbox\":i}`)}function u(e,n){let r=t.session.fromPartition(e);return r.setPermissionRequestHandler((e,t,n)=>n(!1)),r.setPermissionCheckHandler(()=>!1),r.on(\"will-download\",e=>e.preventDefault()),n(r),{session:r,madeAt:performance.now()}}function d(t){let n=[`${e.wTt}/`,\"chrome://resources/\"];t.webRequest\nindex.chunk-c39e8nss.js:3: 0,E=1e4,D=300,O=\"select, ::picker(select) { appearance: base-select !important; } * { app-region: no-drag !important; }\",k=1001;function A(n,r){let i=t.session.fromPartition(n,{cache:!1});return e.Xrn.add(i),i.setPermissionRequestHandler((e,t,n,r)=>{let i=T(e,t,r);n(i),!i&&e&&w.get(e)?.refused()}),i.setPermissionCheckHandler((e,t,n,r)=>T(e,t,r)),i.setDevicePermissionHandler(()=>!1),i.setBluetoothPairingHandler((e,t)=\nindex.chunk-cpntaxop.js:1: return null;let r=t.includes(\"hearth-rc-child\");return{projectThreadChild:r,rcChild:t.includes(\"rc-child\"),createdByProgram:Dt(e)||(r?n.t(t):t.includes(\"config:session-created\")||e.notOwnClient)}}function Dt(e){return e.routineFired||e.agentOwned}function Ot(e,t){e.attachedWith=t?.withSecret&&e.attachedWith!==\"login\"?\"secret\":\"login\"}var kt=3e4,At=/^[A-Za-z0-9_]{1,32}$/,jt=64;function Mt(e){return e.waitingIn!==\"tool\nindex.chunk-e1eazldm.js:7: r URLSearchParams)\");let o={method:r?.method,headers:i,body:a,redirect:t,signal:r?.signal??void 0,cache:r?.cache,credentials:\"omit\"},s=n.toString(),c=u.session.fromPartition(e);MOr(c);let l=NO(e,c,o.signal);return l===void 0?c.fetch(s,o):l.then((()=>c.fetch(s,o)))}}var HO=VO(JOr),nkr=VO($Or),rkr=VO(\"custom3p-artifact-calls\"),ikr=e=>VO(`custom3p-streams-${e}`),akr=2e3,okr=new Map,skr=6e4,ckr=256,lkr=3e4;async function\nindex.chunk-f4900zld.js:1: keStartedAt??0)&&(this.rows.clear(),this.unjudged.clear()),!0))}},qN=1e4,JN=2500,YN=2e3,XN=75e3,ZN=1e4,QN=33554432,$N=\"remote-control-standby\",eP=e=>va.session.fromPartition(e,{cache:!1}),tP=64,nP=100,rP=8,iP=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;function aP(e){let t=typeof e==\"string\"?Number(e):e;return typeof t==\"number\"&&Number.isSafeInteger(t)&&t>=0?t:void 0}function oP(e){let t=Date.now()-Date.parse(e.h\nindex.chunk-fjdme7xl.js:1: =()=>!1,Zs=(e,t)=>t({confirmed:!1}),Qs=(e,t)=>{e.preventDefault(),t.cancel()},$s=({url:e},t)=>t({cancel:!e.startsWith(\"about:\")});function ec(){let t=T.session.fromPartition(Gs);return Js===void 0&&(Js=performance.now(),e.Xrn.add(t),t.setPermissionRequestHandler(Ys),t.setPermissionCheckHandler(Xs),t.setDevicePermissionHandler(Xs),t.setBluetoothPairingHandler(Zs),t.on(\"will-download\",Qs),t.webRequest.onBeforeRequest($\nindex.chunk-gae1r091.js:1: ect-thread\",Qt=\"config:hearth\",$t=\"config:claude-code-device-bind\",en=\"config:computer-beside:\",tn=\"config:hearth-projects-session\",nn=\"config:aibo\",rn=\"config:session-created\",an=\"config:hearth-owner-steered\",on=\"config:hearth-pewter-thimble\",sn=new Set([\"web_claude_ai\",\"desktop_app\",\"ios\",\"android\",\"claude_browser_extension\",\"claude_code_mcp\",\"scheduled_trigger\",\"force_run_trigger\",\"fire_routine\"]),cn=\"link_resent\"\nindex.chunk-kd0cwqur.js:1: rong with the artifact.\",C=\"There is no picture yet: the time ran out. It can be asked again.\",w=new Map,T=new Map,E=new Set,D=!1;function O(n){let i=r.session.fromPartition(g+n);return T.has(n)||(T.set(n,performance.now()),e.Mh(i),e.Nh(i,{cancels:({url:e,resourceType:t})=>t===\"mainFrame\"?e!==y:!e.startsWith(`${v}/`)&&!/^(?:data|blob):/.test(e),unheard:()=>e.jwn.warn(\"[ArtifactLook] no request listener\"),serve:async\nindex.chunk-ksx5tilt.js:1: an({name:\"silent-authorize-views\",beforeInstall:!0,fn:async()=>{s=!0;for(let e of[...i.values()])e()}});function c(n){let r=`silent-authorize:${n}`,i=t.session.fromPartition(r,{cache:!1});return e.Yrn(i),e.bWt(i),i.setPermissionRequestHandler((e,t,n)=>n(!1)),i.setPermissionCheckHandler(()=>!1),{name:r,ses:i}}function l(e){return c(e).ses}function u(n,l){let u=new URL(n).searchParams.get(\"redirect_uri\"),d=e=>u!==null&\nindex.chunk-lom3h5v9.js:1: outer=new Bd(t.modules??bd,this.services,(e=>{this.#e({...e})})),e.#M.set(this.session,this),e.#P();let n=this.session;if(t.workerPreloadPath!==void 0){try{n.unregisterPreloadScript(Qd)}catch{}n.registerPreloadScript({type:\"service-worker\",id:Qd,filePath:t.workerPreloadPath,matches:ee})}let r=t.accepts??(()=>!1),i=e=>{if(!r(e)||this.#r.has(e.id))return!1;let t=this.#I(e);return this.#r.set(t.id,{}),this.router.extens\nindex.chunk-mrv1zfvr.js:1: }`)))}var am=12e4,om=2e3,sm=5e3,cm=3e4,lm=1e6,um=5,dm=new Set;t.TC((()=>dm.clear()));var fm=\"workspace-web-fetch\",pm;async function mm(e){let n=pm??=Ht.session.fromPartition(fm);return t.bWt(n),await t.DWt(fm,n,e),n}function hm(e){return{content:[{type:\"text\",text:e}],isError:!0}}function gm(e){return{...hm(e),_meta:{[ge.v]:!0}}}function _m(e,n,r,i,a,o,s=new Map){let c=new Map([...n].map((([e,n])=>[t.V$t(n),e]))),l=n\nindex.pre.js:1: ))}),new Response(\"\")))):e.registerStringProtocol(t,((e,t)=>{n({windowId:e.headers[vE],url:e.url,body:e.uploadData?.[0]?.bytes}),t(\"\")}))}function kE(e,t){if(e.registerPreloadScript)e.registerPreloadScript({type:\"frame\",filePath:t});else{let n=e.getPreloads();e.setPreloads([t,...n])}}var AE=class{constructor(){this._entries=[],this._waiters=[],this._value=1}async runExclusive(e){let t=await this._acquire();try{return",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01YFpqmazCNuNw4Gad5zYLuQ",
+     "content": "FILE W:/data/ctf-work/reports/M4-window-security.md total_lines=109\n1: # M4 窗口创建与 Web 安全配置基线审计\n2: \n3: **证据约定**\n4: - `B/` = `app/.vite/build/`，`MAIN` = `B/index.chunk-e1eazldm.js`。\n5: - 代码已压缩，单行极长，行号只能定位到文件段，因此附符号名供检索。\n6: - grep 每行只显示首个命中的片段，所以清单**不保证穷尽**。\n7: - 未标注的条目为观察；【推断】【未知】单独标出。\n8: \n9: ## 1. 结论摘要\n10: \n11: 1. 字面量检索未发现 `nodeIntegration:true`、`contextIsolation:false`、`sandbox:false`、`webviewTag:true`，也未命中 `webSecurity:`、`allowRunningInsecureContent`、`enableRemoteModule`。该检索不覆盖经变量赋值的配置（第 2 条即为一例）。\n12: 2. **主要宽松点**：主视图通过变量 `qBu=!0` 启用 `nodeIntegrationInSubFrames`（MAIN:7，`JBu`），preload 因此也在子框架执行。已看到顶层框架和来源门控作为补偿。\n13: 3. 主视图导航、弹窗、外链集中走 `G9`。外链出口 `Jf` 对协议采用**黑名单式**过滤，而非白名单。\n14: 4. `claude-media`、`claude-simulator` 注册了 `bypassCSP`；Sentry 的 IPC 协议也有此特权。\n15: 5. 主 CSP 的 script-src 未见 `unsafe-inline` 或 `unsafe-eval`，但 style-src 含 `unsafe-inline`，script-src 含 `wasm-unsafe-eval`。\n16: \n17: ## 2. 窗口与视图清单\n18: \n19: \"三项基线\"指 sandbox=true、contextIsolation=true、nodeIntegration=false。\n20: \n21: | 用途 | 加载目标 | preload | 关键配置 | 导航/弹窗 | 证据 |\n22: |---|---|---|---|---|---|\n23: | 主视图 | `getMainWindowUrl()`：3P 模式为 `app://localhost`，另一实现取 `anthropicOriginUrl()`（【推断】远程 claude.ai） | mainView.js | 三项基线在展开参数之后写入，不会被覆盖；**子框架 preload 开启** | will-navigate→`tVu`→`G9`；弹窗→`we` | MAIN:7 `eHe`/`JBu`；MAIN:1 `No` |\n24: | 主视图弹出子窗口 | 仅 `about:blank` 且已预登记、所有者匹配 | 继承 `JBu` | 强制 nodeIntegration=false、contextIsolation=true；sandbox 默认 true | 其他请求走回退处理器 | B/index.chunk-ikp0o06d.js:1 |\n25: | Artifact 弹窗 | window.open 的 URL | 未见 | `pxi` 冻结配置，禁 webview、对话框；打包版禁 devTools | 禁新窗口、主框架导航；子框架限 about/data/blob | MAIN:7 `pxi`/`FF`/`kxi` |\n26: | Artifact App | `/code/artifact/<id>` | artifactAppWindow.js | 三项基线；**子框架 preload 开启**；使用 defaultSession | 弹窗 deny 后分流；阻止 webview；重定向受限 | B/index.chunk-igdf5r2h.js:1 |\n27: | 第二 Claude 窗口 | `/messages`（主站来源） | 由传入的 webPreferences 决定【未知】 | 三项基线 | `p()` 按来源、路径、焦点、按键分流 | B/index.chunk-di0q586a.js:1 |\n28: | 3P 推理配置 | 本地 SPA【推断】 | mainView.js | 三项**未显式声明** | 共用守卫 `dc`，内容未读 | MAIN:7 |\n29: | 设备码验证 | `aCn` + `/device-code-verify` | mainView.js | 三项**未显式声明** | 弹窗 deny | B/index.chunk-gc60cs95.js:1 |\n30: | 批准登录 | 调用方传入 URL，allowedOrigins 为其 origin | 无 | 内嵌视图见下行 | 框架仅额外放行 hCaptcha、Cloudflare 挑战 | B/index.chunk-jop3awxb.js:1 |\n31: | 静默授权视图 | IdP 授权 URL | 无 | 三项基线、无 devTools、独立分区 | 禁弹窗、webview、下载；拦截 login | B/index.chunk-ksx5tilt.js:1 |\n32: | 扩展弹出窗口 | 扩展页面 | 参数传入 | `Ce()`：三项基线、禁 webview | will-redirect 全阻止；弹窗 deny | B/index.chunk-lom3h5v9.js:1 |\n33: | 网页预览 | 预览页面 | 无 | 三项基线、禁对话框 | 主/子框架均校验；弹窗 deny；拒客户端证书与蓝牙 | B/index.chunk-c39e8nss.js:3 |\n34: | 本地执行/连接器确认 | 本地 `local_exec_consent/` | 有 | 三项基线、模态可选 | 未核实 | B/index.chunk-h0n87v2i.js:1 |\n35: | 录制技能 | 未核实 | 有 | 三项基线 | 未核实 | B/index.chunk-dxqnj2zt.js:1 |\n36: | Buddy 硬件 | 本地 `buddy_window/buddy.html` | buddy.js | 三项**未显式声明** | 仅 http(s) 外开 | B/index.chunk-l9xp26e0.js:1 |\n37: | 配置模板导出 | 未核实 | configTemplateWindow.js | 三项**未显式声明** | 弹窗 deny | B/index.chunk-oqupqezt.js:1 |\n38: | Computer Use 覆盖层 | 未核实 | 无 | 三项基线、独立分区、内容保护 | 导航、弹窗全禁 | B/index.chunk-bp13s7xe.js:8 |\n39: | 隐藏缩略图 | 未核实 | 无 | 三项基线、静音 | 未核实 | B/index.chunk-nf53ffvz.js:1 |\n40: | 模拟器预览缩放 | 仅允许 `about:` 请求 | 无 | 三项基线、禁 webview | 会话层取消其他请求 | B/index.chunk-fjdme7xl.js:1 |\n41: \n42: 未显式声明的窗口：现代 Electron 默认值与基线一致【推断】，未核对实际 Electron 版本。\n43: \n44: ## 3. 权限处理\n45: \n46: | 会话 | 策略 | 证据 |\n47: |---|---|---|\n48: | defaultSession | 多级判定：`openExternal` 权限拒绝；剪贴板、全屏按来源、主框架、窗口类型放行；media 走设备规则与来源校验；无来源框架拒绝 | MAIN:7 `defaultSession.setPermissionRequestHandler`、`SZ` |\n49: | 内置浏览/预览标签 | 剪贴板有条件放行；camera/microphone 拒绝并通知；其余走 `h()` | MAIN:7 |\n50: | Artifact | 仅剪贴板写入，以及满足可见条件的全屏 | MAIN:7 `aVl` |\n51: | 文件预览、对话框、覆盖层、静默授权 | 全部拒绝 | MAIN:7 `_ci`；B/index.chunk-emlxc5i1.js:1；bp13s7xe.js:8；ksx5tilt.js:1 |\n52: | 网页预览 | 仅主框架的 `clipboard-sanitized-write`，且需满足来源与可见条件；设备权限拒绝 | B/index.chunk-c39e8nss.js:3 `T` |\n53: \n54: 屏幕共享经 `setDisplayMediaRequestHandler` 委托给 `NMc`，无处理器时返回空结果（MAIN:7 `FMc`）。`NMc` 的授权逻辑【未知】。\n55: \n56: ## 4. 协议与请求拦截\n57: \n58: - **特权协议**（MAIN:7 `zju`）：`cowork-artifact`、`cowork-file`、`claude-media`、`claude-simulator`、`app`、`claude-mcp-app` 等。`app` 还允许 Service Worker。\n59: - **claude-simulator**：onBeforeRequest 要求发起者为顶层框架，且协议和主机名与主站一致（MAIN:7 `Svu`）。处理器在门控未触发时返回 403（B/index.chunk-h3kme5fm.js:1），补偿较完整。\n60: - **claude-media**：未定位到处理器，来源校验【未知】。\n61: - **Sentry**：注册 `bypassCSP` 与 `corsEnabled`，并处理各会话（B/index.pre.js:1）。\n62: - **文件预览**：请求限自身协议、内置 PDF 扩展和 `chrome://resources/`（MAIN:7；B/index.chunk-b5g6oxw0.js:1）。\n63: - **证书**：`setCertificateVerifyProc` 用于额外拒绝不信任的密钥，否则返回 `-3` 沿用 Chromium 结果（MAIN:7 `hcn`）。属收紧，未见无条件放行。\n64: - **启动开关**：代码含一份包括 `disable-web-security`、`ignore-certificate-errors`、`remote-debugging-port` 的列表（MAIN:1 `Ade`；B/index.pre.js:1 `Ue`）。【推断】用于检测或剥离危险参数，处理方式未核实。\n65: \n66: ## 5. CSP\n67: \n68: **主 CSP**（MAIN:7 `sZt`、`rZt`），由响应处理代码写入，同时设置 Permissions-Policy：\n69: - `default-src 'self'`；`object-src`、`base-uri` 为 `'none'`；`form-action`、`frame-ancestors` 为 `'self'`。\n70: - `script-src 'self' 'wasm-unsafe-eval'`，另加 sha256 哈希与动态主机。\n71: - `img-src` 允许 `data:`、`blob:`；`frame-src` 允许 `claude-mcp-app:`。\n72: - 动态主机经正则校验；部分主机禁止通配，其余**可接受 `*.` 通配**。\n73: \n74: 该策略覆盖本地 `app://` 前端；远程 claude.ai 页面的 CSP 由服务端决定，【未知】。\n75: \n76: | 其他位置 | 宽松点 | 证据 |\n77: |---|---|---|\n78: | Frame 本地 worker | script 含 `'unsafe-inline' 'unsafe-eval' blob:` | B/frame-local-worker/frameLocalWorker.js:1 |\n79: | 文件预览外层 | `frame-src * mailto: tel:`，iframe 带 sandbox | MAIN:7 |\n80: | Cowork 文件 HTML | 允许内联脚本；`default-src 'none'` 限制外联 | B/index.chunk-b5g6oxw0.js:1 |\n81: | client-shell | 内联、blob 脚本；connect 等为 `'none'` | ion-dist/client-shell-v1.html:1 |\n82: \n83: `app/.vite/renderer` 的 8 个 HTML 未命中 CSP meta；是否由响应头补充【未知】。\n84: \n85: ## 6. 偏宽松项与建议\n86: \n87: | 级别 | 发现 | 已见补偿 | 建议 |\n88: |---|---|---|---|\n89: | 中 | 主视图与 Artifact App 在子框架运行 preload | 桥接要求顶层框架及来源白名单（B/mainView.js:1 `At`）；IPC 校验 `senderFrame.parent===null` 与来源（MAIN:1 `KMe`） | 子框架改用最小化 preload；对所有 IPC 通道做来源校验回归 |\n90: | 中 | `Jf` 外链过滤为黑名单：拦截部分 Office 协议、`url*` 及超长不可解析文本，其他自定义协议可到达 `shell.openExternal`（MAIN:7 `azt`） | `kRt` 窗口仅允许 http(s)；`G9` 另有分流 | 在 `Jf` 内改为协议白名单，未知协议弹窗确认 |\n91: | 中（待核实） | `claude-media` 绕过 CSP，处理器未定位 | 未知 | 核实来源与路径校验 |\n92: | 低 | 4 个窗口未显式声明三项基线 | Electron 默认值【推断】 | 统一窗口工厂并显式声明 |\n93: | 低 | preload 接受 `localhost` 主机名 | 主进程仅在 `isDeveloperApprovedDevUrlOverrideEnabled` 时接受 | 两侧条件保持一致 |\n94: | 低 | CSP 主机可用通配 | 正则校验 | 限定到具体主机 |\n95: \n96: **其他 openExternal 直接调用**\n97: - 反馈频道：校验 https 与固定 origin（B/index.chunk-o4f97zu1.js:1）。\n98: - 登录批准链接：要求主视图、Claude 页面、批准链接格式及用户按键（B/index.chunk-hl2sjul2.js:1）。\n99: - 连接流程的 `v.url`（B/index.chunk-ntl3l2q6.js:1）：来源与校验【未知】。\n100: \n101: **渲染层能否控制窗口参数**：能部分控制。`@loc/electron-window` 用渲染层登记的 props 构造选项（`buildConstructorOptions`），但有所有者检查，且三项安全字段在最后写入。`validateOrigin` 使用 `allowedOrigins:[t_()]`；props 字段白名单未核实。\n102: \n103: ## 7. 未覆盖项\n104: \n105: - `dc` 通用守卫、defaultSession 末段放行分支、`fRs` 来源白名单全文。\n106: - preload 暴露的 API 清单、各 IPC 通道的逐项校验。\n107: - 原生二进制，以及远程页面的实际响应头。\n108: - 全部结论来自静态读取，未做运行时验证。\n109: ",
+     "is_error": false
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQShwcKEAgkGAI4AUIIdGhpbmtpbmcSDNIb1dlzmDsOAPuKCRoMOqEXRcre666W8JppIjDY+w61ktuUl8sZ+w2LKyMisvzpvsAfX/S49Gz0vRQmMjofbCu9AJS/31j0J4tKC6kqpAYc4wFHNQ6mWndGKcZUH3G9UQ2Nql3qFcPApEZA7KwFsYaBJF96zdYJzKan3bPEpYFWCLr4bb8c/c8hFZzfF1n4DXFD6UXLnsJ6Wkg6Rs5nsa/3HLG2aL3D9U32sWvcxdheHJU6tohl+SSqYDcIi8dbNK3+X9+kZXADWtKLodTnlqRjYawIPr7QTOy9/XoV3ygNhJ3SS65jmVxmfogBkDHUko/gCYv80G8jjko6HVY0b5X75b2zyEcerKPfUmq4T0rocCCZDmLYPiXJiqHWWPQazsLFjie3zt5Gfx2LASITds1QAS+nmWwyZ4vHESia+4pbQU7SqkQFaBdduBaLjogrCfpf3Knb09iFoQs76Iq8E1R+qqzd3QtFg9QzpzR12U1D2wC1YnnSOBDi3p+Mx8xyQJklDvXQt8xw7rC36rLwViiB/i6UB+KEq6jIDfkK2nfMKivAdyf/irHWhullvrBMsnQQCSbQoCuVnMgbnykz9BrroAbQOASP04Lm2Y/qrSpjkU9zutR5c0Mos3Desgrcn+i/kABKt40ZEf3CCeDwokXiT/TbXAJ3k3vP9YxR6TimGhsfWL/0Tp2IEh7iUAuz42w3U1y6InFMDjLv7Cg3VBTUnGpHIvfH/gBAecCFEPucu29kfTUPRb86RyYauklxw0KBQ68eMjZjHJo7EkrJk0NIR8qNeJ2XY2GfCcn5shSaBGLGlkxy6MQoPgchr53JY18QO8feqAR4Dw+DcikMznipit0ULOJSpvcJxjlCfjLltNit+r0/PE0qDalGAyC92rYCWFZeB7l/l+XjRcYwUDHrxGvVb2Z799B2/j1KvohPTZysl7hkDUcmQDeWAjDweJeTmJ9wAYa44kzcjo5qFq9p8ouzybhwWNGwf4GnOAWggLhiiRLK/FurWHGz8YsvntsjUw3cSWz0xdhFY8R622rz22uTBqE2T/Rma8JIdeM1B71zEKV7JHN3bzCY89GjOeZtwmFL1iQ/PkXXjPhLfQciQCjU6ZnKpIziXaabwmUQo1q0DkkhVgvg/V6JOMAErUZImuuBDpO6SOrsTQ14IQD9a0AYAQ=="
+    },
+    {
+     "type": "text",
+     "text": "先核实 Sentry 的 preload 注册、主视图 session，以及应用 preload 的桥接写法。"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01WgK1MN77go6bJ57DowyLaX",
+     "name": "grep",
+     "input": {
+      "pattern": "kE\\(|registerPreloadScript\\(\\{type:\"frame\"",
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.pre.js"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0124AwGp8iTqn6miokaoZaAZ",
+     "name": "grep",
+     "input": {
+      "pattern": "[^;]{0,200}[^n]kE\\(\\w+,[^{]{0,200}",
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.pre.js"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01F38J3H15XTS9gi6su9DHNY",
+     "name": "grep",
+     "input": {
+      "pattern": "getSessions|preloadInjection|sentry-electron-preload",
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build",
+      "include": "*.js"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_018PWUcbg2Dir9qqTi2HbHJp",
+     "name": "grep",
+     "input": {
+      "pattern": "JBu=|function JBu|qBu=",
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.chunk-e1eazldm.js"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01D6ChGF4y7o7tB2N3waENUK",
+     "name": "grep",
+     "input": {
+      "pattern": "mainView\\.js",
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build",
+      "include": "*.js"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01EbFTidHd2KLPFm1rBQtixi",
+     "name": "grep",
+     "input": {
+      "pattern": "partition:",
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build",
+      "include": "*.js"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01SzautZ3XEXuErGSf32mAiy",
+     "name": "grep",
+     "input": {
+      "pattern": "exposeInMainWorld|executeInMainWorld|isMainFrame",
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/mainView.js"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01RX6apFcLcziKzoQCi4uUjh",
+     "name": "grep",
+     "input": {
+      "pattern": "registerSchemesAsPrivileged",
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build",
+      "include": "*.js"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_015xP6Q7RTDcEZrNjP2ovj8j",
+     "name": "read_file",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/launcher.js"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_013NeiE9fZdwkKdcz4EbhZ2X",
+     "name": "grep",
+     "input": {
+      "pattern": "sZt=|rZt=|script-src 'self'",
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.chunk-e1eazldm.js"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WgK1MN77go6bJ57DowyLaX",
+     "content": "scanned_files=1 skipped_big=0 hits=1\n:1: .arrayBuffer())}),new Response(\"\")))):e.registerStringProtocol(t,((e,t)=>{n({windowId:e.headers[vE],url:e.url,body:e.uploadData?.[0]?.bytes}),t(\"\")}))}function kE(e,t){if(e.registerPreloadScript)e.registerPreloadScript({type:\"frame\",filePath:t});else{let n=e.getPreloads();e.setPreloads([t,...n])}}var AE=class{constructor(){this._entries=[],this._waiters=[],this._value=1}async runExclusive(e){let t=await this._acquire",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0124AwGp8iTqn6miokaoZaAZ",
+     "content": "scanned_files=1 skipped_big=0 hits=1\n:1: \"userData\"),\"sentry\")}function DE(){return CE.major>=25}function OE(e,t,n){DE()?e.handle(t,(async e=>(n({windowId:e.headers.get(\"sentry-electron-renderer-id\")||void 0,url:e.url,body:Buffer.from(await e.arrayBuffer())}),new Response(\"\")))):e.registerStringProtocol(t,((e,t)=>{n({windowId:e.headers[vE],url:e.url,body:e.uploadData?.[0]?.bytes}),t(\"\")}))}function kE(e,t){if(e.registerPreloadScript)e.registerPreloadScript(",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01F38J3H15XTS9gi6su9DHNY",
+     "content": "scanned_files=1236 skipped_big=0 hits=15\naboutWindow.js:4: - If your renderers use custom sessions, be sure to set 'getSessions' in the main process options\nfindInPage.js:4: - If your renderers use custom sessions, be sure to set 'getSessions' in the main process options\nindex.chunk-d0z90bfr.js:1: c(r,{accountUuid:e,organizationUuid:t})},async loadArchivedSessions(){await r.waitForSessionsLoaded(),await r.ensureArchivedSessionsLoaded(\"renderer_request\")},getSessionsForScheduledTask(e){return m.t(r.getSessionsForScheduledTaskFormatted(e),t.z_n,\"LocalSessions.getSessionsForScheduledTask\")},async getDetectedProjects(){let{getDetectedProjects:e}=await Promise.resolve().then((()=>require(\"./index.chunk-m3kxplmr.js\"\nindex.chunk-e1eazldm.js:7: adResource\",[[\"sessionId\",z],[\"serverUuid\",z],[\"uri\",z]],D9e],[\"mcpListResources\",[[\"sessionId\",z],[\"serverUuid\",z]],U(O9e)],[\"getLocalMcpServers\",[],U(xlt)],[\"getSessionsForScheduledTask\",[[\"scheduledTaskId\",z]],U(N5e)],[\"getBridgeConsent\",[],B],[\"getSessionsBridgeEnabled\",[],B],[\"setSessionsBridgeEnabled\",[[\"enabled\",B]]],[\"refetchMyAccess\",[]],[\"respondBridgePermissionPreflight\",[[\"requestId\",z],[\"verdict\",q5e],[\"\nindex.chunk-f4900zld.js:1: wait Promise.resolve().then((()=>require(\"./index.chunk-dgzqxzwo.js\")));await e.ensureArchivedSessionsLoaded(\"session_lookup\");let a=0,o=e=>t.Gnt()&&!Ep(e),s=e.getSessionsForScheduledTask(n).sort(((e,t)=>Number(t.isRunning)-Number(e.isRunning)));for(let c of s)try{if(c.isArchived)continue;let s=[c,...e.archiveCascadeClosureOf(c)],l=await i((e=>s.some((t=>t.sessionId===e)))),u=s.some((n=>(n===c&&o(n)?e.keptByPerson(n.\nindex.chunk-gae1r091.js:1: allTool(e,t,r)},async directMcpReadResource(e,t){return n.directMcpReadResource(e,t)},async directMcpListResources(e){return n.directMcpListResources(e)},async getSessionsForScheduledTask(e){if(t.jwn.info(`LocalAgentModeSessions.getSessionsForScheduledTask: scheduledTaskId=${e}`),!await p())return[];let r=n.getSessionsForScheduledTask(e).concat(n.getImportedRunsOfScheduledTask(e)).map((e=>({sessionId:e.sessionId,cwd:\nindex.chunk-h9jlqi73.js:1: waiting for an approval\":\"running\":\"ended\",s=[{name:\"Claude\",notReady:\"the workspace VM is not ready\",describe:()=>e.Sg.describeForDiagnostics(n),runsOf:i?e=>i.getSessionsForScheduledTask(e).map((e=>({sessionId:e.sessionId,startedAt:e.createdAt,state:o(t.p(e),i.isWaitingForApproval(e.sessionId)),errorCategory:e.errorCategory??m(e.error)}))):\"Claude's sessions are not loaded in this app session\"},{name:\"Code\",notReady\nindex.chunk-hvusaoqd.js:1: oom\":_(r.key)?\"none\":(await t.closeServerByName(r.key),e.C9t(\"lam_placed_server_room\",{evicted:!0}),\"evicted\")}async function k(){return((await((await e.hw())?.getSessionsDiskInfo?.(1).catch((()=>void 0))))?.freeBytes??1/0)<i.t}function A(t,n){return w(t),e.kD(e.ED(t),n)}async function j(t){let n=await e.Nen(),r=await e.AD();if(!r)throw Error(\"the record of homes can't be read\");let i=e.jen(),a=new Map;for(let{chat:e\nindex.chunk-jjjv8eg4.js:1: ${Jm} characters.`):n:t.g8(\"name is required.\")}function Ph(e){return typeof e==\"object\"&&!!e&&\"content\"in e}function Fh(e,t){return e.find((e=>e===t))}var Ih={getSessions:async()=>await t.dn(),dispatch:Ue};async function Lh(e,n,r){let i=q(e);if(!i)return{error:t.g8(\"session_id is required.\")};let a=R(i,n.sessionId)?n.sessionId:i,o=await r.getSession(a);return!o||!(a===n.sessionId||r.sessionInReachOf(n.sessionId,a))?\nindex.chunk-kvcocpy6.js:1: >{t.jwn.warn(`${p} the offer failed (${t.qTn(e)})`)}))}async function b(){if(!g())return;let e=t.exn();await t.EC();let n=await t._wn((async()=>(await t.hw())?.getSessionsDiskInfo?.())(),f);if(!n){await _({type:\"info\",message:e.formatMessage({defaultMessage:\"Couldn\\u2019t check files left by cloud tasks and chats\",id:\"uTrDlwN/rS\"}),detail:e.formatMessage({defaultMessage:\"None were deleted. Try again in a few minutes.\nindex.chunk-mrv1zfvr.js:1: Sg.recordObservedToolUse(n,t.Xg(r,e,l,te.c),s)}catch(e){t.jwn.warn(`[ScheduledTaskBridge] observed-tool-use write failed for task \"${n}\": ${String(e)}`)}})()}}}getSessionsForScheduledTask(e){return Array.from(this.sessions.values()).filter((t=>t.scheduledTaskId===e))}async archiveSessionsForScheduledTask(e){let n=this.getSessionsForScheduledTask(e).filter((e=>e.lifecycleState!==\"archived\")),r=0;for(let i of n)try{awa\nindex.pre.js:1: .getOptions();(t.ipcMode&gE.Classic)!==0&&y.app.once(\"ready\",(()=>{let e=OD();if(e&&typeof e==\"string\"&&(0,E.isAbsolute)(e)&&(0,D.existsSync)(e))for(let n of t.getSessions())kE(n,e);else W.log(\"The preload script could not be injected automatically. This is most likely caused by bundling of the main process\")}))}})));function AD(e={},t,n){if(e[t]){let r=e[t];Array.isArray(r)?r.push(n):e[t]=[r,n]}else e[t]=n;return{re\nmainView.js:55: r.invoke(q+\"LocalAgentModeSessions_$_mcpListResources\",e,t)},getLocalMcpServers(){return c.ipcRenderer.invoke(q+\"LocalAgentModeSessions_$_getLocalMcpServers\")},getSessionsForScheduledTask(e){return c.ipcRenderer.invoke(q+\"LocalAgentModeSessions_$_getSessionsForScheduledTask\",e)},getBridgeConsent(){return c.ipcRenderer.invoke(q+\"LocalAgentModeSessions_$_getBridgeConsent\")},getSessionsBridgeEnabled(){return c.ipcRender\nmainWindow.js:4: - If your renderers use custom sessions, be sure to set 'getSessions' in the main process options\nquickWindow.js:4: - If your renderers use custom sessions, be sure to set 'getSessions' in the main process options",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_018PWUcbg2Dir9qqTi2HbHJp",
+     "content": "scanned_files=1 skipped_big=0 hits=1\n:7: e,t)=>{e&&!e.isDestroyed()&&e.loadURL(`${t_()}${t}`).catch((()=>void 0))},KBu=e=>[`--desktop-features=${JSON.stringify(V_().packedBootFeatures?J6n(e()):e())}`],qBu=!0,JBu=()=>({preload:n.default.join(u.app.getAppPath(),\".vite/build/mainView.js\"),nodeIntegrationInSubFrames:qBu}),YBu,XBu=Promise.withResolvers(),ZBu=e=>clr(e.webContents,(()=>!Zs.has(e))),QBu=e=>{let t=P().rendererConfig();V_().launchImageRead&&wan({outc",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01D6ChGF4y7o7tB2N3waENUK",
+     "content": "scanned_files=1236 skipped_big=0 hits=3\nindex.chunk-e1eazldm.js:7: .formatMessage({defaultMessage:\"Configure Third-Party Inference\\u2026\",id:\"9GRz7bC+rr\"}),webPreferences:{preload:n.default.join(u.app.getAppPath(),\".vite/build/mainView.js\"),additionalArguments:[`--desktop-features=${JSON.stringify(H_s.supportedFeatures())}`]}}),la(JY.webContents,ca.CUSTOM3P_SETUP);let t=JY.webContents;dc(t),H_s.registerSpaIpcHandlers(t,JY);let r=e=>{t&&!t.isDestroyed()&&W_s(t)&&a.dispatchProbeDevice\nindex.chunk-gc60cs95.js:1: Tt(),title:t.exn().formatMessage({defaultMessage:\"Verify sign-in code\",id:\"lFRCAwi+Dk\"}),webPreferences:{preload:n.default.join(r.app.getAppPath(),\".vite/build/mainView.js\"),additionalArguments:[t.T5t()]}}),t.dDt(s),t.Pwn(s.webContents,t.kwn.CUSTOM3P_DEVICE_CODE);let f=s.webContents;t.nxn(f),e(f,s),f.setWindowOpenHandler(()=>({action:\"deny\"})),t.uQ(f);let p=`${t.aCn}/device-code-verify`;return t.jwn.info(`Opening dev\nmainView.js:59: //# sourceMappingURL=mainView.js.map",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01EbFTidHd2KLPFm1rBQtixi",
+     "content": "scanned_files=1236 skipped_big=0 hits=5\nindex.chunk-bp13s7xe.js:8: :void 0,enableLargerThanScreen:!0,backgroundColor:\"#00000000\",webPreferences:{sandbox:!0,contextIsolation:!0,nodeIntegration:!1,disableDialogs:!0,spellcheck:!1,partition:\"cu-overlay\"}});return n.setContentProtection(!0),e.FSt(E),n.setAlwaysOnTop(!0,\"screen-saver\"),n.setIgnoreMouseEvents(!0),e.zbt(n),n.webContents.session.setPermissionRequestHandler((e,t,n)=>n(!1)),n.webContents.session.setPermissionCheckHandler(()=>!\nindex.chunk-e1eazldm.js:7: RL(`http://[${e}]/`).hostname.slice(1,-1)}catch{return}}function GFo(e,t){if(e===t)return{kind:\"default\"};let n=Ij(e);return n!==void 0&&u$r(n)?{kind:\"preview\",partition:n}:ydn(e)?{kind:\"app-owned\"}:{kind:\"unknown\"}}function KFo(e,t,n){try{if(e.kind===\"main-process\"){let e=n.adminHostPorts().has(t);return qFo((()=>n.onNoPage(e))),!e}let r=e.session();return r.kind===\"default\"||r.kind===\"app-owned\"?!1:r.kind===\"previe\nindex.chunk-emlxc5i1.js:1: eme.shouldUseDarkColors?\"#1f1f1f\":\"#ffffff\",webPreferences:{sandbox:!0,contextIsolation:!0,nodeIntegration:!1,devTools:!1,spellcheck:!1,backgroundThrottling:!1,partition:\"artifact-app-dialog\"}});e?.appShim&&(q.add(i),t.HH(i)),t.GH(i);let a=i.webContents;return t.Yrn(a.session),a.setWindowOpenHandler((()=>({action:\"deny\"}))),a.on(\"will-navigate\",(e=>e.preventDefault())),k(a.session),i}var he=t.fkn({response:t.dkn().in\nindex.chunk-igdf5r2h.js:1: 8),n(0),255])),{width:256,height:256})}async function Xr(e,t){return await Zr(qr(...Jr(e,t)))}async function Zr(e){let n=new a.WebContentsView({webPreferences:{partition:\"artifact-app-icon-draw\",sandbox:!0,contextIsolation:!0,nodeIntegration:!1,webviewTag:!1,backgroundThrottling:!1,disableDialogs:!0,devTools:!1}}),i=n.webContents;t.Yrn(i.session),r.t(n,Hr);try{i.setWindowOpenHandler((()=>({action:\"deny\"}))),i.on(\"wil\nmcp-runtime/directMcpHost.js:7: erIdentity,e===\"public\"?\"\":this._cachePartition])}async _probe(e,t){let n={method:e,params:t??\"\"},r=this._partitionFor(\"private\"),i=await this._store.get({...n,partition:r});if(i!==void 0)return i;let a=this._partitionFor(\"public\");if(a===r)return;let o=await this._store.get({...n,partition:a});return o?.scope===\"public\"?o:void 0}async evict(e){this._evictionGeneration.set(e,(this._evictionGeneration.get(e)??0)+1),aw",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01SzautZ3XEXuErGSf32mAiy",
+     "content": "scanned_files=1 skipped_big=0 hits=4\n:1: ml>\"),e.close()}catch(e){console.error(\"[popoutDoctype setup]\",e)}}function Te(){window.opener&&!process.argv.includes(\"--keep-popout-opener\")&&c.contextBridge.executeInMainWorld({func:Ee})}function Ee(){let e=window.opener;window.opener=null,Object.defineProperty(window,\"opener\",{value:e})}function De(e,t){if(e!==\"null\"&&e===t)return!1;let n;try{n=new URL(e)}catch{return!0}return!(n.protocol===\"https:\"&&oe(n.hostnam\n:55: )}}},Rp=e=>{Fp()&&(e[\"claude.hybrid\"]=e[\"claude.hybrid\"]||{},e[\"claude.hybrid\"].DesktopIntl=Lp)},zp={},Rp(zp);for(let[e,t]of Object.entries(zp))c.contextBridge.exposeInMainWorld(e,t)})),Vp=i((()=>{Pp(),Bp()})),Hp=i((()=>{})),Up=i((()=>{Hp()}));function Wp(e,t,n){let r=JSON.parse,i=e=>typeof e==\"string\"?r(e):e,a=e=>Array.isArray(e)?e.map(i):i(e),o=(e,t)=>{let n=Reflect.get(e,t),r=a(n);return r===n?e:{...e,[t]:r}},s={o\n:57: length;e+=180)await X_.writeValueWithoutResponse(t.slice(e,e+180))}).catch(e=>B_(`write failed: ${e.message}`))}function K_(){P_.onTx(e=>G_(e)),c.contextBridge.exposeInMainWorld(\"buddyBle\",{pair:W_,disconnect:z_}),window.origin!==\"null\"&&V_(O_.Ready)}var q_,J_,Y_,X_,Z_,Q_,$_,ev,tv,nv,rv,iv,av=i((()=>{L_(),q_=\"6e400001-b5a3-f393-e0a9-e50e24dcca9e\",J_=\"6e400002-b5a3-f393-e0a9-e50e24dcca9e\",Y_=\"6e400003-b5a3-f393-e0a9-e\n:58: ignal}),window.addEventListener(\"keypress\",()=>n=!1,{capture:!0,signal:i.signal}),window.addEventListener(\"blur\",()=>o(null),{signal:i.signal}),c.contextBridge.exposeInMainWorld(\"desktopEarlyKeys\",i=>{let o=r??[];a();let s=(o.at(-1)?.at??0)+oy,c=t.filter(({at:e})=>e>s);if(i===void 0)return n&&c.pop(),o.length>0&&location.pathname===e?ry([...o,...c]):\"\";let l=t.filter(({at:e})=>e<=s),u=0;for(let{text:e,at:t}of o){let",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01RX6apFcLcziKzoQCi4uUjh",
+     "content": "scanned_files=1236 skipped_big=0 hits=2\nindex.chunk-e1eazldm.js:7: ,nZt,Ifn];function Bju(){if(pr()){u.app.userAgentFallback=Ode(u.app.userAgentFallback,!1);let e=hr();e&&u.app.setAppUserModelId(`${e}!Claude`)}Rju(),u.protocol.registerSchemesAsPrivileged(zju)}var Vju=Promise.resolve(),Hju=()=>void 0;function Uju(){let{promise:e,resolve:t}=Promise.withResolvers();Vju=e,Hju=t}var Wju=()=>Hju(),Gju=()=>Vju,Kju=y_(\"remoteAlwaysAllowEndedAt\",(e=>typeof e==\"number\"?e:void 0),\"[remote-alwa\nindex.pre.js:1: ed before the Electron app 'ready' event is fired\");let r={scheme:t.namespace,privileges:{bypassCSP:!0,corsEnabled:!0,supportFetchAPI:!0,secure:!0}};y.protocol.registerSchemesAsPrivileged([r]),y.protocol.registerSchemesAsPrivileged=new Proxy(y.protocol.registerSchemesAsPrivileged,{apply:(e,t,n)=>{e([...n[0],r])}});let i=tO(e);y.app.whenReady().then((()=>{for(let r of n.getSessions())OE(r.protocol,t.namespace,(r=>{let",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_015xP6Q7RTDcEZrNjP2ovj8j",
+     "content": "FILE W:/data/ctf-work/runtime/claude/resources/app/.vite/build/launcher.js total_lines=3\n1: \"use strict\";try{(function(){var e=typeof window<\"u\"?window:typeof global<\"u\"?global:typeof globalThis<\"u\"?globalThis:{},t=\"Error\\n      at x (\"+__filename+\":1:1)\";t&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[t]=\"5c25b9bb-5d1f-49af-9cb5-28b1482f1bec\",e._sentryDebugIdIdentifier=\"sentry-dbid-5c25b9bb-5d1f-49af-9cb5-28b1482f1bec\")})()}catch{}var e=Object.create,t=Object.defineProperty,n=Object.getOwnPropertyDescriptor,r=Object.getOwnPropertyNames,i=Object.getPrototypeOf,a=Object.prototype.hasOwnProperty,o=(e,i,o,s)=>{if(i&&typeof i==\"object\"||typeof i==\"function\")for(var c=r(i),l=0,u=c.length,d;l<u;l++)d=c[l],!a.call(e,d)&&d!==o&&t(e,d,{get:(e=>i[e]).bind(null,d),enumerable:!(s=n(i,d))||s.enumerable});return e},s=(n,r,s)=>(s=n==null?{}:e(i(n)),o(r||!n||!n.__esModule||!a.call(n,\"default\")?t(s,\"default\",{value:n,enumerable:!0}):s,n));let c=require(\"node:module\");c=s(c);let l=require(\"node:path\"),u=s(l,1);l=s(l);let d=require(\"node:url\"),f=require(\"node:fs\"),p=s(f,1);f=s(f);let m=require(\"electron\"),h=require(\"node:vm\");h=s(h);var g=(...e)=>t=>e.includes(t?.code??\"\"),_=g(\"ENOENT\",\"ENOTDIR\"),v=g(\"EEXIST\",\"ENOTEMPTY\"),y=Buffer.from(u.default.sep),b=(e,t)=>Buffer.concat(e.at(-1)===y[0]?[e,t]:[e,y,t]),x=g(\"EBUSY\",\"EMFILE\",\"ENFILE\",\"ENOTEMPTY\",\"EPERM\");function S(e,t,n){try{let r=b(t,n),i=e.lstatSync(r),a=e.readdirSync(t,{encoding:\"buffer\",withFileTypes:!0}).filter(e=>e.name.equals(n));return!i.isDirectory()||a.length!==1||!a[0].isDirectory()?!1:(i.mode&128||e.chmodSync(r,i.mode&511|128),!0)}catch{return!1}}function C(e,t,n,r){let i=b(t,n);try{e.unlinkSync(i);return}catch(r){if(_(r))throw r;try{e.rmdirSync(i);return}catch(i){if(_(i))throw r;if(!v(i)&&!S(e,t,n))throw i}}for(let t of e.readdirSync(i,{encoding:\"buffer\"}))try{C(e,i,t,r)}catch(e){_(e)||r.push(e)}e.rmdirSync(i)}function w(e,{force:t=!1,maxRetries:n=0,retryDelay:r=100}={},i=p.default){if(e===\"\"&&t)return;let a=u.default.resolve(e);if(e===\"\"||u.default.dirname(a)===a){let[t,n]=e===\"\"?[\"ENOENT\",\"no such file or directory\"]:[\"EPERM\",\"operation not permitted (the root of a file system)\"];throw Object.assign(Error(`${t}: ${n}, rm '${e}'`),{code:t,syscall:\"rm\",path:e})}let o=process,s=o.noAsar;o.noAsar=!0;try{if(process.platform!==\"win32\"){i.rmSync(e,{recursive:!0,force:t,maxRetries:n,retryDelay:r});return}for(let e=0;;e+=1){let o=[];try{C(i,Buffer.from(u.default.dirname(a)),Buffer.from(u.default.b …[line truncated]\n2: })`),N=Buffer.from(\".apply(this,arguments);\"),P=j.length;function F(e){let t=e.subarray(0,-N.length);return e.subarray(-N.length).equals(N)&&t.subarray(0,j.length).equals(j)&&t.subarray(-M.length).equals(M)?t:void 0}var I=globalThis,L,R;function z(){let e=I.__claudeMappedScriptText;if(L&&e){let t=performance.now();e.outcome=L.scriptTextMapping(),e.waitMs=performance.now()-t}}function B(e,t){R&&t.length>=8192&&(R(),R=void 0,z());let n=I.__claudeMappedScriptText;if(!L||n?.outcome!==\"mapped\"&&n?.outcome!==\"later\")return;let r=L.mappedScriptText(l.default.basename(e),t);return r===null?n.outcome===\"mapped\"&&n.copied++:n.served++,r??void 0}var V=globalThis,H=\"CLAUDE_GENERATE_COMPILE_CACHE\",U=\".generate-token\",W=\"compile-cache\";function G(e,t){let n=process.env[H];return e||n===void 0||n===\"\"?!1:n===t()}function K(e){return l.default.join(e,\"..\",\"..\",W)}var q=c.default.wrap(\"\\0\"),J=q.indexOf(\"\\0\"),Y=Buffer.from(q.slice(0,J)),X=Buffer.from(q.slice(J+1));function Z(e){return Buffer.concat([Y,e,X]).toString(\"utf8\")}function Q(e,t,n,r){let i=F(t),a=i?B(e,i)??i.toString(\"utf8\"):Z(t);return new h.default.Script(a,{filename:r?Buffer.from(l.default.basename(e)).toString():e,columnOffset:-(i?P:Y.length),cachedData:n,importModuleDynamically:h.default.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER})}function $(e,t,n){n.runInThisContext().call(e.exports,e.exports,c.default.createRequire(t),e,t,l.default.dirname(t))}var ee=()=>c.default._extensions;function te(e,t,n){let r,i=G(t,()=>{try{return n(l.default.join(K(l.default.dirname(e)),U)).toString(\"utf8\").trim()}catch{return}});if(t)try{r=n(l.default.join(K(l.default.dirname(e)),ne(e)))}catch{return}else if(!i)return;let a=ee(),o=a[\".js\"];a[\".js\"]=function(t,s){if(s!==e){o.call(this,t,s);return}a[\".js\"]=o;let c=Q(s,n(s),r,i);(V.__claudeMainPreScripts??=[]).push({filename:s,script:c}),$(t,s,c)}}function ne(e){return`${l.default.basename(e)}.${process.arch}.jsc`}for(let e of[\"managedConfigSchemas.js\",\"index.pre.js\"])te(l.default.join(__dirname,e),m.app.isPackaged,e=>f.default.readFileSync(e));require(\"./index.pre.js\");\n3: //# sourceMappingURL=launcher.js.map",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_013NeiE9fZdwkKdcz4EbhZ2X",
+     "content": "scanned_files=1 skipped_big=0 hits=1\n:7: rn t&&URL.canParse(t[1])&&Ci(t[2])?{origin:t[1],orgUuid:t[2].toLowerCase()}:void 0}var tZt=\"claude-mcp-app\",nZt={scheme:tZt,privileges:{standard:!0,secure:!0}},rZt={\"connect-src\":[],\"frame-src\":[`${tZt}:`],\"img-src\":[\"data:\",\"blob:\"],\"script-src\":[\"'wasm-unsafe-eval'\"]},iZt=/^(\\*\\.)?[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.?(:\\d{1,5})?$/,aZt=/^(\\/[A-Za-z0-9._~-]+)*$/;function oZt(e,t){return iZt.test(e)&&!(t&&e.startsWith(\"*",
+     "is_error": false
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSuRsKEAgkGAI4AUIIdGhpbmtpbmcSDEJx62KPqU0yqx99txoMfcRHabk13y1IBkb2IjDdY96qxgrvOF9YUa5iRCisxf91yLVODVeMHQ5cmwaFiJ5O713Ybf9Jp97pHRJVDHYq1hpbcDSwZRv58dyCmSjK6ct3cZUqs2g+fK+/APjz/a5bXxAjMvZza61ts3/q8fFsBg4hBszW9RNVs2qm5MSoDl+lCFekYairTs2PSmQ25l5np9i3E+XC6NjVXQBOP+T+9XZJL9eEQsV9Sr2xqjExq5J4GIJLBygSwy4VuCtERkSPhAJUmwioT9mtENu2EKSmyZcTsqlQ9hR329dillpby87+3r5Rvy0WXjlFQJCvWWZlvPmS7GbJAejkssfxpRLMGt+7kQuagR1kOVe1yjkPZg2XJSkZo2BI+ras2uwmbu9ZrP8aIjl4/ohweDbL3LZC8ldzDPkl3Pwp7izmsRqDzqOV4xuMxcls3ChnA9bcYHXTFkEJlHzoJ55wS/2m85wziE+B4Xq0WyE9LIhb80N87ISjgkwzXG2tZNTceHHZhhSl06i5g3xqJcXcuIDq/xqvu0QsjwWBknXt4iAH89b4fBPDtRh6BDmuv/SQHw17GY96NUM9dzdDDc7gnC+WvYu1NaiFD+yDfeQsCRekNO2UNwB/Bn1+jJXkARzNo1CHz7jVASpX2RjV8ii2jEQc9hMTAsGQXvtmFPwi4XtwT8FHIUpeJOWikdh4dWQ8+zqvo1nZyqKk+uwNr8OqFwT8ek4ndx/GSCr/cHw1gxSdOBrwx+oTCFeyXQMotll29CTfr2gKmCbJhuZ7sUrnnRMH4dsdau8snaHU0EMhNwxfJ+zjcODL/OQJETIOUL/q5YYXZaL3Q8kLxsh2TZKAW0SRIeA2wKoUjbAQrKXBlw5h+VBEBQ/jvPSBBAePu4+5ZsvQohEd2FmQgqscjKYY5JqV8Sl89jxZEJBp57xh0WWdD4GNJDcSjUZpvsGrf0h6K9O44cT7XJ1b7iZLYq2ZW9DoO5KQ3cxFoqGAMgAaK5x/tdg/iKQtY7968aj9p+VHlnpFLS3bwCyuCVHMKPyxq/M4+ucDXzWkXxpfwrhlsOZW2aUNo20E8m7nwKeQX6pqkuDJRTz5vITwkV9wvpv3Yi/wY8xOvjuNc7E5rJkuGSen3h7+ASf8ZUMIK3mpFJip7wXuJ2njfreuQFme4BOlOKknWd+PDMkMqHjn5V3D6f9L6o1MB4ERAAM+tslD8+pYrcJuC9M6gWgoIhixWfrU+DWEzsaslpCGVpvrJji/XV5FrRUBqrkego99VX0ugr3GEHDFUU9tASdUA9rv1zUGADwOFpG2su6xjXzi1ASdrD3GrewkCcB8fx2xtW+jLQBNkL39lbx46t7I6Wc7mopQ2aV9kGGkPm2swa07xmyN7xF8I1JHbXO+NvimgiYB5hcEJ1ltanb5BzKMNyt+QAsojX5CzWAjBmC77+J/QRk50TlFLr+kd7OyydSi391g/bD9Kcnw3341qPOKWYZ33gWVj62xhURCL43YR9cG5UYJHL21Jgov1Gx2bPjMuzFPf1FTcKvFpGtItKLC5wxNuvhSEfMCPUaoYm4QizmmNDPLaN3xhNmXvjsmIUavGfF91Eur6wkHoXmVQ50Ekgrw4XV7N/TVH62awk9N69oNsuIKPBs8LIKuedAbB6FME8f1qOG3HhfioRJG8VIyQkw7WIOP3bNNmXbWe9fRBsycoDPh/P1xZFeWgV7t4nrqkxW/AkCMY6pf582JS1DpD1VYbFJgGSyzeiUGDZrCL5X6rs6YWZMhlhZ21H+8xaXqVRAnB80a1uxiD2mCsWKfk9unJCmyfeqpRFQfJ5SXF0+IUrIaBOq1aKjfiE5aY/nXQDFGGhUYg4Mu4R1CNyJoQ4Zdpvfv2vggZzE2rw8fZc/JM9BPBhWY0ffB+ExHMhmfUU2km/xRg8bMH7QQc3/TwUQfSrN5XWrqP5iGEfSbD2Qfb2UQdwd2Oie0yonLubVnYXAIPY2BPUSJZEj+AkRGmoYgj8pG61rBl2otqb6XPca/z9sqWimDjIQOYYlrHb5CYuwGPjFXTeUYIThitc2yUbCbsdHkuZ8A8A/jA+CM2TXn8lv6PP+NxYe0BUj6fk2+VPJKDZtX7lfQP6d2U3kJsWl1HBnSU4o3DMwlRqyxQVsU1Do19FmKUUOANlxPNqwYVpfvms31dhim8HvY7ClCI9qV9ZWPK5Y/uhPjufQ9xtHbD4FM0DfndKGtWK5+ZG6f1lN0zWSDBcNP+WyB9pwv0XXFuC/M0R09QHeYtC9rpYqeWL7L5Y/f9XHHNeIxvvWkQmzpfNFatxfSp2vCnh+ag+RmZQaO9j+0qtB84SZ4jJMGIA67ksGRaMIyDY3/ziEt8NsDeK+qyvk+f2ZAa+3DPGOsJN6Hf9wtUIxVdaIy8TuDIgXSFjDQSSO8nd05YCjN0xqd5vaiWnfkUbxcxA3lACSmvy5+5KKX12DpFC8mkrSO0EPJ5tHk6T1eF1EOL88VtnU/G6sn05Zz8mYnlfe4GPfBOQwzb6Ob2Su0PPBL2nGr55TmY0CeftOJi5hKsxHCWoER42Q13BPzXa57vxHD+zMLMVM32RMYlKFDsxXzw1dE2/O0jsvqQIZTj5MSRS8HmpcdSLk3k9+oK1myhGNOb/0PVnsogCen6OvxRjPywIFp1FcYBehERHJ9dAK1j6CmrkGXyYL4GA1IafLTO8XWphKAwdejfIFzltYIG9ylu5qi906d8bw1hsfnSN9dgTJU4U5JchQdSNaa5AFLU4DHhmu3pWVL7+1oxum4OO8ULe1zQXZUC/XxkQdGbcfh9EMDpTXCL7apgZf+bw9MWaD+bYTi/arpYoVzRgcmLor7C3y8EL7M6sAwDYRH2uhoYouUJ1s7MA+6Z/ZofZQbQCkoInecQHmaTwp9pyWhA9FO9BWw7TaJpdU9VIz7+qEqMbhNa5A3zYgocEgFn3jqjPD6EoFomQ8iPjAwFTKEV9RnlhPMbM8pK1BjS3L1j84NIFVSi8MNNWsNxM4CyBXzee4XTcilmyejNvX3EDto9TazTgRcOe9gXZJhcUh/wKBqWwGkxgDeEDy1p5LSPT4Wq835G431T7lY6+bU3aZGClYZTiM+T62zJCzHvcUAy4eSJ+jPuaK49DCvBTn6YdwQjNWzUtVYMagfWXu7dCE6T92DVtz9IjJWbqGpsqB8mLGZ6xJ5jIrVkR4j4qb+aSaU4l+ryCBL+6Sp6s6ZKvBgRrI+h57dfLMLN4Cv+17PdsMGd4tlmrJwQJvXbPc7HsyTS28PmEeSR44oQaddSx0856db1Ph+3pKJONGZhP9tU/fl/Fp5FHRrHqNzN4IdWpSHB+2UDjDc1SHL3zshT+CIIKSPb6IHhwAKc0OjznnHB8HPELqOypMTV/TN5aRnIXnenhqu2f7AW1yxWc27E4tEjBtP/omJB0KhwQg39wY+MXc5DLHfi8e2MkfoBJlH62q24seNhgiLUXRWQ6KyuYw/TmeiEjoITpEt3Kv9h+uuASnRd3prDu1LsN0OTHPR/LRfVMg32MGhM6eZG9JBghbCTCePmixRRVMvFSJihYFbcwmVE70dUt73C8IJ0w4djzH9HT9zcVde/zqRBKQJ5CUYv1tindekrCgl9xpk1Q8huAS7Y27+IS9eEWtHNZ1vFvNXtGKqR6weYy1O84xJ5YAIZlZWAgEiqyJyVpXXS1R+EtOisUvTRBW92kjzBX8+32o9Sq7Xjn04XJ1aFW9LsfK9Zu8WY7jF++KTLL5RiH5gWbN24scMOk2FhJXgCeSOkoqszHfhXkdh1LXFY1Xajft45ZGv346WwudHTmOkUw2CcJZ6QtuvmWcAPJdBvReXvYyDxiLo7rCwE+Eu5qNE+oD0JibencGrkt0ZZqZHn/Rc+K4W6BqEIZHq7Fb7178zCFM3C6hEwJWo+1xEhuTc1v+xS+RnmVoJze/eNS6fp8ICz79KjFQ58bpxeCsM8WJoKyWf8WM8SWxrBMj2arz1ay9JvNHDzY4KB8p9UTKzNp9oXCnxXRpBl3igbQ82DrYugbqnlxSmbCxOg96iuwLSobKzX13CLqXrmgaDfNDlq94XmgS92i4o98YFmePfnOIMPvOLRWooIUgWrGafG/W294Hn/j4a5F7Vi4o1mfKulMPdX0B0CYoXL3v+SbSdG+c38Tjs9wQXJzA6eJeKiQSCDsG5UAoCJbB74wJP3AkF8ZmFVKCRaVtByE3SL6GOJurGyLcMSJw7LOv9KKdPGBWFoJe7kzqaMwlJnNqyTIzbOSK8Qy2cFjjZN2gzLpa9TRJ5RLlaC/Zm2A/FTTwb9gnL7sCzm54Vzxjo3odsss4z9tCX0/ymuxvhoJKlAkiThI5NWvmw4FZnJOt15tlc+5OAWcRH95AiiDQpbYKoVIuqw2CNAU9frNAN5aJs6cUdCefDPDPPLf+m18zi4B41HRV2EwKNCueKD+1mQF6MTDq7O5FZu//VcCpJwfnmQObVTYsH67wrysZMgQGfDVnkTHeutByjAskq8qUxOwf0qqM/7LppSnaYJ1b+9m0exzoGRIHByywoVgWMiiYPZvrUdS3jVCuvfMGH7mcvlPa69tbVWY9fDsPglD6iLR3P1qFyuBzNi4g0uEplMscy4IDE66dNIvLuxQyaGOHIIIYYAQ=="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01E8NkFq2GyFsAKYunrcf7D9",
+     "name": "grep",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.chunk-e1eazldm.js",
+      "pattern": "\\.\\.\\.JBu\\(\\)|=JBu\\(\\)|JBu\\(\\)[,}]"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01GbX4aiAurd5kUzoV4Wmj54",
+     "name": "grep",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.chunk-e1eazldm.js",
+      "pattern": "new u\\.WebContentsView\\("
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01MmiW5b5JQwDCi9hXVgoAmD",
+     "name": "grep",
+     "input": {
+      "include": "*.js",
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build",
+      "pattern": "mainWindow\\.js|quickWindow\\.js|aboutWindow\\.js|findInPage\\.js"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_019anKE1xZHTAXjUGNjaQBAb",
+     "name": "grep",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.pre.js",
+      "pattern": "getSessions:|function OD\\(|OD="
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01LPJNE5RxipCNxDeQTTjti3",
+     "name": "grep",
+     "input": {
+      "include": "*.js",
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build",
+      "pattern": "ipcMode:"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01WJUHqFcmwoQrCXNH6mNWyD",
+     "name": "grep",
+     "input": {
+      "include": "*.js",
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build",
+      "pattern": "unregisterPreloadScript"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_016Yo98g7Dew7fCkywEM52Wq",
+     "name": "grep",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.chunk-e1eazldm.js",
+      "pattern": "default-src 'self'|\"default-src\":"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QPUEXp24CXz3svbtTnHuAU",
+     "name": "grep",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.chunk-e1eazldm.js",
+      "pattern": "will-attach-webview|\"web-contents-created\""
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01E8NkFq2GyFsAKYunrcf7D9",
+     "content": "scanned_files=1 skipped_big=0 hits=1\n:7: n),...n8n(re),...a9t(F9t(u.app.commandLine)),...p9t(I9t(u.app.commandLine))]);Ian(ie.additionalArguments?.join(\" \").length??0);let D=eHe(TIo(),{webPreferences:{...JBu(),...k1n(),transparent:!1,...ne&&{v8CacheOptions:\"none\"},...Gjs(),...ie}});I_(\"main_view_constructed\"),nHe((()=>Y(\"3094990371\"))),D.setBackgroundColor(\"#00000000\"),Can(D.webContents.id),cNc(v,D.webContents,i),vBo(D.webContents,(()=>Dg(\"299022346\",!0))),",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01GbX4aiAurd5kUzoV4Wmj54",
+     "content": "scanned_files=1 skipped_big=0 hits=1\n:7: ){let e=ec;e&&(ec=void 0,e.release(),e.task())}function $Ve(e){return qs=e,la(qs.webContents,ca.MAIN_WINDOW),IVe(qs),qs}function eHe(e,{webPreferences:t}={}){W=new u.WebContentsView({webPreferences:{...t,focusOnNavigation:!1,draggableRegions:!0,sandbox:!0,contextIsolation:!0,nodeIntegration:!1}});let n=W.webContents;vVe(n),la(n,ca.CLAUDE_AI_WEB,{persistWhile:e.persistWhile,keepRotatingWhile:e.keepRotatingWhile}),e.wa",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01MmiW5b5JQwDCi9hXVgoAmD",
+     "content": "scanned_files=1236 skipped_big=0 hits=5\naboutWindow.js:8: //# sourceMappingURL=aboutWindow.js.map\nfindInPage.js:8: //# sourceMappingURL=findInPage.js.map\nindex.chunk-e1eazldm.js:7: iew.removeChildView(e))}}return r!==e&&Yx(!1),r?Ys:FLn(e,t)}function FLn(e,t){let r=aHe({webPreferences:{preload:n.default.join(u.app.getAppPath(),\".vite/build/findInPage.js\"),additionalArguments:[xS()]}});return r.setBackgroundColor(\"#00000000\"),r.setVisible(!1),dc(r.webContents),JLn(t,r),RS=Promise.resolve(\"\"),r.webContents.on(\"before-input-event\",NLn),r.webContents.on(\"before-input-event\",((e,t)=>{if(MLn(e,t),zfn(\nmainWindow.js:8: //# sourceMappingURL=mainWindow.js.map\nquickWindow.js:8: //# sourceMappingURL=quickWindow.js.map",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_019anKE1xZHTAXjUGNjaQBAb",
+     "content": "scanned_files=1 skipped_big=0 hits=1\n:1: Uncaught Exception:\\n${e===void 0?`${n.name}: ${n.message}`:e}`;y.dialog.showErrorBox(\"A JavaScript error occurred in the main process\",t)}}),(()=>{}))}))}})));function OD(){try{return require.resolve(\"../../preload/default.js\")}catch{try{let e=(0,T.fileURLToPath)(require(\"node:url\").pathToFileURL(__filename).href);return(0,E.resolve)(e,\"..\",\"..\",\"..\",\"..\",\"preload\",\"default.js\")}catch{}}}var kD=J((()=>({name:\"Preloa",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01LPJNE5RxipCNxDeQTTjti3",
+     "content": "scanned_files=1236 skipped_big=0 hits=1\nindex.pre.js:1: ersions.electron.split(\".\").map(Number);if(t<23)throw Error(\"Sentry Electron SDK requires Electron 23 or higher\");let n={_metadata:{sdk:oD(!!e.sendDefaultPii)},ipcMode:gE.Both,ipcNamespace:\"sentry-ipc\",release:sD(),environment:cD(),defaultIntegrations:pk(e),transport:ck(),transportOptions:{},getSessions:()=>[y.session.defaultSession],...e,stackParser:rf(e.stackParser||qD),includeServerName:!1},r={...n,integrations:C_",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01WJUHqFcmwoQrCXNH6mNWyD",
+     "content": "scanned_files=1236 skipped_big=0 hits=1\nindex.chunk-lom3h5v9.js:1: .router=new Bd(t.modules??bd,this.services,(e=>{this.#e({...e})})),e.#M.set(this.session,this),e.#P();let n=this.session;if(t.workerPreloadPath!==void 0){try{n.unregisterPreloadScript(Qd)}catch{}n.registerPreloadScript({type:\"service-worker\",id:Qd,filePath:t.workerPreloadPath,matches:ee})}let r=t.accepts??(()=>!1),i=e=>{if(!r(e)||this.#r.has(e.id))return!1;let t=this.#I(e);return this.#r.set(t.id,{}),this.router.exte",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_016Yo98g7Dew7fCkywEM52Wq",
+     "content": "scanned_files=1 skipped_big=0 hits=1\n:7: stream\",o=new Headers({...$S,\"Content-Type\":a});return o.set(\"Cache-Control\",\"no-store\"),o.set(\"X-DNS-Prefetch-Control\",\"off\"),o.set(\"Content-Security-Policy\",`default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'self' ${RP}; frame-src 'self' ${RP}; form-action 'none'; base-uri 'self'`+(a===\"applicat",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01QPUEXp24CXz3svbtTnHuAU",
+     "content": "scanned_files=1 skipped_big=0 hits=2\n:1: e().then((()=>Fe)).then((n=>n.captureException(e,{mechanism:{type:\"generic\",handled:!0},captureContext:{tags:t}}))).catch((()=>void 0))}function yTe(){u.app.on(\"web-contents-created\",((e,t)=>{Hi(t,(e=>{let n=cTe.get(t);if(!n||Bi()||e.frame!==t.mainFrame)return;let r=e.level===\"warning\"?\"Error with Permissions-Policy header\":\"loop completed with undelivered notifications\",i=e.level===\"warning\"||e.level===\"error\";if(i&\n:7: {CRn=!0;let e=e=>{SRn(e,[\"focus\"],{after:xRn}),e.on(\"before-input-event\",(e=>xRn()&&e.preventDefault()))};u.webContents.getAllWebContents().forEach(e),u.app.on(\"web-contents-created\",((t,n)=>e(n)))}if(hRn.has(e))return;hRn.add(e),SRn(e,[\"show\",\"focus\"],{after:xRn}),e.on(\"focus\",xRn),e.on(\"sheet-end\",(()=>setImmediate(xRn))),e.on(\"resize\",(()=>US.get(e)?.standIn.setBounds(e.getBounds())));let t=()=>US.get(e)?.cancel()",
+     "is_error": false
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQSxQgKEAgkGAI4AUIIdGhpbmtpbmcSDKZ0FlAXkNnjTyvntxoMvND5WQVxdYOTctxtIjDGA7sz17MiA90jMSXLZuETiuTV7wPbGRPBQt8TlhkRWS55OXvYpwTEsOsRavy1Y5Mq4gf3nfyK+87hPMp3OIGftEyYHuQl5DuE+xcrY4kOHxHBklTB510HE5NtuPJD+zJM0r4n5BjvDR86NE0XttZVr2Zr2xPvyMmnBYqD5k0hHgves049UXNJNQuS/dob3Crp8I2Y2h65w2Eo3nZdYOZ6cQizdv5kB+k0/Jd/OU3K0ZiydJauCRbSGYV9w/6e3+cla9LiUBzWJe0yzKujI77UhC+OTO64J8w5T08ZPk9qdS8ntHNUOLeDtIZ92EXBQ4lx+WubaiATOF4M2E6dz+FodoItBb0+jjHyo+kpoV8r9GyoZZdH9Vqd1r47ic+dyHpIiCb82terTn72/FG5iQPKT96ZYTtVN9QhmC72qeQ0NudLrDn8bgbZ9mv/o1wf7gebQGBAcfDE0HrfLxEi1OdQZPmw8K6xJ6NYPf3TKOQYxFCDGCsDLuxp+jtF2+Gs2lOGNJ1pyv2MYyCL2g1lmaUCHVJA5fYmnCuDIjqfmpgnlBT9vDWnv5WW/x/6CoGepBZQDl6IRb+8AqUfJQsYhrNIpu+5RAPisjjzcUn+9F++2YPjEN0oP5zIfqm71wl5hYAhEHoXQNlg4lJzG9YAJtsP0/N/T2OwTY68DC6DbeLfLuTrlkKdDl4SkQ1I00+IpmnLJW+gwuaNlxUZnefPoGZRWOyFj053sXNn6CJKsf57Ih2zx9W27G9zOBpkl4kgU9gQ+MOPKZ+YTwZ6H5+9WrdSnGwNEKok8/kDUEuw36yciPTZTay+WM84iwJJ0bB1zfLqaPEeF4aiLweg3wI9IcT0WJGC6oGwLRB/3LxRNSHFQD8ak1D+kdQj/mwSKgoN45aNmB96pvDzjvITzxo3OohzJ5i7fDFYSSDW8NdfLcI8xSncXpD5cAriu1ePBvfbqYdBWtgU/oAf+SVYCNGyzuIrUqIBMN/4NCvon0cxXVB0pPunMltyiCXAvnKULjwuSW3aaXT/sE5LfK9FRR1Dcy3fMCqysyUFhitwLjvMF3d3dF6XxiDhr0VyPXAOpVHzyQSZKhrJMvA22iCj8Jdxttc2en+EZIKUeoCN2C8yF1sBKudKaJPbA5VtOC++ZwhSX/YKZOI8OjLQIp6PxS+SJ2RTYE3wymkfo+wBbL+v1TbzSvaDsXX9ScXpnsWmCyEOWArxTmcriGJUBCiYXH90XQhiz19AaXMELGbiIhee3fdY1KjOlNKHqb+HYPVWAGFKRVSBH79GiWC9MK4xj1bLye8ANf3LTBOzeOGTWPDC6h04IjlohbBCVwpnqiZaAnwHMdMZDe07RTeZoqrXE0T6LPUThZyZDARHjr/5aOy47CKH/YtLB6SUGAE="
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Vxfp6bD22hfFvM7Lih1Ng3",
+     "name": "grep",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.chunk-e1eazldm.js",
+      "pattern": "Gjs=|function Gjs\\("
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_014recSPxr6v6qdNznYE4egH",
+     "name": "grep",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.chunk-e1eazldm.js",
+      "pattern": "k1n=|function k1n\\("
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0156o9bcNPeFXjRcXuLGWeqY",
+     "name": "grep",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.chunk-e1eazldm.js",
+      "pattern": "[,{ ]ie=\\{|[,{ ]ie=[A-Za-z]"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01T8h6UvoMUbK811xttCqYH7",
+     "name": "grep",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.chunk-e1eazldm.js",
+      "pattern": "sZt\\(|function sZt"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01R7y5pmHJ2E76DrCuLL42ME",
+     "name": "grep",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/index.chunk-e1eazldm.js",
+      "pattern": "mainWindow\\.js|\"mainWindow|aHe=|function aHe\\("
+     },
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0197KKa4pMH87NZ5Jp8i72GG",
+     "name": "grep",
+     "input": {
+      "path": "W:/data/ctf-work/runtime/claude/resources/app/.vite/build/mainView.js",
+      "pattern": "function At\\(|At="
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01Vxfp6bD22hfFvM7Lih1Ng3",
+     "content": "scanned_files=1 skipped_big=0 hits=1\n:7: ace: pages get folders with no question\"),Z(\"desktop_folder_upload_guard_missing\",{})):R.info(\"[folder-upload] guard %s\",e?\"on\":\"off (kill switch)\")};t(),Vg(t)}function Gjs(){return V_().frameSoundNeedsPress?{autoplayPolicy:\"document-user-activation-required\"}:{}}function Kjs(){V_().frameSoundNeedsPress&&L9t(u.app.commandLine,`webAppScope=${t_()}/`)}var qjs=16777216,Jjs=e=>(0,d.createHash)(\"sha256\").update(e).digest(",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_014recSPxr6v6qdNznYE4egH",
+     "content": "scanned_files=1 skipped_big=0 hits=1\n:7: n.origin===w1n.origin||t(n)!==t(w1n)))return Object.fromEntries([...Object.entries(e.responseHeaders??{}).filter((([e])=>e.toLowerCase()!==x1n)),[x1n,[\"?1\"]]])}function k1n(){return{enableBlinkFeatures:Fw}}function A1n(e){return{additionalArguments:e}}function Iw(e,t){let n=Xx(e,u.BrowserWindow.getFocusedWindow()??void 0);return()=>n&&!n.isDestroyed()&&n.isVisible()&&!n.isMinimized()&&!sd(n)?n:t}var j1n=e=>!e.isDestr",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0156o9bcNPeFXjRcXuLGWeqY",
+     "content": "scanned_files=1 skipped_big=0 hits=2\n:1: n32\");E=e.a(E);let ee=require(\"node:stream/promises\"),te=require(\"node:async_hooks\"),ne=require(\"node:v8\");ne=e.a(ne);let re=require(\"node:http\");re=e.a(re);let ie=require(\"node:inspector\");ie=e.a(ie);let D=require(\"node:readline\");D=e.a(D,1);let ae=require(\"node:inspector/promises\");var oe=(...e)=>t=>e.includes(t?.code??\"\"),se=oe(\"ENOENT\",\"ENOTDIR\"),ce=oe(\"EEXIST\",\"ENOTEMPTY\"),le=Buffer.from(r.default.sep),ue=(e,t)=\n:7: },ne=(e,t)=>(o(\"replaceStars\",e,t),e.trim().replace(c[u.STAR],\"\")),re=(e,t)=>(o(\"replaceGTE0\",e,t),e.trim().replace(c[t.includePrerelease?u.GTE0PRE:u.GTE0],\"\")),ie=e=>(t,n,r,i,a,o,s,c,l,u,d,f)=>(n=x(r)?\"\":x(i)?`>=${r}.0.0${e?\"-0\":\"\"}`:x(a)?`>=${r}.${i}.0${e?\"-0\":\"\"}`:o?`>=${n}`:`>=${n}${e?\"-0\":\"\"}`,c=x(l)?\"\":x(u)?`<${+l+1}.0.0-0`:x(d)?`<${l}.${+u+1}.0-0`:f?`<=${l}.${u}.${d}-${f}`:e?`<${l}.${u}.${+d+1}-0`:`<=${c}`,`${",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01T8h6UvoMUbK811xttCqYH7",
+     "content": "scanned_files=1 skipped_big=0 hits=1\n:7: l'\"]},iZt=/^(\\*\\.)?[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.?(:\\d{1,5})?$/,aZt=/^(\\/[A-Za-z0-9._~-]+)*$/;function oZt(e,t){return iZt.test(e)&&!(t&&e.startsWith(\"*.\"))}function sZt(e,t,n=[]){let r=Object.keys(rZt),i=new Map(r.map((e=>[e,new Set]))),a=i.get(\"script-src\");for(let e of n)a.add(`'sha256-${e}'`);let o=typeof t==\"string\"?{anthropicHost:t}:t,s=new Set([o.anthropicHost,o.artifactIframeHost,o.dictationCsp?.host].filt",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01R7y5pmHJ2E76DrCuLL42ME",
+     "content": "scanned_files=1 skipped_big=0 hits=1\n:7: ener(\"did-finish-load\",r),a());else if(rHe(W.webContents)){let e=W.webContents;r=()=>{tHe()&&rHe(e)?r=null:a()},e.once(\"did-finish-load\",r)}else a()}}),100)}))}function aHe(e){return Ys=new u.WebContentsView(e),la(Ys.webContents,ca.FIND_IN_PAGE),Ys.webContents.on(\"before-input-event\",((e,t)=>{t.type===\"keyDown\"&&(oHe=t.isAutoRepeat)})),Ys}var oHe=!1;function sHe(){return oHe}function rc(){return!qs||qs.isDestroyed()?",
+     "is_error": false
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0197KKa4pMH87NZ5Jp8i72GG",
+     "content": "scanned_files=1 skipped_big=0 hits=1\n:1: g),yt(g),xt(g),Ct(g),Tt(g);for(let[e,t]of Object.entries(g))c.contextBridge.exposeInMainWorld(e,t)})),Dt=i((()=>{Re(),Et()})),Ot=i((()=>{})),kt=i((()=>{Ot()}));function At(){let e;try{e=new URL(window.location.href)}catch{return!1}return!!((\"frameToken\"in l.webFrame&&l.webFrame.top&&\"frameToken\"in l.webFrame.top?l.webFrame.top.frameToken===l.webFrame.frameToken:l.webFrame.top?.routingId===l.webFrame.routingId)&&((e.o",
+     "is_error": false
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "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"
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JSqNQJUJUhhAwrYnjACjn7",
+     "name": "finish",
+     "input": {
+      "report": "# H1 渲染进程 preload 注入方案\n\n**证据约定**：`B/` = `resources/app/.vite/build/`，`MAIN` = `B/index.chunk-e1eazldm.js`。代码已压缩，行号只能定位到段，请配合符号名检索。【代码】= 本次读到；【知识】= Electron 知识，未在本机验证；【未知】= 未确认。全程只读，未做运行时测试。\n\n## 1. 结论\n\n1. 在 `app.once('ready')` 中调用 `session.defaultSession.registerPreloadScript({type:'frame', id, filePath})`，监听器必须在 `require launcher.js` 之前挂上。\n2. 默认只注入 defaultSession。自定义分区多用于隔离，按需放行。\n3. 不会覆盖应用 preload。session 级脚本先执行，`webPreferences.preload` 后执行【知识】。\n4. 不要用 `eval` / `new Function` 执行插件。改用 `webFrame.executeJavaScript`（主世界）或 `executeJavaScriptInIsolatedWorld`（独立世界）。\n\n## 2. API 对比【知识】\n\n| API | 作用 | 限制 |\n|---|---|---|\n| `registerPreloadScript` | 追加注册，返回 id，可注销 | 按 session 生效；需绝对路径；重复 id 会抛错 |\n| `setPreloads` | 旧接口，整体替换列表 | 已弃用，会冲掉他人注册；45 中是否保留【未知】，不要用 |\n| `session-created` | 发现新 session，回调首参就是 session | 只是时机，需配合注册；会命中隔离分区 |\n| `web-contents-created` | 发现新 webContents | 不能直接设 preload；适合诊断或兜底 |\n\n- ready 前访问 `session.defaultSession` 会抛错。\n- 注册只影响之后加载的文档。已打开的页面需 reload。\n\n## 3. 应用现状\n\n**Session**\n- 主视图由 `eHe` 创建 `WebContentsView`，传入 `{...JBu(),...k1n(),...Gjs(),...ie}`。`JBu`、`k1n`、`Gjs` 和 `eHe` 都没有 partition（MAIN:7），因此应为 defaultSession。`ie` 的完整内容未读到，由下方日志确认。\n- 页内查找（MAIN:7 `FLn`）、3P 配置（MAIN:7）、设备码窗口（B/index.chunk-gc60cs95.js:1）的可见配置也没有 partition。\n- 使用独立分区的例子：\n  - `cu-overlay`：B/index.chunk-bp13s7xe.js:8\n  - `artifact-app-dialog`：B/index.chunk-emlxc5i1.js:1\n  - `artifact-app-icon-draw`：B/index.chunk-igdf5r2h.js:1\n  - 静默授权：B/index.chunk-ksx5tilt.js:1\n  - 网页预览：B/index.chunk-c39e8nss.js:3\n\n**已有的 preload 注册**\n- Sentry 在 `app.once(\"ready\")` 中对 defaultSession 调用 `kE`。它优先用 `registerPreloadScript`；仅在该 API 不存在时才 `setPreloads([t,...原列表])`，也会保留原列表（B/index.pre.js:1）。其 `preload/default.js` 是否存在【未知】，缺失时只打日志。\n- 扩展模块只注册 `service-worker` 类型，且只注销自己的 id（B/index.chunk-lom3h5v9.js:1）。\n- 检索未见其他 `setPreloads` 调用。\n\n**执行顺序**：我们的脚本 → Sentry（若注册）→ mainView.js。我们先挂 ready 监听，所以排在 Sentry 前。各 preload 共用隔离世界的全局对象，因此代码要包 IIFE，也不要改原型。暴露名用 `claudePlugins`，避开应用的 `claude.*`。\n\n**子框架**：主视图开启了 `nodeIntegrationInSubFrames`（MAIN:7 `qBu=!0`），我们的 preload 也会在 iframe 中运行，必须自行拦截。应用自己也做了顶层框架检查（B/mainView.js:1 `At`）。\n\n## 4. 沙箱 preload 能力\n\n| 能力 | 可用性 | 写法 |\n|---|---|---|\n| `require('electron')` | 可用，仅渲染端子集 | `fs`、`path`、相对路径不可 require，preload 须为单文件 |\n| `contextBridge` | 可用（B/mainView.js:1 已用） | 只暴露窄接口，不暴露 `ipcRenderer` |\n| `webFrame` | 可用（同上 `At`） | 用于执行脚本 |\n| `sendSync` | 可用，但阻塞渲染 | 只在启动时调用一次；主进程先注册处理器，且所有分支都设 `returnValue` |\n| `process.isMainFrame` | 预计可用，但沙箱文档子集未列出【知识】 | 改用 `window.top === window` |\n| `eval` / `new Function` | 受页面 CSP 影响 | 不用 |\n| `document` | 可用，但 `documentElement` 可能为 null | DOM 操作等 `DOMContentLoaded` |\n\n## 5. 执行插件文本\n\n- **eval**：隔离世界未单独设置 CSP 时沿用页面策略【知识】。应用 CSP 的 script-src 附加项只有 `'wasm-unsafe-eval'`（MAIN:7 `rZt`），它不允许 JS eval。远程页面的 CSP 由服务端决定。所以 eval 预计失败。\n- **script 标签**：内联脚本同样受 CSP 限制，不推荐。\n- **`webFrame.executeJavaScript`**：由宿主直接执行，不受内联脚本限制【知识】。插件能访问页面 JS，页面也能篡改插件环境。适合改 UI，作为默认方案。\n- **`executeJavaScriptInIsolatedWorld`**：与页面 JS 隔离但共享 DOM。world id 用 1000 以上，避开 Electron 的 999。API 用 `contextBridge.exposeInIsolatedWorld` 提供。\n\n不建议为绕过限制而删除或放宽应用 CSP。\n\n## 6. 代码片段\n\n**主进程**（在 launcher 之前 require 并调用）\n\n```js\n'use strict';\nconst path = require('path');\nconst { app, session, ipcMain } = require('electron');\nconst ID = 'claude-plugin-host';\nconst CHANNEL = 'claude-plugins:bootstrap';\nconst ORIGINS = new Set(['app://localhost', 'https://claude.ai']);\n\nfunction originOf(url) {\n  // 自定义协议的 URL.origin 在 Node 中为 \"null\"，故手工拼接\n  try { const u = new URL(url); return `${u.protocol}//${u.host}`; }\n  catch { return ''; }\n}\n\nfunction install({ log, getScripts, acceptSession = () => false }) {\n  const filePath = path.join(__dirname, 'runtime-preload.cjs');\n  const seen = new WeakSet();\n  const register = (ses, why) => {\n    if (seen.has(ses)) return;\n    try {\n      ses.registerPreloadScript({ type: 'frame', id: ID, filePath });\n      seen.add(ses);\n      log(`preload registered: ${why}`);\n    } catch (e) { log(`preload failed: ${why}: ${e.stack}`); }\n  };\n\n  ipcMain.on(CHANNEL, (event) => {\n    let result = { ok: false, scripts: [] };\n    try {\n      const f = event.senderFrame;\n      if (f && f.parent === null && ORIGINS.has(originOf(f.url))) {\n        result = { ok: true, scripts: getScripts() }; // [{id, code}]\n      }\n    } catch (e) { log(`bootstrap failed: ${e.stack}`); }\n    event.returnValue = result;\n  });\n\n  app.on('session-created', (ses) => {\n    try { if (acceptSession(ses)) register(ses, 'custom'); }\n    catch (e) { log(`acceptSession failed: ${e.stack}`); }\n  });\n  app.once('ready', () => register(session.defaultSession, 'default'));\n  app.on('web-contents-created', (_e, wc) => {\n    try {\n      log(`wc=${wc.id} type=${wc.getType()} default=${wc.session === session.defaultSession}`);\n    } catch (e) { log(`wc inspect failed: ${e.message}`); }\n  });\n}\nmodule.exports = { install };\n```\n\n**runtime-preload.cjs**\n\n```js\n'use strict';\n(() => {\n  if (window.top !== window) return;\n  const { contextBridge, ipcRenderer, webFrame } = require('electron');\n  let boot;\n  try { boot = ipcRenderer.sendSync('claude-plugins:bootstrap'); }\n  catch (e) { console.error('[plugins] bootstrap', e); return; }\n  if (!boot || !boot.ok) return;\n\n  contextBridge.exposeInMainWorld('claudePlugins', {\n    version: '0.1.0',\n    list: () => boot.scripts.map((s) => s.id),\n  });\n\n  const run = () => {\n    for (const { id, code } of boot.scripts) {\n      const src = `(() => { try {\\n${code}\\n} catch (e) {` +\n        ` console.error('[plugin]', ${JSON.stringify(id)}, e); } })();` +\n        `\\n//# sourceURL=claude-plugin-${encodeURIComponent(id)}.js`;\n      webFrame.executeJavaScript(src)\n        .catch((e) => console.error('[plugins]', id, e));\n    }\n  };\n  if (document.readyState === 'loading') {\n    document.addEventListener('DOMContentLoaded', run, { once: true });\n  } else run();\n})();\n```\n\n`file://` 本地窗口（如 Buddy）不在来源白名单内。如需支持，应按具体文件路径放行。\n\n## 7. 风险与未知点\n\n- **远程页面可见**：`window.claudePlugins` 对页面脚本同样可见。文件、命令类能力不要直接暴露，主进程须逐项校验 `senderFrame`。\n- **来源**：`ORIGINS` 是候选值。M4 报告称 3P 模式为 `app://localhost`，另一模式推断为 claude.ai，请以实际 URL 为准。\n- **about:blank 弹窗**：会被来源校验拒绝，属预期。\n- **启动阻塞**：`getScripts()` 应返回内存缓存，不要在同步 IPC 中扫描磁盘。\n- **SPA 路由**：页内跳转不会重跑 preload，插件需自行监听 DOM 变化。\n\n**首次运行验收**\n1. 日志出现 `preload registered: default`，且早于主视图的 `wc=` 行。\n2. 主视图为 `default=true`。\n3. DevTools 中 `window.claudePlugins.list()` 有返回，应用原有功能正常。\n4. iframe 内没有 `claudePlugins`。\n5. 演示插件在当前 CSP 下成功执行。\n"
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_01JSqNQJUJUhhAwrYnjACjn7",
+     "content": "report received (6383 chars)",
+     "is_error": false
+    }
+   ]
+  }
+ ]
+}

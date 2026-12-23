@@ -1,0 +1,15 @@
+{
+ "id": "M6-local-integration",
+ "ok": false,
+ "elapsed_s": 2,
+ "messages": [
+  {
+   "role": "user",
+   "content": "背景与材料：\n- 分析对象：本机安装的 Claude Desktop MSIX 包 v19.39161.4，安装位置 C:/Program Files/WindowsApps/Claude_19.39161.4.0_x64__pzs8sxrjxfjjc/app/。\n- 已离线解包到 W:/data/ctf-work/unpacked/app/（来自 resources/app.asar，2777 个文件）：Electron 主进程、preload、工具进程脚本与依赖。package.json：name=@ant/desktop，main=.vite/build/launcher.js，dependencies 含 @ant/claude-for-chrome-mcp、@ant/claude-native、@ant/claude-swift、@ant/computer-use-mcp、@ant/imagine-server、@loc/electron-window、https-proxy-agent、ws，optionalDependencies 含 node-pty。\n- 已离线解包到 W:/data/ctf-work/unpacked/ion-dist/（来自 resources/ion-dist.asar，7124 个文件）：Web 前端静态资源。\n- 原始 resources 目录位于 C:/Program Files/WindowsApps/Claude_19.39161.4.0_x64__pzs8sxrjxfjjc/app/resources，其中还有 app.asar.unpacked、claude-ssh-broker.exe、claude-ssh-askpass.exe、cowork-svc.exe、claude-make-data-folder.exe 等二进制（不在解包目录内，无法读取的内容列为未知即可）。\n说明：这是一次只读的软件架构与文档整理工作，所有操作均为文件读取与分析，不运行、不修改目标程序。\n\n你的模块：M6 本地集成接口、启动参数与运行时机制文档。\n任务：\n1) grep app/.vite/build：createServer、\\.listen\\(、WebSocketServer、new WebSocket、127\\.0\\.0\\.1、localhost、\\\\\\\\.\\\\pipe、net\\.createServer、dgram、namedPipe、remote-debugging、inspect、appendSwitch、appendArgument、commandLine、ELECTRON_、process\\.argv、NODE_OPTIONS、--user-data-dir、--remote-allow-origins、enableNodeCliInspectArguments、fuses、setAsDefaultProtocolClient、second-instance、requestSingleInstanceLock、open-url。逐项核实实际用途，区分“监听服务”“客户端连接”“仅字符串常量”。\n2) 查看 app/.vite/build 里的 worker/helper 文件并判断角色：directMcpHost.js、frameLocalWorker.js、frame-shell-broker.js、heavyWorkWorker.js、sdk-*.js、dist-*.js、managedConfigSchemas.js 等，以及 app/resources 里和原始 resources 目录里的 .exe 边车（claude-ssh-broker.exe、cowork-svc.exe 等）和 .vite/build 下的原生 .node。\n3) 总结：应用提供哪些本地进程间通信方式（端口/命名管道/MCP/CLI/单实例锁），启动参数与环境变量会影响哪些行为，是否存在调试或开发模式开关，外部工具（Claude Code CLI、IDE 插件）如何与桌面端连接、采用什么认证。\n产出：本地通信方式清单表（类型、地址或名称、file:line、访问方、认证、备注）＋启动参数/环境变量影响面＋运行状态观察入口（日志、状态端点、调试相关参数）。完成后调用 finish。"
+  },
+  {
+   "role": "assistant",
+   "content": []
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+[2026-12-23T17:26:40.264Z] [pid 19872] === plugin-loader entered ===
+[2026-12-23T17:26:40.265Z] [pid 19872] execPath=C:\Program Files\WindowsApps\Claude_19.39161.4.0_x64__pzs8sxrjxfjjc\app\Claude.exe
+[2026-12-23T17:26:40.265Z] [pid 19872] argv=["C:\\Program Files\\WindowsApps\\Claude_19.39161.4.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe"]
+[2026-12-23T17:26:40.265Z] [pid 19872] versions={"electron":"45.7.0","node":"24.23.0","chrome":"156.0.8078.129"}
+[2026-12-23T17:26:40.266Z] [pid 19872] resourcesPath=C:\Program Files\WindowsApps\Claude_19.39161.4.0_x64__pzs8sxrjxfjjc\app\resources
+[2026-12-23T17:26:40.272Z] [pid 19872] electron module loaded: app=Claude version=19.39161.4 userData=C:\Users\Administrator\AppData\Roaming\Claude
+[2026-12-23T17:26:40.281Z] [pid 19872] plugin host initialized: version=0.1.0 pluginHome=W:\data\GithubProjects\LiteloaderCC\plugins
+[2026-12-23T17:26:40.281Z] [pid 19872] handing off to original entry C:\Program Files\WindowsApps\Claude_19.39161.4.0_x64__pzs8sxrjxfjjc\app\resources\app.asar\.vite\build\launcher.js
+[2026-12-23T17:26:40.716Z] [pid 19872] main-ready fired; uptimeMs=452

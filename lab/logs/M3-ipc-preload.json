@@ -1,0 +1,15 @@
+{
+ "id": "M3-ipc-preload",
+ "ok": false,
+ "elapsed_s": 2,
+ "messages": [
+  {
+   "role": "user",
+   "content": "背景与材料：\n- 分析对象：本机安装的 Claude Desktop MSIX 包 v19.39161.4，安装位置 C:/Program Files/WindowsApps/Claude_19.39161.4.0_x64__pzs8sxrjxfjjc/app/。\n- 已离线解包到 W:/data/ctf-work/unpacked/app/（来自 resources/app.asar，2777 个文件）：Electron 主进程、preload、工具进程脚本与依赖。package.json：name=@ant/desktop，main=.vite/build/launcher.js，dependencies 含 @ant/claude-for-chrome-mcp、@ant/claude-native、@ant/claude-swift、@ant/computer-use-mcp、@ant/imagine-server、@loc/electron-window、https-proxy-agent、ws，optionalDependencies 含 node-pty。\n- 已离线解包到 W:/data/ctf-work/unpacked/ion-dist/（来自 resources/ion-dist.asar，7124 个文件）：Web 前端静态资源。\n- 原始 resources 目录位于 C:/Program Files/WindowsApps/Claude_19.39161.4.0_x64__pzs8sxrjxfjjc/app/resources，其中还有 app.asar.unpacked、claude-ssh-broker.exe、claude-ssh-askpass.exe、cowork-svc.exe、claude-make-data-folder.exe 等二进制（不在解包目录内，无法读取的内容列为未知即可）。\n说明：这是一次只读的软件架构与文档整理工作，所有操作均为文件读取与分析，不运行、不修改目标程序。\n\n你的模块：M3 preload 接口与 IPC 通道清单（接口文档）。\n任务：\n1) 在 app/.vite/build（可含 app/.vite/renderer）grep：contextBridge、exposeInMainWorld、exposeInIsolatedWorld、ipcRenderer、ipcMain、webContents.send、MessageChannelMain、MessagePort、postMessage。先定位所有 preload 脚本（也看 webPreferences.preload 的引用）。\n2) 对每个 preload：列出它通过 contextBridge 暴露给页面的 API 命名空间、方法名和参数形态；整理 页面 API → IPC 通道/消息类型 的映射。\n3) 对每个通道，找到主进程的 handler 注册点（ipcMain.handle / ipcMain.on / webContents.ipc 等），阅读实现，记录：入参的 schema 或校验逻辑、返回值、handler 最终调用的底层能力（文件读写、shell/外部程序打开、子进程、窗口创建、loadURL、剪贴板、对话框、设置修改、原生模块等）。\n4) 产出表格：通道名或消息 type | 注册位置 file:line | 暴露 API（若有）| 入参校验情况 | 底层能力 | 备注。最后给出 10 个逻辑最复杂、最值得补充文档与单元测试的通道，说明触发来源（哪类窗口/页面可以发送）。\n只做事实描述：静态证据只能说明“存在注册/暴露”，不要断言运行时一定可达；动态构造的通道名标为未知。完成后调用 finish。"
+  },
+  {
+   "role": "assistant",
+   "content": []
+  }
+ ]
+}

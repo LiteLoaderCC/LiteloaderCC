@@ -1,0 +1,12 @@
+[
+  {
+    "id": "T1-tauri-backend",
+    "ok": false,
+    "chars": 20
+  },
+  {
+    "id": "T2-tauri-frontend",
+    "ok": true,
+    "chars": 1345
+  }
+]

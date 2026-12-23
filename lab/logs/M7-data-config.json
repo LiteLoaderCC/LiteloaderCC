@@ -1,0 +1,15 @@
+{
+ "id": "M7-data-config",
+ "ok": false,
+ "elapsed_s": 3,
+ "messages": [
+  {
+   "role": "user",
+   "content": "背景与材料：\n- 分析对象：本机安装的 Claude Desktop MSIX 包 v19.39161.4，安装位置 C:/Program Files/WindowsApps/Claude_19.39161.4.0_x64__pzs8sxrjxfjjc/app/。\n- 已离线解包到 W:/data/ctf-work/unpacked/app/（来自 resources/app.asar，2777 个文件）：Electron 主进程、preload、工具进程脚本与依赖。package.json：name=@ant/desktop，main=.vite/build/launcher.js，dependencies 含 @ant/claude-for-chrome-mcp、@ant/claude-native、@ant/claude-swift、@ant/computer-use-mcp、@ant/imagine-server、@loc/electron-window、https-proxy-agent、ws，optionalDependencies 含 node-pty。\n- 已离线解包到 W:/data/ctf-work/unpacked/ion-dist/（来自 resources/ion-dist.asar，7124 个文件）：Web 前端静态资源。\n- 原始 resources 目录位于 C:/Program Files/WindowsApps/Claude_19.39161.4.0_x64__pzs8sxrjxfjjc/app/resources，其中还有 app.asar.unpacked、claude-ssh-broker.exe、claude-ssh-askpass.exe、cowork-svc.exe、claude-make-data-folder.exe 等二进制（不在解包目录内，无法读取的内容列为未知即可）。\n说明：这是一次只读的软件架构与文档整理工作，所有操作均为文件读取与分析，不运行、不修改目标程序。\n\n你的模块：M7 应用数据目录与配置基线文档（只读）。\n允许目录：C:/Users/Administrator/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc、C:/Users/Administrator/AppData/Local/Claude、C:/Users/Administrator/AppData/Local/Packages/Claude_pzs8sxrjxfjjc。工具白名单已包含这些根。\n任务：\n1) list_dir Claude-Data 目录（depth 1，可再看关键子目录 depth 2）。读 README.txt、config.json、claude_desktop_config.json、remote-control-state.json、git-worktrees.json、plugin-list、scheduled-task-grants、local-agent-mode-sessions、claude-code、claude-code-sessions、claude-code-spare 等目录/文件的名称、大小与结构。\n2) 概括：哪些配置项会影响应用行为（远程控制、SSH、cowork、MCP servers、扩展、自动更新、权限、遥测、代理、开发调试开关）；应用日志在哪；是否夹带示例或测试用的数据文件（如 example/demo/sample/fixture 命名）。\n3) 对疑似凭据只显示前 6 位和后 4 位并打码，其余内容概括即可；不要全文倾倒配置。\n4) 说明哪些文件存储会话、窗口、集成状态等数据，以及这些状态对后续兼容性与安全评估的价值（会话、本地代理端口、socket 路径等）。\n注意：不要读大体积缓存或会话正文全文，用 list_dir 看规模、必要时只读前 80 行。完成后调用 finish。"
+  },
+  {
+   "role": "assistant",
+   "content": []
+  }
+ ]
+}

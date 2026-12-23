@@ -1,0 +1,10 @@
+﻿const fs=require('fs');
+const src='W:/data/GithubProjects/LiteloaderCC/lab/tools/dev-orchestrator.mjs';
+const dst='W:/data/GithubProjects/LiteloaderCC/lab/tools/tauri-orchestrator.mjs';
+let s=fs.readFileSync(src,'utf8');
+s=s.replace("const WORK = 'W:/data/ctf-work';", "const WORK = 'W:/data/GithubProjects/LiteloaderCC/lab';");
+s=s.replace("path.resolve('W:/data/ctf-work'),", "path.resolve('W:/data/GithubProjects/LiteloaderCC'),");
+s=s.replace("path.resolve('W:/data/ctf-work/runtime/claude/resources/app/plugin-host'),", "path.resolve('W:/data/GithubProjects/LiteloaderCC/installer'),");
+s=s.replace("path.resolve('W:/data/ctf-work/runtime/claude/plugins'),", "path.resolve('W:/data/GithubProjects/LiteloaderCC/installer'),");
+fs.writeFileSync(dst,s,'utf8');
+console.log('written',s.length);

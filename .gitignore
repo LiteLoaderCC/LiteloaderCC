@@ -1,8 +1,19 @@
-lab/
 node_modules/
 dev-host/
 .DS_Store
 *.log
+
+# lab: only small text artifacts and the portable installer zip are tracked
+lab/*
+!lab/README.md
+!lab/reports/
+!lab/logs/
+!lab/logs/*.log
+!lab/tools/
+!lab/dist/
+lab/dist/*
+!lab/dist/LiteLoaderCC-Installer.zip
+
 installer/src-tauri/target/
 installer/src-tauri/gen/
 installer/src-tauri/resources/app-patched.asar
