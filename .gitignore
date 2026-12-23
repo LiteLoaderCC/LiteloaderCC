@@ -2,3 +2,4 @@ lab/
 node_modules/
 dev-host/
 .DS_Store
+*.log
