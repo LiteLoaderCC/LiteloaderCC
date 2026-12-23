@@ -1,0 +1,8 @@
+{
+  "id": "demo-plugin",
+  "name": "Demo Plugin",
+  "version": "1.0.0",
+  "description": "Proof-of-concept plugin for the Claude plugin host",
+  "main": "main.cjs",
+  "renderer": "renderer.js"
+}
