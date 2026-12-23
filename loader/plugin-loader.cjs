@@ -17,6 +17,13 @@ const ENTRY_CANDIDATES = [
   path.resolve(__dirname, '..', '.vite', 'build', 'launcher.js'),
 ];
 const ORIGINAL_ENTRY = ENTRY_CANDIDATES.find((p) => fs.existsSync(p)) || ENTRY_CANDIDATES[0];
+// The installed app directory under WindowsApps is read-only for normal use,
+// so user plugins (and the host log) live in the user's roaming profile.
+const DEFAULT_PLUGIN_HOME = path.join(
+  process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'),
+  'LiteLoaderCC',
+  'plugins',
+);
 const LOG = process.env.LITELOADERCC_LOG || path.join(os.tmpdir(), 'liteloadercc-loader.log');
 const t0 = Date.now();
 
@@ -46,7 +53,7 @@ try {
 let pluginHost = null;
 try {
   pluginHost = require('./plugin-host/main.cjs').init({
-    pluginHome: process.env.CLAUDE_PLUGIN_HOME || path.join(path.dirname(process.execPath), 'plugins'),
+    pluginHome: process.env.CLAUDE_PLUGIN_HOME || DEFAULT_PLUGIN_HOME,
   });
   global.__CLAUDE_PLUGIN_HOST__ = pluginHost;
   log('plugin host initialized: version=' + (pluginHost && pluginHost.version) + ' pluginHome=' + (pluginHost && pluginHost.pluginHome));

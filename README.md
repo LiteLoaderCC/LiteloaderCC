@@ -1,6 +1,6 @@
 # LiteLoaderCC
 
-面向 Claude Desktop（Electron）的插件加载器，思路类似 LiteLoader：在主进程入口处接管启动流程，加载插件宿主，再交还原应用入口。当前已在测试副本上跑通完整链路：
+面向 Claude Desktop（Electron）的插件加载器，思路类似 LiteLoader：在主进程入口处接管启动流程，加载插件宿主，再交还原应用入口。当前已在测试副本和原版安装目录（in-place）上跑通完整链路：
 
 - 主进程入口注入（`loader/plugin-loader.cjs`）
 - 插件宿主：内置 + 用户双目录、`plugin.json` 清单、主进程 `ctx` API、渲染层桥
@@ -22,28 +22,32 @@ loader/
 plugins/
 ├─ demo-plugin/                    示例插件：hello / echo RPC + 徽标
 └─ hello-world/                    示例插件：greet RPC + 徽标
+lab/                               本地实验场（忽略，不入库）
 legacy/mini-loader/                早期原型（仅存档）
 ```
 
 ## 部署形态
 
-目标应用目录（开发副本或后续安装器）：
+原版安装目录（已实测 in-place 改造成功）：
 
 ```
-<Claude 安装目录>/app/
+%ProgramFiles%\WindowsApps\Claude_<版本>_x64__pzs8sxrjxfjjc\app\
 ├─ claude.exe
-├─ resources/
-│  ├─ app/
-│  │  ├─ .vite/ ...                原应用文件
-│  │  ├─ loader/                   拷贝自本仓库 loader/
-│  │  └─ package.json              main 改为 "loader/plugin-loader.cjs"
-│  └─ ...
-└─ plugins/                        用户插件目录（可被 CLAUDE_PLUGIN_HOME 覆盖）
+│  fuses：EnableEmbeddedAsarIntegrityValidation=off
+│         OnlyLoadAppFromAsar=on（其余保持默认）
+└─ resources/
+   ├─ app.asar                     原应用内容 + loader/，package.json main 改为
+   │                               "loader/plugin-loader.cjs"
+   ├─ app.asar.unpacked            8 个原生/边车文件保持 unpacked
+   └─ ...
+%APPDATA%\LiteLoaderCC\plugins\    用户插件目录（CLAUDE_PLUGIN_HOME 可覆盖）
 ```
 
 - 入口垫片通过 `process.resourcesPath` 定位原 `launcher.js`，交接前拉起插件宿主。
-- 当前测试副本仍使用 `resources/app` 目录模式，因此 exe 的 Electron fuses 关掉了 `EnableEmbeddedAsarIntegrityValidation` 与 `OnlyLoadAppFromAsar`；生产形态应对原安装做最小 in-place 改造（仅关完整性校验、继续使用 asar），详见后续安装器工作。
-- 环境变量：`CLAUDE_PLUGIN_HOME` 指定用户插件目录；`LITELOADERCC_LOG` 指定入口日志。
+- 原版安装目录受 WindowsApps ACL 保护：需要管理员取得 `claude.exe` 与 `resources\app.asar` 的所有权并授权写入；改动前备份原文件与 ACL。
+- 必须通过开始菜单 / `%LOCALAPPDATA%\Microsoft\WindowsApps\claude-desktop.exe`（MSIX 执行别名）启动，保留包身份；直接运行 `app\claude.exe` 会因缺少包身份导致 `claude-native-binding.node` 加载被拒。
+- 环境变量：`CLAUDE_PLUGIN_HOME` 指定用户插件目录（默认 `%APPDATA%\LiteLoaderCC\plugins`）；`LITELOADERCC_LOG` 指定入口日志（默认系统临时目录）。
+- 本仓库 `lab/backup/orig-19.39161.4/` 保存了改造前的原版 `claude.exe`、`app.asar` 与 ACL 导出，可用于回滚。
 
 ## 插件开发
 
@@ -64,6 +68,7 @@ module.exports = function (ctx) {
 
 - [x] 副本上主进程注入 + 插件宿主 + 渲染桥
 - [x] 内置插件目录 + F12 独立 DevTools 插件
-- [ ] 重打包 `app.asar` 并以 `OnlyLoadAppFromAsar=on` 验证生产形态
-- [ ] 针对原始安装目录的最小 in-place 安装器与回滚
+- [x] 重打包 `app.asar` 并以 `OnlyLoadAppFromAsar=on` 验证生产形态
+- [x] 原始安装目录手动 in-place 改造（已验证启动、插件加载与 F12 DevTools）
+- [ ] 针对原始安装目录的一键安装器与回滚脚本（处理 ACL、备份、Store 更新后重打）
 - [ ] 插件启用/禁用、热重载、管理面板

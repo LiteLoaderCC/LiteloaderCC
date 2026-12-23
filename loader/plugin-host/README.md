@@ -35,7 +35,7 @@
 | 来源 `source` | 默认位置 | 用途 | 目录不存在时 |
 | --- | --- | --- | --- |
 | `builtin` | `resources/app/loader/plugin-host/builtin-plugins/` | 内置插件，随宿主分发 | 静默跳过 |
-| `user` | `<exe 目录>/plugins/` | 用户自行安装的插件 | 自动创建 |
+| `user` | `%APPDATA%\LiteLoaderCC\plugins\` | 用户自行安装的插件 | 自动创建 |
 
 - 两个目录都只扫描直接子目录，不递归查找。
 - 先扫描内置目录，再扫描用户目录。`id` 重复时先到先得，因此**同名 `id` 内置优先**：用户目录中的同名插件会被跳过，并在日志中记录 `duplicate id`。
@@ -167,7 +167,7 @@ module.exports = function (ctx) {
 
 - 宿主日志默认位于 `<pluginHome>/plugin-host.log`，同时输出到主进程控制台，时间为 UTC。
 - 入口日志由 `plugin-loader.cjs` 写入环境变量 `LITELOADERCC_LOG` 指定的文件，默认是系统临时目录下的 `liteloadercc-loader.log`。
-- 用户插件目录默认为可执行文件同级的 `plugins`，可用环境变量 `CLAUDE_PLUGIN_HOME` 覆盖。宿主日志会随之移动。
+- 用户插件目录默认是 `%APPDATA%\LiteLoaderCC\plugins`（安装目录不可写时也能正常读写），可用环境变量 `CLAUDE_PLUGIN_HOME` 覆盖。宿主日志会随之移动。
 - 内置插件目录不受该环境变量影响，只能通过 `init({ builtinHome })` 覆盖。
 
 ```powershell
