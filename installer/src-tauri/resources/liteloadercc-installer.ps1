@@ -64,7 +64,7 @@ function Find-Claude {
   $asar = Join-Path $appDir 'resources\app.asar'
   if (-not (Test-Path -LiteralPath $exe)) { return $null }
   if (-not (Test-Path -LiteralPath $asar)) { return $null }
-  return [pscustomobject]@{ AppDir = $appDir; Exe = $exe; Asar = $asar; Version = [string]$pkg.Version; Location = [string]$pkg.InstallLocation }
+  return [pscustomobject]@{ AppDir = $appDir; Exe = $exe; Asar = $asar; Version = [string]$pkg.Version; Location = [string]$pkg.InstallLocation; Family = [string]$pkg.PackageFamilyName }
 }
 
 function Update-Status([object]$Info) {
@@ -157,6 +157,97 @@ function Invoke-ConfigureStoredFlag([string]$ExePath) {
   $text = $null
 }
 
+function Get-ShortcutAumid([string]$Path) {
+  try {
+    $shell = New-Object -ComObject Shell.Application
+    $folder = $shell.Namespace((Split-Path -Parent $Path))
+    $item = $folder.ParseName((Split-Path -Leaf $Path))
+    if (-not $item) { return '' }
+    $val = $item.ExtendedProperty('System.AppUserModel.ID')
+    if ($null -eq $val) { return '' }
+    return [string]$val
+  } catch { return '' }
+}
+
+function Get-ShortcutTarget([string]$Path) {
+  try { return [string](New-Object -ComObject WScript.Shell).CreateShortcut($Path).TargetPath } catch { return '' }
+}
+
+function Find-ValidStartMenuShortcut([object]$Info) {
+  $expected = "$($Info.Family)!Claude"
+  $dirs = @(
+    (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'),
+    (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs')
+  )
+  foreach ($d in $dirs) {
+    if (-not (Test-Path -LiteralPath $d)) { continue }
+    foreach ($f in (Get-ChildItem -LiteralPath $d -Recurse -Force -Filter '*.lnk' -ErrorAction SilentlyContinue)) {
+      if ((Get-ShortcutAumid $f.FullName) -eq $expected) { return $f.FullName }
+    }
+  }
+  return $null
+}
+
+function Repair-DesktopShortcuts([object]$Info) {
+  Write-Log 'step' '检查桌面 Claude 快捷方式'
+  $expected = "$($Info.Family)!Claude"
+  $dirs = @(
+    [Environment]::GetFolderPath('DesktopDirectory'),
+    [Environment]::GetFolderPath('CommonDesktopDirectory')
+  ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique
+  $related = @()
+  foreach ($d in $dirs) {
+    foreach ($f in (Get-ChildItem -LiteralPath $d -Force -Filter '*.lnk' -ErrorAction SilentlyContinue)) {
+      $target = Get-ShortcutTarget $f.FullName
+      $aumid = Get-ShortcutAumid $f.FullName
+      $targetIsExe = [bool]($target -and ($target -match '(?i)\\WindowsApps\\Claude_[^\\]+\\app\\claude\.exe$'))
+      $isClaudeName = [bool]($f.BaseName -match '(?i)claude')
+      $isClaudeAumid = [bool]($aumid -like 'Claude_*')
+      if ($targetIsExe -or $isClaudeName -or $isClaudeAumid) {
+        $related += [pscustomobject]@{ Path = $f.FullName; Name = $f.Name; Target = $target; Aumid = $aumid; TargetIsExe = $targetIsExe }
+      }
+    }
+  }
+  if ($related.Count -eq 0) {
+    Write-Log 'info' '桌面未发现 Claude 快捷方式，跳过检查'
+    return
+  }
+  $startSource = $null
+  foreach ($item in $related) {
+    $safe = $false
+    if ($item.Aumid -and ($item.Aumid -eq $expected)) { $safe = $true }
+    elseif ($item.Target -and ($item.Target -match '(?i)\\WindowsApps\\claude-desktop\.exe$')) { $safe = $true }
+    if ($safe) {
+      Write-Log 'info' ("桌面快捷方式正常: {0}（启动标识: {1}）" -f $item.Name, $(if ($item.Aumid) { $item.Aumid } else { '执行别名' }))
+      continue
+    }
+    if ($item.TargetIsExe) {
+      Write-Log 'warn' ("桌面快捷方式 {0} 指向 app\claude.exe 且缺少 MSIX 应用标识，双击会崩溃，准备替换" -f $item.Name)
+      if (-not $startSource) { $startSource = Find-ValidStartMenuShortcut $Info }
+      if (-not $startSource) {
+        Write-Log 'error' '未找到可用的开始菜单 Claude 快捷方式，无法自动修复桌面快捷方式'
+        continue
+      }
+      try {
+        $backupDir = Join-Path (Join-Path $env:APPDATA 'LiteLoaderCC\backup') (Join-Path 'shortcuts' (Get-Date -Format 'yyyyMMdd-HHmmss'))
+        New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+        Copy-Item -LiteralPath $item.Path -Destination (Join-Path $backupDir $item.Name) -Force
+        Copy-Item -LiteralPath $startSource -Destination $item.Path -Force
+        $newAumid = Get-ShortcutAumid $item.Path
+        if ($newAumid -ne $expected) {
+          Write-Log 'warn' ("快捷方式已替换但读取到的启动标识为 '{0}'，预期 '{1}'" -f $newAumid, $expected)
+        } else {
+          Write-Log 'ok' ("已替换桌面快捷方式 {0} 为带 MSIX 应用标识的正规快捷方式（标识: {1}；旧快捷方式已备份到 {2}）" -f $item.Name, $newAumid, $backupDir)
+        }
+      } catch {
+        Write-Log 'warn' ("替换桌面快捷方式 {0} 失败: {1}" -f $item.Name, $_.Exception.Message)
+      }
+    } else {
+      Write-Log 'info' ("桌面快捷方式 {0} 未发现直接启动风险，保留（target={1}, aumid={2}）" -f $item.Name, $item.Target, $item.Aumid)
+    }
+  }
+}
+
 function Invoke-Enable([object]$Info) {
   $backup = Get-BackupPaths $Info
   $pluginsDir = Join-Path $backup.Root 'plugins'
@@ -193,6 +284,7 @@ function Invoke-Enable([object]$Info) {
     $script:Status.installedSha256 = $installedHashBefore
     $script:Status.payloadSha256 = $payloadHash
     Write-Log 'ok' '当前已是注入状态，跳过重复写入'
+    try { Repair-DesktopShortcuts $Info } catch { Write-Log 'warn' ("检查桌面快捷方式失败: {0}" -f $_.Exception.Message) }
     return
   }
 
@@ -216,6 +308,7 @@ function Invoke-Enable([object]$Info) {
   $script:Status.enabled = $true
   $script:Status.backupReady = $backupExists
   Write-Log 'ok' ("SHA-256 匹配: {0}…" -f $installedHashAfter.Substring(0, 16))
+  try { Repair-DesktopShortcuts $Info } catch { Write-Log 'warn' ("检查桌面快捷方式失败: {0}" -f $_.Exception.Message) }
   Write-Log 'ok' '注入完成，请重启 Claude 后生效（请通过开始菜单或正常快捷方式启动）'
 }
 

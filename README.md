@@ -71,6 +71,6 @@ module.exports = function (ctx) {
 - [x] 内置插件目录 + F12 独立 DevTools 插件
 - [x] 重打包 `app.asar` 并以 `OnlyLoadAppFromAsar=on` 验证生产形态
 - [x] 原始安装目录手动 in-place 改造（已验证启动、插件加载与 F12 DevTools）
-- [x] Tauri v2 一键安装器（开关启用/恢复、自动备份、权限/fuse/写入、日志面板）
+- [x] Tauri v2 一键安装器（开关启用/恢复、自动备份、权限/fuse/写入、日志面板、桌面快捷方式检查与修复）
 - [ ] 打 NSIS 安装包、Store 更新后自动重新注入
 - [ ] 插件启用/禁用、热重载、管理面板

@@ -6,6 +6,7 @@
 
 - **开关 ON**：备份原版文件并写入插件化 `app.asar`、调整 fuse 配置。
 - **开关 OFF**：从备份恢复原版 `claude.exe` 与 `app.asar`。
+- **桌面快捷方式检查**：开启注入完成后扫描用户桌面；如果 Claude 快捷方式直接指向 `app\claude.exe` 且缺少 MSIX 应用标识（双击会崩），自动备份旧快捷方式并用开始菜单的正规快捷方式替换，日志会打印检测与替换结果。
 - **状态徽章**：显示检测中、处理中、已注入或未注入，以及 Claude 的版本和安装路径。
 - **运行日志**：实时显示执行步骤，最多保留 500 条，可手动清空。
 
@@ -29,6 +30,7 @@
 3. **取得权限**：对 `claude.exe` 与 `app.asar` 执行 `takeown /F <file> /A` 与 `icacls <file> /grant *S-1-5-32-544:F`。
 4. **调整配置位**：读入 `claude.exe`，按 `@electron/fuses` 的哨兵格式把索引 4 `EnableEmbeddedAsarIntegrityValidation` 从 `1` 写为 `0`；索引 5 `OnlyLoadAppFromAsar` 保持 `1`，其他字节不动。
 5. **写入 payload**：用预打包的 `app-patched.asar` 流式覆盖 `app/resources/app.asar`，并校验 SHA-256。
+6. **桌面快捷方式检查**：读取桌面 `.lnk` 的目标与 `System.AppUserModel.ID`。带 `Claude_…!Claude` 标识或指向 `claude-desktop.exe` 执行别名的快捷方式保留；直接指向 `app\claude.exe` 的快捷方式会被复制到备份目录后，用开始菜单中带 AUMID 的 `Claude.lnk` 覆盖。
 
 Rust 后端的 `tauri.conf.json` 开启了 `withGlobalTauri`，窗口声明 `requireAdministrator`，`bundle.resources` 同时打包 payload 与辅助脚本。
 
@@ -94,6 +96,7 @@ npx -y @tauri-apps/cli@2.9.1 build --no-bundle
 | 用途 | 路径 |
 | --- | --- |
 | 原版备份 | `%APPDATA%/LiteLoaderCC/backup/<version>/` |
+| 被替换的旧桌面快捷方式 | `%APPDATA%/LiteLoaderCC/backup/shortcuts/<时间戳>/` |
 | 用户插件 | `%APPDATA%/LiteLoaderCC/plugins/` |
 | 宿主日志 | `%APPDATA%/LiteLoaderCC/plugins/plugin-host.log` |
 | 入口日志 | `%TEMP%/liteloadercc-loader.log`（或 `LITELOADERCC_LOG`） |
