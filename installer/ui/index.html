@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LiteLoaderCC</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./main.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1>LiteLoaderCC</h1>
+      <p>Claude Desktop 注入器</p>
+    </header>
+
+    <section class="card" aria-label="注入状态">
+      <div id="status-badge" class="badge" data-state="checking" role="status">检测中</div>
+
+      <dl class="info">
+        <dt>版本</dt>
+        <dd id="info-version">-</dd>
+        <dt>安装路径</dt>
+        <dd id="info-path">-</dd>
+      </dl>
+
+      <label class="switch-row" for="inject-toggle">
+        <span id="toggle-label">正在检测...</span>
+        <span class="switch">
+          <input type="checkbox" id="inject-toggle" role="switch"
+                 aria-labelledby="toggle-label" aria-describedby="toggle-reason toggle-hint" disabled>
+          <span class="slider" aria-hidden="true"></span>
+        </span>
+      </label>
+
+      <p id="toggle-reason" class="reason" hidden></p>
+      <p id="toggle-hint" class="hint">
+        开启后自动备份原版并注入插件加载器；关闭会从备份恢复原版。修改后需重启 Claude（请从开始菜单/快捷方式启动）。
+      </p>
+    </section>
+
+    <section class="card log-card" aria-labelledby="log-title">
+      <div class="log-header">
+        <h2 id="log-title">运行日志</h2>
+        <button type="button" id="clear-log">清空</button>
+      </div>
+      <div id="log-panel" role="log" aria-live="polite" aria-labelledby="log-title" tabindex="0"></div>
+    </section>
+  </main>
+</body>
+</html>

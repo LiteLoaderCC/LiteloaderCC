@@ -3,3 +3,6 @@ node_modules/
 dev-host/
 .DS_Store
 *.log
+installer/src-tauri/target/
+installer/src-tauri/gen/
+installer/src-tauri/resources/app-patched.asar
