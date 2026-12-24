@@ -15,6 +15,13 @@
   let busy = false;
   let current;
 
+  // 与 tauri.conf.json 的最小窗口尺寸一致
+  const MIN_WIDTH = 420;
+  const MIN_HEIGHT = 308;
+  const drawer = $("advanced");
+  const drawerToggle = $("advanced-toggle");
+  const homeButtons = [$("home-choose"), $("home-open"), $("home-reset")];
+
   function append(level, message) {
     const row = document.createElement("div");
     row.className = "log-line log-" + level;
@@ -38,31 +45,75 @@
     toggle.disabled = !allowToggle;
   }
 
+  function launchText({target, data}) {
+    return (target === "copy" ? "独立副本" : "修改原版") + " · " +
+      (data === "shared" ? "共用数据" : "独立数据");
+  }
+
+  // macOS：选择启动模式，取消时返回 null。
+  function chooseLaunch() {
+    const dialog = $("launch");
+    dialog.returnValue = "cancel";
+    dialog.showModal();
+    // 否则首个选项会带着键盘焦点框，与选中框重叠。
+    $("launch-title").focus();
+    return new Promise(resolve => {
+      dialog.addEventListener("close", () => {
+        const form = new FormData(dialog.querySelector("form"));
+        resolve(dialog.returnValue === "ok" ? Object.fromEntries(form) : null);
+      }, {once: true});
+    });
+  }
+
+  function describeLaunch() {
+    const {target, data} = Object.fromEntries(new FormData($("launch").querySelector("form")));
+    $("launch-note").textContent = (target === "copy"
+      ? (data === "shared" ? "不能与原版同时运行。" : "可以与原版同时运行。")
+      : "请先完全退出 Claude。需要更新时，先关闭开关恢复原版。") +
+      "首次启动时请允许访问钥匙串，否则无法继续加载。";
+  }
+
+  const DETECTED = "已检测到 Claude";
+  const DAMAGED = "Claude 异常";
+
+  // 开启时要复制或备份原版，所以被改动或损坏的 Claude 不能使用。
+  const isDamaged = s => s.mode === "bundle" && !s.signatureValid && s.launch?.target !== "inPlace";
+
+  function renderBundle(s) {
+    if (!s.launch) {
+      if (isDamaged(s)) show("error", DAMAGED, "Claude 可能已损坏或被修改，请从官网重新安装。");
+      else show("ok", DETECTED, "开启时可选择启动方式和数据。", true);
+      return;
+    }
+    const copy = s.launch.target === "copy";
+    const description = s.outdated ? "Claude 已更新，请关闭后重新开启。"
+      : copy ? "请打开“Claude LiteLoader”使用插件。"
+      : "重启 Claude 后生效，关闭时恢复原版。";
+    show(isDamaged(s) ? "error" : "ok", isDamaged(s) ? DAMAGED : DETECTED, description, true);
+  }
+
   function render(s) {
     current = s;
+    const launch = $("launch-mode");
+    launch.hidden = !s.launch;
+    launch.textContent = launch.title = s.launch ? launchText(s.launch) : "";
     toggle.checked = Boolean(s.enabled);
-    path.textContent = s.installPath || "未找到安装路径";
-    path.title = s.installPath || "";
+    path.textContent = s.pluginApp || s.installPath || "未找到安装路径";
+    path.title = s.pluginApp || s.installPath || "";
     version.textContent = s.version || "";
-    reveal.hidden = s.mode !== "installed" || !s.installPath;
+    reveal.hidden = s.mode !== "bundle" || !s.installPath;
     badge.title = [s.installedSha256, s.payloadSha256].filter(Boolean).join("\n");
     if (!s.installed) {
-      show("error", "未安装", "请先安装 Claude Desktop，再重新检查。");
-    } else if (s.mode === "installed") {
-      if (s.signatureValid === true) {
-        show("ok", "签名有效", "macOS 版暂不支持加载插件。");
-      } else {
-        show("error", "未通过验证", "无法确认应用签名，请检查安装来源。");
-      }
+      show("error", "未检测到 Claude", "请先安装 Claude Desktop，再重新检查。");
+    } else if (s.mode === "bundle") {
+      renderBundle(s);
     } else if (s.mode === "inPlace") {
-      const state = s.enabled ? "ok" : "idle";
-      const label = s.enabled ? "已启用" : "未启用";
       if (!s.elevated) {
-        show(state, label, "请以管理员身份运行安装器。");
+        show("ok", DETECTED, "请以管理员身份运行安装器。");
       } else if (!s.enabled && !s.payloadReady) {
-        show(state, label, "缺少安装资源 app-patched.asar。");
+        show("ok", DETECTED, "缺少安装资源 app-patched.asar。");
       } else {
-        show(state, label, s.enabled
+        show("ok", DETECTED, s.enabled
           ? (s.backupReady ? "关闭时将从备份恢复原版。" : "未找到原版备份，恢复可能失败。")
           : "请先退出 Claude，开启时会自动备份原版。", true);
       }
@@ -77,7 +128,7 @@
     path.textContent = "无法读取安装信息";
     path.title = badge.title = "";
     toggle.checked = false;
-    reveal.hidden = true;
+    reveal.hidden = $("launch-mode").hidden = true;
     show("error", "检查失败", "请查看日志后重新检查。");
   }
 
@@ -85,31 +136,35 @@
     try {
       const s = await tauri.core.invoke("get_status");
       render(s);
-      if (!s.installed) append("warn", "未找到 Claude Desktop");
-      else if (s.mode === "installed") {
-        append(s.signatureValid ? "ok" : "warn", "Claude Desktop " + s.version +
-          (s.signatureValid ? " 签名验证通过" : " 签名未通过验证"));
-      } else append("info", "Claude Desktop " + s.version + " · " + badge.textContent);
+      if (!s.installed) return append("warn", "未检测到 Claude Desktop");
+      if (isDamaged(s)) append("warn", "Claude Desktop " + s.version + " 可能已损坏或被修改");
+      else append("ok", "已检测到 Claude Desktop " + s.version);
+      if (s.enabled) append("info", "插件加载已开启" + (s.launch ? "，" + launchText(s.launch) : ""));
     } catch (e) {
       unavailable();
       append("error", "检查失败，" + (e?.message || String(e)));
     }
   }
 
-  async function update(enabled) {
+  async function update(enabled, launch) {
     if (busy) return;
     const changing = typeof enabled === "boolean";
-    if (changing && (toggle.disabled || current?.mode !== "inPlace")) return;
+    if (changing && (toggle.disabled || !current)) return;
     busy = true;
     refresh.disabled = reveal.disabled = true;
     show("checking", changing ? "处理中" : "检查中", changing ? "请勿关闭窗口。" : "正在读取安装信息…");
     try {
       if (!changing) return await read();
-      const action = enabled ? "启用插件加载" : "恢复原版";
+      const before = current.launch;
+      const action = enabled ? "开启插件加载"
+        : before?.target === "copy" ? "关闭插件加载" : "恢复原版";
       append("info", "开始" + action);
-      const s = await tauri.core.invoke("set_enabled", { enabled });
+      const s = await tauri.core.invoke("set_enabled", { enabled, launch });
       render(s);
-      if (s.enabled === enabled) append("ok", action + "完成，请重启 Claude。");
+      if (s.enabled === enabled) append("ok", action + (
+        s.launch?.target === "copy" ? "完成，请打开 " + s.pluginApp
+        : before?.target === "copy" ? "完成，副本已删除。"
+        : "完成，请重启 Claude。"));
       else append("warn", "实际状态与预期不符，请检查日志。");
     } catch (e) {
       append("error", "操作失败，" + (e?.message || String(e)));
@@ -117,6 +172,68 @@
     } finally {
       busy = false;
       refresh.disabled = reveal.disabled = false;
+    }
+  }
+
+  // 展开时窗口向下长高，主界面保持原尺寸；最大化或全屏时改为压缩日志区。
+  async function toggleDrawer() {
+    const open = drawer.hidden;
+    const main = document.querySelector("main");
+    const win = tauri.window.getCurrentWindow();
+    drawerToggle.disabled = true;
+    drawerToggle.setAttribute("aria-expanded", String(open));
+    try {
+      const fixed = await win.isMaximized() || await win.isFullscreen();
+      const {width, height: from} = (await win.innerSize()).toLogical(await win.scaleFactor());
+      main.style.flex = fixed ? "" : `0 0 ${main.offsetHeight}px`;
+      drawer.hidden = false;
+      const delta = drawer.offsetHeight;
+      const resize = height => win.setSize(new tauri.window.LogicalSize(width, height));
+      if (!open) await win.setMinSize(new tauri.window.LogicalSize(MIN_WIDTH, MIN_HEIGHT));
+      if (!fixed) {
+        const to = open ? from + delta : Math.max(MIN_HEIGHT, from - delta);
+        const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180;
+        const start = performance.now();
+        for (let t = 0; t < 1;) {
+          const now = await new Promise(requestAnimationFrame);
+          t = duration ? Math.min(1, Math.max(0, now - start) / duration) : 1;
+          await resize(Math.round(from + (to - from) * (1 - (1 - t) ** 3)));
+        }
+      }
+      if (open) await win.setMinSize(new tauri.window.LogicalSize(MIN_WIDTH, MIN_HEIGHT + delta));
+    } catch (e) {
+      append("warn", "窗口尺寸调整失败，" + String(e));
+    } finally {
+      drawer.hidden = !open;
+      main.style.flex = "";
+      drawerToggle.disabled = false;
+    }
+  }
+
+  function renderHome(home) {
+    const fromEnv = home.source === "env";
+    $("home-source").textContent = {env: "环境变量", custom: "自定义"}[home.source] || "默认";
+    $("home-path").textContent = $("home-path").title = home.path;
+    $("home-hint").textContent = fromEnv
+      ? "由 CLAUDE_PLUGIN_HOME 指定，需在系统中修改。"
+      : "重启 Claude 后生效，已有插件不会自动移动。";
+    $("home-choose").disabled = fromEnv;
+    $("home-reset").hidden = home.source !== "custom";
+    if (home.warning) append("warn", home.warning);
+  }
+
+  async function homeAction(command, done) {
+    const disabled = homeButtons.map(button => button.disabled);
+    for (const button of homeButtons) button.disabled = true;
+    let home;
+    try {
+      home = await tauri.core.invoke(command);
+      if (home && done) append("ok", done + home.path);
+    } catch (e) {
+      append("error", e?.message || String(e));
+    } finally {
+      homeButtons.forEach((button, i) => { button.disabled = disabled[i]; });
+      if (home) renderHome(home);
     }
   }
 
@@ -137,7 +254,21 @@
           .catch(e => append("error", "窗口操作失败，" + String(e)));
       });
     }
-    toggle.addEventListener("change", () => update(toggle.checked));
+    drawerToggle.addEventListener("click", toggleDrawer);
+    $("home-choose").addEventListener("click", () => homeAction("choose_plugin_home", "插件目录已改为 "));
+    $("home-reset").addEventListener("click", () => homeAction("reset_plugin_home", "插件目录已恢复默认 "));
+    $("home-open").addEventListener("click", () => homeAction("open_plugin_home"));
+    $("launch").addEventListener("change", describeLaunch);
+    describeLaunch();
+    toggle.addEventListener("change", async () => {
+      const enabled = toggle.checked;
+      if (!enabled || current?.mode !== "bundle") return update(enabled);
+      toggle.checked = false;
+      const launch = await chooseLaunch();
+      if (!launch) return;
+      toggle.checked = true;
+      update(true, launch);
+    });
     refresh.addEventListener("click", () => update());
     reveal.addEventListener("click", async () => {
       try {
@@ -151,6 +282,7 @@
     } catch (e) {
       append("warn", "无法订阅日志，" + String(e));
     }
+    await homeAction("get_plugin_home");
     await update();
   }
 

@@ -145,7 +145,7 @@ fn read_status(path: &Path) -> Result<Status, String> {
 pub(super) fn run(app: &AppHandle, action: Action) -> Result<Status, String> {
     let action = match action {
         Action::Status => "status",
-        Action::Enable => "enable",
+        Action::Enable(_) => "enable",
         Action::Disable => "disable",
     };
 

@@ -5,17 +5,34 @@ Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 
 | 系统 | mode | 功能 |
 |---|---|---|
 | Windows | `inPlace` | 保留原版安装、恢复和运行日志 |
-| macOS | `installed` | 直接查看本机 Claude 版本、安装路径及签名状态 |
+| macOS | `bundle` | 生成独立副本或修改原版，可共用或分开数据 |
 
 ## 外观
 
-标题栏由页面绘制，集中放置状态、重新检查和外观按钮，空白处可拖动窗口。macOS 保留系统的红黄绿按钮；Windows 关闭系统边框（`decorations: false`），使用页面内的最小化、最大化和关闭按钮。`tauri.windows.conf.json` 会整体覆盖 `app.windows`，修改窗口尺寸时两处都要改。
+标题栏由页面绘制，集中放置状态、重新检查和外观按钮，空白处可拖动窗口。macOS 保留系统的红黄绿按钮；Windows 关闭系统边框（`decorations: false`），使用页面内的最小化、最大化和关闭按钮。`tauri.windows.conf.json` 会整体覆盖 `app.windows`，修改窗口尺寸时两处都要改，最小尺寸还要同步 `ui/main.js`。
 
 右上角的外观按钮可切换跟随系统、浅色和深色。首次启动时跟随系统，手动选择后自动记住。橙色图标每 6 秒轻微缩放一次，开启系统的“减少动态效果”后保持静止。
 
+## 高级选项
+
+点击窗口底部的“高级”，窗口会向下展开，可选择、打开或恢复插件目录。设置写入 `%APPDATA%/LiteLoaderCC/settings.json`（macOS 为 `~/Library/Application Support/LiteLoaderCC/settings.json`）的 `pluginHome`，重启 Claude 后生效，不会移动已有插件。设置了 `CLAUDE_PLUGIN_HOME` 时以环境变量为准。`app-patched.asar` 需包含 `loader/plugin-home.cjs` 才会读取该设置，旧 payload 要重新生成；macOS 由安装器直接写入，无需 payload。
+
 ## macOS
 
-安装器优先查找 `/Applications/Claude.app`，其次查找当前用户的应用程序目录。点击右上角的刷新按钮可重新检查当前安装，点击路径旁的箭头可在访达中定位。签名检查仅针对本机安装的应用包，不代表插件已启用。macOS 版不创建副本，不修改或重启 Claude，插件开关暂不可用。
+安装器优先查找 `/Applications/Claude.app`，其次查找当前用户的应用程序目录。打开开关时选择启动模式，标题栏会显示当前选择：
+
+| 选项 | 说明 |
+|---|---|
+| 独立副本 | 生成 `~/Applications/Claude LiteLoader.app`，原版不变。关闭开关时删除副本 |
+| 修改原版 | 把原版移到 `~/Library/Application Support/LiteLoaderCC/backup/Claude.original`，再替换为修改版。关闭开关时恢复 |
+| 共用数据 | 使用 Claude 原有的数据文件夹，不能与原版同时运行 |
+| 独立数据 | 使用 `~/Library/Application Support/LiteLoaderCC/Claude`，需要重新登录；关闭开关不会删除。`~/.claude` 仍是共用的 |
+
+- 开启前会用 `codesign` 确认原版来自 Anthropic 且未被改动，不通过时状态显示“Claude 异常”，开关不可用。
+- 修改后的应用没有 Anthropic 签名，无法通过更新程序的签名校验，因此加载器会关闭它的更新检查。“修改原版”需要先关闭开关恢复原版才能更新。
+- 修改后的应用需重新授予麦克风等系统权限，也不能使用依赖其专属权限的功能（例如应用内的触控 ID 通行密钥）。原版更新后，安装器会提示重新开启。
+- 首次启动时 macOS 会请求访问钥匙串中的 `Claude Safe Storage`，回应之前 Claude 会停在空白页面或不显示窗口。每次重新生成后都会再次询问。
+- 开启或关闭前需退出对应的应用。提示没有权限时，请在“系统设置 › 隐私与安全性 › App 管理”中允许安装器。
 
 在 `installer/` 下使用已安装的 Rust 工具链和 Xcode 命令行工具构建。
 
@@ -23,7 +40,7 @@ Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 
 npx -y @tauri-apps/cli@2.9.1 build --bundles app
 ```
 
-产物为 `src-tauri/target/release/bundle/macos/LiteLoaderCC Installer.app`。在已安装正式版 Claude 的 Mac 上，可在 `src-tauri/` 下执行 `cargo test --locked --lib -- --include-ignored` 验证安装路径和签名状态。
+加载器会编译进安装器，修改 `loader/` 后需重新构建。产物为 `src-tauri/target/release/bundle/macos/LiteLoaderCC Installer.app`。在已安装正式版 Claude 的 Mac 上，可在 `src-tauri/` 下执行 `cargo test --locked --lib -- --include-ignored` 用克隆的 Claude 验证开启和恢复。
 
 ## Windows 安装器
 
@@ -32,7 +49,7 @@ npx -y @tauri-apps/cli@2.9.1 build --bundles app
 - **开关 ON**：备份原版文件并写入插件化 `app.asar`、调整 fuse 配置。
 - **开关 OFF**：从备份恢复原版 `claude.exe` 与 `app.asar`。
 - **桌面快捷方式检查**：开启注入完成后扫描用户桌面；如果 Claude 快捷方式直接指向 `app\claude.exe` 且缺少 MSIX 应用标识（双击会崩），自动备份旧快捷方式并用开始菜单的正规快捷方式替换，日志会打印检测与替换结果。
-- **状态徽章**：显示检测中、处理中、已注入或未注入，以及 Claude 的版本和安装路径。
+- **状态徽章**：显示检查中、处理中、已检测到 Claude 或未检测到 Claude；是否已注入由开关表示。下方显示 Claude 的版本和安装路径。
 - **运行日志**：实时显示执行步骤，最多保留 500 条，可手动清空。
 
 未安装 Claude、没有管理员权限，或未注入且缺少 payload 时，开关会被禁用并显示原因。

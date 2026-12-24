@@ -46,8 +46,12 @@ lab/                               本地实验场（忽略，不入库）
 - 入口垫片通过 `process.resourcesPath` 定位原 `launcher.js`，交接前拉起插件宿主。
 - 原版安装目录受 WindowsApps ACL 保护：需要管理员取得 `claude.exe` 与 `resources\app.asar` 的所有权并授权写入；改动前备份原文件与 ACL。
 - 必须通过开始菜单 / `%LOCALAPPDATA%\Microsoft\WindowsApps\claude-desktop.exe`（MSIX 执行别名）启动，保留包身份；直接运行 `app\claude.exe` 会因缺少包身份导致 `claude-native-binding.node` 加载被拒。
-- 环境变量：`CLAUDE_PLUGIN_HOME` 指定用户插件目录（默认 `%APPDATA%\LiteLoaderCC\plugins`）；`LITELOADERCC_LOG` 指定入口日志（默认系统临时目录）。
+- 环境变量：`CLAUDE_PLUGIN_HOME` 指定用户插件目录，优先于安装器“高级”中保存的目录（默认 Windows 为 `%APPDATA%\LiteLoaderCC\plugins`，macOS 为 `~/Library/Application Support/LiteLoaderCC/plugins`）；`LITELOADERCC_LOG` 指定入口日志（默认系统临时目录）。
 - 本仓库 `lab/backup/orig-19.39161.4/` 保存了改造前的原版 `claude.exe`、`app.asar` 与 ACL 导出，可用于回滚。
+
+## macOS
+
+安装器从本机的 Claude 直接生成带加载器的应用包，不需要 `app-patched.asar`。实现见 `installer/src-tauri/src/bundle.rs`：把 `loader/` 放到 `Resources/loader`，原地改写 `app.asar` 中 `package.json` 的 `main`（长度不变），关闭 `EnableEmbeddedAsarIntegrityValidation`，再做 ad-hoc 签名。启动模式见 [installer/README.md](installer/README.md#macos)。
 
 ## 插件开发
 

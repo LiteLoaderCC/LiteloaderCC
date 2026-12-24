@@ -2,6 +2,9 @@ use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter};
 
+#[cfg(target_os = "macos")]
+mod bundle;
+mod plugin_home;
 #[cfg(target_os = "windows")]
 mod windows;
 #[cfg(target_os = "windows")]
@@ -11,10 +14,34 @@ mod macos;
 #[cfg(target_os = "macos")]
 use macos as platform;
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum Target {
+    #[default]
+    Copy,
+    InPlace,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum Data {
+    #[default]
+    Shared,
+    Separate,
+}
+
+/// How plugins are enabled. Windows always modifies the installed app.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+struct Launch {
+    target: Target,
+    data: Data,
+}
+
 #[derive(Debug, Clone, Copy)]
 enum Action {
     Status,
-    Enable,
+    Enable(Launch),
     Disable,
 }
 
@@ -73,11 +100,15 @@ async fn get_status(app: AppHandle) -> Result<Response, String> {
 }
 
 #[tauri::command]
-async fn set_enabled(app: AppHandle, enabled: bool) -> Result<Response, String> {
+async fn set_enabled(
+    app: AppHandle,
+    enabled: bool,
+    launch: Option<Launch>,
+) -> Result<Response, String> {
     dispatch(
         app,
         if enabled {
-            Action::Enable
+            Action::Enable(launch.unwrap_or_default())
         } else {
             Action::Disable
         },
@@ -87,9 +118,14 @@ async fn set_enabled(app: AppHandle, enabled: bool) -> Result<Response, String> 
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             get_status,
             set_enabled,
+            plugin_home::get_plugin_home,
+            plugin_home::choose_plugin_home,
+            plugin_home::reset_plugin_home,
+            plugin_home::open_plugin_home,
             #[cfg(target_os = "macos")]
             macos::reveal_installation
         ])
