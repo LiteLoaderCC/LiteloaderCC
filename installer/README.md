@@ -1,6 +1,6 @@
 # LiteLoaderCC 安装器
 
-Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 520 × 328。Rust 按构建目标选择实现。前端调用 `get_status` 读取 `mode`、`installed`、`installPath` 和 `version` 等字段，`set_enabled({ enabled })` 只在平台支持时开放。
+Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 520 × 344。Rust 按构建目标选择实现。前端调用 `get_status` 读取 `mode`、`installed`、`installPath` 和 `version` 等字段，`set_enabled({ enabled })` 只在平台支持时开放。
 
 | 系统 | mode | 功能 |
 |---|---|---|
@@ -8,6 +8,8 @@ Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 
 | macOS | `installed` | 直接查看本机 Claude 版本、安装路径及签名状态 |
 
 ## 外观
+
+标题栏由页面绘制，集中放置状态、重新检查和外观按钮，空白处可拖动窗口。macOS 保留系统的红黄绿按钮；Windows 关闭系统边框（`decorations: false`），使用页面内的最小化、最大化和关闭按钮。`tauri.windows.conf.json` 会整体覆盖 `app.windows`，修改窗口尺寸时两处都要改。
 
 右上角的外观按钮可切换跟随系统、浅色和深色。首次启动时跟随系统，手动选择后自动记住。橙色图标每 6 秒轻微缩放一次，开启系统的“减少动态效果”后保持静止。
 

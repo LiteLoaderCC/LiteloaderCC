@@ -2,6 +2,7 @@
 
 (() => {
   const root = document.documentElement;
+  root.dataset.platform = navigator.userAgent.includes("Windows") ? "windows" : "macos";
   const key = "liteloadercc.appearance";
   const dark = matchMedia("(prefers-color-scheme: dark)");
   let mode = "system";

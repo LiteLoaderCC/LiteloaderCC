@@ -13,11 +13,14 @@
         "label": "main",
         "title": "LiteLoaderCC",
         "width": 520,
-        "height": 328,
+        "height": 344,
         "minWidth": 420,
-        "minHeight": 292,
+        "minHeight": 308,
         "resizable": true,
-        "center": true
+        "center": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": { "x": 14, "y": 22 }
       }
     ],
     "security": {

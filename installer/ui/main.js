@@ -131,6 +131,12 @@
       append("error", "请从 LiteLoaderCC 安装器打开此页面。");
       return;
     }
+    for (const button of document.querySelectorAll("[data-window]")) {
+      button.addEventListener("click", () => {
+        tauri.window.getCurrentWindow()[button.dataset.window]()
+          .catch(e => append("error", "窗口操作失败，" + String(e)));
+      });
+    }
     toggle.addEventListener("change", () => update(toggle.checked));
     refresh.addEventListener("click", () => update());
     reveal.addEventListener("click", async () => {

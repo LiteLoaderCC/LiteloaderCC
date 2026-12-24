@@ -10,6 +10,28 @@
   <script defer src="./main.js"></script>
 </head>
 <body>
+  <div class="titlebar" data-tauri-drag-region>
+    <span class="app-name" data-tauri-drag-region>LiteLoaderCC</span>
+    <span id="status-badge" data-tauri-drag-region role="status" data-state="checking">检查中</span>
+    <button class="icon" id="refresh" title="重新检查" aria-label="重新检查" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.8 6M20 4v6h-6"/></svg>
+    </button>
+    <button class="icon appearance" id="appearance" popovertarget="themes" aria-label="外观">
+      <svg data-mode="system" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M12 17v4M8 21h8"/></svg>
+      <svg data-mode="light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      <svg data-mode="dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9.2 9.2 0 0 1 9.8 3.2a9.1 9.1 0 1 0 11 11Z"/></svg>
+    </button>
+    <div class="window-controls">
+      <button data-window="minimize" aria-label="最小化"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9"/></svg></button>
+      <button data-window="toggleMaximize" aria-label="最大化或还原"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h8v8H2z"/></svg></button>
+      <button data-window="close" aria-label="关闭"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 2 8 8M10 2l-8 8"/></svg></button>
+    </div>
+  </div>
+  <div id="themes" popover role="group" aria-label="选择外观">
+    <button value="system">跟随系统</button>
+    <button value="light">浅色</button>
+    <button value="dark">深色</button>
+  </div>
   <main>
     <header>
       <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
@@ -23,20 +45,6 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v14h14M10 14 20 4M11 4h9v9"/></svg>
           </button>
         </div>
-      </div>
-      <span id="status-badge" role="status" data-state="checking">检查中</span>
-      <button class="icon" id="refresh" title="重新检查" aria-label="重新检查" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.8 6M20 4v6h-6"/></svg>
-      </button>
-      <button class="icon appearance" id="appearance" popovertarget="themes" aria-label="外观">
-        <svg data-mode="system" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M12 17v4M8 21h8"/></svg>
-        <svg data-mode="light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
-        <svg data-mode="dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9.2 9.2 0 0 1 9.8 3.2a9.1 9.1 0 1 0 11 11Z"/></svg>
-      </button>
-      <div id="themes" popover role="group" aria-label="选择外观">
-        <button value="system">跟随系统</button>
-        <button value="light">浅色</button>
-        <button value="dark">深色</button>
       </div>
     </header>
     <label class="setting" for="inject-toggle">
