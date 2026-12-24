@@ -37,7 +37,8 @@ pub(super) struct Marker {
 pub(super) struct Install {
     pub(super) original: Option<PathBuf>,
     pub(super) copy: PathBuf,
-    /// Not named `.app`, so Spotlight does not list the backup as an application.
+    /// Spotlight lists any folder with an app's contents, even without `.app` in its name,
+    /// unless a parent folder ends in `.noindex`.
     backup: PathBuf,
 }
 
@@ -50,8 +51,20 @@ impl Install {
                 home.join("Applications/Claude.app"),
             ])?,
             copy: home.join("Applications/Claude LiteLoader.app"),
-            backup: settings::data_root(app)?.join("backup/Claude.original"),
+            backup: settings::data_root(app)?.join("backup.noindex/Claude.original"),
         })
+    }
+
+    /// Earlier versions kept the backup in `backup`, where Spotlight showed a second Claude.
+    fn hide_old_backup(&self) -> Result<(), String> {
+        let Some(folder) = self.backup.parent() else {
+            return Ok(());
+        };
+        let old = folder.with_extension("");
+        if !old.join("Claude.original").exists() || folder.exists() {
+            return Ok(());
+        }
+        fs::rename(old, folder).map_err(explain)
     }
 
     /// The modified app, if plugins are enabled.
@@ -257,6 +270,7 @@ pub(super) async fn reveal_installation(app: AppHandle) -> Result<(), String> {
 
 pub(super) fn run(app: &AppHandle, action: Action) -> Result<Status, String> {
     let install = Install::locate(app)?;
+    install.hide_old_backup()?;
     let step = |message: &str| emit_log(app, "step", message);
     match action {
         Action::Status => {
@@ -284,6 +298,28 @@ mod tests {
         assert!(install.enable(Launch::default(), &|_| ()).is_err());
     }
 
+    #[test]
+    fn moves_an_old_backup_once() {
+        let root = std::env::temp_dir().join(format!("llcc-backup-{}", std::process::id()));
+        let install = Install {
+            original: None,
+            copy: root.join("copy"),
+            backup: root.join("backup.noindex/Claude.original"),
+        };
+        install.hide_old_backup().unwrap();
+        assert!(!root.exists());
+
+        fs::create_dir_all(root.join("backup/Claude.original/Contents")).unwrap();
+        install.hide_old_backup().unwrap();
+        assert!(install.backup.join("Contents").exists() && !root.join("backup").exists());
+
+        // A newer backup is never replaced.
+        fs::create_dir_all(root.join("backup/Claude.original/old")).unwrap();
+        install.hide_old_backup().unwrap();
+        assert!(install.backup.join("Contents").exists() && !install.backup.join("old").exists());
+        fs::remove_dir_all(&root).unwrap();
+    }
+
     /// Uses a clone of `CLAUDE_APP`, which itself is only read. Set it to the backup when
     /// the installed app is modified.
     #[test]
@@ -303,7 +339,7 @@ mod tests {
         let install = Install {
             original: Some(original.clone()),
             copy: root.join("copies/Claude LiteLoader.app"),
-            backup: root.join("data/backup/Claude.original"),
+            backup: root.join("data/backup.noindex/Claude.original"),
         };
 
         for (target, data) in [(Target::Copy, Data::Separate), (Target::InPlace, Data::Shared)] {
