@@ -13,9 +13,27 @@ Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 
 
 右上角的外观按钮可切换跟随系统、浅色和深色。首次启动时跟随系统，手动选择后自动记住。橙色图标每 6 秒轻微缩放一次，开启系统的“减少动态效果”后保持静止。
 
+## 语言
+
+支持简体中文、繁体中文和英文，默认跟随系统（其他语言显示英文），可在“高级”中切换。页面、Rust 和 PowerShell 都只写简体原文，由 `ui/i18n.js` 翻译；新增或修改文案后运行 `node installer/check-i18n.mjs` 检查遗漏。
+
 ## 高级选项
 
-点击窗口底部的“高级”，窗口会向下展开，可选择、打开或恢复插件目录。设置写入 `%APPDATA%/LiteLoaderCC/settings.json`（macOS 为 `~/Library/Application Support/LiteLoaderCC/settings.json`）的 `pluginHome`，重启 Claude 后生效，不会移动已有插件。设置了 `CLAUDE_PLUGIN_HOME` 时以环境变量为准。`app-patched.asar` 需包含 `loader/plugin-home.cjs` 才会读取该设置，旧 payload 要重新生成；macOS 由安装器直接写入，无需 payload。
+点击窗口底部的“高级”，窗口会向下展开（macOS 由 `drawer.rs` 只改变窗口高度，网页尺寸不变，避免画面跳动），可选择、打开或恢复插件目录。设置写入 `%APPDATA%/LiteLoaderCC/settings.json`（macOS 为 `~/Library/Application Support/LiteLoaderCC/settings.json`）的 `pluginHome`，重启 Claude 后生效，不会移动已有插件。设置了 `CLAUDE_PLUGIN_HOME` 时以环境变量为准。`app-patched.asar` 需包含 `loader/plugin-home.cjs` 才会读取该设置，旧 payload 要重新生成；macOS 由安装器直接写入，无需 payload。
+
+### Claude 网络代理
+
+填写端口（如 `2080`）或 HTTP 代理地址，保存为 `settings.json` 的 `proxy`，由 `loader/proxy.cjs` 在 Claude 启动时应用，因此需要开启插件加载，从程序坞或开始菜单启动同样有效。没有直连后备：代理断开时请求会失败，设置无效时 Claude 不会启动。
+
+| 流量 | 处理方式 |
+|---|---|
+| 页面、Electron 网络请求 | Chromium 固定代理，域名由代理解析 |
+| 主进程的 Node 请求 | `http.setGlobalProxyFromEnv` |
+| Claude Code 等子进程 | 代理环境变量，是否遵守取决于程序本身 |
+| Cowork 虚拟机、崩溃上报 | Claude 自带的 `egressProxyUrl` 机制，前者走代理，后者关闭；管理员设置的代理优先 |
+| WebRTC | 禁止不经代理的 UDP |
+
+本机地址和 `.local` 不走代理。MCP 服务器、Claude 执行的命令、SSH，以及独立运行的本地网关可能不理会环境变量；需要连它们一起限制时，请使用代理软件的 TUN 模式。Windows 需要用当前的 `loader/` 重新生成 payload。
 
 ### Claude 模式（仅 macOS）
 

@@ -1,4 +1,4 @@
-use super::{bundle, emit_log, plugin_home, Action, Launch, Status, Target};
+use super::{bundle, emit_log, settings, Action, Launch, Status, Target};
 use serde::{Deserialize, Serialize};
 use std::{
     fs, io,
@@ -21,6 +21,8 @@ pub(super) struct Details {
     plugin_app: Option<PathBuf>,
     /// Claude was updated after the copy was made.
     outdated: bool,
+    /// This installer has a different loader than the modified app.
+    loader_outdated: bool,
 }
 
 /// Stored inside every bundle this installer modifies.
@@ -48,7 +50,7 @@ impl Install {
                 home.join("Applications/Claude.app"),
             ])?,
             copy: home.join("Applications/Claude LiteLoader.app"),
-            backup: plugin_home::data_root(app)?.join("backup/Claude.original"),
+            backup: settings::data_root(app)?.join("backup/Claude.original"),
         })
     }
 
@@ -74,6 +76,9 @@ impl Install {
                 outdated: active
                     .as_ref()
                     .is_some_and(|(_, m)| Some(&m.claude_version) != version.as_ref()),
+                loader_outdated: active
+                    .as_ref()
+                    .is_some_and(|(path, _)| !bundle::has_current_loader(path)),
                 launch: active.as_ref().map(|(_, m)| m.launch),
                 plugin_app: active.map(|(path, _)| path.to_owned()),
             },
@@ -279,15 +284,18 @@ mod tests {
         assert!(install.enable(Launch::default(), &|_| ()).is_err());
     }
 
-    /// Uses a clone of the installed app, which itself is only read.
+    /// Uses a clone of `CLAUDE_APP`, which itself is only read. Set it to the backup when
+    /// the installed app is modified.
     #[test]
-    #[ignore = "Requires a signed Claude.app in /Applications"]
+    #[ignore = "Requires an official Claude.app"]
     fn enables_and_restores_both_targets() {
         let root = std::env::temp_dir().join(format!("llcc-bundle-{}", std::process::id()));
         let original = root.join("Claude.app");
         fs::create_dir_all(&root).unwrap();
+        let source = std::env::var_os("CLAUDE_APP").unwrap_or("/Applications/Claude.app".into());
         let cloned = Command::new("/bin/cp")
-            .args(["-Rc", "/Applications/Claude.app"])
+            .arg("-Rc")
+            .arg(source)
             .arg(&original)
             .status()
             .unwrap();
@@ -302,7 +310,7 @@ mod tests {
             let launch = Launch { target, data };
             install.enable(launch, &|_| ()).unwrap();
             let status = install.status().unwrap();
-            assert!(status.enabled && !status.details.outdated);
+            assert!(status.enabled && !status.details.outdated && !status.details.loader_outdated);
             assert_eq!(status.details.launch, Some(launch));
             assert_eq!(status.details.signature_valid, Some(target == Target::Copy));
             assert_eq!(install.copy.exists(), target == Target::Copy);

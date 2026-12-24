@@ -1597,7 +1597,11 @@ checksum = "91d3c7928816ab9ebef4682f0ade7e64c74f0ecd50428cef4eeaa5aa62155307"
 name = "liteloadercc-installer"
 version = "0.1.0"
 dependencies = [
+ "block2",
  "include_dir",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
  "serde",
  "serde_json",
  "tauri",

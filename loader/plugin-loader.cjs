@@ -41,6 +41,14 @@ try {
     log('launch options failed: ' + (e && e.stack || e));
     app.exit(1);
   }
+  try {
+    require('./proxy.cjs').applyProxy(electron, log);
+  } catch (e) {
+    // Never fall back to a direct connection when a proxy may have been requested.
+    log('proxy failed: ' + (e && e.stack || e));
+    electron.dialog.showErrorBox(...require('./proxy.cjs').errorText(app));
+    app.exit(1);
+  }
   app.on('ready', () => {
     log('main-ready fired; uptimeMs=' + (Date.now() - t0));
   });

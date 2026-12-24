@@ -6,7 +6,11 @@ use tauri::{AppHandle, Emitter};
 mod bundle;
 #[cfg(target_os = "macos")]
 mod claude_mode;
+#[cfg(target_os = "macos")]
+mod drawer;
 mod plugin_home;
+mod proxy;
+mod settings;
 #[cfg(target_os = "windows")]
 mod windows;
 #[cfg(target_os = "windows")]
@@ -128,12 +132,16 @@ pub fn run() {
             plugin_home::choose_plugin_home,
             plugin_home::reset_plugin_home,
             plugin_home::open_plugin_home,
+            proxy::get_proxy,
+            proxy::set_proxy,
             #[cfg(target_os = "macos")]
             macos::reveal_installation,
             #[cfg(target_os = "macos")]
             claude_mode::get_claude_mode,
             #[cfg(target_os = "macos")]
-            claude_mode::set_claude_mode
+            claude_mode::set_claude_mode,
+            #[cfg(target_os = "macos")]
+            drawer::set_drawer
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

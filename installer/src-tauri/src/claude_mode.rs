@@ -4,7 +4,7 @@
 //! `deploymentMode` key is written; connection settings and credentials are not read.
 use super::{
     macos::{ensure_closed, Install},
-    plugin_home, Data,
+    settings, Data,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -41,7 +41,7 @@ fn data_folder(app: &AppHandle, install: &Install) -> Result<PathBuf, String> {
         .active()?
         .is_some_and(|(_, marker)| marker.launch.data == Data::Separate);
     let base = if separate {
-        plugin_home::data_root(app)?
+        settings::data_root(app)?
     } else {
         let home = app.path().home_dir().map_err(|e| e.to_string())?;
         home.join("Library/Application Support")

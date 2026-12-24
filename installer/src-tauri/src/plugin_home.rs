@@ -1,12 +1,12 @@
 //! User plugin directory. Keep the rules in sync with `loader/plugin-home.cjs`.
+use super::settings::{self, data_root, env_path, load};
 use serde::Serialize;
-use serde_json::{Map, Value};
 use std::{
-    env, fs, io,
+    fs,
     path::{Path, PathBuf},
     process::Command,
 };
-use tauri::{AppHandle, Manager, WebviewWindow};
+use tauri::{AppHandle, WebviewWindow};
 use tauri_plugin_dialog::DialogExt;
 
 const KEY: &str = "pluginHome";
@@ -19,29 +19,6 @@ pub(super) struct PluginHome {
     source: &'static str,
     /// Why the saved settings were ignored, if they were.
     warning: Option<String>,
-}
-
-fn env_path(name: &str) -> Option<PathBuf> {
-    env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from)
-}
-
-pub(super) fn data_root(app: &AppHandle) -> Result<PathBuf, String> {
-    let home = app.path().home_dir().map_err(|e| e.to_string())?;
-    let base = if cfg!(target_os = "macos") {
-        home.join("Library/Application Support")
-    } else {
-        env_path("APPDATA").unwrap_or_else(|| home.join("AppData").join("Roaming"))
-    };
-    Ok(base.join("LiteLoaderCC"))
-}
-
-fn load(root: &Path) -> Result<Map<String, Value>, String> {
-    match fs::read_to_string(root.join("settings.json")) {
-        Ok(text) => serde_json::from_str(text.trim_start_matches('\u{feff}'))
-            .map_err(|e| format!("设置文件无法解析，{e}")),
-        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(Map::new()),
-        Err(e) => Err(format!("无法读取设置，{e}")),
-    }
 }
 
 fn resolve(root: &Path, from_env: Option<PathBuf>) -> PluginHome {
@@ -61,24 +38,10 @@ fn resolve(root: &Path, from_env: Option<PathBuf>) -> PluginHome {
     PluginHome { path: root.join("plugins"), source: "default", warning }
 }
 
-/// Saves the directory, or removes it to return to the default. Other keys are kept.
+/// Saves the directory, or removes it to return to the default.
 fn save(root: &Path, path: Option<&Path>) -> Result<(), String> {
-    let mut settings = load(root)?;
-    match path {
-        Some(path) => {
-            let text = path.to_str().ok_or("目录名包含无法保存的字符")?;
-            settings.insert(KEY.into(), text.into());
-        }
-        None => {
-            settings.remove(KEY);
-        }
-    }
-    let text = serde_json::to_string_pretty(&settings).map_err(|e| e.to_string())?;
-    let temp = root.join("settings.json.tmp");
-    fs::create_dir_all(root)
-        .and_then(|_| fs::write(&temp, text + "\n"))
-        .and_then(|_| fs::rename(&temp, root.join("settings.json")))
-        .map_err(|e| format!("无法保存设置，{e}"))
+    let value = path.map(|p| p.to_str().ok_or("目录名包含无法保存的字符")).transpose()?;
+    settings::save(root, KEY, value)
 }
 
 fn current(app: &AppHandle) -> Result<PluginHome, String> {
@@ -95,8 +58,9 @@ pub(super) async fn get_plugin_home(app: AppHandle) -> Result<PluginHome, String
 pub(super) async fn choose_plugin_home(
     app: AppHandle,
     window: WebviewWindow,
+    title: String,
 ) -> Result<Option<PluginHome>, String> {
-    let mut dialog = app.dialog().file().set_title("选择插件目录").set_parent(&window);
+    let mut dialog = app.dialog().file().set_title(title).set_parent(&window);
     let start = current(&app)?.path;
     if start.is_dir() {
         dialog = dialog.set_directory(start);
@@ -135,6 +99,7 @@ pub(super) async fn open_plugin_home(app: AppHandle) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::env;
 
     fn temp_root(name: &str) -> PathBuf {
         let root = env::temp_dir().join(format!("llcc-home-{}-{name}", std::process::id()));

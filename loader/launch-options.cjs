@@ -3,7 +3,7 @@
 // Must run before the original launcher, which reads the userData path early.
 const fs = require('fs');
 const path = require('path');
-const { dataRoot } = require('./plugin-home.cjs');
+const { dataRoot } = require('./settings.cjs');
 
 const MARKER = 'liteloadercc.json';
 

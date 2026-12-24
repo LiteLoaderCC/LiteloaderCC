@@ -156,6 +156,15 @@ fn save_entitlements(app: &Path, output: &Path) -> Result<(), String> {
 }
 
 /// Copies `source` to `app` (which must not exist) and enables plugins in the copy.
+/// Whether `app` contains the same loader files as this installer.
+pub(super) fn has_current_loader(app: &Path) -> bool {
+    fn matches(dir: &Dir, root: &Path) -> bool {
+        dir.files().all(|f| fs::read(root.join(f.path())).is_ok_and(|data| data == f.contents()))
+            && dir.dirs().all(|d| matches(d, root))
+    }
+    matches(&LOADER, &app.join("Contents/Resources/loader"))
+}
+
 /// `marker` is stored in the bundle for the loader and for later status checks.
 pub(super) fn build(
     source: &Path,

@@ -126,7 +126,7 @@ h2 { font-size: 13px; font-weight: 550; }
 #clear-log { font-size: 12px; margin-left: auto; margin-right: -6px; }
 #clear-log:disabled { opacity: .45; }
 #log-panel { overflow: auto; flex: 1; padding-top: 9px; font-size: 12.5px; line-height: 23px; color: var(--secondary); user-select: text; }
-#log-panel:empty::after { content: "暂无日志"; color: var(--faint); }
+#log-panel:empty::after { content: var(--empty-log); color: var(--faint); }
 .log-line { display: flex; gap: 14px; }
 .log-time { font: 11.5px/23px ui-monospace, Menlo, Consolas, monospace; color: var(--faint); }
 .log-message { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -138,14 +138,17 @@ h2 { font-size: 13px; font-weight: 550; }
 #advanced-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 #advanced { flex-shrink: 0; padding: 0 23px; border-top: 1px solid var(--edge); background: var(--surface); }
 .option { display: flex; align-items: center; gap: 6px; height: 96px; }
-.option + .option { height: 74px; border-top: 1px solid var(--edge); }
+.option + .option { height: 68px; border-top: 1px solid var(--edge); }
+.option:last-child { height: 52px; }
 .segments { display: flex; flex-shrink: 0; gap: 2px; padding: 2px; border: 1px solid var(--edge); border-radius: 9px; background: var(--bg); }
 .segments [aria-pressed="true"] { background: var(--hover); color: var(--fg); opacity: 1 !important; }
 #advanced button { flex-shrink: 0; padding: 4px 10px; font-size: 12px; }
 #advanced button:disabled { opacity: .45; }
 .primary { border: 1px solid var(--edge); background: var(--raised); color: var(--fg); }
 .primary:enabled:hover { background: var(--hover); }
-#home-source, #home-hint, #mode-hint { color: var(--muted); font-size: 12px; }
+#proxy-address { width: 158px; flex-shrink: 0; padding: 4px 9px; border: 1px solid var(--edge); border-radius: 7px; background: var(--bg); font-size: 12px; cursor: text; user-select: text; -webkit-user-select: text; }
+#proxy-address::placeholder { color: var(--faint); }
+#home-source, #home-hint, #mode-hint, #proxy-hint { color: var(--muted); font-size: 12px; }
 #home-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: text; color: var(--secondary); font-size: 12px; line-height: 22px; }
 @media (prefers-reduced-motion: no-preference) {
   #advanced-toggle svg { transition: transform .18s; }
@@ -157,7 +160,8 @@ h2 { font-size: 13px; font-weight: 550; }
   #refresh:disabled svg { animation: spin 1.2s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 }
-dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 16px); padding: 14px 18px; border: 1px solid var(--edge); border-radius: 13px; background: var(--bg); color: var(--fg); box-shadow: 0 6px 24px #0003; }
+/* --below：页面超出窗口底边的高度，见 main.js 的 placeDrawer */
+dialog { inset: 0 0 var(--below, 0px); margin: auto; width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - var(--below, 0px) - 16px); padding: 14px 18px; border: 1px solid var(--edge); border-radius: 13px; background: var(--bg); color: var(--fg); box-shadow: 0 6px 24px #0003; }
 #launch-title:focus { outline: none; }
 dialog::backdrop { background: #0006; }
 dialog h2 { font-size: 14px; }
@@ -177,6 +181,7 @@ fieldset span { display: block; font-size: 11.5px; line-height: 16px; color: var
   main { padding: 8px 16px 6px; }
   #advanced { padding: 0 16px; }
   #launch-mode { display: none; }
+  #proxy-address { width: 124px; }
   .mark { width: 33px; height: 33px; margin-right: 2px; }
   .identity { gap: 5px; }
   #info-version { font-size: 11px; }

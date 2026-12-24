@@ -4,6 +4,7 @@
   const root = document.documentElement;
   root.dataset.platform = navigator.userAgent.includes("Windows") ? "windows" : "macos";
   const key = "liteloadercc.appearance";
+  const LABELS = { system: "跟随系统", light: "浅色", dark: "深色" };
   const dark = matchMedia("(prefers-color-scheme: dark)");
   let mode = "system";
   try {
@@ -26,7 +27,7 @@
       paint();
       for (const option of options) {
         option.setAttribute("aria-pressed", String(option.value === mode));
-        if (option.value === mode) picker.title = "外观 · " + option.textContent;
+        if (option.value === mode) i18n.attr(picker, "title", "外观 · {0}", LABELS[mode]);
       }
       window.__TAURI__?.app?.setTheme(mode === "system" ? null : mode)
         .catch(error => console.warn("窗口外观同步失败", error));
