@@ -17,6 +17,10 @@ Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 
 
 点击窗口底部的“高级”，窗口会向下展开，可选择、打开或恢复插件目录。设置写入 `%APPDATA%/LiteLoaderCC/settings.json`（macOS 为 `~/Library/Application Support/LiteLoaderCC/settings.json`）的 `pluginHome`，重启 Claude 后生效，不会移动已有插件。设置了 `CLAUDE_PLUGIN_HOME` 时以环境变量为准。`app-patched.asar` 需包含 `loader/plugin-home.cjs` 才会读取该设置，旧 payload 要重新生成；macOS 由安装器直接写入，无需 payload。
 
+### Claude 模式（仅 macOS）
+
+在 Claude 订阅和第三方推理之间切换，只改写 `~/Library/Application Support/Claude-3p/claude_desktop_config.json` 的 `deploymentMode`（`1p` 为订阅，`3p` 为三方），不读取接口地址和密钥。启用“独立数据”时改写 `LiteLoaderCC/Claude-3p` 中的同名文件。需要先退出 Claude，并且已在 Claude 中配置第三方推理；存在管理员配置时不可切换。订阅和三方的会话保存在各自的数据文件夹。
+
 ## macOS
 
 安装器优先查找 `/Applications/Claude.app`，其次查找当前用户的应用程序目录。打开开关时选择启动模式，标题栏会显示当前选择：

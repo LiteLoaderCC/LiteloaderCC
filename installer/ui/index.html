@@ -71,14 +71,26 @@
     </button>
   </main>
   <div id="advanced" hidden>
-    <div class="details">
-      <div class="identity"><strong>插件目录</strong><span id="home-source"></span></div>
-      <div id="home-path"></div>
-      <div id="home-hint">重启 Claude 后生效，已有插件不会自动移动。</div>
+    <div class="option">
+      <div class="details">
+        <div class="identity"><strong>插件目录</strong><span id="home-source"></span></div>
+        <div id="home-path"></div>
+        <div id="home-hint">重启 Claude 后生效，已有插件不会自动移动。</div>
+      </div>
+      <button id="home-reset" hidden>恢复默认</button>
+      <button id="home-open">打开</button>
+      <button id="home-choose" class="primary">选择…</button>
     </div>
-    <button id="home-reset" hidden>恢复默认</button>
-    <button id="home-open">打开</button>
-    <button id="home-choose" class="primary">选择…</button>
+    <div class="option" id="mode-option" hidden>
+      <div class="details">
+        <strong id="mode-label">Claude 模式</strong>
+        <div id="mode-hint"></div>
+      </div>
+      <div class="segments" role="group" aria-labelledby="mode-label" aria-describedby="mode-hint">
+        <button data-claude-mode="1p">订阅</button>
+        <button data-claude-mode="3p">三方</button>
+      </div>
+    </div>
   </div>
   <dialog id="launch" aria-labelledby="launch-title">
     <form method="dialog">

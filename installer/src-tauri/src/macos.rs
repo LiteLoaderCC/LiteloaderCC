@@ -26,21 +26,21 @@ pub(super) struct Details {
 /// Stored inside every bundle this installer modifies.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Marker {
+pub(super) struct Marker {
     #[serde(flatten)]
-    launch: Launch,
+    pub(super) launch: Launch,
     claude_version: String,
 }
 
-struct Install {
-    original: Option<PathBuf>,
-    copy: PathBuf,
+pub(super) struct Install {
+    pub(super) original: Option<PathBuf>,
+    pub(super) copy: PathBuf,
     /// Not named `.app`, so Spotlight does not list the backup as an application.
     backup: PathBuf,
 }
 
 impl Install {
-    fn locate(app: &AppHandle) -> Result<Self, String> {
+    pub(super) fn locate(app: &AppHandle) -> Result<Self, String> {
         let home = app.path().home_dir().map_err(|e| e.to_string())?;
         Ok(Self {
             original: find_installation(&[
@@ -53,7 +53,7 @@ impl Install {
     }
 
     /// The modified app, if plugins are enabled.
-    fn active(&self) -> Result<Option<(&Path, Marker)>, String> {
+    pub(super) fn active(&self) -> Result<Option<(&Path, Marker)>, String> {
         for path in self.original.iter().chain([&self.copy]) {
             if let Some(marker) = read_marker(path)? {
                 return Ok(Some((path, marker)));
@@ -175,7 +175,7 @@ fn remove(path: &Path) -> Result<(), String> {
     }
 }
 
-fn ensure_closed(app: &Path) -> Result<(), String> {
+pub(super) fn ensure_closed(app: &Path) -> Result<(), String> {
     let processes = output("/bin/ps", &["-axo", "comm="])?;
     let executable = app.join("Contents/MacOS/Claude");
     if processes.lines().any(|line| Path::new(line.trim()) == executable) {

@@ -20,6 +20,7 @@
   const MIN_HEIGHT = 308;
   const drawer = $("advanced");
   const drawerToggle = $("advanced-toggle");
+  const modeButtons = document.querySelectorAll("[data-claude-mode]");
   const homeButtons = [$("home-choose"), $("home-open"), $("home-reset")];
 
   function append(level, message) {
@@ -172,6 +173,8 @@
     } finally {
       busy = false;
       refresh.disabled = reveal.disabled = false;
+      // 独立数据有自己的模式设置
+      if (!drawer.hidden) await claudeMode();
     }
   }
 
@@ -181,6 +184,8 @@
     const main = document.querySelector("main");
     const win = tauri.window.getCurrentWindow();
     drawerToggle.disabled = true;
+    // 先更新内容，展开高度才准确。
+    if (open) await claudeMode();
     drawerToggle.setAttribute("aria-expanded", String(open));
     try {
       const fixed = await win.isMaximized() || await win.isFullscreen();
@@ -222,6 +227,36 @@
     if (home.warning) append("warn", home.warning);
   }
 
+  function renderMode({mode, configured, managed}) {
+    $("mode-option").hidden = false;
+    $("mode-hint").textContent = managed ? "由管理员统一配置，无法在这里切换。"
+      : configured ? "请先退出 Claude 再切换，两边的会话分开保存。"
+      : "使用三方前，请先在 Claude 中配置第三方推理。";
+    for (const button of modeButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.claudeMode === mode));
+      button.disabled = managed || !configured;
+    }
+  }
+
+  // 仅 macOS 后端提供；mode 为空时只读取当前模式。
+  async function claudeMode(mode) {
+    if (current?.mode !== "bundle") return;
+    for (const button of modeButtons) button.disabled = true;
+    try {
+      if (mode) {
+        await tauri.core.invoke("set_claude_mode", { mode });
+        append("ok", "Claude 已切换为" + (mode === "1p" ? "订阅" : "三方") + "模式，打开后生效。");
+      }
+    } catch (e) {
+      append("error", e?.message || String(e));
+    }
+    try {
+      renderMode(await tauri.core.invoke("get_claude_mode"));
+    } catch (e) {
+      append("warn", e?.message || String(e));
+    }
+  }
+
   async function homeAction(command, done) {
     const disabled = homeButtons.map(button => button.disabled);
     for (const button of homeButtons) button.disabled = true;
@@ -255,6 +290,11 @@
       });
     }
     drawerToggle.addEventListener("click", toggleDrawer);
+    for (const button of modeButtons) {
+      button.addEventListener("click", () => {
+        if (button.getAttribute("aria-pressed") !== "true") claudeMode(button.dataset.claudeMode);
+      });
+    }
     $("home-choose").addEventListener("click", () => homeAction("choose_plugin_home", "插件目录已改为 "));
     $("home-reset").addEventListener("click", () => homeAction("reset_plugin_home", "插件目录已恢复默认 "));
     $("home-open").addEventListener("click", () => homeAction("open_plugin_home"));
