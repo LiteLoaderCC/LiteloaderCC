@@ -2,6 +2,8 @@
 
 > 说明：本文是对 macOS 上已安装的 Claude Desktop（Electron 应用）做静态逆向的整理，与 `docs/claude-code-risk-control.md`（Claude Code CLI 2.1.308，Bun standalone）互为姊妹篇。证据索引格式 `提取文件@字符偏移`（基于下述 REA 提取产物，跨版本会漂移）。
 
+> **2026-12-24 复核**：初稿有多处错误，本版对照代码改正，并新增 §0.1「上传了你的什么」。分析用的 `app.asar` 与官方原版 SHA-256 一致。
+
 ## 0. 分析对象与方法
 
 - 目标：`/Applications/Claude.app`（736 MB）
@@ -19,13 +21,77 @@
   - `rea extract-artifact ... --output-root /tmp/rea-claude-desktop/extracted`：落地 208 MB
 - 提取产物结构：
   - `.vite/build/`：主进程 bundles，共 1271 个 JS（44.1 MB），入口 `launcher.js` → `index.js` → `index.pre.js` + `index.chunk-*.js`（最大的 `index.chunk-gi3tjcrw.js` 8.6 MB，`index.chunk-h6ggtfos.js` 3.3 MB 等）
-  - `.vite/renderer/`：本地壳窗口（`main_window`、`quick_window`、`find_in_page`、`file_viewer`、`local_exec_consent`、`about_window`、`buddy_window`、`config_template_window`）；主聊天界面加载远端的 claude.ai Web 应用
+  - `.vite/renderer/`：本地壳窗口（`main_window`、`quick_window`、`find_in_page`、`file_viewer`、`local_exec_consent`、`about_window`、`buddy_window`、`config_template_window`）；主聊天界面在账号登录模式（1p）加载远程 claude.ai，在第三方推理模式（3p）加载随附的 `ion-dist.asar`（`app://localhost`）
   - `resources/`：`frame/`（artifact 运行时与外壳）、`artifact-libs/`、`bundled-skills/`、`i18n/`、`office365-mcp/`、`github-mcp/`、`umber-finch.bin` 等
   - `compile-cache/`：Bun/V8 编译缓存（`.jsc`）
   - `node_modules/@ant/*`：`claude-native`、`claude-for-chrome-mcp`、`claude-swift`、`computer-use-mcp`、`imagine-server`
 - 范围说明：
   - Desktop 内嵌了与 Claude Code 共享/相似的一批逻辑（`tengu_*` 开关、`account_on_hold`、策略表等，见 `index.chunk-mcwi4y6o.js` 等），CLI 篇已详述；本文聚焦 **Desktop 特有** 的检测/风控面。
-  - **未纳入范围**：Desktop 包内含专门的反欺诈/反机器人原生组件（`umber-finch` 资源及其包装代码等）。本文不展开其内部算法/签名/加密细节或规避方法，也不提供任何绕过反欺诈、反机器人、账号风控的做法；只把它的存在作为边界记录在此。
+  - **反欺诈组件只写到大类**：`umber-finch` 和网页里的设备信号，只说明收集哪几类信息、什么时候发、发到哪、对你有什么影响。不写逐项清单、签名与加密细节，也不写伪造或绕过方法。
+  - 随附的 `ion-dist` 网页也查过，但正常登录时用的是远程页面，**不能拿它断言 claude.ai 页面在做什么**。
+
+---
+
+## 0.1 上传了你的什么（先看这里）
+
+都是静态阅读得出的代码行为，没有抓包，远程开关的线上取值看不到。
+
+### 自动上报（账号登录模式）
+
+| 通道 | 内容 | 能否关闭 | 证据 |
+|---|---|---|---|
+| 第一方事件 → `claude.ai/api/event_logging/v2/batch` | 每条都带账号/组织 UUID、安装 ID、CPU 型号、内存、系统版本与内部版本号、架构、本应用进程占用，加上事件自身字段 | 能：claude.ai 的统计 cookie 选择。拒绝后停发并丢弃排队内容 | `index.chunk-gi3tjcrw.js@2079300`、`@2076806` |
+| 匿名故障行 → 同一地址 | 固定几类故障；用户 ID 写死为 `anonymous`，不带 cookie，时间取整到小时；每种事件每次启动最多 5 次 | **没找到开关**：判断在统计选择之前，关了统计仍会发 | `index.chunk-gi3tjcrw.js@2038397`、`@2076806` |
+| Sentry 错误 → `claude.ai/api/landfill/desktop/v1` | 错误文字与堆栈（清洗后）、安装 ID、**时区与区域设置**、分辨率、开机时间、CPU/GPU。不含主机名 | 没找到界面开关，也没看到它参考统计选择 | `index.pre.js@623382`、`@186802`、`@267508` |
+| 崩溃内存转储 | 进程内存快照，**内容不做脱敏**，可能含当时内存里的文字 | 同上。先过合规判断：HIPAA/ZDR 组织、未登录等不附带 | `index.pre.js@582714` |
+| Datadog RUM（网页） | 性能与错误；录屏采样为 0，不自动记点击 | 能：统计选择或浏览器 GPC | `ion-dist` 的 `index-DHSpQ2zy.js@512238` |
+| 设备检查（反欺诈） | 见下文 | 没找到个人开关 | `index.chunk-1gy0z3z9.js` |
+
+统计选择的默认值看 IP 所在国家：欧盟、英国、加拿大、巴西、印度、瑞士、韩国等默认关，**美国、台湾等不在名单里的地区默认开**（`ion-dist` 的 `shared-160-lT6iMCu4.js@16162`；远程页面是否相同未验证）。
+
+第三方推理模式（3p）下事件日志默认直接发送，不看 cookie，由托管键 `disableNonessentialTelemetry` 关闭；Sentry 由 `disableEssentialTelemetry` 关闭。这两个键在账号登录模式下无效。
+
+### 设备检查（`device_check_token`）
+
+- **是什么**：Anthropic 的反欺诈检查，包装代码在 `index.chunk-1gy0z3z9.js`，加密程序在 `resources/umber-finch.bin`。
+- **什么时候**：登录后或启动后约 30 秒，由远程开关控制；启动触发的每个账号约一天一次。部分企业托管或合规组织不运行。
+- **发到哪**：`POST claude.ai/api/organizations/{org}/device_check_token`。
+- **收集哪几类**：硬件与显示器概况、系统语言与时区、运行和电源状态、应用安装与调试状态、系统代理解析结果、几秒内键盘鼠标事件的**次数**（没读按键内容、坐标或文字）、硬件密钥签名和系统设备证明。实际发哪些由服务端点名。
+- **没看到收集**：聊天内容、文件名、已装软件、Wi-Fi 名、MAC 地址、硬件序列号。加密部分没有解开，不能断言“只有这些”。
+- **影响**：失败只记本地日志，不弹窗、不拦截使用。服务端如何使用看不到。
+
+### 主机名、电脑名、硬件 UUID
+
+- **硬件 UUID**：会读 `IOPlatformUUID`，但只和账号 ID 一起算成 32 位摘要 `machine_id`。登记 Cowork 设备时连同**电脑名**上传到 `/api/organizations/{org}/cowork/remote_devices`；原始 UUID 没看到发出（`index.chunk-gi3tjcrw.js@5991240`，`ion-dist` 的 `shared-0-CVb8kmU8.js@306557`）。
+- **主机名**：受信任设备登记 `Claude Desktop on <主机名> · <平台>`（`index.chunk-ik5qo7rk.js`）；远程控制还会带文件夹路径、git 分支和远端地址，该功能默认关（`index.chunk-o3xm7rjl.js@16534`）。
+- MAC 地址、网卡 IP 只在本机比较网络变化，没看到上传。
+
+### 主动使用某功能才发送
+
+- **电脑操控**（默认关）：截图、已装和正在运行的应用名，发给模型。
+- **快速改写 quick write**（默认关）：选中文字、剪贴板文字与图片、窗口标题与文字，发到 `/account/quick_write_requests`（`index.chunk-lh7cn97v.js@6500`）。
+- **Cowork 反馈**：说明文字和脱敏日志包，日志默认勾选。
+- 导入浏览器登录、诊断文件、支持包：只留在本机。
+
+### 还没按发送就可能上传（网页代码）
+
+只在随附网页里核对过，远程页面是否相同、开关是否打开都未知。
+
+- 输入框自动补全：满 3 个字、停顿 0.3 秒，发送**输入框全文**，由服务端开关 `chat_autocomplete` 控制（`shared-21-C-os45wN.js@576251`）。
+- Code 频道草稿：编辑后约 1 秒同步到服务器（`c44e31986-Ckab-fyR.js@546260`）。
+- Code 输入框附件：加入时就上传，不发送会请求删除。
+
+### 有没有检测 WebRTC 泄漏、DNS 泄漏、代理、VPN
+
+| 问题 | 结论 | 是否上报 |
+|---|---|---|
+| WebRTC 泄漏 | 主进程和随附网页都没找到检测。WebRTC 只用于语音，没有配置 STUN；对不可信页面反而禁止绕过代理的 UDP | 否 |
+| DNS 泄漏 | 没找到检测 | 否 |
+| 公网 IP | 没找到自查。`/cdn-cgi/trace` 只取响应的 `Date` 头校时，正文不读（`index.chunk-gi3tjcrw.js@6005391`） | 否。服务端总能看到出口 IP |
+| 代理 | 每次启动查一次 claude.ai 走不走代理；设备检查也读系统代理结果 | 启动性能事件只报“直连/走代理”和耗时，不含地址（`index.chunk-gi3tjcrw.js@1831255`） |
+| VPN | 只在 Cowork 虚拟机启动失败或超时时诊断 | 随失败事件报有没有 VPN，名称换成摘要 |
+| 地区 | 客户端没有按 IP、时区或语言判断地区，结论都来自服务端 | — |
+| 第三方接口地址 | 只有 3p 模式报地址分类和清洗后的主机名 | 是，限 3p |
 
 ---
 
@@ -33,14 +99,15 @@
 
 | 层次 | 机制 | 位置/证据 |
 |---|---|---|
-| 安装身份 | `ant-did` UUID 安装标识、`anthropic-device-id` | `index.chunk-gi3tjcrw.js@1611083`、`@172629` |
+| 安装身份 | `ant-did` UUID 安装标识（随机，不由硬件算出） | `index.chunk-gi3tjcrw.js@1611083`、`@172629` |
 | 客户端指纹头 | `anthropic-client-app/version/platform/device-class/total-memory-gb/os-platform/os-version` | `index.chunk-gi3tjcrw.js@1610215` |
-| 会话/主机指纹 | `Claude-Computer-Name`（hostname）、`Claude-Login-Instance`、`Claude-Rollout`、`Claude-*` 断言头 | `index.chunk-gi3tjcrw.js@1419413`、`@4589090`、`@4590007` |
-| 遥测/崩溃上报 | `/api/event_logging/v2/batch`、`/api/landfill/desktop/v1`、Datadog RUM | `index.chunk-gi3tjcrw.js@1672205`、`@2038991`、`index.pre.js@623382` |
+| 自建会话主机请求头（普通登录不涉及） | `Claude-Computer-Name`（hostname）、`Claude-Login-Instance`、`Claude-Rollout`、`Claude-*` 断言头 | `index.chunk-gi3tjcrw.js@1419413`、`@4589090`、`@4590007` |
+| 遥测/崩溃上报 | `/api/event_logging/v2/batch`、`/api/landfill/desktop/v1`、Datadog RUM | `index.chunk-gi3tjcrw.js@1672205`、`@2038991`、`index.pre.js@623382`（Sentry）；RUM 端点登记 `@1672578`，初始化在网页代码 |
+| 设备检查 | `/api/organizations/{org}/device_check_token` | `index.chunk-1gy0z3z9.js`，见 §0.1 |
 | 远程开关 | GrowthBook（哈希 key，`/api/desktop/features`）、磁盘缓存 `fcache`、硬编码兜底 | `index.chunk-gi3tjcrw.js@1752765`、`@1751281` |
 | 访问判定 | `current_user_access`（`available`/`blocked_by_platform`）、`tenant_restricted` | `index.chunk-gi3tjcrw.js@2667786`、`@2669000+` |
 | 登录/账号风控 | `untrusted_device`、`approval_needed`、`missing_client_attestation`、`account_on_hold`、`subscription_past_due`、`org_not_allowed` 等 | `index.chunk-gi3tjcrw.js@1424248`、`@1426647`、`@1903275` |
-| 区域/边缘拦截 | `region_unavailable`、`app-unavailable-in-region`、`cf-mitigated` → `edge_blocked`、`app_access_blocked` | `index.chunk-gi3tjcrw.js@2668006`、`@6214358`、`@8713824` |
+| 区域/边缘拦截 | 服务端判定，客户端只显示结果：`region_unavailable`、`app-unavailable-in-region`、`cf-mitigated` → `edge_blocked` | `index.chunk-gi3tjcrw.js@2668006`、`@6214358`、`@8713824` |
 | 组织策略/合规 | managed config（本地+远程）、`policy_limits` 的 `compliance_taints`（hipaa/zdr）→ 受限模式 | `managedConfigSchemas.js`、`index.chunk-gi3tjcrw.js@1612827` |
 | 客户端安全 | ASAR 完整性、IPC 发送方校验、权限处理器、导航/弹窗拦截、沙箱 iframe、出口域名清单 | `index.chunk-gi3tjcrw.js@2037289`、`@3044856`、`Info.plist` |
 
@@ -56,7 +123,8 @@
 - 内容：base64 编码的 UUIDv4 文本（写入时 base64(`uuid`)，mode `0o600`，独占创建 `wx`）
 - 读取校验：base64 解码后必须匹配 `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`；还要求是普通文件且 `nlink===1`，否则删除后重建
 - 失败兜底：`lstat`/读写失败 → `Tzt=false`（`Ezt()` 返回 false），回退随机 UUID；极端失败返回全零 UUID `00000000-0000-0000-0000-000000000000` 且不发送
-- 使用：`rp()` 提供该 UUID；`anthropic-device-id: HUe(rp())`（`HUe()` 仅清洗 ASCII 可打印字符并 trim），用于 GrowthBook 拉取与 OAuth 授权流程
+- 使用：`rp()` 提供该 UUID；`anthropic-device-id: HUe(rp())`（`HUe()` 仅清洗 ASCII 可打印字符并 trim），用于匿名拉取功能开关、更新检查（URL 参数 `device_id`）和设备检查；同一 ID 还作为 `install_id` 进每条遥测、作为 Sentry 的 `user.id`
+- 注意：OAuth 授权请求的 `anthropic-device-id` **不是** `ant-did`，而是取自 claude.ai 的同名 cookie（`index.chunk-gi3tjcrw.js@1896860`、`@1945956`）
 
 ### 2.2 客户端指纹请求头
 
@@ -74,11 +142,13 @@
 | `anthropic-client-capabilities` | `computer_use_allowed_apps_v1`（GrowthBook 请求附加，@1752765 的 `B3t`） |
 | `anthropic-device-id` | 见 §2.1（条件发送） |
 
+发送范围：claude.ai/claude.com 主站的请求，以及 `api.anthropic.com`、`api-staging.anthropic.com`、`api.claude.ai`；发往其他主机时会剥掉（`index.chunk-gi3tjcrw.js@8849840`）。
+
 ### 2.3 计算机名与窗口/会话头
 
-`index.chunk-gi3tjcrw.js@4589090`（`Aoo()`）：`os.hostname()`，要求匹配 `^[A-Za-z0-9._+-]{1,64}$`，通过则作为 `Claude-Computer-Name` 发送到会话主机请求；不通过则省略。
+`index.chunk-gi3tjcrw.js@4589090`（`Aoo()`）：`os.hostname()`，要求匹配 `^[A-Za-z0-9._+-]{1,64}$`，通过则作为 `Claude-Computer-Name` 发送到会话主机请求；不通过则省略。这个头只见于**企业自建会话主机**的请求，没看到发给 claude.ai；主机名发给 Anthropic 的途径见 §0.1。
 
-`index.chunk-gi3tjcrw.js@1419413` 定义的一组 `Claude-*` 头（用于 claude.ai / 会话主机请求，`headersFor()` @4590007 等）：
+`index.chunk-gi3tjcrw.js@1419413` 定义的一组 `Claude-*` 头（由会话主机请求类添加，`headersFor()` @4590007 等）：
 
 | Header | 含义/用途 |
 |---|---|
@@ -95,17 +165,17 @@
 
 ### 2.4 遥测/崩溃上报里的身份字段
 
-- 事件日志中的 `TelemetryEvent.event_data` 包含 `auth { account_uuid, organization_uuid }`（用于按账号/组织聚合与同意判定，`index.chunk-gi3tjcrw.js@2066452+`）
+- 正常事件每条都带账号/组织 UUID、安装 ID、CPU 型号、内存、系统版本（`index.chunk-gi3tjcrw.js@2079300`）；`TelemetryEvent.event_data` 包含 `auth { account_uuid, organization_uuid }`（用于按账号/组织聚合与同意判定，`index.chunk-gi3tjcrw.js@2066452+`）
 - 故障行（fault row）@2038991 的 `metadata` 字段：`product_surface: "claude-desktop"`、`desktop_variant: "production"`、`deployment_mode: "1p"`、`app_version`、`platform`、`arch`、`os_version`（`process.getSystemVersion()` 取主版本）、`installer_variant`；`user_properties.user_id: "anonymous"`
 - Sentry（主进程，`index.pre.js@623919`）：
   - `initialScope.user.id = D2()`（`installId`），`tags: { deployment_mode: "1p"|"3p", ... }`，`launch_home: "replaced"`（当路径包含 HOME 时）
-  - `sendDefaultPii: false`
+  - `sendDefaultPii: false`，`includeServerName: false`（不发主机名）；但会带时区、区域设置、分辨率、开机时间
   - `crashReporter.start` 的 `globalExtra.sentry___initialScope` 包含 `name`、`version`、`installId`、`versions`（Electron/Chrome/Node/V8 等），`ignoreSystemCrashHandler: true`，`compress: true`，`rateLimit: true`
   - GPU 上下文富集（`GpuContext` enrichment，`dropGpuContext` 当禁用 GPU 时）；内存/进程占用、创建时间等也可能作为诊断数据采集（如 `readProcessFootprints`、`readOwnMemoryComposition`、`readProcessCreationTime`，`@2041000+`）
 
 ### 2.5 合规/组织身份
 
-- `compliance_taints`（`index.chunk-gi3tjcrw.js@1612827`）：读取 `policy_limits` 结果，`includes("hipaa")` → 触发 `restricted` 模式（`ap()` @1612181）；`coworkHipaaRestricted` 持久/内存标记；ZDR taint 亦有对应检查（`@1957466` 附近）
+- 以下是合规数据保护，不是对账号的处罚。`compliance_taints`（`index.chunk-gi3tjcrw.js@1612827`）：读取 `policy_limits` 结果，`includes("hipaa")` → 触发 `restricted` 模式（`ap()` @1612181）；`coworkHipaaRestricted` 持久/内存标记；ZDR taint 亦有对应检查（`@1957466` 附近）
 - 账号/组织标识用于遥测同意、策略与组织锁定（`forceLoginOrgUUID`、`allowedOrganizationUuids` 等）
 
 ---
@@ -122,13 +192,15 @@
 | `model-catalog` | 无 | `downloads.claude.ai/model-catalog/v1/catalog.json`（签名模型目录，5–15 分钟轮询） |
 | `updater` | `disableAutoUpdates` | `${anthropicHost}/api/desktop/.../update`、`releases.claude.com`（`updateViaUpdatesHost` 时）、Linux 更新源、`downloads.claude.ai` 下载二进制 |
 | `crash-reports` | `disableEssentialTelemetry` | `https://claude.ai/api/landfill/desktop/v1`（主进程，POST，崩溃/错误上报） |
-| `datadog-rum` | `disableEssentialTelemetry` | `${anthropicHost}/api/v2/rum`（renderer，精确路径） + `bGt` 中的 Datadog intake 主机 |
+| `datadog-rum` | `disableEssentialTelemetry`（仅 3p） | `${anthropicHost}/api/v2/rum`（renderer，精确路径） ，多次失败后改发 `bGt` 中的 Datadog intake 主机。录屏采样为 0 |
 | `anthropic-telemetry` | `disableNonessentialTelemetry` | `${anthropicHost}/api/event_logging/`（renderer）与 `claude.ai/api/event_logging/`（子进程 Claude Code 使用） |
 | `connector-favicons` | `disableNonessentialServices` | `google.com/s2/favicons`、`gstatic.com/faviconV2` |
 | `artifact-sandbox` | `disableNonessentialServices` | artifact 预览 iframe 主机（`claudeusercontent.com`），另有 cdnjs/fonts.googleapis/jsdelivr |
 | `mcp-app-sandbox` | `disableNonessentialServices` | MCP App widget iframe（`*.claudemcpcontent.com`）+ 字体域名 |
 | `spellcheck-dictionary` | `disableNonessentialServices` | Linux 拼写词典下载 |
 | `dictation` | 无 | 语音转写自定义主机 |
+
+这些托管键只对 3p 模式生效，普通账号登录时会被删掉（`index.chunk-gi3tjcrw.js@1668749`）。
 
 开关判定 `pYt()` @1675555：`disableAutoUpdates`、`disableEssentialTelemetry`、`disableNonessentialTelemetry`、`disableNonessentialServices` 各自读取 managed config 的 `autoUpdate.disabled` / `telemetry.disableEssential` / `telemetry.disableNonessential` / `telemetry.disableNonessentialServices`（或旧平铺键 `disableEssentialTelemetry` 等）。
 
@@ -144,13 +216,13 @@
   - 也支持无凭证/不带账号的发送（`withoutCredential` / `withoutAccount`），可能因 signInChanged 重试
 - 发送前置条件（`Fx()`、`Px()`、`YOn()` 等）：
   - `process.env.CI` 为真时**扣留不上传**（`[EventLogging] CI run: withholding N events from upload`）
-  - 仅 `1p` 模式发送（`N().type !== "1p"` 时不上报部分事件）
-  - `telemetry.disableNonessential` 为真 → 不上报（`"off"`）
-  - `rk`/`jkn` 过滤：账号不匹配、HIPAA/3p 环境下的 `desktop_ccd_*` 事件等
-  - 事件队列最多 500 条；批大小上限（`kx`）与重试/回退；断网/429/4xx 时按策略丢弃或留存（上限 20 批 / 500 行 / 2 MiB / 24 小时）
-- 元数据清洗：`nkn()` 会剔除 `event_data.metadata` 中的 `error_message` 字段后重新序列化
+  - `1p` 模式按统计 cookie 选择决定发送、扣留或丢弃；`3p` 模式默认直接发送，不看 cookie（`index.chunk-gi3tjcrw.js@2066926`）
+  - `telemetry.disableNonessential` 为真 → 不上报（`"off"`），只对 3p 有效
+  - `rk`/`jkn` 过滤：账号不匹配，以及 HIPAA/3p 环境下少数几个前缀的事件
+  - 满 50 条或约 60 秒发一批；扣留在内存里的上限是 500 条；批大小上限（`kx`）与重试/回退；断网/429/4xx 时按策略丢弃或留存（上限 20 批 / 500 行 / 2 MiB / 24 小时）
+- 元数据清洗：`nkn()` 在组织合规状态未确认时剔除 `error_message`；确认没有 HIPAA/ZDR 限制后会保留清洗过的文字，少数事件从不剔除
 - 同意状态：`anthropic-consent-preferences` cookie 解析（`analytics`/`marketing` 的 `granted`/`refused`/`unset`，以及 `CONSENT_DECISION_OPT_IN` 结构，`@1892602`、`@2042328`），用于判定能否发送分析类事件
-- 另有“故障行”（fault row）单发通道（`@2038991`）：`POST /api/event_logging/v2/batch`，`credentials: "omit"`，`redirect: "error"`，头带 `x-claude-desktop-fault-row: 1`、`user-agent: Claude/1`、`x-service-name: claude_desktop`，`TelemetryEvent` 的 `user_properties.user_id: "anonymous"`，5 秒超时，同一事件每小时最多 5 次
+- 另有“故障行”（fault row）单发通道（`@2038991`）：`POST /api/event_logging/v2/batch`，`credentials: "omit"`，`redirect: "error"`，`user-agent: Claude/1`、`x-service-name: claude_desktop`，`TelemetryEvent` 的 `user_properties.user_id: "anonymous"`，5 秒超时，同一事件每次启动最多 5 次（一小时只用于时间取整）；`x-claude-desktop-fault-row` 是内部标记，发出前去掉。关掉统计后仍会发送
 
 ### 3.3 崩溃/错误上报（Sentry → landfill）
 
@@ -158,10 +230,10 @@
 
 - DSN 哨兵：`https://2f98127cbffe4740b1f767a2de77d23b@sentry.invalid/4507368973008896`（打包态实际走自定义 transport，把请求导向 `https://claude.ai/api/landfill/desktop/v1`；`crashReporter.start` 的 `submitURL` 即该地址）
 - `sendDefaultPii: false`；`beforeSend` 做 PII 清洗、环境终止事件重分类、凭据错误标签化（`custom3p_credential`）、告警降级、去重；`beforeSendTransaction` 类似；`beforeBreadcrumb` 过滤
-- Crashpad 原生转储：使用 `crashReporter.start`，`uploadToServer` 视 gate 决定；启动时若存在 crash dumps 且无法清理/有标记，则**阻断本次启动的 Sentry 外发**（`Sentry egress blocked for this launch: a crash-dumps marker ...`）；`__sentryDwocDropDisabled` 等 latch
+- Crashpad 原生转储：使用 `crashReporter.start`，Crashpad 直传默认关，由远程开关启用；Sentry 附带转储是另一条路，1p 默认可用，见 §0.1；启动时若存在 crash dumps 且无法清理/有标记，则**阻断本次启动的 Sentry 外发**（`Sentry egress blocked for this launch: a crash-dumps marker ...`）；`__sentryDwocDropDisabled` 等 latch
 - 受 HIPAA/ZDR 约束时：启动时清除/禁用 crash dumps 与离线队列（`coworkHipaaRestricted`、`restrictedAtSeed` 等）
 - 离线队列：`userData/sentry/queue/queue-v2.json`（损坏会被清理）；`sentry/scope_v3.json`
-- `transport` 的自定义 `shouldSend`/`shouldStore` 进一步按用户同意与目标过滤
+- `transport` 的自定义 `shouldSend`/`shouldStore` 做的是 HIPAA/ZDR/自持密钥等合规拦截，没看到用户的统计选择参与
 
 ### 3.4 OAuth/授权请求头
 
@@ -171,7 +243,8 @@
 - `Content-Type: application/json`
 - `anthropic-client-platform: desktop_app`
 - `anthropic-client-version: <app version>`
-- `anthropic-device-id: <ant-did UUID>`（若可用）
+- `anthropic-device-id: <claude.ai 同名 cookie 的值>`（若有；不是 `ant-did`）
+- 需要验证时，body 另带 `client_attestation`（hCaptcha 结果或错误码）
 - Body 含 `response_type:"code"`, `client_id`, `organization_uuid`, `redirect_uri`, `scope`, `state`, `code_challenge`（PKCE）等
 
 另一个 OAuth/token 端点使用 `x-api-key` 或 `authorization: Bearer <token>`（当 token 形状满足时附带 `anthropic-beta: oauth-2025-04-20`，`index.chunk-gi3tjcrw.js@~1890000` 附近 `cDr()`）。
@@ -186,10 +259,10 @@
 | `status < 400` | `bad_answer` |
 | `status >= 500`、`408`、`425`、`429` | `unavailable` |
 | 响应头 `x-claude-error-code: region_unavailable` | `region_blocked` |
-| 响应头有 `cf-mitigated` 或 `content-type` 不含 json | `edge_blocked` |
+| 响应头有 `cf-mitigated` 或 `content-type` 不含 json | `edge_blocked`（代理或防火墙改写响应也会落到这里，不等于账号被限制） |
 | 其他 | `refused` |
 
-- 会话请求（`WW.send` @4589918）：403 且 `x-claude-error-code: app_access_blocked` → 记录 `lOn()`；响应头 `x-claude-error-code` 在标准化响应中被剥离
+- 会话请求（`WW.send` @4589918）：403 且 `x-claude-error-code: app_access_blocked` → 记录 `lOn()`。这是**企业自建会话主机**不让此应用使用，与地区或账号封禁无关；响应头 `x-claude-error-code` 在标准化响应中被剥离
 - 响应头 `request-id`（`req_...`）被解析并记录（`lso()`，用于遥测关联）；`Claude-Rollout` 被解析为 rollout 标识（正则 `^[0-9A-Za-z._-]{1,32}$`）；`x-should-retry: false`、`Retry-After`、`Claude-Sign-In-Challenge`、`Claude-Assertion-State` 会被读取
 - 登录/令牌错误码：`access_denied`、`unauthorized_client`、`invalid_client`、`permission_error`、`billing_error`、`invalid_scope`、`invalid_grant`、`invalid_grant` 的 `error_description: "account_on_hold"` / `"Refresh token expired"` / `"Refresh token not found or invalid"`
 
@@ -234,15 +307,15 @@
 
 | 类型/字符串 | 含义/来源 | 处理/提示 |
 |---|---|---|
-| `untrusted_device` | 403 `error.details.error_code` 或 `error.resource` | 设备不被信任（登录被拒/需重新登录） |
+| `untrusted_device` | 403 `error.details.error_code` 或 `error.resource` | 远程会话的受信任设备检查；客户端登记设备后重试，不影响普通登录 |
 | `session_stale_relogin` | `GET /authorize` 报 “this sign-in as too old” | 过期登录，需要重新登录 |
 | `subscription_past_due` | 订阅逾期 | 订阅/计费状态阻断 |
-| `org_not_allowed` | 组织不在本机允许列表 | `Unable to start session. Your organization is not allowed on this computer.` |
+| `org_not_allowed` | **客户端本地判断**：比对托管配置或保存的组织锁 | `Unable to start session. Your organization is not allowed on this computer.` |
 | `missing_client_attestation` | 缺少客户端证明（attestation） | 走 Approve/授权流程（见 §5.3） |
-| `approval_needed` | 需要快速安全检查/批准 | `Unable to start session. Claude needs a quick security check. Open a new session in the Code tab, approve Claude, then try again.` |
-| `bound_unattested` | 绑定但未证明 | 作为失败分类/状态标记 |
+| `approval_needed` | **客户端本地状态**：验证步骤已启用而还没通过 Approve 页 | `Unable to start session. Claude needs a quick security check. Open a new session in the Code tab, approve Claude, then try again.` |
+| `bound_unattested` | 远程会话 403 的 `sub_reason` | 出现时不走设备登记重试，按拒绝处理 |
 | `oauth_authorize_not_permitted` | OAuth 授权不被允许 | 作为被拒状态 |
-| `account_on_hold` | `invalid_grant` 的 `error_description` 或错误文本 | `on_hold`；引导到 `claude.ai/restricted`（带 `TS-uuid` 引用） |
+| `account_on_hold` | `invalid_grant` 的 `error_description` 或错误文本 | 服务端判定；主进程识别后取出 `TS-…` 参考号。`/restricted` 是网页自己的页面，可查看原因和申诉 |
 | `Refresh token expired` / `Refresh token not found or invalid` | `invalid_grant` 变体 | `not_found_or_invalid`/`other` |
 | `claude_code_missing_role_permission` / `claude_code_seat_required` | 角色/席位缺失 | 判定集 `lDt` |
 | `the everyday token was made too often` | 令牌签发过频（限流） | 记为失败原因 |
@@ -257,7 +330,7 @@
 `index.chunk-gi3tjcrw.js@1902500-1904300`（`Wait/Approve` 状态机）：
 
 - `approval_needed` 与 `missing_client_attestation` 触发等待/批准流程（`waitForApproval`、`waitForApprovePage`、`takeSignInResult`、`waitsAfterRefusedSignInResult`）
-- 允许通过 Approve 页面/新会话确认后继续（用户提示见 §5.2）；`hcaptcha_token`（有效期约 75 秒 `Emn=75e3`）在 `Vv` 映射中按 `clientId+scope` + `accountUuid` 绑定缓存
+- 允许通过 Approve 页面/新会话确认后继续（用户提示见 §5.2）；登录时取得的 hCaptcha 结果（在本机内存约保留 75 秒，`Emn=75e3`，不是令牌的官方有效期）在 `Vv` 映射中按 `clientId+scope` + `accountUuid` 绑定缓存
 - `oauth_authorize_not_permitted` 与 `missing_client_attestation` 的失败会被 `keptRefusalMaxAgeMs`（或 1/0 特定状态）保留，避免重复弹窗；某些状态在登录结果或 token cache 改变后清空
 - 另有 `waitsForClick`/`stepServed`/`siteKey`/`checksSiteUrl` 等站点验证 UI 状态（`Uv`）
 
@@ -299,9 +372,10 @@
 ### 7.1 ASAR/应用完整性
 
 - `Info.plist` 中 `ElectronAsarIntegrity` 对 `Resources/app.asar`、`Resources/ion-dist.asar` 做 SHA-256 声明（Electron 启动时校验），`ElectronSquirrelPreventDowngrades=true`
-- 本次 REA 提取时，`node_modules/@ant/claude-native/claude-native-binding.node` 的解包文件摘要与 ASAR 索引声明不一致（`record-and-continue` 才成功提取）；这说明打包后原生文件被签名/后处理过，属于 Electron 解包原生模块的常见现象
-- 更新/更新包另有校验：错误分类 `squirrel_checksum`、`desktop_download_checksum_mismatch`（含 `cc_`/`vm_` 前缀与 resumed 状态）、代码签名 `SQRLCodeSignatureErrorDomain` / `own_signature`（`index.chunk-gi3tjcrw.js@2036212`、`~2037000`）
-- 这些机制与 CLI 的清单签名/校验和（见 CLI 篇）共同构成完整性防线
+- 本次 REA 提取时，`node_modules/@ant/claude-native/claude-native-binding.node` 的解包文件摘要与 ASAR 索引声明不一致（`record-and-continue` 才成功提取）；这说明打包后原生文件被签名/后处理过，原因没有确认
+- 更新/更新包另有校验：错误分类 `squirrel_checksum`、`desktop_download_checksum_mismatch`（含 `cc_`/`vm_` 前缀与 resumed 状态）、代码签名 `SQRLCodeSignatureErrorDomain` / `own_signature`。这些是更新失败时的**错误分类名**，不是应用在检查自己（`index.chunk-gi3tjcrw.js@2036212`、`~2037000`）
+- JS 里没找到应用检查自己是否被改过、或上报改动的代码；原生模块的签名函数没有全部追完
+- 也没找到虚拟机检测；调试状态用于拒绝自动填充密码，设备检查也会读
 
 ### 7.2 IPC 发送方校验与渲染隔离
 
@@ -327,16 +401,16 @@
 
 | 维度 | Claude Code CLI 2.1.308 | Claude Desktop 19.39161.7 |
 |---|---|---|
-| 运行形态 | Bun standalone 单文件 | Electron 主进程 + 本地壳页面 + 远程 claude.ai 渲染层 |
+| 运行形态 | Bun standalone 单文件 | Electron 主进程 + 本地壳页面 + 远程 claude.ai 页面（3p 模式用随附 ion-dist） |
 | 安装标识 | `~/.claude.json` 的 `userID`（8-128 位 `[A-Za-z0-9_-]`） | `userData/ant-did`（base64 UUIDv4，0600） |
-| 机器标识 | node-machine-id（IOPlatformUUID / machine-id / MachineGuid） | `Claude-Computer-Name`（hostname） + `anthropic-client-*` 硬件桶（内存档/总量）+ Sentry `installId` |
+| 机器标识 | 没有；硬件 ID 读取是未调用的库代码 | 按账号由硬件 UUID 算出的 `machine_id`，只在登记 Cowork 设备时上传；另有内存档位等 `anthropic-client-*` 头 |
 | 特性开关 | GrowthBook `/api/eval-authed/sdk-…`，明文 `tengu_*` 名称 | GrowthBook `/api/desktop/features`，DJB2 哈希后的数字 key + 硬编码默认表 + fcache 磁盘缓存 |
 | 遥测端点 | `/api/event_logging/v2/batch`、`/api/claude_code/metrics` | `/api/event_logging/v2/batch`（`x-service-name: claude_desktop`）、`/api/landfill/desktop/v1`（crash/Sentry）、`/api/v2/rum`（Datadog RUM） |
 | 账号风控 | `account_on_hold` + `claude.ai/restricted`、OAuth 吊销类错误 | 同上 + `untrusted_device`、`approval_needed`、`missing_client_attestation`、`subscription_past_due`、`org_not_allowed`、`oauth_authorize_not_permitted`、`bound_unattested`、令牌签发频控等 |
 | 组织策略 | `policy-limits.json`（HIPAA/ZDR taint 表）+ managed-settings | 同一 `policy_limits` taint 体系 + 庞大的 Desktop managed config schema + `current_user_access`（`blocked_by org_policy/anthropic`） |
 | 安全分类器 | auto-mode（HARD/SOFT BLOCK）与 handoff 分类器 | Desktop 自身侧重登录/会话/组织访问；Code 标签页仍调用内嵌/下载的 Claude Code 运行时（见 CLI 篇） |
 | 完整性 | 发布清单 RSA 签名 + 校验和 | ASAR 完整性声明、Squirrel 更新签名/校验和、更新降级防护 |
-| 区域拦截 | `claude.ai/restricted` 等 | `region_unavailable`、`app-unavailable-in-region`、`cf-mitigated` → `edge_blocked` |
+| 区域拦截（服务端判定） | 只有固定提示文字 | `region_unavailable`、`app-unavailable-in-region`、`cf-mitigated` → `edge_blocked` |
 
 ---
 
@@ -381,17 +455,21 @@
 | 更新/校验和错误分类 | `index.chunk-gi3tjcrw.js@2036212`、`@~2037000` |
 | IPC 发送方校验 | `index.chunk-gi3tjcrw.js@6213300`、`@2037289` |
 | 权限/下载/导航守卫 | `index.chunk-gi3tjcrw.js@3044856`、`@6153000`、`@2274280`、`@3164025` |
+| 设备检查 | `index.chunk-1gy0z3z9.js` |
+| `machine_id` / 校时 | `index.chunk-gi3tjcrw.js@5991240`、`@6005391` |
+| 启动代理状态 | `index.chunk-gi3tjcrw.js@1831255`、`@1821494` |
+| OAuth 设备 ID 来源 | `index.chunk-gi3tjcrw.js@1896860`、`@1945956` |
 | 本地执行同意页 | `.vite/build/localExecConsent.js`、`.vite/renderer/local_exec_consent/` |
 | ASAR 完整性声明 | `/Applications/Claude.app/Contents/Info.plist`（`ElectronAsarIntegrity`） |
 
 ### REA 复现命令
 
 ```bash
-npx rea-agents@7.1.0 inspect-artifact /Applications/Claude.app/Contents/Resources/app.asar \
+npx rea-agents@6.10.1 inspect-artifact /Applications/Claude.app/Contents/Resources/app.asar \
   --integrity-policy record-and-continue --detail summary \
   --evidence_output /tmp/rea-claude-desktop/inspect-bundle.json --format json
 
-npx rea-agents@7.1.0 extract-artifact /Applications/Claude.app/Contents/Resources/app.asar \
+npx rea-agents@6.10.1 extract-artifact /Applications/Claude.app/Contents/Resources/app.asar \
   --integrity-policy record-and-continue --output-root /tmp/rea-claude-desktop/extracted --format json
 
 cd /tmp/rea-claude-desktop/extracted/.vite/build

@@ -2,6 +2,8 @@
 
 > 说明：本文基于对本地安装的 Claude Code CLI 构建产物做静态逆向整理，用于理解其客户端侧的风控、遥测、身份指纹、策略执行与安全分类器行为。
 > 分析日期：2026-12-24。文中证据索引格式为 `提取后的模块文件名@字符偏移`（偏移基于下文所述提取产物，跨版本会漂移）。
+> **2026-12-24 复核**：初稿有多处错误，本版逐节对照 2.1.308 源码改正，并新增 §0.1「上传了你的什么」。§7（自动模式、Shell 静态分析、路径守卫）只抽查了证据位置，没有逐条复核。
+> 桌面端实际运行的是 **2.1.354**，该版只有字节码，本文只比对了它的字符串，见 §0.1 末尾；行为结论都只对 2.1.308 成立。
 > 姊妹篇：Claude Desktop（Electron）版本的分析见 `docs/claude-desktop-risk-control.md`。本文覆盖的是 **CLI**（Bun standalone 单文件）。
 
 ## 0. 分析对象与方法
@@ -20,14 +22,81 @@
 
 ---
 
+## 0.1 上传了你的什么（先看这里）
+
+都是静态阅读得出的代码行为，没有抓包。“默认”指客户端内置默认值，远程开关的线上取值看不到。
+
+### 每次请求模型都会带（关闭遥测也关不掉）
+
+设了 `ANTHROPIC_BASE_URL` 时，这些内容发往中转。
+
+| 信息 | 内容 | 证据 |
+|---|---|---|
+| 设备与账号 | `metadata.user_id`：本地随机 `device_id`、`account_uuid`、`session_id` | `chunk-n6np73ay.js@6760` |
+| 工作目录与系统 | 工作目录**完整路径**、附加目录、是否 git 仓库、平台、shell、系统版本 | `chunk-a1cg2ptw.js@102011` |
+| 登录邮箱 | 已登录账号时，写进给模型的上下文 | `chunk-a1cg2ptw.js@1292555` |
+| git 状态 | 分支、git 用户名、`git status`、最近 5 条提交。可用 `includeGitInstructions` 设置或 `CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS` 关闭 | `chunk-a1cg2ptw.js@1287415` |
+| 系统用户名 | 只在自动模式的安全分类请求里 | `chunk-a1cg2ptw.js@2876341` |
+| 对话、CLAUDE.md、工具结果 | 原文，产品功能本身需要 | `chunk-a1cg2ptw.js@1292566` |
+
+### 自动上报（可关）
+
+| 通道 | 内容 | 默认 |
+|---|---|---|
+| 第一方事件 → `api.anthropic.com` | 设备 ID、账号/组织 UUID、会话 ID、模型、订阅类型、平台、终端、shell 名、包管理器、部署环境、进程内存/CPU、HEAD commit、改动文件数。仓库地址只发 sha256 前 16 位 | 开 |
+| Datadog 事件 → `http-intake.logs.us5.datadoghq.com` | 白名单内的部分事件；用户只留分桶号，删掉仓库哈希和 baseUrl | 开（仅官方 provider） |
+| Datadog 错误 → `browser-intake-us5-datadoghq.com` | 错误类型、脱敏后的消息和堆栈、版本 | 远程开关 `tengu_orford_ness`，默认关 |
+| 功能开关（GrowthBook） | 设备 ID、账号/组织 UUID、订阅信息、版本、平台；自定义地址的**域名原文** | 开（条件见下） |
+| 用量指标 | token、费用、代码行数，带 `user.email` | 仅 API key、Team、Enterprise；Pro/Max 不导出 |
+
+没有发现进入遥测的内容：邮箱（外部版恒为空，`chunk-dxcygj28.js@536083`）、主机名、MAC、硬件 UUID、提示词和命令原文。事件很多，没有逐个查完全部字段。
+
+### 主动使用某功能才上传
+
+- **Remote Control**：主机名、工作目录完整路径、分支、仓库远端地址（去掉凭据）（`chunk-b2ez80rz.js@3759`）。
+- **受信任设备登记**：`Claude Code on <主机名> · <系统名>`（`chunk-29fknd8x.js@10379`）。
+- **`/feedback`、会话分享**：描述、对话记录、子代理记录、错误日志等，先脱敏；提交或弹窗选 Yes 才发。
+
+### 有没有识别代理、中转、时区或中国大陆用户
+
+| 问题 | 2.1.308 的事实 | 是否上报 |
+|---|---|---|
+| 代理 | 读是否设置了 HTTPS 代理（`https_proxy:hVe()!==void 0`，`chunk-a1cg2ptw.js@1515769`） | API 报错等事件里报“有/没有”；没看到代理地址 |
+| 中转地址 | 事件里只分 `default`/`anthropic`/`custom`，其他地址另发 sha256 前 12 位；功能开关请求里是**域名原文**（`SR()`，`chunk-dxcygj28.js@783700`） | 是。用 claude.ai 账号登录或设了 API key 时才会发功能开关请求；只设 `ANTHROPIC_AUTH_TOKEN` 且用自定义地址时不发起 |
+| 中转软件 | 按响应头前缀识别 LiteLLM、Helicone、Portkey、Cloudflare AI Gateway、Kong、Braintrust、Bifrost，按域名识别 Databricks（`chunk-a1cg2ptw.js@1508749`） | 是，只报类型 |
+| 时区、语言 | 时区用于界面、`/schedule` 和日期解析提示词；系统语言只在语音录音时取语言代码 | 时区随对应的模型请求发出，没看到进遥测 |
+| 中国大陆用户 | 没找到。`Asia/Shanghai`、`Asia/Urumqi`、`zh-CN` 均为 0 处；没有隐式标记（如改变日期写法） | 否 |
+| VPN、WebRTC、DNS 泄漏 | 没找到检测代码 | 否 |
+
+**设 `ANTHROPIC_BASE_URL` 不会关掉遥测。** 停用条件 `n_()`（`chunk-waz2w8jn.js@3927`）只看关闭变量、第三方 provider、官方网关模式和自定义 OAuth 地址。事件仍发往写死的 `api.anthropic.com`（`chunk-dxcygj28.js@759813`）。
+
+### 关闭变量各关什么
+
+| 数据 | `DISABLE_TELEMETRY` / `DO_NOT_TRACK` | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` | `DISABLE_ERROR_REPORTING` | `DISABLE_GROWTHBOOK` |
+|---|---|---|---|---|
+| 第一方事件、Datadog 事件、用量指标 | 关 | 关 | — | — |
+| Datadog 错误 | 关 | 关 | 关 | 按默认不发 |
+| 功能开关请求 | 关 | 关 | — | 关 |
+| 会话分享 | 关 | 关 | — | — |
+| `/feedback`、bootstrap、自动更新 | — | 关 | — | — |
+| 模型请求里的设备 ID、路径、邮箱 | 关不掉 | 关不掉 | 关不掉 | 关不掉 |
+
+`DISABLE_TELEMETRY` 和 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 非空即生效，写成 `0` 也算打开。
+
+### 2.1.354 的字符串比对
+
+上面的端点、代理与网关字段、关闭变量都还在。新增了 `anthropic-client-timezone`、`cyber-verification-status-2026-10-26`、`/v1/messages/evaluate_safeguards`、`CLAUDE_CODE_DISABLE_CURRENT_DATE` 等字符串。`anthropic-client-timezone` 从名字看像带时区的请求头，但没有源码，**不能确认它是否发送、何时发送**。
+
+---
+
 ## 1. 总览：风控触点地图
 
 | 层次 | 机制 | 触发时机 | 关键证据 |
 |---|---|---|---|
-| 身份与设备 | deviceId / accountUuid / organizationUuid / machineId / 环境指纹 | 启动、遥测、GrowthBook 评估 | `chunk-8xnp668j.js@19142`、`chunk-hwx61baj.js@144583` |
-| 请求指纹 | 固定的 Claude Code 请求头、计费归因头、`x-claude-code-wiggly-dove` 编码头 | 每次 `/v1/messages` 请求 | `chunk-4b24vz6w.js@249362`、`chunk-md31746t.js@2986` |
-| 远程开关 | GrowthBook 远程评估（`/api/eval-authed`），3164+ 个 `tengu_*` 开关 | 启动后异步拉取、定时刷新 | `chunk-dxcygj28.js@536724` |
-| 遥测上报 | 第一方事件批量上报、BigQuery 指标、OpenTelemetry、错误上报 | 进程内事件、定时批量 | `chunk-dxcygj28.js@759977`、`chunk-0a5hsshm.js@27443` |
+| 身份与设备 | deviceId（本地随机 ID）/ accountUuid / organizationUuid / 环境信息 | 启动、遥测、GrowthBook 评估 | `chunk-8xnp668j.js@19142`、`chunk-dxcygj28.js@750300` |
+| 请求指纹 | 固定的 Claude Code 请求头、系统提示里的计费归因文本、`x-claude-code-wiggly-dove` 编码头 | 每次 `/v1/messages` 请求 | `chunk-4b24vz6w.js@249362`、`chunk-md31746t.js@2986` |
+| 远程开关 | GrowthBook 远程评估（`/api/eval`、`/api/eval-authed`）；代码里约 3200 个 `tengu_*` 名字，开关和事件名混在一起 | 启动后异步拉取、定时刷新 | `chunk-dxcygj28.js@536724` |
+| 遥测上报 | 第一方事件批量上报、Datadog 事件与错误、用量指标、OpenTelemetry（用户自配） | 进程内事件、定时批量 | `chunk-dxcygj28.js@759977`、`chunk-0a5hsshm.js@27443` |
 | 账号/组织 | 账号封禁（on hold）、OAuth 吊销/权限、Trusted Devices、`policy-limits`（HIPAA/ZDR）、managed settings | 登录、请求 401/403、策略拉取 | `chunk-xcmf11gv.js@1811`、`chunk-jxw74z9h.js@27511` |
 | 行为安全 | auto-mode 安全分类器（两级）、子代理交接审查、shell 静态分析、路径安全、权限守卫 | 工具调用审批、子代理返回 | `chunk-a1cg2ptw.js@2897696`、`chunk-5q0e7jgy.js@2538` |
 | 限流与额度 | `anthropic-ratelimit-unified-*` 头解析、客户端合成 429、usage 接口 | 每次 API 响应 | `chunk-n6np73ay.js@7315` |
@@ -47,7 +116,7 @@
 | `deviceId` | 配置文件顶层的 `userID` | 必须匹配 `^[A-Za-z0-9_-]{8,128}$`，否则丢弃 |
 | `accountUuid` | `oauthAccount.accountUuid` | 长度 8..128 |
 | `organizationUuid` | `oauthAccount.organizationUuid` | 长度 8..128 |
-| `email` | `oauthAccount.emailAddress` | 仅当 userType 为 `ant` 时采集（`De()` 中 `a.userType==="ant"`），普通遥测用户默认不带 |
+| `email` | `oauthAccount.emailAddress` | 外部版遥测里恒为空；但邮箱会写进给模型的上下文，见 §0.1 |
 
 其他持久化字段（`chunk-dxcygj28.js@85099` 默认全局配置、`@92911` 持久化字段白名单、`@781019` 附近）：
 
@@ -60,9 +129,9 @@
 - `numStartups`、`tipsHistory`、`hasTrustDialogAccepted`（按项目路径存于 `projects`）、`hasClaudeMdExternalIncludesApproved` / `...WarningShown`
 - `oauthAccount` / `statsig` 目录、`telemetry`、`logs`、`history.jsonl` 等位于 `~/.claude/`
 
-### 2.2 机器 ID（node-machine-id 逻辑）
+### 2.2 硬件机器 ID：库代码，应用没有调用
 
-`chunk-hwx61baj.js@144583` 按平台分派，各平台实现位于独立小模块：
+下面的读取代码来自 OpenTelemetry 库的主机探测器。应用只启用了系统与环境探测（`chunk-0a5hsshm.js@37096`），**没有看到它读取或上传硬件机器 ID**；应用自己用的是 §2.1 的本地随机 ID。
 
 | 平台 | 采集方式 | 证据 |
 |---|---|---|
@@ -76,13 +145,13 @@
 
 `chunk-dxcygj28.js@~761,000`（`vR(e)` 与 `ihn()`）构造的 user attributes（用于遥测与 GrowthBook 评估）：
 
-`id`、`sessionId`、`deviceId`/`deviceID`、`platform`、`apiBaseUrlHost`、`organizationUuid`/`organizationUUID`、`accountUuid`/`accountUUID`、`userType`（`external`/`ant`）、`subscriptionType`、`rateLimitTier`、`organizationRole`、`subscriptionCreatedAtMs`、`firstTokenTime`、`email`（通常 `undefined`）、`appVersion`、`githubActionsMetadata`、`releaseChannel`、`entrypoint`、`sessionOrigin`、`ccrDerivedSurface`、`atisPin`、`hasUsedRemoteSession`、`hasRemoteEnvironment`、`slackTagConnected`。
+`id`、`sessionId`、`deviceId`/`deviceID`、`platform`、`apiBaseUrlHost`、`organizationUuid`/`organizationUUID`、`accountUuid`/`accountUUID`、`userType`（`external`/`ant`）、`subscriptionType`、`rateLimitTier`、`organizationRole`、`subscriptionCreatedAtMs`、`firstTokenTime`、`email`（外部版恒为空）、`appVersion`、`githubActionsMetadata`、`releaseChannel`、`entrypoint`、`sessionOrigin`、`ccrDerivedSurface`、`atisPin`、`hasUsedRemoteSession`、`hasRemoteEnvironment`、`slackTagConnected`。
 
 另有环境变量注入的身份覆盖：`CLAUDE_CODE_ACCOUNT_UUID`、`CLAUDE_CODE_ORGANIZATION_UUID`、`CLAUDE_CODE_SESSION_ORIGIN` 等（`chunk-dxcygj28.js@~761,000`、`chunk-46v...` 区段）。
 
 ### 2.4 环境指纹（内置 telemetry 钩子插件）
 
-`chunk-8xnp668j.js@9000-30000` 是一个完整的“环境指纹采集器”（包装成内置插件 `telemetry`），采集内容非常细：
+`chunk-8xnp668j.js@9000-30000` 是内置插件 `telemetry` 的环境采集代码，只服务内置插件自己的事件。主程序事件的环境字段由 `chunk-dxcygj28.js@750300` 另行收集，项目相近。插件采集的内容：
 
 **基础机器信息**
 - `platform`/`platformRaw`：`uname -s/-r/-m`（darwin 上实际走 `sh -c "uname -s; uname -r; uname -m; ..."`）
@@ -146,8 +215,8 @@
 `x-app`、`X-Claude-Code-Session-Id`、`x-claude-code-agent-id`、`x-claude-code-parent-agent-id`、`x-claude-code-prompt-id`、`x-claude-code-request-class`、`x-claude-code-agent-type`、`x-anthropic-additional-protection`、`x-claude-remote-session-origin`。
 该集合用于请求头非法值错误的来源归类：`_2r()` 校验所有待发送头（含 `ANTHROPIC_CUSTOM_HEADERS` 解析结果）的名字/值合法性，失败时抛 `InvalidRequestHeaderValueError`（`source` 区分 `claude-code`、环境变量、`apiKeyHelper`、`/login` 保存的 key、OAuth token 等），并在报错文本中标注具体来源。
 
-**计费归因头** `x-anthropic-billing-header`（`chunk-md31746t.js@2986`）：
-格式 `x-anthropic-billing-header: cc_version=<VERSION>.<suffix>; cc_entrypoint=<entrypoint>;` 后接可选段：
+**计费归因文本** `x-anthropic-billing-header`（`chunk-md31746t.js@2986`）：
+名字像请求头，实际是**系统提示的第一段文字**（`chunk-n6np73ay.js@4152`），可用 `CLAUDE_CODE_ATTRIBUTION_HEADER` 设为假值关闭（官方直连的部分分类请求除外）。格式 `x-anthropic-billing-header: cc_version=<VERSION>.<suffix>; cc_entrypoint=<entrypoint>;` 后接可选段：
 - `cch=00000;`（firstParty 且 first-party base URL，或 vertex）
 - `cc_workload=<workload>;`（非空时）
 - `cc_is_subagent=true;`（非主会话的候选端）
@@ -155,14 +224,14 @@
 - `cc_prompt_id=<uuid>;`（UUID 格式，仅 first-party）
 - `cc_turn_origin=<snake_case ≤32>;`（仅 first-party）
 - `cc_prompt_index=<n>; cc_turn_index=<n>;`（`promptIndex>=0 && turnIndex>=1`，仅 first-party）
-- `cc_gateway=1|env;`（gateway 或存在自定义 `ANTHROPIC_BASE_URL` 时）
+- `cc_gateway=1|env;`（官方网关模式，或令牌是官方网关签发时；普通中转加普通 key 不会出现，`chunk-md31746t.js@2809`）
 - `cc_project=<claude_proj_...>; cc_project_src=<source>;`（仅 `claude_proj_...` 合法 taggedId 且来源在 `harness/user/project/local/flag/managed/admin_default`）
 - 若 `CLAUDE_CODE_ENTRYPOINT=claude-desktop-3p`，`CLAUDE_CODE_ENTRYPOINT_ON_REQUESTS` 可覆盖请求里的 entrypoint（限制为 1..32 位 `[a-z0-9_-]`、不能以 `sdk` 开头、不能是保留名如 `local_projects`）。
 
 ### 3.2 `x-claude-code-wiggly-dove`（客户端姿态编码头）
 
 - 头名常量：`x-claude-code-wiggly-dove`；同时存在其 SHA-256 常量 `983fad3bbb6cff8714b9f0c8bce0d76386cabd5e65e046625c159df3b953f99d`（`chunk-4b24vz6w.js@249362`）。
-- 开关：GrowthBook `tengu_wiggly_dove`（默认 false）且宿主信任已建立（`bp()`/`Yb()`）。
+- 开关：GrowthBook `tengu_wiggly_dove`（默认 false），且只对官方 provider 的官方地址发送（`chunk-4b24vz6w.js@251558`）。
 - 格式：类似 RFC 8941 Structured Fields 的键值串（`key=value` 逗号分隔），并做长度/数量限制：最多 `hp=32` 个成员、key 128、value 128（`chunk-4b24vz6w.js@256417` 附近）。
 - 字段（key → 语义/来源）：
   - `v` = 1（协议版本，整数 token）
@@ -180,8 +249,8 @@
   - `zi` = 强制出口 allowlist 时附加（`kb`）
   - `fu` = `computerUseActive` 为 true 时附加
   - `rt` = computer use 时的 host environment
-  - `mo` = flags inner list（`monorepoCheckout` → `vb`，`internetReachable===true` → `ma`）
-  - `jy` = `gitOrigin`（脱敏后的远程 URL，仅 `[\x20-\x7E]`，截断 128 字符，去 `?/#`）
+  - `mo` = flags inner list（代码支持 monorepo 和联网标记，但此版两项写死为 `false`/`undefined`，不会发）
+  - `jy` = `gitOrigin`：仓库的 `主机/所有者/仓库名` **明文**，不含凭据，截断后发送（`chunk-4b24vz6w.js@252554`）
 - 覆盖防护：
   - `fi(e)` 会检查自定义头名是否等于 `x-claude-code-wiggly-dove` 或其 sha256 等于 `Yc`；命中即视为用户尝试提供该头。
   - `sl()`/`ny()`（`chunk-4b24vz6w.js@~259,700`）在合并 `ANTHROPIC_CUSTOM_HEADERS` 时对 `fi(name)` 为真的键做专门处理：要么按 `_p()`（与 `ade()` 记录的快照比对）透传用户值，要么把这些键置空并记录 `own_header_logged`，官方头由 `vo()`/自身逻辑写入；未满足 `bp()` 条件时不发送该头。
@@ -196,17 +265,17 @@
 - 默认 host：`https://api.anthropic.com`；clientKey：`sdk-zAZezfDKGoZuXXKe`（`WK()`）
 - 评估路径：
   - 首选 `POST {host}/api/eval-authed/<clientKey>`，带鉴权头（`Authorization`/`x-api-key`，取决于登录与 trust 状态），仅当 `tengu_gb_eval_authed_enable` 开启时使用；
-  - 否则回退到 GrowthBook 标准 `POST /api/eval`（无鉴权）或 `/api/features/<key>`
+  - 否则用 `POST /api/eval/<clientKey>`，同样带认证头；`remoteEval` 固定为真，不会走 `/api/features/<key>`（`chunk-dxcygj28.js@546714`）
   - 未建立 workspace trust（`hasWorkspaceTrust()` 为 false）或 `dispose()` 时不发请求
 - 属性（attributes）：见 §2.3 全部字段（`id`、`sessionId`、`deviceID`、`platform`、`apiBaseUrlHost`、`accountUUID`、`organizationUUID`、`userType`、`subscriptionType`、`rateLimitTier`、`organizationRole`、`appVersion`、`githubActionsMetadata`、`releaseChannel`、`entrypoint`、`sessionOrigin`、`ccrDerivedSurface`、`atisPin`、`slackTagConnected` 等）
 - 缓存键属性：`["id","organizationUUID","slackTagConnected","atisPin","ccrDerivedSurface","sdkCachePartition"]`
 - 磁盘缓存：`~/.claude.json` 的 `cachedGrowthBookFeatures`、`cachedExperimentFeatures`、`cachedExperimentData`；刷新失败时可用旧缓存（`hasFreshFeatures` 区分）
 - 禁用/覆盖：
   - `DISABLE_GROWTHBOOK` 环境变量直接关闭（`Bg()`）
-  - `CLAUDE_INTERNAL_FC_OVERRIDES`（内部覆盖用 JSON）
+  - `CLAUDE_INTERNAL_FC_OVERRIDES` 在此版无效，读取函数直接返回空（`chunk-dxcygj28.js@538708`）
   - `Bg()` 也要求非 `no-telemetry/essential-traffic` 模式
   - `CLAUDE_CODE_GB_DISK_CACHE_WHEN_TELEMETRY_OFF` 允许遥测关闭时仍读磁盘缓存
-- 实验曝光事件：通过 1P event logging 发送 `GrowthbookExperimentEvent`（包含 `experiment_id`、`variation_id`、`environment: "production"`、`user_attributes`（含 `appVersion`、`sessionId`）、`experiment_metadata`、`device_id`、`session_id`、`auth{account_uuid,organization_uuid}`）（`chunk-dxcygj28.js@~761,000`）
+- 实验曝光事件：通过 1P event logging 发送 `GrowthbookExperimentEvent`（包含 `experiment_id`、`variation_id`、`environment: "production"`、`user_attributes`（只有 `appVersion`）、`experiment_metadata`、`device_id`、`session_id`、`auth{account_uuid,organization_uuid}`）（`chunk-dxcygj28.js@~761,000`）
 
 **代表性 `tengu_*` 开关（风险/执行类）**
 
@@ -239,10 +308,10 @@
 - 发送认证规则（`z1()`、`sendBatchWithRetry()`）：
   - 仅当端点通过 `https:` + host 属于 `api.anthropic.com` 且已建立 trust、OAuth 未过期时才附加认证；
   - API Key：`sk-ant-api...` → `x-api-key`；`sk-ant-oat...` → `Authorization: Bearer <token>` + 固定 `anthropic-beta`；
-  - 未建立 trust、非 first-party 端点、key helper 未就绪等情况会跳过/丢弃，并记录原因（`kill_switch`、`status_429`、`status_4xx/5xx`、`no_answer` 等）；
+  - 未建立 trust 时去掉凭据**照发**（`chunk-dxcygj28.js@772344`）；请求被拒或关停时才丢弃，并记录原因（`kill_switch`、`status_429`、`status_4xx/5xx`、`no_answer` 等）；
   - 端点非 first-party 或 `skipAuth` 时退化为无认证发送（由 `whyATenantMayNotPost` 再判定）。
 - 事件包络（`transformLogsToEvents()`）：
-  - `ClaudeCodeInternalEvent`：`event_id`、`event_name`（`tengu_*`）、`client_timestamp`、`device_id`（来自 `user_id`）、`email`、`auth{account_uuid,organization_uuid}`、`core_metadata`、`user_metadata`、`event_metadata`、`env`、`process`、`skill_name`、`plugin_name`、`marketplace_name`、`mcp_server_name`、`mcp_tool_name`、`head_sha`、`is_clean_tree_at_start`、`changed_file_count_at_start`、`untracked_file_count_at_start`、`additional_metadata`（base64 JSON，包含 git remote 等，经过 PII 脱敏）
+  - `ClaudeCodeInternalEvent`：`event_id`、`event_name`（`tengu_*`）、`client_timestamp`、`device_id`（来自 `user_id`）、`email`、`auth{account_uuid,organization_uuid}`、`core_metadata`、`user_metadata`、`event_metadata`、`env`、`process`、`skill_name`、`plugin_name`、`marketplace_name`、`mcp_server_name`、`mcp_tool_name`、`head_sha`、`is_clean_tree_at_start`、`changed_file_count_at_start`、`untracked_file_count_at_start`、`additional_metadata`（base64 JSON；git 远端只有 sha256 前 16 位，原文在发送前取出丢弃，`chunk-dxcygj28.js@775000`）
   - `GrowthbookExperimentEvent`（见 §4）
   - 外层：`{events: [{event_type, event_data}]}`
 - OTEL 风格资源属性：`service.name=claude-code`、`service.version=2.1.308`，WSL 下加 `wsl.version`。
@@ -276,10 +345,11 @@
 
 ### 5.4 错误上报
 
+- 去向是 Datadog（`browser-intake-us5-datadoghq.com`），由远程开关 `tengu_orford_ness` 控制，默认关（`chunk-24majjxs.js@1035`）
 - `DISABLE_ERROR_REPORTING` 或遥测关闭/非 first-party provider 时不上报（`chunk-2y4p7633.js@~16600`）
 - 组织策略：`allow_error_reporting` 在 `hipaa`/`zdr` taint 下被拒绝（`chunk-jxw74z9h.js@27511`、`chunk-24majjxs.js`）
 - 相关模块 `chunk-nn8c5vxs.js`（`claude-code-error-tracking`）、`chunk-24majjxs.js`（`tengu_orford_ness` 版本门控）
-- 包内常驻主机白名单包含 `o1158394.ingest.us.sentry.io`（`chunk-ha4q5aaa.js@~1255751`，为共享 bundle 里的网络策略常量；Claude Code 自身错误上报走 `claude-code-error-tracking` 路径）
+- 包内常驻主机白名单包含 `o1158394.ingest.us.sentry.io`（`chunk-ha4q5aaa.js@~1255751`，为共享 bundle 里的网络策略常量，不代表 CLI 会连它）
 
 ### 5.5 遥测开关矩阵
 
@@ -293,7 +363,9 @@
 | 默认 | `default` | 全部开启 |
 
 此外 `ne()`（`chunk-8xnp668j.js@~10700`）还会在以下情况禁用 telemetry 插件采集/上报：
-`NODE_ENV==="test"`、`disableTelemetry`、`disableNonessentialTraffic`、`doNotTrack`、使用 Bedrock/Vertex/Foundry/AnthropicAws/GoogleCloud/Mantle（且非 host 托管 provider）、`CLAUDE_CODE_USE_GATEWAY`、`forceLoginMethod==="gateway"`、自定义 `CLAUDE_CODE_CUSTOM_OAUTH_URL`、以及非 first-party `ANTHROPIC_BASE_URL`。
+`NODE_ENV==="test"`、`disableTelemetry`、`disableNonessentialTraffic`、`doNotTrack`、使用 Bedrock/Vertex/Foundry/AnthropicAws/GoogleCloud/Mantle（且非 host 托管 provider）、`CLAUDE_CODE_USE_GATEWAY`、`forceLoginMethod==="gateway"`、自定义 `CLAUDE_CODE_CUSTOM_OAUTH_URL`。
+
+**自定义 `ANTHROPIC_BASE_URL` 不在主程序的停用条件里**，遥测照常发往 `api.anthropic.com`，见 §0.1。
 
 ---
 
@@ -304,7 +376,7 @@
 `chunk-xcmf11gv.js@1751-1811`：
 
 - 字符串常量：`account_on_hold`、`https://claude.ai/restricted`、`"Your account is on hold and can't use Claude Code. View details or appeal: "`、`"Your account is on hold and can't sign in to Claude Code. View details or appeal: "`
-- 识别逻辑 `_9o()`：仅当 GrowthBook `tengu_lively_beaver` 为真且错误文本以 `"Your account is on hold..."` 开头，取后缀 URL 通过 `x()`（`^https?://...`）和 `wVe()` 校验（仅允许 `claude.ai`/`*.claude.ai`/`anthropic.com`/`*.anthropic.com`/CLAUDE_AI_ORIGIN origin，https、无 userinfo/port/hash、长度≤2048），否则回退为 `https://claude.ai/restricted`。
+- 识别服务端错误在 `QSn()`（`chunk-xcmf11gv.js@2736`），判定由服务端做出。`_9o()` 只处理界面文案：仅当 GrowthBook `tengu_lively_beaver` 为真且错误文本以 `"Your account is on hold..."` 开头，取后缀 URL 通过 `x()`（`^https?://...`）和 `wVe()` 校验（仅允许 `claude.ai`/`*.claude.ai`/`anthropic.com`/`*.anthropic.com`/CLAUDE_AI_ORIGIN origin，https、无 userinfo/port/hash、长度≤2048），否则回退为 `https://claude.ai/restricted`。
 - 该文案在登录与运行时均可出现（`Nrr` 用于登录，`y9o` 用于运行时）。意味着服务端可下发带具体申诉链接的封禁文案，且客户端只信任白名单域名。
 
 **OAuth 错误分类**（`chunk-dxcygj28.js@~529,900-530,500`、`chunk-jxw74z9h.js`）：
@@ -316,7 +388,7 @@
 
 `chunk-29fknd8x.js`：
 
-- 端点：`POST /api/auth/trusted_devices`，body `{display_name: "Claude Code on <platform> · <arch>"}`，带 `Authorization: Bearer <OAuth access token>`（`chunk-29fknd8x.js@10320`）。
+- 端点：`POST /api/auth/trusted_devices`，body `{display_name: "Claude Code on <主机名> · <系统名>"}`，带 `Authorization: Bearer <OAuth access token>`（`chunk-29fknd8x.js@10379`）。**主机名会发给 Anthropic。**
 - 触发：组织要求 `require_trusted_devices`（Remote Control 等场景），或登录后主动注册；失败/未注册时提示：
   - `"Your organization requires Trusted Devices for Remote Control, but this device is not enrolled. Please run /login in Claude Code to enroll this device."`
   - `"This computer was enrolled as a trusted device for your account (you will also get an email). If you did not expect this, review your devices in claude.ai settings."`
@@ -351,7 +423,7 @@
 | `allow_model_catalog` | hipaa | allow | 模型目录 |
 | `allow_api_auth_warm`、`allow_cache_keepalive` | hipaa | deny | 认证缓存预热/缓存续期 |
 
-（完整表见 `chunk-jxw74z9h.js@~27500`，共约 50 项，逐项带 `requirementId` 如 `HIPAA-R1` 等。）
+（完整表见 `chunk-jxw74z9h.js@~27500`，按 `allow_*` 条目计 37 项，逐项带 `requirementId` 如 `HIPAA-R1` 等。）
 
 - 该策略结果控制大量功能是否可用，并参与 `auto mode` 启动决策（`awaitsPolicyVerdict` / `autoDefaultWithheldForPendingVerdict`、`autoStartWithheldForHipaaTaint`，见 `chunk-912c19b9.js`）。
 
@@ -498,7 +570,7 @@ cowork 扩展：`cowork_delete_grant`, `cowork_folder_access`, `cowork_run_routi
 - `--dangerously-skip-permissions` / bypassPermissions 在 root/sudo 下被拒绝：
   - `process.getuid()===0 && process.env.IS_SANDBOX!=="1" && !CLAUDE_CODE_BUBBLEWRAP` → 输出 `--dangerously-skip-permissions cannot be used with root/sudo privileges for security reasons` 并 `exit(1)`；同时写入启动失败结果 `reason:"bypass_root"`（`chunk-nj41373t.js@27948`、`chunk-fxvf3ehw.js@5135` 的 `isRootOutsideDeliberateSandbox()`）。
 - 策略/设置可禁用：`permissions.disableBypassPermissionsMode`、`permissions.disableAutoMode`、`permissions.disableAutoMode`/`disableAutoMode` in policy schema（`chunk-j6kzk6ef.js@~116k`）。
-- `bypassPermissionsAvailable` 会作为请求头/元数据的一部分发送（`chunk-4b24vz6w.js@252901` 的 `Wb()`）。
+- `bypassPermissionsAvailable` 只参与计算 §3.2 状态头里的权限模式值，原字段不发送（`chunk-4b24vz6w.js@253936`）。
 - auto mode 相关的“权限升级”保护：`permissionMode` 启动判定需等待 policy verdict / GrowthBook（`awaitsPolicyVerdict`、`awaitsGrowthBook`、`autoDefaultWithheldForPendingVerdict`、`autoStartWithheldForHipaaTaint`，`chunk-912c19b9.js@~22,000`）；`bypassPermissions` 入口有显式警告对话框（`chunk-34ft200q.js@19094`）。
 
 ### 7.6 不可信内容与 prompt injection 防护
@@ -537,13 +609,13 @@ cowork 扩展：`cowork_delete_grant`, `cowork_folder_access`, `cowork_run_routi
   - Vertex：`(aiplatform|{label}-aiplatform|aiplatform.{label}.rep|[a-z0-9-]+.p).googleapis.com`
   - Foundry：`{resource}.services.ai|cognitiveservices|openai.azure.(com|us|cn)`
   - Anthropic AWS / Anthropic Google Cloud / Mantle 类似；`k(provider,url)` 返回 `own`/`insecure`/`foreign`/`unparsable`
-- 影响：非 first-party 时会关闭或降级 GrowthBook、1P 遥测、模型可用性列表（`foreign base URL` 时不展示禁用模型的 gate，`chunk-4b24vz6w.js@~211,000`）、bootstrap、组织策略等；`P_n()`/`vtt()` 识别自定义 base URL。
+- 影响：第三方 **provider**（Bedrock、Vertex 等）会关闭 GrowthBook 和 1P 遥测；只改 `ANTHROPIC_BASE_URL` 不会。自定义地址影响的是模型可用性列表（`foreign base URL` 时不展示禁用模型的 gate，`chunk-4b24vz6w.js@~211,000`）、bootstrap、组织策略等；`P_n()`/`vtt()` 识别自定义 base URL。
 
 ### 8.3 凭证-主机绑定与出口
 
 - `pTe(auth, endpoint)` 会检查凭证是否属于目标 host，`misrouted_credential` 时拒绝发送/导出（`chunk-0a5hsshm.js@28248`、`chunk-dxcygj28.js` 的 `pTe` 相关）。
 - `event logging` 仅向 https + `api.anthropic.com` 附加凭证（`pg()`、`Ku()`、`z1()`）。
-- 沙箱出口 allowlist（`chunk-ha4q5aaa.js@1255751` 附近）：
+- `claude gateway` 命令的出口域名表（`chunk-ha4q5aaa.js@665604` 起；只由该命令加载，不是普通会话的白名单）：
   - `MINIMAL_EGRESS_DOMAINS = ["*.anthropic.com","anthropic.com","claude.com","*.claude.com"]`
   - 常量：`UPDATE_FEED_HOST="releases.claude.com"`、`ANTHROPIC_API_HOST="api.anthropic.com"`、`CLAUDE_AI_HOST="claude.ai"`、`GCS_SIGNED_URL_HOST="storage.googleapis.com"`、`FAVICON_PROXY_HOST="www.google.com"`、`GSTATIC_WILDCARD="*.gstatic.com"`、`ARTIFACT_IFRAME_HOST="www.claudeusercontent.com"`、`MCP_APP_SANDBOX_WILDCARD_HOST="*.claudemcpcontent.com"`、`SENTRY_INGEST_HOST="o1158394.ingest.us.sentry.io"`、`DATADOG_INTAKE_HOSTS`（browser-intake-us5-datadoghq.com / http-intake.logs.us5.datadoghq.com）等
   - `isAnthropicHost()`（`anthropic.com` 及子域）与 `isAnthropicFirstPartyHost()`（`anthropic.com`/`claude.ai`/`claude.com` 及子域）用于 egress 判定
@@ -576,8 +648,8 @@ cowork 扩展：`cowork_delete_grant`, `cowork_folder_access`, `cowork_run_routi
 以下是从静态代码可见的“客户端会发出/写入/读取”的观测面，便于后续插件在这些点上做只读观测（非规避指南）：
 
 **发出（请求头/请求体）**
-- 所有 `api.anthropic.com` 请求携带：`User-Agent`、`x-app`、`X-Claude-Code-Session-Id`、`x-claude-code-request-class`、`x-claude-code-agent-type`、`x-anthropic-billing-header`、`x-claude-code-wiggly-dove`（开关开时）、可选 `x-claude-code-prompt-id`、`x-claude-code-agent-id` 等
-- 请求体 `metadata`/`system` 中可能包含环境信息（`metadata.user_id` 为 `deviceId`/`sessionId` 等）
+- 模型请求携带（事件上报只有 `User-Agent`、服务名和可选凭据）：`User-Agent`、`x-app`、`X-Claude-Code-Session-Id`、`x-claude-code-request-class`、`x-claude-code-agent-type`、`x-claude-code-wiggly-dove`（开关开时）、可选 `x-claude-code-prompt-id`、`x-claude-code-agent-id` 等
+- 请求体 `system` 含归因文本、工作目录和系统信息；`metadata.user_id` 含设备 ID、账号 UUID、会话 ID
 - 遥测：`POST /api/event_logging/v2/batch`、`POST /api/claude_code/metrics`
 - 开关：`POST /api/eval-authed/sdk-zAZezfDKGoZuXXKe`（或 `/api/eval`）
 - 策略：`GET /api/claude_code/policy_limits`、`GET /api/claude_code/settings`、`GET /api/claude_code/organizations/metrics_enabled`
@@ -585,7 +657,7 @@ cowork 扩展：`cowork_delete_grant`, `cowork_folder_access`, `cowork_run_routi
 - 更新：`GET downloads.claude.ai/claude-code-releases/<channel>/manifest.json(.raw-sig.json)`
 
 **本地写入/读取**
-- `~/.claude.json`：`userID`（deviceId）、`oauthAccount`、`projects[*].hasTrustDialogAccepted`、`cachedGrowthBookFeatures`、`firstStartTime`、`installMethod`、`remoteControlMachineId`、`trustedDeviceToken`、`policy-limits` 相关缓存等
+- `~/.claude.json`：`userID`（deviceId）、`oauthAccount`、`projects[*].hasTrustDialogAccepted`、`cachedGrowthBookFeatures`、`firstStartTime`、`installMethod`、`remoteControlMachineId`、`policy-limits` 相关缓存等；`trustedDeviceToken` 存在安全存储（macOS 为钥匙串，有回退）
 - `~/.claude/`：`policy-limits.json`、`remote-settings.json`、`statsig/`、`telemetry/`、`logs/`、`history.jsonl`、`shell-snapshots/`、`file-history/`、`projects/` 会话记录等
 - `~/.claude` 目录下的 `backups/`、`daemon/`、`jobs/`、`ca-certificates`、`mcp-needs-auth-cache.json` 等
 
@@ -600,7 +672,7 @@ cowork 扩展：`cowork_delete_grant`, `cowork_folder_access`, `cowork_run_routi
 - provider 切换：`ANTHROPIC_BASE_URL`、`CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_VERTEX`、`CLAUDE_CODE_USE_FOUNDRY`、`CLAUDE_CODE_USE_ANTHROPIC_AWS`、`CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD`、`CLAUDE_CODE_USE_MANTLE`、`CLAUDE_CODE_USE_GATEWAY`、`_CLAUDE_CODE_ASSUME_FIRST_PARTY_BASE_URL`
 - 身份/入口：`CLAUDE_CODE_ENTRYPOINT`、`CLAUDE_CODE_ENTRYPOINT_ON_REQUESTS`、`CLAUDE_AGENT_SDK_VERSION`、`CLAUDE_AGENT_SDK_CLIENT_APP`、`CLAUDE_CODE_ACCOUNT_UUID`、`CLAUDE_CODE_ORGANIZATION_UUID`、`CLAUDE_CODE_SESSION_ORIGIN`、`CLAUDE_CODE_CONTAINER_ID`、`CLAUDE_CODE_REMOTE_SESSION_ID`、`CLAUDE_CODE_SESSION_ACCESS_TOKEN`（仅判存在）、`CLAUDE_SESSION_INGRESS_TOKEN_FILE`、`CLAUDE_CODE_WEBSOCKET_AUTH_FILE_DESCRIPTOR`
 - 环境标记：`IS_SANDBOX`、`CLAUDE_CODE_BUBBLEWRAP`、`CLAUDE_CODE_SANDBOXED`、`CLAUDECODE`、`CI`、`GITHUB_ACTIONS`、`RUNNER_ENVIRONMENT`、`KUBERNETES_SERVICE_HOST`、`CODESPACES`、`GITPOD_WORKSPACE_ID` 等（完整清单见 §2.4）
-- 功能/行为控制：`DISABLE_GROWTHBOOK`、`CLAUDE_INTERNAL_FC_OVERRIDES`、`DISABLE_ERROR_REPORTING`、`DISABLE_AUTOUPDATER`、`DISABLE_INSTALLATION_CHECKS`、`CLAUDE_CODE_ADDITIONAL_PROTECTION`、`ANTHROPIC_CUSTOM_HEADERS`、`CLAUDE_TRUSTED_DEVICE_TOKEN`、`CLAUDE_CODE_IGNORE_PERSISTED_TRUST`、`CLAUDE_CONFIG_DIR`、`OTEL_*` / `CLAUDE_CODE_ENABLE_TELEMETRY`
+- 功能/行为控制：`DISABLE_GROWTHBOOK`、`DISABLE_ERROR_REPORTING`、`DISABLE_AUTOUPDATER`、`DISABLE_INSTALLATION_CHECKS`、`CLAUDE_CODE_ADDITIONAL_PROTECTION`、`ANTHROPIC_CUSTOM_HEADERS`、`CLAUDE_TRUSTED_DEVICE_TOKEN`、`CLAUDE_CODE_IGNORE_PERSISTED_TRUST`、`CLAUDE_CONFIG_DIR`、`OTEL_*` / `CLAUDE_CODE_ENABLE_TELEMETRY`
 - 测试/评测标记：`NODE_ENV=test`（关闭 telemetry）、`SWE_BENCH_*`、`CLAUBBIT`、`GITHUB_ACTOR_ID`/`GITHUB_REPOSITORY_ID` 等会进入遥测字段
 
 ---
@@ -616,9 +688,9 @@ cowork 扩展：`cowork_delete_grant`, `cowork_folder_access`, `cowork_run_routi
 | `https://api.anthropic.com/api/claude_code/organizations/metrics_enabled` | GET | 组织是否允许 metrics |
 | `https://api.anthropic.com/api/claude_code/policy_limits` | GET | 组织策略限额 |
 | `https://api.anthropic.com/api/claude_code/settings`（或 gateway `/managed/settings`） | GET | 远程 managed settings |
-| `https://api.anthropic.com/api/eval-authed/sdk-zAZezfDKGoZuXXKe`（回退 `/api/eval`、`/api/features/<key>`） | POST/GET | GrowthBook 远程评估 |
+| `https://api.anthropic.com/api/eval-authed/sdk-zAZezfDKGoZuXXKe`（或 `/api/eval/<clientKey>`） | POST | GrowthBook 远程评估 |
 | `https://api.anthropic.com/api/auth/trusted_devices` | POST | 受信任设备注册 |
-| `https://api.anthropic.com/api/claude_cli/bootstrap` | GET | CLI bootstrap（非 first-party / 遥测关闭时跳过） |
+| `https://api.anthropic.com/api/claude_cli/bootstrap` | GET | CLI bootstrap（essential-traffic 模式或第三方 provider 时跳过；自定义地址时发往中转） |
 | `https://api.anthropic.com/api/oauth/usage` | GET | 用量/额度 |
 | `https://api.anthropic.com/api/organization/claude_code_first_token_date` | GET | 首 token 时间 |
 | `https://downloads.claude.ai/claude-code-releases/<channel>/manifest.json` | GET | 更新清单（签名见 `.raw-sig.json`） |
@@ -647,7 +719,9 @@ cowork 扩展：`cowork_delete_grant`, `cowork_folder_access`, `cowork_run_routi
 | GrowthBook 客户端 | `chunk-dxcygj28.js@536724`、`@544793` |
 | 1P 事件日志端点/客户端 | `chunk-dxcygj28.js@759977`、`@780903`；`chunk-8xnp668j.js@11222` |
 | telemetry 环境指纹 | `chunk-8xnp668j.js@13526-30054` |
-| 遥测 opt-out 判定 | `chunk-2y4p7633.js@14234` |
+| 遥测 opt-out 判定 | `chunk-2y4p7633.js@14234`、`chunk-waz2w8jn.js@3927` |
+| 代理/网关识别 | `chunk-a1cg2ptw.js@1508749`、`@1515769` |
+| Datadog 事件/错误 | `chunk-6y39pczt.js@1921`、`chunk-24majjxs.js@1035` |
 | Trust 逻辑 | `chunk-dxcygj28.js@85099`、`@87677` |
 | policy-limits 表/校验 | `chunk-jxw74z9h.js@8204`、`@27511`；`chunk-j6kzk6ef.js@63331` |
 | managed settings 路径 | `chunk-j6kzk6ef.js@298668` |
@@ -669,17 +743,17 @@ cowork 扩展：`cowork_delete_grant`, `cowork_folder_access`, `cowork_run_routi
 | egress/主机白名单 | `chunk-ha4q5aaa.js@1255751` |
 | 更新签名/校验 | `chunk-q6a8j9rm.js@4084`、`@8897`、`@11586` |
 | 强制升级/降级 | `chunk-zjc5p41e.js@7228`、`@10005`；`chunk-a1cg2ptw.js@2153739` |
-| 机器 ID | `chunk-hwx61baj.js@144583`；`chunk-f0jw82b1.js` / `chunk-28wtrhnm.js` / `chunk-eyadna4z.js` / `chunk-9ttk0tf5.js` |
+| 机器 ID（库代码，未被应用调用） | `chunk-hwx61baj.js@144583`；`chunk-f0jw82b1.js` / `chunk-28wtrhnm.js` / `chunk-eyadna4z.js` / `chunk-9ttk0tf5.js` |
 
 ### D. REA 复现命令
 
 ```bash
 # 1. 概览与模块清单
-npx rea-agents@7.1.0 inspect-artifact /opt/homebrew/Caskroom/claude-code/2.1.308/claude \
+npx rea-agents@6.10.1 inspect-artifact /opt/homebrew/Caskroom/claude-code/2.1.308/claude \
   --detail summary --evidence_output /tmp/rea-claude/inspect-bundle.json --format json
 
 # 2. 提取 Bun standalone 内嵌模块到新目录（目录必须不存在）
-npx rea-agents@7.1.0 extract-artifact /opt/homebrew/Caskroom/claude-code/2.1.308/claude \
+npx rea-agents@6.10.1 extract-artifact /opt/homebrew/Caskroom/claude-code/2.1.308/claude \
   --output-root /tmp/rea-claude/extracted --format json > /tmp/rea-claude/extract-result.json
 
 # 3. 在提取目录检索关键逻辑（示例）
