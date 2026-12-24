@@ -53,7 +53,7 @@ const expect = (language, message, result) => {
 expect("en", ["Claude 正在运行，请完全退出后再试"], "Claude is running. Quit it completely and try again");
 expect("en", ["操作失败，{0}", "无法保存设置，disk full"], "Failed: Cannot save the settings: disk full");
 expect("en", ["检测到 Claude 1.2，当前状态: 已注入"], "Found Claude 1.2, current state: modified");
-expect("en", ["插件加载已开启，{0}", ["{0} · {1}", "独立副本", "共用数据"]], "Plugin loading is on: Separate copy · Shared data");
+expect("en", ["Claude 注入已开启，{0}", ["{0} · {1}", "独立副本", "共用数据"]], "Claude injection is on: Separate copy · Shared data");
 expect("zh-Hant", ["/bin/ps 执行失败"], "/bin/ps 執行失敗");
 expect("system", ["高级"], "進階");
 expect("zh-Hans", ["无法访问 /a，b"], "无法访问 /a，b");

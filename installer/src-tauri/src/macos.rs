@@ -89,7 +89,7 @@ impl Install {
     fn enable(&self, launch: Launch, step: &dyn Fn(&str)) -> Result<(), String> {
         let original = self.original.as_deref().ok_or("未找到 Claude Desktop")?;
         if self.active()?.is_some() {
-            return Err("插件加载已经开启，请先关闭再更换启动方式".into());
+            return Err("Claude 注入已经开启，请先关闭再更换启动方式".into());
         }
         if !is_official(original)? {
             return Err("Claude 可能已损坏或被修改，请从官网重新安装".into());

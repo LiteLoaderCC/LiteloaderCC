@@ -108,12 +108,14 @@
       i18n.attr(launch, "title", ...launchText(s.launch));
     }
     toggle.checked = Boolean(s.enabled);
+    $("inject").classList.toggle("hacked", toggle.checked);
+    if (!toggle.checked) $("inject").classList.remove("strike");
     i18n.set(path, s.pluginApp || s.installPath || "未找到安装路径");
     path.title = s.pluginApp || s.installPath || "";
     version.textContent = s.version || "";
     reveal.hidden = s.mode !== "bundle" || !s.installPath;
     badge.title = [s.installedSha256, s.payloadSha256].filter(Boolean).join("\n");
-    i18n.set($("proxy-hint"), s.enabled ? "重启 Claude 后生效，留空则不使用。" : "开启插件加载后生效，留空则不使用。");
+    i18n.set($("proxy-hint"), s.enabled ? "重启 Claude 后生效，留空则不使用。" : "注入后生效，留空则不使用。");
     if (!s.installed) {
       show("error", "未检测到 Claude", "请先安装 Claude Desktop，再重新检查。");
     } else if (s.mode === "bundle") {
@@ -133,12 +135,21 @@
     }
   }
 
+  // 确认开启后敲一下，火花裂开；裂开的样子由 render 设置的 hacked 保持。
+  function strike() {
+    const card = $("inject");
+    card.classList.add("strike");
+    Promise.allSettled(card.getAnimations({ subtree: true }).map(a => a.finished))
+      .then(() => card.classList.remove("strike"));
+  }
+
   function unavailable() {
     current = null;
     version.textContent = "";
     i18n.set(path, "无法读取安装信息");
     path.title = badge.title = "";
     toggle.checked = false;
+    $("inject").classList.remove("hacked");
     reveal.hidden = $("launch-mode").hidden = true;
     show("error", "检查失败", "请查看日志后重新检查。");
   }
@@ -150,8 +161,8 @@
       if (!s.installed) return append("warn", "未检测到 Claude Desktop");
       if (isDamaged(s)) append("warn", "Claude Desktop {0} 可能已损坏或被修改", s.version);
       else append("ok", "已检测到 Claude Desktop {0}", s.version);
-      if (s.launch) append("info", "插件加载已开启，{0}", launchText(s.launch));
-      else if (s.enabled) append("info", "插件加载已开启");
+      if (s.launch) append("info", "Claude 注入已开启，{0}", launchText(s.launch));
+      else if (s.enabled) append("info", "Claude 注入已开启");
     } catch (e) {
       unavailable();
       append("error", "检查失败，{0}", e?.message || String(e));
@@ -169,13 +180,14 @@
       if (!changing) return await read();
       const before = current.launch;
       const copied = before?.target === "copy";
-      append("info", enabled ? "开始开启插件加载" : copied ? "开始关闭插件加载" : "开始恢复原版");
+      append("info", enabled ? "开始开启 Claude 注入" : copied ? "开始关闭 Claude 注入" : "开始恢复原版");
       const s = await tauri.core.invoke("set_enabled", { enabled, launch });
       render(s);
+      if (enabled && s.enabled) strike();
       if (s.enabled !== enabled) append("warn", "实际状态与预期不符，请检查日志。");
-      else if (s.launch?.target === "copy") append("ok", "开启插件加载完成，请打开 {0}", s.pluginApp);
-      else if (enabled) append("ok", "开启插件加载完成，请重启 Claude。");
-      else append("ok", copied ? "关闭插件加载完成，副本已删除。" : "恢复原版完成，请重启 Claude。");
+      else if (s.launch?.target === "copy") append("ok", "开启 Claude 注入完成，请打开 {0}", s.pluginApp);
+      else if (enabled) append("ok", "开启 Claude 注入完成，请重启 Claude。");
+      else append("ok", copied ? "关闭 Claude 注入完成，副本已删除。" : "恢复原版完成，请重启 Claude。");
     } catch (e) {
       append("error", "操作失败，{0}", e?.message || String(e));
       await read();
@@ -321,7 +333,7 @@
       if (savedProxy) append("ok", "Claude 的代理已设为 {0}，重启后生效。", savedProxy);
       else append("ok", "已关闭 Claude 的代理，重启后生效。");
       if (savedProxy && !saved.reachable) append("warn", "代理没有响应，请先启动代理软件，否则 Claude 无法联网。");
-      if (current?.loaderOutdated) append("warn", "加载器有新版本，请关闭插件加载后重新开启，代理才会生效。");
+      if (current?.loaderOutdated) append("warn", "加载器有新版本，请关闭 Claude 注入后重新开启，代理才会生效。");
     } catch (e) {
       append("error", e?.message || String(e));
     } finally {

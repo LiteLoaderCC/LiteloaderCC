@@ -23,7 +23,7 @@ Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 
 
 ### Claude 网络代理
 
-填写端口（如 `2080`）或 HTTP 代理地址，保存为 `settings.json` 的 `proxy`，由 `loader/proxy.cjs` 在 Claude 启动时应用，因此需要开启插件加载，从程序坞或开始菜单启动同样有效。没有直连后备：代理断开时请求会失败，设置无效时 Claude 不会启动。
+填写端口（如 `2080`）或 HTTP 代理地址，保存为 `settings.json` 的 `proxy`，由 `loader/proxy.cjs` 在 Claude 启动时应用，因此需要开启 Claude 注入，从程序坞或开始菜单启动同样有效。没有直连后备：代理断开时请求会失败，设置无效时 Claude 不会启动。
 
 | 流量 | 处理方式 |
 |---|---|

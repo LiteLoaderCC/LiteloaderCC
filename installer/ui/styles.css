@@ -14,6 +14,7 @@
   --positive: #327753;
   --error: #b3362b;
   --warn: #915a13;
+  --hammer: #3b352e;
   font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
   background: var(--bg);
   color: var(--fg);
@@ -34,6 +35,7 @@
   --positive: #8cc6a4;
   --error: #f49c90;
   --warn: #e6b881;
+  --hammer: #f0e9df;
 }
 * { box-sizing: border-box; }
 body, h1, h2, button, input { margin: 0; }
@@ -108,10 +110,20 @@ h1 { font-size: 18px; line-height: 25px; font-weight: 600; letter-spacing: -.35p
 #status-badge[data-state="error"]::before { background: var(--error); }
 #status-badge[data-state="checking"]::before { background: var(--accent); }
 #launch-mode { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px; padding: 2px 9px; border: 1px solid var(--edge); border-radius: 20px; font-size: 11.5px; line-height: 16px; color: var(--muted); }
-.setting { gap: 13px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--edge); border-radius: 13px; margin: 18px 0 17px; }
+.setting { --card: var(--surface); gap: 13px; padding: 14px 16px; background: var(--card); border: 1px solid var(--edge); border-radius: 13px; margin: 18px 0 17px; }
 .setting:has(input:enabled) { cursor: pointer; }
-.setting:has(input:enabled):hover { background: var(--raised); }
-.setting svg { width: 22px; height: 22px; color: var(--fg); }
+.setting:has(input:enabled):hover { --card: var(--raised); }
+/* 火花由左右两半拼成，开启后沿裂缝分开；锤子绕握把转动 */
+.inject { width: 32px; height: 32px; margin: 0 -5px; overflow: visible; stroke: none; }
+.inject g { transform-box: view-box; }
+.spark { fill: #d97757; transform-origin: 11.6px 20.4px; }
+.hacked .whole { visibility: hidden; }
+.half { transform-origin: 6px 29px; }
+.hacked .left { transform: rotate(-4deg); }
+.hacked .right { transform: rotate(4deg); }
+.chips { fill: #d97757; opacity: 0; }
+.hammer { fill: var(--hammer); stroke: var(--hammer); stroke-width: .7; stroke-linejoin: round; transform-origin: 30.4px 15.5px; transform: rotate(16deg); }
+.halo { fill: var(--card); stroke: var(--card); stroke-width: 2.4; }
 strong { font-size: 14px; font-weight: 550; }
 #toggle-hint { display: block; color: var(--muted); font-size: 12px; line-height: 18px; margin-top: 2px; }
 input[role=switch] { flex-shrink: 0; width: 39px; height: 23px; border-radius: 20px; background: var(--track); padding: 3px; transition: background .16s; }
@@ -156,6 +168,44 @@ h2 { font-size: 13px; font-weight: 550; }
   @keyframes breathe {
     0%, 100% { transform: scale(.985); }
     50% { transform: scale(1.015); }
+  }
+  .half { transition: transform .3s; }
+  /* 蓄力、砸下、回弹，52% 时锤子碰到火花 */
+  .strike .hammer { animation: swing .8s both; }
+  .strike .whole { animation: whole .8s; }
+  .strike .spark { animation: recoil .8s both; }
+  .strike .left { --to: -4deg; --over: -7deg; animation: split .8s both; }
+  .strike .right { --to: 4deg; --over: 7deg; animation: split .8s both; }
+  .strike .chips { opacity: 1; }
+  .strike .chips path { animation: chip .8s both; }
+  .chips path:nth-child(1) { --x: 13px; --y: 4px; --turn: -160deg; }
+  .chips path:nth-child(2) { --x: 6px; --y: 7px; --turn: -220deg; }
+  .chips path:nth-child(3) { --x: 24px; --y: 17px; --turn: 200deg; }
+  @keyframes swing {
+    0% { transform: rotate(16deg); animation-timing-function: cubic-bezier(.35, 0, .15, 1); }
+    38% { transform: rotate(50deg); animation-timing-function: cubic-bezier(.75, 0, 1, .55); }
+    52% { transform: rotate(-3deg); }
+    57% { transform: rotate(-1deg); animation-timing-function: cubic-bezier(.15, .7, .3, 1); }
+    76% { transform: rotate(24deg); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(16deg); }
+  }
+  @keyframes recoil {
+    0%, 51% { transform: none; }
+    55% { transform: translate(-1.6px, 1.4px) scale(.93); }
+    64% { transform: translate(.7px, -.5px) scale(1.04); }
+    74% { transform: translate(-.3px, .2px); }
+    84%, 100% { transform: none; }
+  }
+  @keyframes whole { 0%, 51% { visibility: visible; } 51.1% { visibility: hidden; } }
+  @keyframes split {
+    0%, 51% { transform: none; animation-timing-function: cubic-bezier(.1, .8, .3, 1); }
+    62% { transform: rotate(var(--over)); animation-timing-function: ease-in-out; }
+    80%, 100% { transform: rotate(var(--to)); }
+  }
+  @keyframes chip {
+    0%, 51% { transform: translate(17px, 13px) scale(0); animation-timing-function: cubic-bezier(.1, .7, .4, 1); }
+    52% { transform: translate(17px, 13px); opacity: 1; animation-timing-function: cubic-bezier(.1, .7, .4, 1); }
+    85%, 100% { transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(.4); opacity: 0; }
   }
   #refresh:disabled svg { animation: spin 1.2s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
