@@ -1,0 +1,535 @@
+
+
+====================================================================================================
+FILE defs-jb.txt
+######## jb : 1 candidates
+--- jb at 2024563 ---
+02024413 | Observed:()=>LTn}),Ob=Eb("initIdentityResets");function cTn(e){Ob.set(e)}var kb=null,lTn=new Set;function Ab(e){return lTn.add(e),()=>{lTn.delete(e)}}function jb(){return kb}functi
+02024593 | on uTn(e){kb=e}function dTn(e){if(e!==kb){kb=e;for(let t of lTn)t(e)}}function fTn(){u.session.defaultSession.cookies.on("changed",((e,t,n,r)=>{if(!(t.name!=="lastActiveOrg"||!Bv(t
+02024773 | .domain))){if(!r||n.startsWith("inserted")){let e=Smn(t.value);mTn(e),dTn(e)}else n!=="overwrite"&&mTn(null)}}))}function pTn(){let e=__(MVe);return typeof e=="string"?Smn(e):null}
+02024953 | function mTn(e){if(!(P().orgUuidOverride()||e===pTn()))try{e?Qs.set(MVe,e):Qs.delete(MVe)}catch(e){R.warn(`[account] could not save the active organization (${L(e)})`)}}async funct
+02025133 | ion hTn(){let e=pTn();return e===null||process.argv.some((e=>e.startsWith("--claude-hybrid-switch-org=")))||await Vv()||kb||(R.info("[account] no organization cookie and no sign-in
+02025313 | : putting back the saved organization"),await gTn(e)),kb}async function Mb(){if(kb)return kb;let e=P().orgUuidOverride();if(e)return kb=e,kb;let t=await u.session.defaultSession.co
+02025493 | okies.get({url:Qn(),name:"lastActiveOrg"});if(kb)return kb;if(!t||t.length===0)return hTn();for(let e of bpn(t)){let t=Smn(e.value);if(t)return kb=t}return null}async function gTn(
+02025673 | e){uTn(e);let t=Qn();await u.session.defaultSession.cookies.remove(t,"lastActiveOrg").catch((()=>void 0));try{await u.session.defaultSession.cookies.set({url:t,name:"lastActiveOrg"
+02025853 | ,value:e,domain:ipn(new URL(t).hostname),secure:t.startsWith("https:"),sameSite:"lax",expirationDate:Math.floo
+
+
+====================================================================================================
+FILE defs-zb.txt
+######## zb : 1 candidates
+--- zb at 2028796 ---
+02028646 |  legacy trusted-device token",{error:e})}}var Lb=null,zTn=3e5;function BTn(e){e&&Pb!==!0?Lb=Date.now():e||(Lb=null),Pb=e}function Rb(){return Pb===!0}function zb(){if(Pb!==null)ret
+02028826 | urn Pb?null:Eo()??null}aTn({account:zb,org:jb});function Bb(e=Date.now()){return Pb===!0&&Lb!==null&&e-Lb>=3e5}async function VTn(e){(await Lyn()).size===0&&await Promise.all([bvn(
+02029006 | {identityChanged:!0}),Ywn(e)])}function HTn(e){setTimeout((()=>{Bb()&&e()}),301e3).unref?.()}var UTn;function WTn(){UTn===void 0&&(UTn=setTimeout((()=>{if(UTn=void 0,Bb()){wb("revo
+02029186 | ke","settled");return}wb("revoke","unsettled").then((()=>{Pb===!0&&_wn()&&WTn()}))}),301e3),UTn.unref?.())}var GTn=0;function KTn(){return GTn}function qTn(){return Fb||void 0}func
+02029366 | tion JTn(){return Pb===!0?null:Nb()??Fb??"?"}function YTn(e,t=Date.now(),n){if(P().managesProviderRouting())return null;let r=JTn();return e!==null&&r===e||e!==null&&n===e&&yTn()&&
+02029546 | ko(e)?null:Pb===!0?Bb(t)?"signed_out":"transient":e===null||e==="?"||r===null||r==="?"?"refresh_failed":"identity_changed"}function XTn(e){return YTn(e)!==null}u.app?.whenReady?.()
+02029726 | ?.then((async()=>{bTn();try{fTn(),await Mb()}catch(e){R.warn("[account] warm-up read failed (best-effort, will retry on next access)",{error:e})}}));function Vb(e,t){t().catch((t=>
+02029906 | {R.error(`[account] best-effort ${e} reset failed`,{error:t}),Promise.resolve().then((()=>Fe)).then((n=>{n.withScope((n=>{n.setTag("accountResetTarget",e),n.captureException(t)}))}
+02030086 | )).catch((()=>void 0))}))}Ab((()=>Ob.get().afterOrgChange()));var ZTn=new Set;mp((()=>{let e=fp();if(!e||!e.is
+
+
+====================================================================================================
+FILE defs-Qan.txt
+######## Qan : 1 candidates
+--- Qan at 1835117 ---
+01834967 | plice(0).forEach((e=>queueMicrotask(e))),!0)}function Zan(e){(Yan.__onSessionTextRestricted??=[]).push(e)}var L_=()=>Yan.__sessionTextRestricted===!0;function Qan(){return!o4t()&&V
+01835147 | h().length===0&&!L_()&&!op()}function R_(e){return Yf(e)===!0}function $an(e,t){R_(e)!==t&&(R.info(`[${e}] latched ${t?"ON":"OFF"}`),ep(e,t).catch((t=>{let n=t?.code??"unknown";R.w
+01835327 | arn(`[${e}] latch write failed: ${n}`)})))}function z_(e,t){xg(e,(e=>$an(t,e?.value===!0)))}var eon=/^old_Cache_Data_\d{3}$/;async function ton(){await using e=await Us.open(u.app.
+01835507 | getPath("userData"),"appdata",{allowUnc:!0});let t=async t=>(await e.readdir(t).catch((()=>[]))).filter((e=>e.isDirectory&&!e.isSymbolicLink)),n=["Cache",...(await t("Partitions"))
+01835687 | .map((e=>`${e.path}/Cache`))];for(let r of n)for(let n of await t(r))if(eon.test(n.name)){for(let t of await e.readdir(n.path).catch((()=>[])))await e.rm(t.path,{recursive:!0}).cat
+01835867 | ch((()=>void 0));await e.rm(n.path,{recursive:!0}).catch((()=>void 0))}}function B_(e,t){return t?.aborted?Promise.reject(non(t)):new Promise(((n,r)=>{let i=()=>{clearTimeout(a),r(
+01836047 | non(t))},a=setTimeout((()=>{t?.removeEventListener("abort",i),n()}),e);t?.addEventListener("abort",i,{once:!0})}))}function non(e){return e.reason??new DOMException("sleep aborted"
+01836227 | ,"AbortError")}var ron=20,ion=100,aon=0;async function oon(e,t){for(let n of await e.readdir(t))++aon>=ron&&(aon=0,await B_(ion)),await(n.isSymbolicLink?e.rm(n.path):n.isDirectory?
+01836407 | oon(e,n.path):e.unlink(n.path)).catch((()=>void 0));await e.rmdir(t)}async function son(){let e=u.app.getPath(
+
+
+====================================================================================================
+FILE defs-pA.txt
+######## pA : 1 candidates
+--- pA at 2788568 ---
+02788418 | ("[compliance] org policy: crash reports are off for the rest of this run"),LKr.splice(0).forEach(zKr))}function VKr(){BKr(),RKr.forEach(zKr)}mp(VKr);function pA(){return fA}functi
+02788598 | on mA(){let e=dA();return IKr()||!fA&&(e==="untainted"||e==="loggedOut")}function hA(e){fA?zKr(e):LKr.push(e)}function HKr(e){RKr.push(e)}var gA;function _A(){let e=fp()?.organizat
+02788778 | ionUuid;return!e||IKr()||dA()!=="unknown"?Promise.resolve(!1):UKr(e)}function UKr(e){let t=dA()==="unknown";if(gA?.org===e)return t&&gA.settle(),gA.done;R.info("[compliance] asking
+02788958 |  the server for the org's policy");let n=lEn(e).then((n=>{if(n?.length){oxn(n);let r=n.includes("taint:hipaa_regulated");(r||t)&&NKr.set(e,r),r?PKr.delete(e):PKr.set(e,Date.now()),
+02789138 | BKr(r),VKr()}})).catch((()=>void 0)).then((()=>(gA?.done===n&&(gA=void 0),!0)));return gA={org:e,done:n,settle:()=>{t=!0}},n}function WKr(e){let t=()=>!!fp()?.organizationUuid||dA(
+02789318 | )!=="unknown";return t()?Promise.resolve():new Promise((n=>{let r=()=>{clearTimeout(i),a(),n()},i=setTimeout(r,e);i.unref();let a=mp((()=>{t()&&r()}))}))}async function GKr(e){retu
+02789498 | rn IKr()||await WKr(e),_A()}function KKr(e,t){let n=Date.now()-(PKr.get(e)??NaN);return n>=0&&n<=t}async function qKr(e,t){if(IKr())return;await WKr(e);let n=fp()?.organizationUuid
+02789678 | ,r=dA();n&&(r==="unknown"||r==="untainted"&&!KKr(n,t))&&await UKr(n)}var JKr=e.r({EXTERNAL_PREVIEW_AGENT_POLICY_MESSAGE:()=>Eqr,FILE_OPEN_AGENT_POLICY_MESSAGE:()=>Dqr,areCertificat
+02789858 | eExceptionsDisabledByManagedPolicy:()=>Cqr,arePreviewScriptsBarredByManagedPolicy:()=>CA,externalNavigationOff
+
+
+====================================================================================================
+FILE defs-uYs.txt
+######## uYs : 1 candidates
+--- uYs at 6295489 ---
+06295339 | i,a,o)=>{if(i)return;let s=n(a,o);s!==void 0&&oYs(e.id,s,r)})),e.once("destroyed",(()=>{iYs(e)}))}var cYs="X-Expected-Account",lYs="expected_account";function uYs(e){return e?{[cYs
+06295519 | ]:e}:{}}var dYs="account_mismatch",fYs=65536;async function pYs(e){if(e.status!==409||Number(e.headers.get("content-length")??0)>65536)return!1;let t;try{t=await e.json()}catch{ret
+06295699 | urn!1}let n=t?.error;if(typeof n!="object"||!n)return!1;let{type:r,details:i}=n;return r===dYs||typeof i=="object"&&!!i&&i.error_code===dYs}var mYs=15e3;async function hYs(e,t){try
+06295879 | {let n=await u.net.fetch(`${Qn()}/api/account`,{method:"GET",cache:"no-store",redirect:"error",credentials:"include",headers:{...uYs(e),...t&&{"anthropic-client-feature":t}},signal
+06296059 | :AbortSignal.timeout(mYs)}),r=e=>({unread:{status:n.status,reason:e}});if(!n.ok)return r("http");let i=await n.json().catch((()=>null));return!F(i)||typeof i.uuid!="string"?r("no-u
+06296239 | uid"):i.uuid.toLowerCase()===e.toLowerCase()?F(i.settings)?{settings:i.settings,memberships:i.memberships,membershipsIncomplete:i.memberships_incomplete,email:i.email_address}:r("n
+06296419 | o-settings"):r("other-account")}catch(e){return{unread:{code:L(e)}}}}var gYs="launchPreviewFirstOrg",_Ys=1e4,ZZ=y_(gYs,(e=>typeof e=="string"?e:void 0),"[Preview] Could not copy th
+06296599 | e browser keeper",""),QZ=()=>ZZ.read()||Yf(gYs);function vYs(){ZZ.reset();let e=QZ();if(ZZ.loadFailed()){setTimeout(vYs,_Ys).unref();return}ZZ.remember(e),e!==Yf(gYs)&&!tp()&&ep(gY
+06296779 | s,e).catch((()=>void 0))}var yYs=()=>QZ()===""&&ZZ.loadFailed(),bYs=()=>QZ()===""&&!ZZ.loadFailed()&&!tp();asy
+
+
+====================================================================================================
+FILE defs-fWe.txt
+######## fWe : 1 candidates
+--- fWe at 789470 ---
+00789320 | CATION_PORTAL="web_verification_portal",e.WEB_ADMIN="web_admin",e.WEB_AUTH="web_auth",e}(Object.setPrototypeOf(Object.create(null),Object.prototype));function fWe(e){if(e.length===
+00789500 | 0)return e;let t=e.replace(/[^\x20-\x7E]/g,"").trim();return t.length>0?t:"invalid"}var pWe={folderTccProbeResults:{},claudeCodeFolderAccessAsked:!1,tidyLanternAnswered:!1,claudeCo
+00789680 | deFolderAccessOffered:!1,menuBarEnabled:!0,textCursorEnabled:!1,legacyQuickEntryEnabled:!0,chromeExtensionEnabled:!0,chromeExtension:{},quickEntryShortcut:"double-tap-option",amber
+00789860 | LatchEnabled:!1,quietThistleEnabled:!1,wovenFernEnabled:!0,paleJuniperEnabled:!1,quickEntryDictationShortcut:"off",dictationShortcut:"default",hardwareBuddyEnabled:!1,sableOtterEna
+00790040 | bled:!1,sableOtterTalkHold:"right-control+right-shift",sableOtterCardHold:"right-option",sableOtterDictateHold:"right-control",sableOtterShowLiveWords:!0,sableOtterMuteAudio:!0,sab
+00790220 | leOtterCleanUpDictation:"default",sableOtterDictationCount:0,sableOtterModel:"default",sableOtterWindowContext:"ask",sableOtterWindowApps:{},sableOtterExcludedApps:[],sableOtterTer
+00790400 | ms:[],quietPenguinEnabled:!1,louderPenguinEnabled:!1,hushedHeronKey:"off",velvetFinchEnabled:!1,chillingSlothLocation:"default",ccBranchPrefix:"claude",ccMaxWarmWorktrees:3,ccWorkt
+00790580 | reeReapAfterHours:24,secureVmFeaturesEnabled:!0,launchEnabled:!0,launchAutoOpenFiles:!0,coworkBrowserToolsEnabled:!0,coworkPreferredBrowser:"built_in",launchPreviewStorage:"none",l
+00790760 | aunchPreviewPersistedWorkspaces:[],launchPreviewSessionScopedSessions:[],launchPreviewJarsToDelete:[],launchPr
+
+
+====================================================================================================
+FILE defs-ahn.txt
+######## ahn : 1 candidates
+--- ahn at 1909039 ---
+01908889 | cookies.get({url:e}),n=n=>yv(t.filter((e=>e.name===n&&Zmn(e))),new URL(e).hostname)?.value,r=n("sessionKey")||n("sessionKeyV3");return r?Lv(r):void 0}async function ahn(){try{let e
+01909069 | =Qn();return yv(await u.session.defaultSession.cookies.get({url:e,name:Fv.DEVICE_ID_KEY}),new URL(e).hostname)?.value||void 0}catch{return}}var ohn="sk-ant-sid02-";function shn(e){
+01909249 | if(!e?.startsWith(ohn))return null;let t=e.slice(13,35),n=Buffer.from(t,"base64url");if(n.length!==16)return null;let r=n.toString("hex");return`${r.slice(0,8)}-${r.slice(8,12)}-${
+01909429 | r.slice(12,16)}-${r.slice(16,20)}-${r.slice(20)}`}async function chn(){let[e]=await nhn();return e?shn(e)??Buffer.from(await crypto.subtle.digest("SHA-256",Buffer.from(e))).toStrin
+01909609 | g("base64"):""}function Bv(e){let t=e?.replace(/^\./,"");if(!t)return!1;let n=new URL(Qn()).hostname;return n===t||n.endsWith(`.${t}`)}function lhn(e){let t=new Map,n=new Map;retur
+01909789 | n(r,i,a,o)=>{if(i.name!=="sessionKey")return;let s=i.domain??"";if(o){if(a==="overwrite"){n.set(s,i.value);return}t.set(s,void 0),n.delete(s),e({removed:!0,domain:s});return}let c=
+01909969 | n.get(s);if(n.delete(s),t.get(s)===i.value)return;let l=t.has(s)||!!c&&c!==i.value;t.set(s,i.value),e({removed:!1,pin:Lv(i.value),hadPreviousValue:l,domain:s})}}function uhn(e){let
+01910149 |  t=new Map;return(n,r,i,a)=>{if(!fhn.includes(r.name))return;let o=`${r.name}|${r.domain??""}`;if(a){if(i==="overwrite")return;t.set(o,void 0),e({removed:!0,cookieName:r.name});ret
+01910329 | urn}if(t.get(o)===r.value)return;let s=t.has(o);t.set(o,r.value),e({removed:!1,cookieName:r.name,hadPreviousVa
+
+
+====================================================================================================
+FILE defs-cs.txt
+######## cs : 2 candidates
+--- cs at 704436 ---
+00704286 | if(as!==void 0)return as;try{as=sa()}catch(e){as=null,FLe=e,R.error("Failed to load Claude Native %o",e)}return as&&e?.(),as}function ss(){return FLe}function cs(){let e=os();if(e=
+00704466 | ==null)throw Error("@ant/claude-native is required for safe-fs containment but failed to load; refusing to fall back to a path-based open (CC-2885)",{cause:FLe});return e}var ls=cl
+00704646 | ass extends Error{constructor(e,t){super(t),this.name="SafeFsError",this.code=e}},us=class extends ls{constructor(e){super("ERR_SAFE_FS_ESCAPE",`Path escapes root: ${JSON.stringify
+00704826 | (e)}`),this.name="PathEscapeError"}},ds=class extends ls{constructor(e){super("ERR_SAFE_FS_SYMLINK",`Refusing to follow symlink under root at: ${e}`),this.name="SymlinkEncounteredE
+00705006 | rror"}},fs=class extends ls{constructor(e,t,n){super("ERR_SAFE_FS_MULTILINK",n===void 0?`Refusing multi-link inode (nlink=${t}) under root at: ${e}`:`Refusing ${e}: ${n}`),this.nam
+00705186 | e="MultiLinkEncounteredError",this.nlink=t}};function ps(e){return e instanceof fs&&e.nlink<=1}var ILe=class extends ls{constructor(e,t){super("ERR_SAFE_FS_REPLACED",`${e} is no lo
+00705366 | nger the file this write created (it was replaced or linked after the write)`),this.name="FileReplacedError",this.reason=t}},ms=class extends ls{constructor(e,t=!1){super("ERR_SAFE
+00705546 | _FS_NOT_REGULAR",`Not a regular file: ${e}`),this.name="NotRegularFileError",this.isDirectory=t}},hs=class extends ls{constructor(e){super("ERR_SAFE_FS_SIZE",e),this.name="SizeLimi
+00705726 | tError"}},gs=class extends ls{constructor(e,t){super("ERR_SAFE_FS_ROOT",e),this.name="UnsafeRootError",t?.caus
+--- cs at 6859083 ---
+06858933 | document.body)||eff(document.documentElement)||"";const at=t=>{const e=document.elementFromPoint(Math.floor(innerWidth/2),t);return e&&walk(e)||body};const cs=t=>t&&getComputedStyl
+06859113 | e(t).colorScheme||"";const rootCs=cs(document.documentElement);const meta=document.querySelector('meta[name="color-scheme" i]');const dark=/dark/i.test(rootCs&&rootCs!=="normal"?ro
+06859293 | otCs:cs(document.body))||/dark/i.test(meta&&meta.content||"");const paints=t=>/^(canvas|video|img|iframe|svg|embed|object)$/i.test(t.tagName)||getComputedStyle(t).backgroundImage!=
+06859473 | ="none";const edgePaints=t=>{let e=document.elementFromPoint(Math.floor(innerWidth/2),t);while(e&&e!==document.documentElement){if(paints(e))return true;e=e.parentElement}return fa
+06859653 | lse};const rootImg=[document.documentElement,document.body].some(t=>!!t&&getComputedStyle(t).backgroundImage!=="none");const img=rootImg||edgePaints(1)||edgePaints(Math.max(0,inner
+06859833 | Height-2));const top=at(1);const bottom=at(Math.max(0,innerHeight-2));const darkText=t=>{const e=/^(rgba?|oklch|oklab|lch|lab)\\(([\\d.]+),? ([^ ,]+),? ([^ ,)]+)/.exec(getComputedS
+06860013 | tyle(t).color);return!!e&&(e[1][0]==="r"?.3*e[2]+.59*e[3]+.11*e[4]<128:e[2]<(e[1][0]==="o"?.6:55))};const drawn=t=>{const e=t.getBoundingClientRect();return e.width>1&&e.height>1&&
+06860193 | e.right+scrollX>0&&e.bottom+scrollY>0&&t.checkVisibility({visibilityProperty:true,opacityProperty:true})};const texts=[];let left=300;const visit=t=>{for(const e of t.childNodes){i
+06860373 | f(texts.length>=10||left--<=0)return;if(e.nodeType===3){if(e.data.trim()&&drawn(t))texts.push(darkText(t))}els
+
+
+====================================================================================================
+FILE defs-pen.txt
+######## pEn : 1 candidates
+--- pEn at 2035385 ---
+02035235 | ),n=e.is_workbench_cmek_blocked;return t!==!1||n===!1||n===void 0?t:n===!0?e.is_internal_org!==!0:null}function fEn(e){return/hipaa|fedramp/i.test(e)}async function pEn(e,t=!1){let
+02035415 |  n=P().hasOrgPolicyBackend()?await mxn(e,t):null;if(n===null||n==="unknown_org"||n==="session_ended")return{sessionLength:"unread",hipaa:"not_known",...n==="unknown_org"&&{unknownO
+02035595 | rg:!0,answered:!0},...n==="session_ended"&&{sessionEnded:!0}};let r=n.settings,i=typeof r=="object"&&r?r.account_session_duration_seconds:void 0,a="taint:hipaa_regulated",o="taint:
+02035775 | cmek",s=n.data_retention,c=s!=null&&s!=="default"||n.capabilities.some((e=>e!==a&&e!==o&&(fEn(e)||spn(e)&&!e.startsWith("taint:limit-to-service-terms-")))),l=n.capabilities.include
+02035955 | s(a)?"regulated":n.capabilities.length>0&&!c&&s==="default"?"not_regulated":"not_known",u=dEn(n);return{sessionLength:i===null||i===-1?"never_set":typeof i=="number"&&Number.isFini
+02036135 | te(i)&&i>=1?i:"unread",hipaa:l,...c&&{otherMark:!0},...(l==="not_regulated"||n.capabilities.includes(o))&&u!==!1&&{customerKey:u??"not_known"},answered:!0}}var mEn;function hEn(e){
+02036315 | return mEn?.details===fp()&&e?.length&&e.every((e=>mEn?.listed.includes(e)))?mEn.org:void 0}var gEn=I((()=>M({uuid:O(),memberships_incomplete:N(!1).optional(),memberships:j(M({orga
+02036495 | nization:M({uuid:O().regex(/^[0-9a-f-]{36}$/i),capabilities:j(O()).min(1),data_retention:N("default")})}))})));function _En(e,t){let n=gEn().safeParse(e).data,r=n?.memberships.map(
+02036675 | (e=>e.organization))??[];return n?.uuid.toLowerCase()!==PTn?.toLowerCase()||r.some((e=>e.capabilities.some(spn
+
+
+====================================================================================================
+FILE defs-xDo.txt
+######## xDo : 1 candidates
+--- xDo at 4855116 ---
+04854966 | egory;let t=e?.code;return t==="EGITSHADOW"||t==="EGITINDEXCOPY"||t==="EGITUNAVAILABLE"||t==="EGITCONFIGHOOKSREFUSED"?"context_unavailable":"unknown"}function xDo(e){return e insta
+04855146 | nceof bDo?e.code:void 0}function SDo(){return{type:gDo,on:oRe()}}var MK=class{constructor(e){this.exitListeners=new Set;let{keepWhenIdle:t,idleAfterMs:n=y6n.afterMs,...r}=e;this.ho
+04855326 | st=new tVa({...r,idleExit:t?void 0:{...y6n,afterMs:n},worker:{buildName:"heavy-work-worker",fileName:"heavyWorkWorker.js",exitsOnSigterm:!0},parseReply:vDo,parseProgress:_Do,onWork
+04855506 | erExit:()=>{for(let e of this.exitListeners)e()},atSpawn:SDo}),sRe((()=>{this.host.post(SDo())}))}async request(e,t,n={}){let r=await this.host.request({task:e,params:t},{label:e,.
+04855686 | ..n});if(r.type==="error")throw new bDo("handler_error",r.message,{stack:r.stack,code:r.code});return r.result}post(e){this.host.post(e)}transferPort(e,t,n){this.host.transferPort(
+04855866 | e,t,n)}dropTransfer(e){this.host.dropTransfer(e)}prewarm(){this.host.prewarm()}prewarmUnlessLeftIdle(){this.host.prewarmUnlessLeftIdle()}release(){this.host.release()}retire(){this
+04856046 | .host.retire()}onWorkerExit(e){return this.exitListeners.add(e),()=>this.exitListeners.delete(e)}},CDo=new MK({name:"heavy-work",serviceName:"Claude Desktop Heavy Work",qos:RH,rpcT
+04856226 | imeoutMs:12e4}),wDo=new MK({name:"worktree-copy",serviceName:"Claude Desktop Worktree Copy",qos:RH,rpcTimeoutMs:18e5}),TDo=new MK({name:"umber-finch",serviceName:"Claude Desktop Um
+04856406 | ber Finch",qos:RH,rpcTimeoutMs:3e4,quietStdio:!0}),EDo=new MK({name:"scratch-carry",serviceName:"Claude Deskto
+
+
+====================================================================================================
+FILE defs-jK.txt
+######## jK : 1 candidates
+--- jK at 4854902 ---
+04854752 | o}),bDo=class extends Error{constructor(e,t,n){super(t),this.category=e,this.name="HeavyWorkError",n?.stack&&(this.stack=n.stack),this.code=n?.code}};function jK(e){if(e instanceof
+04854932 |  bDo||e instanceof IH)return e.category;let t=e?.code;return t==="EGITSHADOW"||t==="EGITINDEXCOPY"||t==="EGITUNAVAILABLE"||t==="EGITCONFIGHOOKSREFUSED"?"context_unavailable":"unkno
+04855112 | wn"}function xDo(e){return e instanceof bDo?e.code:void 0}function SDo(){return{type:gDo,on:oRe()}}var MK=class{constructor(e){this.exitListeners=new Set;let{keepWhenIdle:t,idleAft
+04855292 | erMs:n=y6n.afterMs,...r}=e;this.host=new tVa({...r,idleExit:t?void 0:{...y6n,afterMs:n},worker:{buildName:"heavy-work-worker",fileName:"heavyWorkWorker.js",exitsOnSigterm:!0},parse
+04855472 | Reply:vDo,parseProgress:_Do,onWorkerExit:()=>{for(let e of this.exitListeners)e()},atSpawn:SDo}),sRe((()=>{this.host.post(SDo())}))}async request(e,t,n={}){let r=await this.host.re
+04855652 | quest({task:e,params:t},{label:e,...n});if(r.type==="error")throw new bDo("handler_error",r.message,{stack:r.stack,code:r.code});return r.result}post(e){this.host.post(e)}transferP
+04855832 | ort(e,t,n){this.host.transferPort(e,t,n)}dropTransfer(e){this.host.dropTransfer(e)}prewarm(){this.host.prewarm()}prewarmUnlessLeftIdle(){this.host.prewarmUnlessLeftIdle()}release()
+04856012 | {this.host.release()}retire(){this.host.retire()}onWorkerExit(e){return this.exitListeners.add(e),()=>this.exitListeners.delete(e)}},CDo=new MK({name:"heavy-work",serviceName:"Clau
+04856192 | de Desktop Heavy Work",qos:RH,rpcTimeoutMs:12e4}),wDo=new MK({name:"worktree-copy",serviceName:"Claude Desktop
+
+
+====================================================================================================
+FILE defs-qTn.txt
+######## qTn : 1 candidates
+--- qTn at 2029329 ---
+02029179 | b("revoke","settled");return}wb("revoke","unsettled").then((()=>{Pb===!0&&_wn()&&WTn()}))}),301e3),UTn.unref?.())}var GTn=0;function KTn(){return GTn}function qTn(){return Fb||void
+02029359 |  0}function JTn(){return Pb===!0?null:Nb()??Fb??"?"}function YTn(e,t=Date.now(),n){if(P().managesProviderRouting())return null;let r=JTn();return e!==null&&r===e||e!==null&&n===e&&
+02029539 | yTn()&&ko(e)?null:Pb===!0?Bb(t)?"signed_out":"transient":e===null||e==="?"||r===null||r==="?"?"refresh_failed":"identity_changed"}function XTn(e){return YTn(e)!==null}u.app?.whenRe
+02029719 | ady?.()?.then((async()=>{bTn();try{fTn(),await Mb()}catch(e){R.warn("[account] warm-up read failed (best-effort, will retry on next access)",{error:e})}}));function Vb(e,t){t().cat
+02029899 | ch((t=>{R.error(`[account] best-effort ${e} reset failed`,{error:t}),Promise.resolve().then((()=>Fe)).then((n=>{n.withScope((n=>{n.setTag("accountResetTarget",e),n.captureException
+02030079 | (t)}))})).catch((()=>void 0))}))}Ab((()=>Ob.get().afterOrgChange()));var ZTn=new Set;mp((()=>{let e=fp();if(!e||!e.isLoggedOut&&e.accountUuid===void 0)return;let t=e.accountUuid;if
+02030259 | (yTn()&&!e.isLoggedOut&&t!==void 0&&t!==Fb&&!ko(t)&&Oo()>0){ZTn.has(t)||(ZTn.add(t),ATn(t).finally((()=>ZTn.delete(t))));return}let n=Pb===null;n&&(BTn(e.isLoggedOut),e.isLoggedOut
+02030439 | &&HTn((()=>Kwn("signed_out_at_launch"))));let r=Pb!==e.isLoggedOut,i=Fb!==void 0&&e.accountUuid!==void 0&&Fb!==e.accountUuid;e.accountUuid&&(FTn!==null&&FTn!==e.accountUuid&&(ITn=!
+02030619 | 0),FTn=e.accountUuid);let a=i||r&&e.isLoggedOut;(a||n&&e.isLoggedOut)&&GTn++;let o=i&&!e.isLoggedOut&&e.accoun
+
+
+====================================================================================================
+FILE defs-jwn.txt
+######## jwn : 1 candidates
+--- jwn at 2013378 ---
+02013228 | ay(e))return e.filter((e=>typeof e=="object"&&!!e&&typeof e.stored=="string"&&typeof e.keptAt=="number"))}catch{}return[{stored:t,keptAt:Date.now()}]}function jwn(e){try{let t=JSON
+02013408 | .parse(u.safeStorage.decryptString(Buffer.from(e,"base64")));return Array.isArray(t)?t.filter(Own):void 0}catch{return}}async function Mwn(){let{store:e}=await Promise.resolve().th
+02013588 | en((()=>Ks)),t=e.get(bwn);if(!t)return[];if(wv())try{let e=JSON.parse(u.safeStorage.decryptString(Buffer.from(t,"base64")));if(!Array.isArray(e)){R.info("[oauth-v2] the owed everyd
+02013768 | ay revokes on disk are not a list");return}return e.filter(Own)}catch(e){R.info("[oauth-v2] the owed everyday revokes could not be read (%s)",e instanceof Error?e.name:"unknown");r
+02013948 | eturn}}async function Nwn(e){try{let{store:t}=await Promise.resolve().then((()=>Ks));return e.length===0?(t.delete(bwn),!0):wv()?(t.set(bwn,u.safeStorage.encryptString(JSON.stringi
+02014128 | fy(e)).toString("base64")),!0):!1}catch(e){return R.info("[oauth-v2] the owed everyday revokes could not be written (%s)",e instanceof Error?e.name:"unknown"),!1}}var Pwn=Promise.r
+02014308 | esolve();function Fwn(e,t={}){let n=async()=>{let n=await Mwn();if(n===void 0&&!t.replaceUnreadable)return!1;let r=e(n??[]);if(n!==void 0&&r.length===n.length&&r.every(((e,t)=>e===
+02014488 | n[t])))return!0;if(n===void 0)try{let{store:e}=await Promise.resolve().then((()=>Ks)),t=e.get(bwn);if(typeof t=="string"&&t!==""){if(!wv())return!1;e.set(kwn,JSON.stringify([...Awn
+02014668 | (e),{stored:t,keptAt:Date.now()}])),R.info("[oauth-v2] an earlier list of owed everyday revokes that could not
+
+
+====================================================================================================
+FILE defs-Ide.txt
+######## Ide : 1 candidates
+--- Ide at 166019 ---
+00165869 | (e)))}))}var Nde="localPairingDisabledReason";function Pde(){let e=globalThis[Nde];return typeof e=="string"?e:void 0}var Fde="ignoredUserDataDirEnv";function Ide(){let e=globalThi
+00166049 | s[Fde];return typeof e=="string"?e:void 0}var Lde=3e5;function Rde(e,t){let n=Buffer.from(e),r=Buffer.from(t,"base64");return["MIIHsjALBglghkgBZQMEAxIDggehAHD8yLWkpzdHGp9Dx2iSbq4cn
+00166229 | i5r+8mzG7OwjqcMLJnDnq2BIGtDzjltamf4/l/aKuHBRXmqIqslw6yzLhf2JxnHfo/t91oDygTs0ftsN0Wu26lrUaUxE0hW1kSFSXVpJ3UiwtvspVpiAHS9R6DVheOhx4ykc5RxktR1xPYRbRik98PCQtyxK9GSHsZG4dYKJ+iV59/ScGEVQ
+00166409 | fvpryErhNoUBaMbEV7bR6wi3vA4GZ8tfismVmEUrHEDAXaOqdGFs6xaf4jW6/7k+iGoDQ38d50/rO9U3w4n/5FuooOBe23OKslQ1xV3mVMHtD/sjlkSRexNs2LdvriePaLWQCzy8WeYRsMxFLJ4U7b07M6HSGcXrDjtZ796lWlKAGgALNURH
+00166589 | yM3pbY1hYgP2DvSp8JqfqXQt0NdMATghsBEufdyaRM3BlN3RXpeid5wbHu8P+WwY/0URa0Pif3eNKgZiV7MbsXz3YQCS95vep3n+WE0W2JY9x6vRfMvs5/XzHNjJOISjIqAlrb8jmtSju/9ky0JXIuX6n5M+s1UdxSsCQRmqZwGfIfo1i7rC
+00166769 | AAsdoWPUNajTfeE6P7X7vfhiD2tJjcKpWEEC1zGiYeuuY/PxZOgGyeOONaUbHiBxg/3YY5RKnko/6ywk/aMI5VdB4FA7T1ZgR/prTBKa2Y5nZQvRD7So4RDLtd7AkQCWKkt8bvXtTaBRLQq46srkk7RujV2dYWSMQLJNIeF0B5aGG6GnHKjS
+00166949 | K6jugSAXAFCYp0CZyGOOPtRufig/TEgVpXGd6sXKuUa+Yuc4dEwHEMoghwdZwBhNW5QbK2Lby8fzGRSPX5usTOSr24gLKAAJ8lvDmR2XMAqkPaKIQ+vZXeCPrODAVLzK8k3gKJl+16a19KugXFsLbW1AJQdU3gZ6v+a9xhrqv6vZA6SolRZS
+00167129 | D5185ItD4hJ3guUnbIjUN3MORJFjImfYc8Oc0Os454G9yyp9O7DBR4kp8SIDz213ny2e9VQS4LW7HDZuFQj3WTrkPie8S/5vExuvmDDqmXCXkI4o1ahFNclf0b7GfQ4KwYoDh0EzsBspncQ1Exy+umiYUGbxFuQPO7T7DOKCflCl1/YXNo/L
+00167309 | zQXjhFHKLFlXHvoEGDnDfBHM/eZIF+vy+JgcW8uFNae+28QypMGZxjSKPBrEb8SXsGofIZhgZjJEf8yzBFtmFBkSx5symdmgjRDNNsdsHJ6ctf
+
+
+====================================================================================================
+FILE defs-ha.txt
+######## ha : 1 candidates
+--- ha at 373173 ---
+00373023 | on ma(e,t,n){let r;try{return await Promise.race([e,new Promise(((e,i)=>{r=setTimeout((()=>i(Error(n))),t),r.unref()}))])}finally{r&&clearTimeout(r)}}function ha(e,t,n){let r;retur
+00373203 | n Promise.race([e,new Promise((e=>{r=setTimeout((()=>e(n)),t),r.unref()}))]).finally((()=>clearTimeout(r)))}function ga(e,t){return ha(e.catch((()=>void 0)),t,void 0)}function _a(e
+00373383 | ,t,n){if(!t)return e;if(t.aborted)return e.catch((()=>void 0)),Promise.resolve(n);let r,i=new Promise((e=>{r=()=>e(n),t.addEventListener("abort",r,{once:!0})}));return Promise.race
+00373563 | ([e,i]).finally((()=>{r&&t.removeEventListener("abort",r)}))}function BTe(e,t){return t===void 0?e:t.aborted?(e.catch((()=>void 0)),Promise.reject(t.reason)):new Promise(((n,r)=>{l
+00373743 | et i=()=>r(t.reason);t.addEventListener("abort",i,{once:!0}),e.then(n,r).finally((()=>{t.removeEventListener("abort",i)}))}))}var VTe=1e3,HTe=5e3;function va(e){let t=new AbortCont
+00373923 | roller,n=e=>{let r=Date.now()+e,i=AbortSignal.timeout(e);i.addEventListener("abort",(()=>{Date.now()-r>VTe?n(HTe):t.abort(i.reason)}))};return n(e),t.signal}var UTe=1e3;async funct
+00374103 | ion WTe(e){try{await e.flushStore()}catch(e){R.warn("Cookie store flush failed",{errorType:L(e)})}}var GTe=500,KTe='new Promise(e=>{if(document.hidden){e();return}document.addEvent
+00374283 | Listener("visibilitychange",()=>e(),{once:true});setTimeout(e,250)})',qTe;function JTe(){let e=e=>new Promise((t=>{let n=()=>t();e.once("destroyed",n).once("render-process-gone",n)
+00374463 | ,e.mainFrame.executeJavaScript(KTe).then((()=>e.mainFrame.executeJavaScript("true"))).then(n,n)}));return qTe?
+
+
+====================================================================================================
+FILE defs-Tv.txt
+######## Tv : 1 candidates
+--- Tv at 1898086 ---
+01897936 | tion Cv(){return!Bpn()&&wv()}function wv(){return u.safeStorage.isEncryptionAvailable()?u.safeStorage.getSelectedStorageBackend?.()!=="basic_text":!1}function Tv(e,t=Cv){if(!t())th
+01898116 | row Error("safeStorage is unavailable");return u.safeStorage.decryptString(e)}function Vpn(){{let e;try{e=Cv()}catch{e=!1}return{available:e}}}var Hpn=e=>e.startsWith("desktop_mac_
+01898296 | keychain_refused_"),Upn=new Set,Wpn=new Set,Gpn=new Set,Kpn=!1,qpn=!1,Jpn=!1;function Ypn(){if(!To()){Kpn||(Kpn=!0,Do(Ypn));return}let e=[...Wpn];Wpn.clear(),xv((t=>{for(let n of e
+01898476 | )Hpn(n),t(n,null)}))}function Xpn(e){if(!Upn.has(e)){Upn.add(e),Wpn.add(e);try{Ypn()}catch{}}}function Zpn(){qpn&&Jpn&&Xpn("desktop_oauth_keystore_sign_in_lost")}function Qpn(){Jpn
+01898656 | =!0,Zpn()}function $pn(){qpn=!0,Zpn()}function Ev(e,t){t&&Gpn.add(t),Xpn(e),qpn=!0,Zpn()}function emn(e,t){if(Gpn.has(e))try{let e=t();if(typeof e!="string"||e==="")return;let n=JS
+01898836 | ON.parse(u.safeStorage.decryptString(Buffer.from(e,"base64")));return F(n)?Object.values(n).some((e=>e!==null))||void 0:!1}catch{return!1}}function tmn(e,t){Gpn.delete(e)&&t!==void
+01899016 |  0&&Xpn(t?"desktop_oauth_saved_over_readable":"desktop_oauth_saved_over_unreadable")}function nmn(e){Gpn.delete(e)}function rmn(){Upn.has("desktop_oauth_keystore_stale_refusal")||(
+01899196 | Upn.has("desktop_oauth_load_no_keystore")||Upn.has("desktop_oauth_load_failed")||!Vpn().available)&&Xpn("desktop_oauth_keystore_stale_refusal")}async function Dv(e,t={}){let{retrie
+01899376 | s:n=3,minDelayMs:r=1e3,maxDelayMs:i=3e4,factor:a=2,jitter:o=.1,signal:s,shouldRetry:c=()=>!0,minDelayFor:l,onR
+
+
+====================================================================================================
+FILE defs-lxn.txt
+######## lxn : 1 candidates
+--- lxn at 1970064 ---
+01969914 | y=!0,Ebn=!0;return}Uy=e,xbn=!0,Sbn=!0,e.onReadPending(!0),ha(e.jarRequestEnded.catch((()=>void 0)),Xyn,void 0).then((()=>{Uy===e&&!Ky&&!qy&&Gbn()}))}}var lxn=1e4,uxn=I((()=>M({capa
+01970094 | bilities:j(O()),data_retention:Dn().optional(),settings:Dn().optional(),is_workbench_cmek_blocked:Dn().optional(),is_internal_org:Dn().optional()})));function dxn(e,t=!1){if(e.capa
+01970274 | bilities.includes("taint:cmek"))return!0;let n=e.capabilities.includes("cmek_eligible");if(!t&&!n)return e.capabilities.length===0&&null;let r=e.is_workbench_cmek_blocked;return r=
+01970454 | ==!0||(r===!1&&n?!1:null)}var fxn=I((()=>M({account_session_duration_seconds:k().nullable().optional()}).passthrough().nullable().optional())),pxn=new Set(["account_session_invalid
+01970634 | ","account_banned","session_device_binding_lost","account_not_visible","organization_not_visible"]);async function Zy(e){let t=await mxn(e,!1);return t==="session_ended"?null:t}asy
+01970814 | nc function mxn(e,t){try{let n=await u.net.fetch(`${Qn()}/api/organizations/${encodeURIComponent(e)}`,{cache:"no-store",signal:AbortSignal.timeout(lxn)});if(n.status===404)return"u
+01970994 | nknown_org";if(!n.ok)return R.warn(`[account] organization read returned ${n.status}`),t&&pxn.has(Jd(await n.text())??"")?"session_ended":null;let r=uxn().safeParse(await n.json())
+01971174 | ;return r.success?(dxn(r.data)===!0&&sxn(),r.data):(R.warn("[account] organization read failed schema validation"),null)}catch(e){return R.warn(`[account] organization read failed 
+01971354 | (${L(e)})`),null}}async function hxn(e){if(!P().hasOrgPolicyBackend())return"unlimited";let t=await Zy(e);if(t
+
+
+====================================================================================================
+FILE defs-hYs.txt
+######## hYs : 1 candidates
+--- hYs at 6295852 ---
+06295702 | !1}let n=t?.error;if(typeof n!="object"||!n)return!1;let{type:r,details:i}=n;return r===dYs||typeof i=="object"&&!!i&&i.error_code===dYs}var mYs=15e3;async function hYs(e,t){try{le
+06295882 | t n=await u.net.fetch(`${Qn()}/api/account`,{method:"GET",cache:"no-store",redirect:"error",credentials:"include",headers:{...uYs(e),...t&&{"anthropic-client-feature":t}},signal:Ab
+06296062 | ortSignal.timeout(mYs)}),r=e=>({unread:{status:n.status,reason:e}});if(!n.ok)return r("http");let i=await n.json().catch((()=>null));return!F(i)||typeof i.uuid!="string"?r("no-uuid
+06296242 | "):i.uuid.toLowerCase()===e.toLowerCase()?F(i.settings)?{settings:i.settings,memberships:i.memberships,membershipsIncomplete:i.memberships_incomplete,email:i.email_address}:r("no-s
+06296422 | ettings"):r("other-account")}catch(e){return{unread:{code:L(e)}}}}var gYs="launchPreviewFirstOrg",_Ys=1e4,ZZ=y_(gYs,(e=>typeof e=="string"?e:void 0),"[Preview] Could not copy the b
+06296602 | rowser keeper",""),QZ=()=>ZZ.read()||Yf(gYs);function vYs(){ZZ.reset();let e=QZ();if(ZZ.loadFailed()){setTimeout(vYs,_Ys).unref();return}ZZ.remember(e),e!==Yf(gYs)&&!tp()&&ep(gYs,e
+06296782 | ).catch((()=>void 0))}var yYs=()=>QZ()===""&&ZZ.loadFailed(),bYs=()=>QZ()===""&&!ZZ.loadFailed()&&!tp();async function xYs(e){await ep(gYs,e),ZZ.remember(e)}var SYs=new Set;functio
+06296962 | n CYs(e){return SYs.add(e),()=>SYs.delete(e)}function wYs(e,t){for(let n of SYs)try{n(e)}catch(e){t(e)}}function TYs(e){return(e.domain??"").replace(/^\./,"")}function EYs(e){retur
+06297142 | n`${e.secure?"https":"http"}://${TYs(e)}${e.path??"/"}`}function DYs(e,t){return{url:EYs(e),name:e.name,value:
+
+
+====================================================================================================
+FILE defs-pEn.txt
+######## pEn : 1 candidates
+--- pEn at 2035385 ---
+02035235 | ),n=e.is_workbench_cmek_blocked;return t!==!1||n===!1||n===void 0?t:n===!0?e.is_internal_org!==!0:null}function fEn(e){return/hipaa|fedramp/i.test(e)}async function pEn(e,t=!1){let
+02035415 |  n=P().hasOrgPolicyBackend()?await mxn(e,t):null;if(n===null||n==="unknown_org"||n==="session_ended")return{sessionLength:"unread",hipaa:"not_known",...n==="unknown_org"&&{unknownO
+02035595 | rg:!0,answered:!0},...n==="session_ended"&&{sessionEnded:!0}};let r=n.settings,i=typeof r=="object"&&r?r.account_session_duration_seconds:void 0,a="taint:hipaa_regulated",o="taint:
+02035775 | cmek",s=n.data_retention,c=s!=null&&s!=="default"||n.capabilities.some((e=>e!==a&&e!==o&&(fEn(e)||spn(e)&&!e.startsWith("taint:limit-to-service-terms-")))),l=n.capabilities.include
+02035955 | s(a)?"regulated":n.capabilities.length>0&&!c&&s==="default"?"not_regulated":"not_known",u=dEn(n);return{sessionLength:i===null||i===-1?"never_set":typeof i=="number"&&Number.isFini
+02036135 | te(i)&&i>=1?i:"unread",hipaa:l,...c&&{otherMark:!0},...(l==="not_regulated"||n.capabilities.includes(o))&&u!==!1&&{customerKey:u??"not_known"},answered:!0}}var mEn;function hEn(e){
+02036315 | return mEn?.details===fp()&&e?.length&&e.every((e=>mEn?.listed.includes(e)))?mEn.org:void 0}var gEn=I((()=>M({uuid:O(),memberships_incomplete:N(!1).optional(),memberships:j(M({orga
+02036495 | nization:M({uuid:O().regex(/^[0-9a-f-]{36}$/i),capabilities:j(O()).min(1),data_retention:N("default")})}))})));function _En(e,t){let n=gEn().safeParse(e).data,r=n?.memberships.map(
+02036675 | (e=>e.organization))??[];return n?.uuid.toLowerCase()!==PTn?.toLowerCase()||r.some((e=>e.capabilities.some(spn
+
+
+====================================================================================================
+FILE defs-Fii.txt
+######## Fii : 1 candidates
+--- Fii at 3020197 ---
+03020047 | (e,`${bii}*`)))}function Mii(){return(0,n.join)(u.app.getPath("userData"),"chat-uploads")}function Nii(e){return(0,n.join)(Mii(),e,"files")}var Pii=3;function Fii(e){let{onCorruptF
+03020227 | ile:t,...n}=e,r=!1,i=!1,a=!1,o=Pii,s,c=()=>{try{let t=s;if(t===void 0)return;i=!1,t.invalidateReadCache();let n=t.store;i&&(t.store=n,R.info("[store] rewrote the unparseable file a
+03020407 | s an empty store",{store:e.name}))}catch(t){--o,R.warn("[store] could not rewrite the unparseable file",{store:e.name,errorType:L(t),attemptsLeft:o})}finally{a=!1}};return s=new Yo
+03020587 | ({...n,deserialize:n=>{try{return gr(n)}catch(s){if(!(s instanceof SyntaxError))throw s;if(i=!0,!a&&o>0&&(a=!0,setImmediate(c)),t?.(),!r){r=!0;let t=Iii(n);R.error("[store] file is
+03020767 |  not valid JSON; using empty contents and rewriting it",{store:e.name,errorType:L(s),length:n.length,shape:t}),Lii(e.name,t)}return{}}}}),s}function Iii(e){return e.length===0?"emp
+03020947 | ty":/^\0+$/.test(e)?"nul-filled":"other"}function Lii(e,t){Promise.resolve().then((()=>Fe)).then((n=>{n.withScope((n=>{n.setTag("store",e),n.setTag("shape",t),n.captureException(Er
+03021127 | ror("electron-store file was not valid JSON; reset to empty"))}))})).catch((()=>void 0))}function mP(e=Cv){if(!e())return"safeStorage is unavailable";let t=(0,d.randomBytes)(32).to
+03021307 | String("base64");try{return u.safeStorage.decryptString(u.safeStorage.encryptString(t))===t?void 0:"the value came back changed"}catch(e){return e instanceof Error?e.message:String
+03021487 | (e)}}function Rii(e,t=Cv){let n=()=>{try{return e()===null}catch{return!0}};return n()&&mP(t)===void 0&&n()}va
+
+
+====================================================================================================
+FILE defs-XF.txt
+######## XF : 1 candidates
+--- XF at 3222358 ---
+03222208 | tionDisabled===!0;try{t||=u.app.commandLine.hasSwitch("disable-gpu")}catch{}YF=t?e.isHardwareAccelerationAutoDisabled===!0?"auto_off":"user_off":"on"}function XF(){return pwi()||rw
+03222388 | i==="software"||rwi==="disabled"||iwi==="microsoft_basic"}function owi(e){return nwi.add(e),()=>nwi.delete(e)}function swi(e,t){if(uwi(e),!XCi){XCi=!0;try{u.app.on("gpu-info-update
+03222568 | ",(()=>ZF("gpu_info_update"))),u.screen.on("display-added",(()=>ZF("display_change"))),u.screen.on("display-removed",(()=>ZF("display_change"))),u.screen.on("display-metrics-change
+03222748 | d",(()=>ZF("display_change")))}catch{}hwi({features:ywi()}),t().catch((()=>void 0)).then(dwi)}}function cwi(e=Date.now()){qCi=Math.min(ACi,qCi+1),JCi=e,XCi&&ZF("gpu_restart")}funct
+03222928 | ion lwi(e,t=Date.now()){return ZCi?{...VCi,hw_accel_setting:YF,gpu_restarts:qCi,since_gpu_restart_ms:JCi===void 0?void 0:Math.min(jCi,Math.max(0,Math.round(t-JCi))),...HCi,...e.inc
+03223108 | ludeDisplay?KCi:void 0}:{}}function uwi(e){YCi=e;try{e.on("move",(()=>ZF("display_change"))),e.once("closed",(()=>{YCi===e&&(YCi=null)}))}catch{}}async function dwi(){KCi=Swi(),awa
+03223288 | it mwi(),HCi??=zCi,ZCi=!0,_wi("launch")}function ZF(e){clearTimeout(twi.get(e)),twi.set(e,setTimeout((()=>{twi.delete(e),fwi(e)}),DCi))}async function fwi(e){let t=vwi();e==="displ
+03223468 | ay_change"?KCi=Swi():await mwi(),(e==="gpu_restart"||vwi()!==t)&&gwi(e)}function pwi(){return YF==="user_off"||YF==="auto_off"}async function mwi(){hwi({features:ywi()}),await bwi(
+03223648 | )}function hwi(e){let t=XF();if(VCi=e.features??VCi,e.vendor){let{gpu_device_id:t,gpu_driver_version:n,...r}=e
+
+
+====================================================================================================
+FILE defs-IOn.txt
+######## IOn : 1 candidates
+--- IOn at 2062052 ---
+02061902 | adRegistryValues([{hive:"HKLM",keyPath:MOn,valueName:e}])?.[0]?.value}function POn(){return(NOn("InstallationType")??"").startsWith("Server")}var FOn;function IOn(){if(FOn)return F
+02062082 | On;try{process.platform==="win32"?FOn=NOn("BuildLabEx"):process.platform==="darwin"&&(FOn=os()?.readPlistValue("/System/Library/CoreServices/SystemVersion.plist","ProductBuildVersi
+02062262 | on")??void 0)}catch(e){R.debug("Failed to read system build %o",e)}return FOn||="unknown"}var LOn;function ROn(){if(LOn===void 0){LOn=null;try{let e=NOn("UBR"),t=e===void 0?NaN:Num
+02062442 | ber(e);LOn=Number.isSafeInteger(t)?t:null}catch(e){R.debug("Failed to read Windows UBR %o",e)}}return LOn??void 0}var zOn;function BOn(){if(zOn===void 0){zOn=null;try{let e=NOn("Ed
+02062622 | itionID");zOn=e&&/^[A-Za-z0-9]{1,40}$/.test(e)?e:null}catch(e){R.debug("Failed to read Windows EditionID %o",e)}}return zOn??void 0}function VOn(e,t){try{let n=os()?.readRegistryVa
+02062802 | lues([{hive:"HKLM",keyPath:e,valueName:t}])?.[0]?.value;return n!==void 0&&/^\d{1,10}$/.test(n)?Number(n):void 0}catch(e){R.debug("Could not read registry value %s, treating it as 
+02062982 | absent: %o",t,e);return}}var HOn="SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",UOn=()=>VOn(HOn,"TypeOfAdminApprovalMode"),WOn=()=>VOn(HOn,"ConsentPromptBehaviorA
+02063162 | dmin"),GOn="SOFTWARE\\Policies\\Microsoft\\Windows\\Appx";function KOn(){let e=[GOn,"SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\ApplicationManagement"].map((e=>VOn(e,"Blo
+02063342 | ckNonAdminUserInstall"))).filter((e=>e!==void 0));return e.length>0?Math.max(...e):void 0}function qOn(){let e
+
+
+====================================================================================================
+FILE defs-ROn.txt
+######## ROn : 1 candidates
+--- ROn at 2062360 ---
+02062210 | CoreServices/SystemVersion.plist","ProductBuildVersion")??void 0)}catch(e){R.debug("Failed to read system build %o",e)}return FOn||="unknown"}var LOn;function ROn(){if(LOn===void 0
+02062390 | ){LOn=null;try{let e=NOn("UBR"),t=e===void 0?NaN:Number(e);LOn=Number.isSafeInteger(t)?t:null}catch(e){R.debug("Failed to read Windows UBR %o",e)}}return LOn??void 0}var zOn;functi
+02062570 | on BOn(){if(zOn===void 0){zOn=null;try{let e=NOn("EditionID");zOn=e&&/^[A-Za-z0-9]{1,40}$/.test(e)?e:null}catch(e){R.debug("Failed to read Windows EditionID %o",e)}}return zOn??voi
+02062750 | d 0}function VOn(e,t){try{let n=os()?.readRegistryValues([{hive:"HKLM",keyPath:e,valueName:t}])?.[0]?.value;return n!==void 0&&/^\d{1,10}$/.test(n)?Number(n):void 0}catch(e){R.debu
+02062930 | g("Could not read registry value %s, treating it as absent: %o",t,e);return}}var HOn="SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",UOn=()=>VOn(HOn,"TypeOfAdminAp
+02063110 | provalMode"),WOn=()=>VOn(HOn,"ConsentPromptBehaviorAdmin"),GOn="SOFTWARE\\Policies\\Microsoft\\Windows\\Appx";function KOn(){let e=[GOn,"SOFTWARE\\Microsoft\\PolicyManager\\current
+02063290 | \\device\\ApplicationManagement"].map((e=>VOn(e,"BlockNonAdminUserInstall"))).filter((e=>e!==void 0));return e.length>0?Math.max(...e):void 0}function qOn(){let e="SOFTWARE\\Micros
+02063470 | oft\\Windows\\CurrentVersion\\AppModelUnlock",[t,n]=[GOn,e].map((e=>VOn(e,"AllowDevelopmentWithoutDevLicense")));return VOn(e,"AllowAllTrustedApps")===0&&(t===0||t===1?t:n)!==1}fun
+02063650 | ction JOn(){return Promise.resolve(null)}var YOn=Object.freeze({kind:"none"}),XOn="off",ZOn=-1/0;function QOn(
+
+
+====================================================================================================
+FILE defs-pwi.txt
+######## pwi : 1 candidates
+--- pwi at 3223540 ---
+03223390 | ()=>{twi.delete(e),fwi(e)}),DCi))}async function fwi(e){let t=vwi();e==="display_change"?KCi=Swi():await mwi(),(e==="gpu_restart"||vwi()!==t)&&gwi(e)}function pwi(){return YF==="us
+03223570 | er_off"||YF==="auto_off"}async function mwi(){hwi({features:ywi()}),await bwi()}function hwi(e){let t=XF();if(VCi=e.features??VCi,e.vendor){let{gpu_device_id:t,gpu_driver_version:n
+03223750 | ,...r}=e.vendor;HCi=r,UCi={gpu_device_id:t,gpu_driver_version:n}}let n=e.features?.gpu_compositing??"unknown";n!=="unknown"&&(rwi=n);let r=e.vendor?.gpu_vendor??"unknown";r!=="unkn
+03223930 | own"&&(iwi=r);let i=XF();if(i!==t)for(let e of nwi)e(i)}function gwi(e){!ZCi||ewi!==void 0||(ewi=setTimeout((()=>{ewi=void 0,_wi(e)}),OCi))}function _wi(e){let t=vwi();QCi>=kCi||e!
+03224110 | =="launch"&&t===$Ci||(QCi++,$Ci=t,Z("desktop_gpu_state",{trigger:e,gpu_drivers_hidden:wCi(),...lwi({includeDisplay:!0}),...UCi}))}function vwi(){return JSON.stringify([VCi,YF,qCi,H
+03224290 | Ci,UCi,KCi])}function ywi(){try{return u.app.commandLine.hasSwitch("disable-gpu")?LCi:Cwi(u.app.getGPUFeatureStatus())}catch{return RCi}}async function bwi(){let e=++WCi,t=await xw
+03224470 | i();t!==void 0&&e>GCi&&(GCi=e,hwi({vendor:t}))}async function xwi(){if(pwi())return zCi;let e;try{let t=Symbol("timeout"),n=await Promise.race([u.app.getGPUInfo("basic"),new Promis
+03224650 | e((n=>{e=setTimeout((()=>n(t)),ECi)}))]);return n===t?void 0:Twi(n)}catch{return}finally{clearTimeout(e)}}function Swi(){try{let e=YCi;return Dwi(e!==null&&!e.isDestroyed()?u.scree
+03224830 | n.getDisplayMatching(e.isMinimized()?e.getNormalBounds():e.getBounds()):u.screen.getPrimaryDisplay(),u.screen.
+
+
+====================================================================================================
+FILE defs-Dde.txt
+######## Dde : 1 candidates
+--- Dde at 164606 ---
+00164456 | fr,Ede=null;function pr(){return fr===void 0?process.windowsStore?(Ede="windowsStore",fr=!0,!0):Tde()?(Ede="appPath",fr=!0,!0):(Ede=null,fr=!1,!1):fr}function Dde(){return pr()?"ms
+00164636 | ix":"squirrel"}function Ode(e,t){return`${e} MSIX${t?" MSStore":""}`}function kde(){return{isMsix:pr(),windowsStore:!!process.windowsStore,appPathMatch:Tde(),detectionSource:Ede,ex
+00164816 | ecPath:process.execPath}}function mr(){let e=process.execPath.split(/[\\/]/),t=e.findIndex((e=>e.toLowerCase()==="windowsapps"));return t===-1?void 0:e[t+1]}function hr(){if(pr())t
+00164996 | ry{let e=mr();if(e===void 0)return;let t=e.split("_");if(t.length<5)return;let n=t[0],r=t[t.length-1];return!n||!r?void 0:`${n}_${r}`}catch{return}}function gr(e){return JSON.parse
+00165176 | (e.charCodeAt(0)===65279?e.slice(1):e)}function _r(e){return(e[0]===255&&e[1]===254?e.toString("utf16le"):e.toString("utf8")).replace(/^\uFEFF/,"")}var Ade=["remote-debugging-port"
+00165356 | ,"remote-debugging-pipe","ignore-certificate-errors","host-resolver-rules","host-rules","disable-web-security","log-net-log","net-log-capture-mode","ssl-key-log-file","renderer-cmd
+00165536 | -prefix","utility-cmd-prefix","gpu-launcher","zygote-cmd-prefix","ppapi-plugin-launcher","nacl-loader-cmd-prefix","browser-subprocess-path"];function jde(e){return e.replaceAll("\x
+00165716 | 85"," ").trim().replace(/^(?:--|-|\/)/,"").toLowerCase().split("=",1)[0]}function Mde(e){return e.some((e=>{let t=jde(e);return Ade.some((e=>t.startsWith(e)))}))}var Nde="localPair
+00165896 | ingDisabledReason";function Pde(){let e=globalThis[Nde];return typeof e=="string"?e:void 0}var Fde="ignoredUse
+
+
+====================================================================================================
+FILE defs-Vpn.txt
+######## Vpn : 1 candidates
+--- Vpn at 1898194 ---
+01898044 | ectedStorageBackend?.()!=="basic_text":!1}function Tv(e,t=Cv){if(!t())throw Error("safeStorage is unavailable");return u.safeStorage.decryptString(e)}function Vpn(){{let e;try{e=Cv
+01898224 | ()}catch{e=!1}return{available:e}}}var Hpn=e=>e.startsWith("desktop_mac_keychain_refused_"),Upn=new Set,Wpn=new Set,Gpn=new Set,Kpn=!1,qpn=!1,Jpn=!1;function Ypn(){if(!To()){Kpn||(
+01898404 | Kpn=!0,Do(Ypn));return}let e=[...Wpn];Wpn.clear(),xv((t=>{for(let n of e)Hpn(n),t(n,null)}))}function Xpn(e){if(!Upn.has(e)){Upn.add(e),Wpn.add(e);try{Ypn()}catch{}}}function Zpn()
+01898584 | {qpn&&Jpn&&Xpn("desktop_oauth_keystore_sign_in_lost")}function Qpn(){Jpn=!0,Zpn()}function $pn(){qpn=!0,Zpn()}function Ev(e,t){t&&Gpn.add(t),Xpn(e),qpn=!0,Zpn()}function emn(e,t){i
+01898764 | f(Gpn.has(e))try{let e=t();if(typeof e!="string"||e==="")return;let n=JSON.parse(u.safeStorage.decryptString(Buffer.from(e,"base64")));return F(n)?Object.values(n).some((e=>e!==nul
+01898944 | l))||void 0:!1}catch{return!1}}function tmn(e,t){Gpn.delete(e)&&t!==void 0&&Xpn(t?"desktop_oauth_saved_over_readable":"desktop_oauth_saved_over_unreadable")}function nmn(e){Gpn.del
+01899124 | ete(e)}function rmn(){Upn.has("desktop_oauth_keystore_stale_refusal")||(Upn.has("desktop_oauth_load_no_keystore")||Upn.has("desktop_oauth_load_failed")||!Vpn().available)&&Xpn("des
+01899304 | ktop_oauth_keystore_stale_refusal")}async function Dv(e,t={}){let{retries:n=3,minDelayMs:r=1e3,maxDelayMs:i=3e4,factor:a=2,jitter:o=.1,signal:s,shouldRetry:c=()=>!0,minDelayFor:l,o
+01899484 | nRetry:u}=t;if(!Number.isInteger(n)||n<0)throw RangeError("withRetry: retries must be a non-negative integer")
+
+
+====================================================================================================
+FILE defs-ri.txt
+######## ri : 1 candidates
+--- ri at 198485 ---
+00198335 | }${Zr}`}function mhe(){let e=hr(),t=ti();return e?$r(n.dirname(t),e,"Local",n.basename(t)):null}function ni(){return u.app.getPath("userData")===ti()}function ri(e=Qr){return Ufe(e
+00198515 | ,process.env)??null}function hhe(e=Qr){let t=ri(e);if(t===null)return[];let n=[hr()??"Claude_pzs8sxrjxfjjc",...Jr].map((e=>gme(t,e)));return[...new Set(n.filter((e=>e!==null)))]}fu
+00198695 | nction ghe(){let e=ri(),{label:t}=the();return e===null||t===null||t==="stay_chosen_folder"?null:Wme(e,hr()??null)}function _he(){let e=process.env.LOCALAPPDATA;return{child:hhe().
+00198875 | at(0)??null,dataDir:ri(),squirrel1p:n.join(u.app.getPath("appData"),Qr),msix1p:e?$r(e,_me,"Roaming",Qr):null}}function vhe(){let e=Qde("CLAUDE_E2E_1P_USERDATA");if(e)return[e];if(p
+00199055 | rocess.platform==="win32"){let{child:e,dataDir:t,squirrel1p:n,msix1p:r}=_he();return[e,t,n,r].filter((e=>e!==null))}let t=u.app.getPath("userData");return t.endsWith(Zr)?[t.slice(0
+00199235 | ,-3)]:[n.join(u.app.getPath("appData"),Qr)]}function yhe(){let e=vhe();if(e.length===1)return{dir:e[0],logsNamedFor:e[0]};let{child:t,dataDir:n,squirrel1p:r,msix1p:i}=_he(),o=hr(),
+00199415 | s=process.env.LOCALAPPDATA,c=(o===void 0?[n,r,t,i]:[t,n,r,i]).find((e=>{if(e===null)return!1;if(e!==t)return(e!==n||Mr(r))&&a.existsSync(e);let i=o??"Claude_pzs8sxrjxfjjc";return q
+00199595 | me({fs:a,isShare:Mr,to:e,packageCopy:s?$r(s,i,"Roaming",Qr):null,packageFamily:i,installIdFile:tfe})==="moved"}))??r;return{dir:c,logsNamedFor:c===t?r:c}}function bhe(){return yhe(
+00199775 | ).dir}function xhe(){return process.platform!=="win32"||!process.env.APPDATA?null:n.join(process.env.APPDATA,s
+
+
+====================================================================================================
+FILE defs-hhe.txt
+######## hhe : 1 candidates
+--- hhe at 198535 ---
+00198385 | $r(n.dirname(t),e,"Local",n.basename(t)):null}function ni(){return u.app.getPath("userData")===ti()}function ri(e=Qr){return Ufe(e,process.env)??null}function hhe(e=Qr){let t=ri(e)
+00198565 | ;if(t===null)return[];let n=[hr()??"Claude_pzs8sxrjxfjjc",...Jr].map((e=>gme(t,e)));return[...new Set(n.filter((e=>e!==null)))]}function ghe(){let e=ri(),{label:t}=the();return e==
+00198745 | =null||t===null||t==="stay_chosen_folder"?null:Wme(e,hr()??null)}function _he(){let e=process.env.LOCALAPPDATA;return{child:hhe().at(0)??null,dataDir:ri(),squirrel1p:n.join(u.app.g
+00198925 | etPath("appData"),Qr),msix1p:e?$r(e,_me,"Roaming",Qr):null}}function vhe(){let e=Qde("CLAUDE_E2E_1P_USERDATA");if(e)return[e];if(process.platform==="win32"){let{child:e,dataDir:t,s
+00199105 | quirrel1p:n,msix1p:r}=_he();return[e,t,n,r].filter((e=>e!==null))}let t=u.app.getPath("userData");return t.endsWith(Zr)?[t.slice(0,-3)]:[n.join(u.app.getPath("appData"),Qr)]}functi
+00199285 | on yhe(){let e=vhe();if(e.length===1)return{dir:e[0],logsNamedFor:e[0]};let{child:t,dataDir:n,squirrel1p:r,msix1p:i}=_he(),o=hr(),s=process.env.LOCALAPPDATA,c=(o===void 0?[n,r,t,i]
+00199465 | :[t,n,r,i]).find((e=>{if(e===null)return!1;if(e!==t)return(e!==n||Mr(r))&&a.existsSync(e);let i=o??"Claude_pzs8sxrjxfjjc";return qme({fs:a,isShare:Mr,to:e,packageCopy:s?$r(s,i,"Roa
+00199645 | ming",Qr):null,packageFamily:i,installIdFile:tfe})==="moved"}))??r;return{dir:c,logsNamedFor:c===t?r:c}}function bhe(){return yhe().dir}function xhe(){return process.platform!=="wi
+00199825 | n32"||!process.env.APPDATA?null:n.join(process.env.APPDATA,she)}function She(){let e=Qde("CLAUDE_E2E_3P_USERDA
+
+
+====================================================================================================
+FILE defs-Pde.txt
+######## Pde : 1 candidates
+--- Pde at 165915 ---
+00165765 | rCase().split("=",1)[0]}function Mde(e){return e.some((e=>{let t=jde(e);return Ade.some((e=>t.startsWith(e)))}))}var Nde="localPairingDisabledReason";function Pde(){let e=globalThi
+00165945 | s[Nde];return typeof e=="string"?e:void 0}var Fde="ignoredUserDataDirEnv";function Ide(){let e=globalThis[Fde];return typeof e=="string"?e:void 0}var Lde=3e5;function Rde(e,t){let 
+00166125 | n=Buffer.from(e),r=Buffer.from(t,"base64");return["MIIHsjALBglghkgBZQMEAxIDggehAHD8yLWkpzdHGp9Dx2iSbq4cni5r+8mzG7OwjqcMLJnDnq2BIGtDzjltamf4/l/aKuHBRXmqIqslw6yzLhf2JxnHfo/t91oDygTs0
+00166305 | ftsN0Wu26lrUaUxE0hW1kSFSXVpJ3UiwtvspVpiAHS9R6DVheOhx4ykc5RxktR1xPYRbRik98PCQtyxK9GSHsZG4dYKJ+iV59/ScGEVQfvpryErhNoUBaMbEV7bR6wi3vA4GZ8tfismVmEUrHEDAXaOqdGFs6xaf4jW6/7k+iGoDQ38d50/r
+00166485 | O9U3w4n/5FuooOBe23OKslQ1xV3mVMHtD/sjlkSRexNs2LdvriePaLWQCzy8WeYRsMxFLJ4U7b07M6HSGcXrDjtZ796lWlKAGgALNURHyM3pbY1hYgP2DvSp8JqfqXQt0NdMATghsBEufdyaRM3BlN3RXpeid5wbHu8P+WwY/0URa0Pif3eN
+00166665 | KgZiV7MbsXz3YQCS95vep3n+WE0W2JY9x6vRfMvs5/XzHNjJOISjIqAlrb8jmtSju/9ky0JXIuX6n5M+s1UdxSsCQRmqZwGfIfo1i7rCAAsdoWPUNajTfeE6P7X7vfhiD2tJjcKpWEEC1zGiYeuuY/PxZOgGyeOONaUbHiBxg/3YY5RKnko/
+00166845 | 6ywk/aMI5VdB4FA7T1ZgR/prTBKa2Y5nZQvRD7So4RDLtd7AkQCWKkt8bvXtTaBRLQq46srkk7RujV2dYWSMQLJNIeF0B5aGG6GnHKjSK6jugSAXAFCYp0CZyGOOPtRufig/TEgVpXGd6sXKuUa+Yuc4dEwHEMoghwdZwBhNW5QbK2Lby8fz
+00167025 | GRSPX5usTOSr24gLKAAJ8lvDmR2XMAqkPaKIQ+vZXeCPrODAVLzK8k3gKJl+16a19KugXFsLbW1AJQdU3gZ6v+a9xhrqv6vZA6SolRZSD5185ItD4hJ3guUnbIjUN3MORJFjImfYc8Oc0Os454G9yyp9O7DBR4kp8SIDz213ny2e9VQS4LW7
+00167205 | HDZuFQj3WTrkPie8S/5vExuvmDDqmXCXkI4o1ahFNclf0b7GfQ4KwYoDh0EzsBspncQ1Exy+umiYUGbxFuQPO7T7DOKCflCl1/YXNo/LzQXjhF
+
+
+====================================================================================================
+FILE defs-f_.txt
+######## f_ : 1 candidates
+--- f_ at 1784810 ---
+01784660 | elete(r)}function u_(e,t){return E7t(e,t)}function d_(e,t){return E7t(e,t)}function D7t(){let e=u.powerMonitor.getSystemIdleTime();return w7t||=e>0,e}function f_(){return C7t.read(
+01784840 | D7t(),performance.now())}function O7t(){return D7t()>0}function k7t(){return D7t(),w7t}d7t((()=>{}));function p_(e=Date.now()){return T7t(),c_!==void 0&&e-f_()*1e3>c_+2e3&&(c_=void
+01785020 |  0),y7t(1)==="locked"||c_!==void 0}function m_(e){return p_()||f_()>=e}function h_(e){return T7t(),S7t.get(e)}function A7t(e){return T7t(),[...S7t.keys()].findLast((t=>e.includes(t
+01785200 | )))}function g_(e=Date.now()){let t=t=>t===void 0?null:Math.round((e-t)/1e3);try{return{seconds_since_resume:t(h_("resume")),seconds_since_unlock:t(h_("unlock")),system_idle_second
+01785380 | s:f_(),screen_locked:p_(e),on_battery:u.powerMonitor.isOnBatteryPower()}}catch{return{seconds_since_resume:null,seconds_since_unlock:null,system_idle_seconds:null,screen_locked:nul
+01785560 | l,on_battery:null}}}function j7t(e){let t=e.split("_$_");return t.length>=3?`${t[t.length-2]}.${t[t.length-1]}`:e}function M7t(e){let t=e.handle.bind(e);e.handle=(e,n)=>{let r=qo(j
+01785740 | 7t(e),n);t(e,r)}}var N7t=new WeakSet;function P7t(e){let t=e.ipc;if(t!==e.ipc){R.error("[stall-breadcrumb] wc.ipc is not a stable instance");return}N7t.has(t)||(N7t.add(t),M7t(t))}
+01785920 | function F7t(){N7t.has(u.ipcMain)||(N7t.add(u.ipcMain),M7t(u.ipcMain))}function __(e,t,n=()=>Qs){try{return n().get(e)}catch(n){R.warn("[store] config read failed; treating key as 
+01786100 | absent",{key:e,error:n}),t?.();return}}var v_=new Set,I7t=!1,L7t=qo("persistedHint.flush",(()=>{for(let e of[.
+
+
+====================================================================================================
+FILE defs-p_.txt
+######## p_ : 1 candidates
+--- p_ at 1784941 ---
+01784791 | return w7t||=e>0,e}function f_(){return C7t.read(D7t(),performance.now())}function O7t(){return D7t()>0}function k7t(){return D7t(),w7t}d7t((()=>{}));function p_(e=Date.now()){retu
+01784971 | rn T7t(),c_!==void 0&&e-f_()*1e3>c_+2e3&&(c_=void 0),y7t(1)==="locked"||c_!==void 0}function m_(e){return p_()||f_()>=e}function h_(e){return T7t(),S7t.get(e)}function A7t(e){retur
+01785151 | n T7t(),[...S7t.keys()].findLast((t=>e.includes(t)))}function g_(e=Date.now()){let t=t=>t===void 0?null:Math.round((e-t)/1e3);try{return{seconds_since_resume:t(h_("resume")),second
+01785331 | s_since_unlock:t(h_("unlock")),system_idle_seconds:f_(),screen_locked:p_(e),on_battery:u.powerMonitor.isOnBatteryPower()}}catch{return{seconds_since_resume:null,seconds_since_unloc
+01785511 | k:null,system_idle_seconds:null,screen_locked:null,on_battery:null}}}function j7t(e){let t=e.split("_$_");return t.length>=3?`${t[t.length-2]}.${t[t.length-1]}`:e}function M7t(e){l
+01785691 | et t=e.handle.bind(e);e.handle=(e,n)=>{let r=qo(j7t(e),n);t(e,r)}}var N7t=new WeakSet;function P7t(e){let t=e.ipc;if(t!==e.ipc){R.error("[stall-breadcrumb] wc.ipc is not a stable i
+01785871 | nstance");return}N7t.has(t)||(N7t.add(t),M7t(t))}function F7t(){N7t.has(u.ipcMain)||(N7t.add(u.ipcMain),M7t(u.ipcMain))}function __(e,t,n=()=>Qs){try{return n().get(e)}catch(n){R.w
+01786051 | arn("[store] config read failed; treating key as absent",{key:e,error:n}),t?.();return}}var v_=new Set,I7t=!1,L7t=qo("persistedHint.flush",(()=>{for(let e of[...v_])e()}));function
+01786231 |  R7t(){I7t||(I7t=!0,s_({name:"persisted-hints",beforeInstall:!0,fn:async()=>L7t()}),u_(["suspend","lock"],(()=
+
+
+====================================================================================================
+FILE defs-cHn.txt
+######## cHn : 1 candidates
+--- cHn at 2210632 ---
+02210482 | })}\n${tUe(n.default.dirname(e),n.default.basename(e))}\n\n${i}`,buttons:[G().formatMessage({defaultMessage:"OK",id:"WlhIx7DfFO"})],noLink:!0}))),{}}}function cHn(e=!1){return(e||o
+02210662 | Hn===void 0)&&(oHn=sHn()),oHn}function mC(e){return e()&&!op()&&PNn()}function lHn(){for(let e of u.webContents.getAllWebContents())if(!(e.isDestroyed()||!e.isDevToolsOpened()))try
+02210842 | {e.closeDevTools()}catch(e){R.warn("Developer Mode: could not close DevTools (%s)",e instanceof Error?e.name:typeof e)}}function uHn(){return mC((()=>cHn(!0).allowDevTools??!1))}va
+02211022 | r hC=Object.freeze({mode:"undocked"}),dHn=12,gC=null;function fHn(){gC&&!gC.window.isDestroyed()&&gC.menu.closePopup(gC.window)}var _C=(e,t,n,r)=>{let i=!1,a=()=>{i||(i=!0,r?.onClo
+02211202 | sed?.())};try{gHn(e,t,n,a,r)||a()}catch(e){throw a(),e}};function pHn(e){gC?.window===e&&!e.isDestroyed()&&gC.menu.closePopup(e)}function mHn(e){return _Bn(e)||Pzn(e)||e.startsWith
+02211382 | ("cowork-file:")||e.startsWith(uv)||e.startsWith("blob:")||e==="about:blank#blocked"}function hHn(e){switch(e){case"video":return G().formatMessage({defaultMessage:"Save Video As\u
+02211562 | 2026",id:"ryjuxgn288"});case"audio":return G().formatMessage({defaultMessage:"Save Audio As\u2026",id:"DFrPGRvBWD"});case"image":return G().formatMessage({defaultMessage:"Save Imag
+02211742 | e As\u2026",id:"9sYmtLoTE1"})}}var gHn=(e,t,n,r,i)=>{let a=new u.Menu,o=i?.hostWindow??u.BrowserWindow.fromWebContents(n),s=!1,c=()=>{s&&=(a.append(new u.MenuItem({type:"separator"
+02211922 | })),!1)};if(t.dictionarySuggestions.forEach((e=>{a.append(new u.MenuItem({label:e,click:()=>n.replaceMisspelli
+
+
+====================================================================================================
+FILE defs-ym.txt
+######## ym : 1 candidates
+--- ym at 1681406 ---
+01681256 | q("ec9fccd7c7fd"),eXt=q("27125a4ac679"),vm=q("9550fadb33dd"),tXt=q("847cd280a22b");function nXt(e,t=process.uptime()*1e3){globalThis[e]=Math.round(t)}function ym(e){return globalTh
+01681436 | is[e]}function rXt(){return globalThis.__claudeMainJsStartRead}var iXt=q("de99c71f0de9"),aXt="config.staging.ant.dev";function oXt(){return u.app.isPackaged?void 0:process.env.CLAU
+01681616 | DE_HYBRID_BOOTSTRAP_URL?.trim()||void 0}function sXt(e){return e===EGt?"production":e===aXt&&vr()?"staging":void 0}function bm(e){if(zUt(e))return!1;try{let t=new URL(e).host;if(db
+01681796 | t.has(t)||sXt(t))return!0;let n=oXt();return n!==void 0&&URL.canParse(n)&&new URL(n).host===t}catch{return!1}}function cXt(e){return bm(e)&&sXt(new URL(e).host)!==void 0}function x
+01681976 | m(e){return Np(e)&&bm(e.bootstrap?.url??"")}function lXt(e,t,n){return`${(oXt()??e).replace(/\/+$/,"")}/v1/desktop/orgs/${encodeURIComponent(t)}/${n}`}function Sm(e,t){let n=`Beare
+01682156 | r ${t}`;return e.xAuthorization?{Authorization:n,"X-Authorization":n}:{Authorization:n}}function uXt(e){return typeof e=="string"&&RVt.safeParse(e).success&&bm(e)?e:void 0}function
+01682336 |  Cm(e){return uXt(e?.bootstrapUrl)}var dXt=e=>e.kex_best_classical!==void 0,fXt=e=>t=>t.kex_best_classical===e&&!t.kex_mlkem_offered,pXt={sshDiffieHellman:fXt("finite_field"),sshNi
+01682516 | stp256:fXt("nistp256"),sshCurve25519:fXt("curve25519"),sshSystemDiffieHellman:e=>e.kex_agreed===void 0&&e.kex_best_classical===void 0?void 0:e.kex_agreed==="finite_field"&&!dXt(e),
+01682696 | sshJumpHostDiffieHellman:e=>e.hop_trace!==void 0&&e.hop_kex_agreed===void 0?void 0:e.hop_kex_agreed==="finite_
+
+
+====================================================================================================
+FILE defs-acn.txt
+######## acn : 1 candidates
+--- acn at 1858559 ---
+01858409 | root_${e}_${n?"public":"private"}`;r&&!ecn.has(r)&&(ecn.add(r),tcn?.(r))}}function rcn(e){tcn=e,ecn.forEach((t=>e(t)))}function icn(){return $sn!==!1}function acn(){return $sn}var 
+01858589 | ocn=new Set([...Nsn,"0169613548123dab14afffcb5a3f0e804c70ac903f29ecad55ed43dc75f13881","04db3b7ddf683b1d4b5b64fe743a3a8d8c3d71f0c339d7dc25b343e665a9eb5b","12dd68cd491523b8e627ab6f1
+01858769 | 92d32d6cbb3655275c17afa61bc511e7ca34d4c","1a942e3925b809896b4b291a8cd2e7bc5f1d533aa523b8353b2df377b0f0adbe","27616f251b91b3df6a241b45854a5db0a7b1bedd13a296f5cacb670aeac460e5","2ff9
+01858949 | 0b0e2bd10089c13500a8cb86bee9027f7a71f12a1c074aa07bb8a08e2724","32159657965e44ec9b1b7f0933475009e50479a0fae1dfbb236a8dad4ff7a6a6","34556838281688d1c967d43d1372a1bbaf389277222f03e101
+01859129 | 7b18b348a1f00e","43bffa19d6ef651451f6841e019931e96f6f2eaeff28ab4b6f1ce4576de2717b","49dd353dc2b919a3770645117d0e60c16115e7d1bc259eefe734b00ea434fe5f","4aa7e0e79901d2709e94750e98a01
+01859309 | 3e64dcbdc219c23bdea36b0afaaec4f12d9","4e8b3000146768d220e3b7fbc2bd2f46bfb3f76c563f82f0ab8a9b2563eeef00","5c0660a2b164910d8ff589c18e14552e9e0ec237dcefe2cb736d41a4811f81a0","63ecefee
+01859489 | 431d49523bc1136c4e72d0206a477086caf606cd5cf025686c109cf8","6ca6b0e819309539b9627e00aa70d74a0919800f8f217e6197fb6946989ed264","8429351035ba90ba14ef3f7ae38ca35480605a0296aa6c263c6a9b
+01859669 | 26bb9a48e1","8c7870d7e1c55d0f06d77db49843efaf017371b7e28f4a71241ff1746f04a5fc","92c063d67e8f14db71d288e11266ffdaf69cbf115f7bab14f3bc2f68d25e0e30","aa4216dc80a7299ae6de08444bea2c588
+01859849 | dc873631ebc563c0776d83a1b61e3ce","c073efb31422ff4db99dc24d7442438e942c73cd3c61b529a8ba32542e946b86","c2690b6bf
+
+
+====================================================================================================
+FILE defs-sr.txt
+######## sr : 1 candidates
+--- sr at 158600 ---
+00158450 | e(null),Object.prototype)),jue=I((()=>M({isNestBuild:A(),buildType:An([N("dev"),N("prod")]),commitHash:O(),commitTimestamp:O(),appVersion:O()}))),Mue;function sr(){return Mue??=Nue
+00158630 | ()}function Nue(){let e={...JSON.parse('{"isNestBuild":false,"buildType":"prod","appVersion":"19.39161.4"}'),...Pue()},t=jue().safeParse(e);return t.success?t.data:{buildType:"prod
+00158810 | ",commitHash:"UNKNOWN",commitTimestamp:"",isNestBuild:!1,appVersion:"0.0.0"}}function Pue(){try{return require("./build-stamp.json")}catch{return{commitHash:"UNKNOWN",commitTimesta
+00158990 | mp:""}}}function cr(){return JSON.parse('{"version":"2.1.353","manifest":{"version":"2.1.353","manifestSignatureEnforcement":"flag","rollbackIndex":1,"commit":"c527e08953daee386c29
+00159170 | 0c6c250e73f85b9cdb09","buildDate":"2026-12-18T06:46:47Z","platforms":{"darwin-arm64":{"binary":"claude.zst","checksum":"18ad07e85cb99016d24ea1de1b1c43c7db86621d554fe25fe4d1326a7ee5
+00159350 | f9d8","size":119617778,"bundle":{"checksum":"aa46899d581de46afead5c6f1a82d367e043a5bd30ec4c3d8ca3a9873bb291b5","size":119617415}},"darwin-x64":{"binary":"claude.zst","checksum":"a8
+00159530 | d8c78c9e0f3812919aff316843c083168564107ff154f59d7f2d0c12deb1d1","size":124198803,"bundle":{"checksum":"ce4bd1b8307bd6e7cdfdc927cb15c9fbeee9a45fe3b2d9b427e40e13adc35a7d","size":1241
+00159710 | 95696}},"linux-arm64":{"binary":"claude.zst","checksum":"936c94327bf4a5adfdb073941fd44312425f7456a33b165c7ad8043f5cbe7763","size":128777490},"linux-x64":{"binary":"claude.zst","che
+00159890 | cksum":"95c3acaccb362875218c36a2bb9f8f3019a7b92298f9bedbbcfc1bc4fa561bb2","size":129882976},"linux-arm64-musl"

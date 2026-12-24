@@ -1,0 +1,11 @@
+######## Tv : 1 candidates
+--- Tv at 1898086 ---
+01897936 | tion Cv(){return!Bpn()&&wv()}function wv(){return u.safeStorage.isEncryptionAvailable()?u.safeStorage.getSelectedStorageBackend?.()!=="basic_text":!1}function Tv(e,t=Cv){if(!t())th
+01898116 | row Error("safeStorage is unavailable");return u.safeStorage.decryptString(e)}function Vpn(){{let e;try{e=Cv()}catch{e=!1}return{available:e}}}var Hpn=e=>e.startsWith("desktop_mac_
+01898296 | keychain_refused_"),Upn=new Set,Wpn=new Set,Gpn=new Set,Kpn=!1,qpn=!1,Jpn=!1;function Ypn(){if(!To()){Kpn||(Kpn=!0,Do(Ypn));return}let e=[...Wpn];Wpn.clear(),xv((t=>{for(let n of e
+01898476 | )Hpn(n),t(n,null)}))}function Xpn(e){if(!Upn.has(e)){Upn.add(e),Wpn.add(e);try{Ypn()}catch{}}}function Zpn(){qpn&&Jpn&&Xpn("desktop_oauth_keystore_sign_in_lost")}function Qpn(){Jpn
+01898656 | =!0,Zpn()}function $pn(){qpn=!0,Zpn()}function Ev(e,t){t&&Gpn.add(t),Xpn(e),qpn=!0,Zpn()}function emn(e,t){if(Gpn.has(e))try{let e=t();if(typeof e!="string"||e==="")return;let n=JS
+01898836 | ON.parse(u.safeStorage.decryptString(Buffer.from(e,"base64")));return F(n)?Object.values(n).some((e=>e!==null))||void 0:!1}catch{return!1}}function tmn(e,t){Gpn.delete(e)&&t!==void
+01899016 |  0&&Xpn(t?"desktop_oauth_saved_over_readable":"desktop_oauth_saved_over_unreadable")}function nmn(e){Gpn.delete(e)}function rmn(){Upn.has("desktop_oauth_keystore_stale_refusal")||(
+01899196 | Upn.has("desktop_oauth_load_no_keystore")||Upn.has("desktop_oauth_load_failed")||!Vpn().available)&&Xpn("desktop_oauth_keystore_stale_refusal")}async function Dv(e,t={}){let{retrie
+01899376 | s:n=3,minDelayMs:r=1e3,maxDelayMs:i=3e4,factor:a=2,jitter:o=.1,signal:s,shouldRetry:c=()=>!0,minDelayFor:l,onR

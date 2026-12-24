@@ -1,0 +1,11 @@
+######## Fii : 1 candidates
+--- Fii at 3020197 ---
+03020047 | (e,`${bii}*`)))}function Mii(){return(0,n.join)(u.app.getPath("userData"),"chat-uploads")}function Nii(e){return(0,n.join)(Mii(),e,"files")}var Pii=3;function Fii(e){let{onCorruptF
+03020227 | ile:t,...n}=e,r=!1,i=!1,a=!1,o=Pii,s,c=()=>{try{let t=s;if(t===void 0)return;i=!1,t.invalidateReadCache();let n=t.store;i&&(t.store=n,R.info("[store] rewrote the unparseable file a
+03020407 | s an empty store",{store:e.name}))}catch(t){--o,R.warn("[store] could not rewrite the unparseable file",{store:e.name,errorType:L(t),attemptsLeft:o})}finally{a=!1}};return s=new Yo
+03020587 | ({...n,deserialize:n=>{try{return gr(n)}catch(s){if(!(s instanceof SyntaxError))throw s;if(i=!0,!a&&o>0&&(a=!0,setImmediate(c)),t?.(),!r){r=!0;let t=Iii(n);R.error("[store] file is
+03020767 |  not valid JSON; using empty contents and rewriting it",{store:e.name,errorType:L(s),length:n.length,shape:t}),Lii(e.name,t)}return{}}}}),s}function Iii(e){return e.length===0?"emp
+03020947 | ty":/^\0+$/.test(e)?"nul-filled":"other"}function Lii(e,t){Promise.resolve().then((()=>Fe)).then((n=>{n.withScope((n=>{n.setTag("store",e),n.setTag("shape",t),n.captureException(Er
+03021127 | ror("electron-store file was not valid JSON; reset to empty"))}))})).catch((()=>void 0))}function mP(e=Cv){if(!e())return"safeStorage is unavailable";let t=(0,d.randomBytes)(32).to
+03021307 | String("base64");try{return u.safeStorage.decryptString(u.safeStorage.encryptString(t))===t?void 0:"the value came back changed"}catch(e){return e instanceof Error?e.message:String
+03021487 | (e)}}function Rii(e,t=Cv){let n=()=>{try{return e()===null}catch{return!0}};return n()&&mP(t)===void 0&&n()}va

@@ -1,0 +1,11 @@
+######## ahn : 1 candidates
+--- ahn at 1909039 ---
+01908889 | cookies.get({url:e}),n=n=>yv(t.filter((e=>e.name===n&&Zmn(e))),new URL(e).hostname)?.value,r=n("sessionKey")||n("sessionKeyV3");return r?Lv(r):void 0}async function ahn(){try{let e
+01909069 | =Qn();return yv(await u.session.defaultSession.cookies.get({url:e,name:Fv.DEVICE_ID_KEY}),new URL(e).hostname)?.value||void 0}catch{return}}var ohn="sk-ant-sid02-";function shn(e){
+01909249 | if(!e?.startsWith(ohn))return null;let t=e.slice(13,35),n=Buffer.from(t,"base64url");if(n.length!==16)return null;let r=n.toString("hex");return`${r.slice(0,8)}-${r.slice(8,12)}-${
+01909429 | r.slice(12,16)}-${r.slice(16,20)}-${r.slice(20)}`}async function chn(){let[e]=await nhn();return e?shn(e)??Buffer.from(await crypto.subtle.digest("SHA-256",Buffer.from(e))).toStrin
+01909609 | g("base64"):""}function Bv(e){let t=e?.replace(/^\./,"");if(!t)return!1;let n=new URL(Qn()).hostname;return n===t||n.endsWith(`.${t}`)}function lhn(e){let t=new Map,n=new Map;retur
+01909789 | n(r,i,a,o)=>{if(i.name!=="sessionKey")return;let s=i.domain??"";if(o){if(a==="overwrite"){n.set(s,i.value);return}t.set(s,void 0),n.delete(s),e({removed:!0,domain:s});return}let c=
+01909969 | n.get(s);if(n.delete(s),t.get(s)===i.value)return;let l=t.has(s)||!!c&&c!==i.value;t.set(s,i.value),e({removed:!1,pin:Lv(i.value),hadPreviousValue:l,domain:s})}}function uhn(e){let
+01910149 |  t=new Map;return(n,r,i,a)=>{if(!fhn.includes(r.name))return;let o=`${r.name}|${r.domain??""}`;if(a){if(i==="overwrite")return;t.set(o,void 0),e({removed:!0,cookieName:r.name});ret
+01910329 | urn}if(t.get(o)===r.value)return;let s=t.has(o);t.set(o,r.value),e({removed:!1,cookieName:r.name,hadPreviousVa

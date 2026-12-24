@@ -1,0 +1,3 @@
+he(n);if(i){hhe(i,t.ports[0]);return}if(!dhe(n))return;if(!n.cancellable){$9(e,n,void 0);return}let a=new AbortController;Z9.set(n.requestId,a),$9(e,n
+,a.signal).finally((()=>Z9.delete(n.requestId)))})),e.start(),e.postMessage(Zre)}process.parentPort?.once("message",(e=>{let[t]=e.ports;ghe(t)})),proc
+ess.on("SIGTERM",(()=>{let e=()=>process.exit(0);setTimeout(e,1e3),fM().then(e,e)})),process.on("SIGINT",(()=>process.exit(0)));

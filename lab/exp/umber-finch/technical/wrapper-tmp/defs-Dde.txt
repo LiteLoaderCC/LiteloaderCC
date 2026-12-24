@@ -1,0 +1,11 @@
+######## Dde : 1 candidates
+--- Dde at 164606 ---
+00164456 | fr,Ede=null;function pr(){return fr===void 0?process.windowsStore?(Ede="windowsStore",fr=!0,!0):Tde()?(Ede="appPath",fr=!0,!0):(Ede=null,fr=!1,!1):fr}function Dde(){return pr()?"ms
+00164636 | ix":"squirrel"}function Ode(e,t){return`${e} MSIX${t?" MSStore":""}`}function kde(){return{isMsix:pr(),windowsStore:!!process.windowsStore,appPathMatch:Tde(),detectionSource:Ede,ex
+00164816 | ecPath:process.execPath}}function mr(){let e=process.execPath.split(/[\\/]/),t=e.findIndex((e=>e.toLowerCase()==="windowsapps"));return t===-1?void 0:e[t+1]}function hr(){if(pr())t
+00164996 | ry{let e=mr();if(e===void 0)return;let t=e.split("_");if(t.length<5)return;let n=t[0],r=t[t.length-1];return!n||!r?void 0:`${n}_${r}`}catch{return}}function gr(e){return JSON.parse
+00165176 | (e.charCodeAt(0)===65279?e.slice(1):e)}function _r(e){return(e[0]===255&&e[1]===254?e.toString("utf16le"):e.toString("utf8")).replace(/^\uFEFF/,"")}var Ade=["remote-debugging-port"
+00165356 | ,"remote-debugging-pipe","ignore-certificate-errors","host-resolver-rules","host-rules","disable-web-security","log-net-log","net-log-capture-mode","ssl-key-log-file","renderer-cmd
+00165536 | -prefix","utility-cmd-prefix","gpu-launcher","zygote-cmd-prefix","ppapi-plugin-launcher","nacl-loader-cmd-prefix","browser-subprocess-path"];function jde(e){return e.replaceAll("\x
+00165716 | 85"," ").trim().replace(/^(?:--|-|\/)/,"").toLowerCase().split("=",1)[0]}function Mde(e){return e.some((e=>{let t=jde(e);return Ade.some((e=>t.startsWith(e)))}))}var Nde="localPair
+00165896 | ingDisabledReason";function Pde(){let e=globalThis[Nde];return typeof e=="string"?e:void 0}var Fde="ignoredUse

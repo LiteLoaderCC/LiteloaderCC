@@ -1,0 +1,28 @@
+e))throw TypeError("Cannot write private member to an object whose class did not declare it");return r==="a"?i.call(e,n):i?i.value=n:t.set(e,n),n},Iz=
+class extends Sz{constructor(e,t,n,r){super(e,t,n),Object.defineProperty(this,"enc",{enumerable:!0,configurable:!0,writable:!0,value:void 0}),Fz.set(t
+his,void 0),this.enc=r}async seal(e,t=rz.buffer){Pz(this,Fz,Nz(this,Fz,"f")??new Dz,"f");let n=await Nz(this,Fz,"f").lock(),r;try{r=await this._ctx.ke
+y.seal(this.computeNonce(this._ctx),oz(e),oz(t))}catch(e){throw new WR(e)}finally{n()}return this.incrementSeq(this._ctx),r}},Fz=new WeakMap})),Lz,Rz,
+zz,Bz,Vz,Hz,Uz,Wz,Gde=e.n((()=>{fz(),xz(),Ude(),Wde(),Lz=new Uint8Array([98,97,115,101,95,110,111,110,99,101]),Rz=new Uint8Array([101,120,112]),zz=new
+ Uint8Array([105,110,102,111,95,104,97,115,104]),Bz=new Uint8Array([107,101,121]),Vz=new Uint8Array([112,115,107,95,105,100,95,104,97,115,104]),Hz=new
+ Uint8Array([115,101,99,114,101,116]),Uz=new Uint8Array([72,80,75,69,0,0,0,0,0,0]),Wz=class extends ZR{constructor(e){if(super(),Object.defineProperty
+(this,"_kem",{enumerable:!0,configurable:!0,writable:!0,value:void 0}),Object.defineProperty(this,"_kdf",{enumerable:!0,configurable:!0,writable:!0,va
+lue:void 0}),Object.defineProperty(this,"_aead",{enumerable:!0,configurable:!0,writable:!0,value:void 0}),Object.defineProperty(this,"_suiteId",{enume
+rable:!0,configurable:!0,writable:!0,value:void 0}),typeof e.kem=="number")throw new HR("KemId cannot be used");if(this._kem=e.kem,typeof e.kdf=="numb
+er")throw new HR("KdfId cannot be used");if(this._kdf=e.kdf,typeof e.aead=="number")throw new HR("AeadId cannot be used");this._aead=e.aead,this._suit
+eId=new Uint8Array(Uz),this._suiteId.set(uz(this._kem.id,2),4),this._suiteId.set(uz(this._kdf.id,2),6),this._suiteId.set(uz(this._aead.id,2),8),this._
+kdf.init(this._suiteId)}get kem(){return this._kem}get kdf(){return this._kdf}get aead(){return this._aead}async createSenderContext(e){this._validate
+InputLength(e),await this._setup();let t=await this._kem.encap(e),n;return n=e.psk===void 0?e.senderKey===void 0?$R.Base:$R.Auth:e.senderKey===void 0?
+$R.Psk:$R.AuthPsk,await this._keyScheduleS(n,t.sharedSecret,t.enc,e)}async createRecipientContext(e){this._validateInputLength(e),await this._setup();
+let t=await this._kem.decap(e),n;return n=e.psk===void 0?e.senderPublicKey===void 0?$R.Base:$R.Auth:e.senderPublicKey===void 0?$R.Psk:$R.AuthPsk,await
+ this._keyScheduleR(n,t,e)}async seal(e,t,n=rz.buffer){let r=await this.createSenderContext(e);return{ct:await r.seal(t,n),enc:r.enc}}async open(e,t,n
+=rz.buffer){return await(await this.createRecipientContext(e)).open(t,n)}async _keySchedule(e,t,n){let r=n.psk===void 0?rz:az(n.psk.id),i=await this._
+kdf.labeledExtract(rz,Vz,r),a=n.info===void 0?rz:az(n.info),o=await this._kdf.labeledExtract(rz,zz,a),s=new Uint8Array(1+i.byteLength+o.byteLength);s.
+set(new Uint8Array([e]),0),s.set(new Uint8Array(i),1),s.set(new Uint8Array(o),1+i.byteLength);let c=n.psk===void 0?rz:az(n.psk.key),l=this._kdf.buildL
+abeledIkm(Hz,c),u=this._kdf.buildLabeledInfo(Rz,s,this._kdf.hashSize),d=await this._kdf.extractAndExpand(t,l,u,this._kdf.hashSize);if(this._aead.id===
+tz.ExportOnly)return{aead:this._aead,exporterSecret:d};let f=this._kdf.buildLabeledInfo(Bz,s,this._aead.keySize),p=await this._kdf.extractAndExpand(t,
+l,f,this._aead.keySize),m=this._kdf.buildLabeledInfo(Lz,s,this._aead.nonceSize),h=await this._kdf.extractAndExpand(t,l,m,this._aead.nonceSize);return{
+aead:this._aead,exporterSecret:d,key:p,baseNonce:new Uint8Array(h),seq:0}}async _keyScheduleS(e,t,n,r){let i=await this._keySchedule(e,t,r);return i.k
+ey===void 0?new bz(this._api,this._kdf,i.exporterSecret,n):new Iz(this._api,this._kdf,i,n)}async _keyScheduleR(e,t,n){let r=await this._keySchedule(e,
+t,n);return r.key===void 0?new yz(this._api,this._kdf,r.exporterSecret):new Mz(this._api,this._kdf,r)}_validateInputLength(e){if(e.info!==void 0&&e.in
+fo.byteLength>268435456)throw new HR("Too long info");if(e.psk!==void 0){if(e.psk.key.byteLength<32)throw new HR("PSK must have at least 32 bytes");if
+(e.psk.key.byteLength>8192)throw new HR("Too long psk.key");if(e.psk.id.byteLength>8192)throw new HR("Too long psk.id")}}}})),Gz,Kz,Kde=e.n((()=>{fz()

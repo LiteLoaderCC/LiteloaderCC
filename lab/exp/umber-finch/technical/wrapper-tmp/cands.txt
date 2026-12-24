@@ -1,0 +1,45 @@
+######## P : 1 defs at [136964]
+00136964 | nrestricted"?["*"]:e?.domains}var mue;function hue(e){mue=e}function P(){if(!mue)throw Error("getDeploymentMode() called before initDeploymentMode(). Ensure initDeploymentMode() runs during startup.");return mue}function Zn(){return mue!=null}async function gue(e){let t=P();await t.directMcpArmed();let n=e?e.home:t.connectorHomeForSession(),r=n&&t.connectorPoolFor(n);return await(r?.regi
+
+######## Y : 1 defs at [1768332]
+01768332 | RCE_GATES","on"),Eg=n8t("CLAUDE_DEV_FORCE_GATES_OFF","off");function Y(e){if(Eg.has(e))return!1;if(r8t.has(e))return!0;let t=hg(e);return wg(e,t),t?.on??!1}Qzt(Y);function Dg(e,t){if(Eg.has(e))return!1;let n=hg(e);return wg(e,n),n?.on??t}var i8t=["defaultValue","force","experiment"];function a8t(e){return i8t.some((t=>t===e))}function Og(e){return!r8t.has(e)&&!Eg.has(e)&&wg(e,ag[e]),kg(e
+
+######## J : 1 defs at [1736409]
+01736409 | turn t?.saved?pm({...n},e.savedServer.config,"bootstrap"):n}function J(e){return D2t(ph(),e)}function vh(e){let t=ph();return D2t(Ym??t,e)}function yh(e){let t=ph();return e?.ignoreScopes||gh(t)?yYt(u2t(t,e),qm):O2t(t,e?.saved?pm({...hh(t)},t.savedServer.config,"bootstrap"):hh(t))}function O2t(e,t){let n={...t.chatSurface},r=PHt.filter((t=>n[t.key]!==void 0&&!e.tierOf.has(t.flatKey)));if
+
+######## Qn : 1 defs at [137473]
+00137473 | dTools()],configured:fue(r)}:{home:n,direct:null,parked:[]}}function Qn(){return P().getMainWindowUrl()}var $n={served:{partial:"lastServedBootstrapPartial",host:"lastServedBootstrapHost"},probed:{partial:"lastProbedBootstrapPartial",host:"lastProbedBootstrapHost"},legacy:{partial:"lastRemoteBootstrapPartial",host:"lastRemoteBootstrapHost"}},_ue="sessionHostLicense",er="signedOutOfServer
+
+######## W : 0 defs at []
+
+######## L : 1 defs at [202702]
+00202702 | t||n>e))}async function Whe(){await(0,_.once)(zhe,"closed")}function L(e){let t,n=e;for(let e=0;n!=null&&e<5;e++){let e=n;if(typeof e.code=="string")return e.code;typeof e.name=="string"&&(t===void 0||t==="Error")&&(t=e.name),n=e.cause}return t??"unknown"}var Ghe=/^\s+at (?:([\w$.<>[\] ]{1,80}) \()?(?:[^()]*[\\/])?([\w$.-]{1,80}):(\d+):(\d+)\)?$/,Khe=8;function si(e){if(!(e instanceof Er
+
+######## R : 1 defs at [366738]
+00366738 | t i=Qwe(t,r);return Rwe?[$we({logLevel:e,prefix:n}),i]:[i]},R=(0,zi.createLogger)({level:Lwe,format:zi.format.combine(zi.format.splat(),zi.format.errors({stack:!1}),zi.format.timestamp({format:rSe}),zi.format.printf((({level:e,message:t,timestamp:n,...r})=>`${n} [${e}] ${t}${Bwe(r)}`))),transports:Rwe?[$we({logLevel:Lwe,prefix:"main_log"}),Vwe]:[Vwe]});R.on("error",(()=>void 0));var tTe=
+
+######## M : 2 defs at [105985, 6469256]
+00105985 | "exactPartial")},required(...e){return Rt(ice,this,e[0])}});function M(e,t){return new Ise({type:"object",shape:e??{},...Tt(t)})}function On(e,t){return new Ise({type:"object",shape:e,catchall:Pse(),...Tt(t)})}function kn(e,t){return new Ise({type:"object",shape:e,catchall:Dn(),...Tt(t)})}var Lse=sn("ZodUnion",((e,t)=>{tre.init(e,t),Cn.init(e,t),e._zod.processJSONSchema=(t,n,r)=>coe(e,t,
+06469256 | ,bottom:s[1],width:0,height:0,vw:o,vh:r,whole:false};v=u[0]}var M=v||h[0]||t.getBoundingClientRect();var b=v?Math.max(l,M.left):M.left,w=v?Math.max(f,M.top):M.top;var x=v?Math.min(c,M.right):M.right,k=v?Math.min(m,M.bottom):M.bottom;return{x:b,y:w,left:b,top:w,right:x,bottom:k,width:x-b,height:k-w,vw:o,vh:r,whole:!!v&&b===M.left&&w===M.top&&x===M.right&&k===M.bottom}}var i=e&&!n?null:pic
+
+######## Eo : 1 defs at [510259]
+00510259 | ll,$Me=null,eNe=new Set,tNe=new Set;function To(){return wo}function Eo(){return wo?.accountUuid??QMe??void 0}function nNe(e){QMe=e??null,$Me=e||null}function rNe(){return $Me}function Do(e){return eNe.add(e),()=>eNe.delete(e)}function iNe(e){return tNe.add(e),()=>tNe.delete(e)}function aNe(e){let t=wo;if((t?.accountUuid??null)!==e){wo=null;for(let t of[...Co.values()])t.accountUuid!==e&
+
+######## Pb : 1 defs at [2028377]
+02028377 | e?.isLoggedOut?null:e?.accountUuid??To()?.accountUuid??null}var Pb=null,Fb=Qs.get(jVe);nNe(Fb);var PTn=Fb||null,FTn=PTn,ITn=!1;RTn();function Ib(){return PTn}function LTn(){return ITn}function RTn(){try{let e=Qs.get(PVe);if(e===void 0)return;Fb!==void 0&&Qs.set(FVe(Fb),e),Qs.delete(PVe)}catch(e){R.warn("[account] failed to move legacy trusted-device token",{error:e})}}var Lb=null,zTn=3e5
+
+######## fA : 0 defs at []
+
+######## o4t : 1 defs at [1740768]
+01740768 | &ih}function a4t(){return(Ym??ph()).awaitingFirstServedBody}function o4t(){let{source:e}=ph();return e.type==="managed"||e.managedUnusable===!0}function Dh(){return o4t()||ph().source.remote}function Oh(){return Pm(J())&&!Dh()&&!ph().awaitingFirstServedBody&&!A3t(vh())}function s4t(){return Oh()&&!j1t&&!M4t()}function c4t(){return M1t}function kh(e){return ph().stoodIn.has(e)}function l4
+
+######## Vh : 1 defs at [1744906]
+01744906 | (e))):[]}function Bh(){return ph().serverUrlDeviceDelivered}function Vh(){return ph().managedKeys}function Hh(){return ph(),[...th].filter(V4t)}function V4t(e){return w2t(e)||dm({meta:Up(e)},hh(Ym??ph()))}function H4t(){return ph().managedTierMachineScoped}function U4t(){return ph().managedPlists}function W4t(){return ph().perUserPlistApplied}function G4t(){let{profileAtLaunch:e,raw:t,sa
+
+######## op : 1 defs at [1615375]
+01615375 | oworkHipaaRestricted")?(hBt=!0,"restricted"):"unrestricted"}function op(){return ap()==="restricted"}var _Bt=null;function vBt(){_Bt===null&&MTe().then((e=>{_Bt??=e})).catch((()=>void 0))}function yBt(){return _Bt}var bBt=new Set;function xBt(e){return e.accountId&&e.orgId?`${e.accountId}/${e.orgId}`:null}function SBt(e){let t=xBt(e);return t!==null&&bBt.has(t)}function sp(e){let t=ap();
+
+######## $sn : 0 defs at []
+
+######## Fv : 1 defs at [1903617]
+01903617 | turn r}var Pv="incognito",Amn=6e4,jmn=[500,1e3,2e3],Mmn=4e3,Fv=function(e){return e.LAST_ACTIVE_ORG="lastActiveOrg",e.TRUST_PORTAL_LAST_ACTIVE_ORG="trustPortalLastActiveOrg",e.ADMIN_LAST_ACTIVE_ORG="adminLastActiveOrg",e.ADMIN_LAST_ACTIVE_PARENT_ORG="adminLastActiveParentOrg",e.AUTH_LAST_ACTIVE_ORG="authLastActiveOrg",e.SESSION_KEY_LC="sessionKeyLC",e.SESSION_KEY_V3_LC="sessionKeyV3LC",e

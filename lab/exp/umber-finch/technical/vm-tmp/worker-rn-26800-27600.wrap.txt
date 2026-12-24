@@ -1,0 +1,6 @@
+windowsHide:!0});return{stdout:o,stderr:s,code:c}}function en(){return require("@ant/claude-native")}var tn=e.n((()=>{}));function nn(e){if(an!==void 
+0)return an;try{an=en()}catch(e){an=null,on=e,G.error("Failed to load Claude Native %o",e)}return an&&e?.(),an}function rn(){let e=nn();if(e===null)th
+row Error("@ant/claude-native is required for safe-fs containment but failed to load; refusing to fall back to a path-based open (CC-2885)",{cause:on}
+);return e}var an,on,sn=e.n((()=>{St(),tn(),an=void 0}));function cn(e){let t=n.posix.normalize(e);return Buffer.byteLength(e)<=512&&e.isWellFormed()&
+&!bn(e).some((e=>e<" "||e==="\x7f"||"%;\\:".includes(e)))&&!e.endsWith(".cmekshadow")&&!e.startsWith("/")&&e!==".."&&!e.startsWith("../")&&e!=="."&&(t
+.length>1&&t.endsWith("/")?t.slice(0,-1):t)===e&&!

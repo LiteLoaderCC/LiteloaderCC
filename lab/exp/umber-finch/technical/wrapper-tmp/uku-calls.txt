@@ -1,0 +1,15 @@
+=== match 'Uku\\(' at 8735813 (window 8734613..8737017) ===
+08734613 | ((()=>wti)).then((e=>e.resetRemotePreviewConsentForIdentityChange({closeChatPanes:!0})));Vb("remote-preview-consent",(()=>e)),Vb("remote-session-presence",(()=>Promise.resolve().th
+08734793 | en((()=>hti)).then((e=>e.resetRemoteSessionPresenceForIdentityChange())))),Vb("remote-early-uploads",(()=>Promise.resolve().then((()=>require("./index.chunk-e2fix9jr.js"))).then((e
+08734973 | =>e.o)).then((e=>e.forgetEarlyUploads()))));let t=Promise.resolve().then((()=>require("./index.chunk-gae1r091.js"))).then((e=>e.a)).then((e=>e.resetRemoteChromeSessionModeCacheForI
+08735153 | dentityChange()));Vb("remote-session-verification",(()=>t)),Vb("browser-organization",(async()=>dJr(Promise.allSettled([e,t])))),Vb("claude-in-chrome-local-pairing",(()=>Promise.re
+08735333 | solve().then((()=>wuo)).then((e=>e.syncPairingLink())))),Vb("sp-section-prompts",(()=>Promise.resolve().then((()=>require("./index.chunk-ojqehavi.js"))).then((e=>e.s)).then((e=>e.s
+08735513 | etCachedSpSectionPrompts(void 0)))))}function Vku(){let e=Oo()-1;Promise.resolve().then((()=>DVs)).then((({peekClaudeCodeSessionManager:t})=>Z("desktop_account_switch",{previous_ac
+08735693 | counts_signed_in:e,code_sessions_running:t()?.countRunningSessions()??null}))).catch((()=>void 0))}var Hku=3e4;function Uku(e,t){let n=n=>{let r=n?"grant":t?"sign_in":"launch";Y("4
+08735873 | 002574122")&&Vb("umber-finch",(()=>Promise.resolve().then((()=>require("./index.chunk-nor0q2vm.js"))).then((t=>t.sendUmberFinch(e,r,n)))))};setTimeout((()=>n()),Hku).unref(),Ahn(e,
+08736053 | n),Vb("skerry-burdock-call-off",(()=>Promise.resolve().then((()=>require("./index.chunk-n22a4g41.js"))).then((t=>t.noteSkerryBurdockAccountBack(e)))))}function Wku({sameUserRelogin
+08736233 | :e,isLoggedOut:t}){Vb("claude-in-chrome-local-pairing",(()=>Promise.resolve().then((()=>wuo)).then((n=>{e||n.resetLocalPairingIdentity(),t||(n.syncProactivePairing(),n.announceSign
+08736413 | In())}))))}function Gku(){Vb("cri-token-cache",(()=>Promise.resolve().then((()=>require("./index.chunk-mk4an7lj.js"))).then((e=>e.t)).then((e=>e.clearCriTokenCache())))),Vb("cri-se
+08736593 | rver-disarm-latch",(()=>Promise.resolve().then((()=>require("./index.chunk-k7qfgvwx.js"))).then((e=>e.n)).then((e=>e.clearServerDisarmLatch())))),Vb("watch-record",(()=>Promise.res
+08736773 | olve().then((()=>require("./index.chunk-u3w6ne4j.js"))).then((e=>e.retireCopperHeronForIdentityChange()))))}function Kku(){Vb("usage-probe",(()=>Promise.resolve().then((()=>require
+08736953 | ("./index.chunk-dl7ray36.js"))).then((e=>e.resetUsageProbeState(

@@ -1,0 +1,11 @@
+######## zb : 1 candidates
+--- zb at 2028796 ---
+02028646 |  legacy trusted-device token",{error:e})}}var Lb=null,zTn=3e5;function BTn(e){e&&Pb!==!0?Lb=Date.now():e||(Lb=null),Pb=e}function Rb(){return Pb===!0}function zb(){if(Pb!==null)ret
+02028826 | urn Pb?null:Eo()??null}aTn({account:zb,org:jb});function Bb(e=Date.now()){return Pb===!0&&Lb!==null&&e-Lb>=3e5}async function VTn(e){(await Lyn()).size===0&&await Promise.all([bvn(
+02029006 | {identityChanged:!0}),Ywn(e)])}function HTn(e){setTimeout((()=>{Bb()&&e()}),301e3).unref?.()}var UTn;function WTn(){UTn===void 0&&(UTn=setTimeout((()=>{if(UTn=void 0,Bb()){wb("revo
+02029186 | ke","settled");return}wb("revoke","unsettled").then((()=>{Pb===!0&&_wn()&&WTn()}))}),301e3),UTn.unref?.())}var GTn=0;function KTn(){return GTn}function qTn(){return Fb||void 0}func
+02029366 | tion JTn(){return Pb===!0?null:Nb()??Fb??"?"}function YTn(e,t=Date.now(),n){if(P().managesProviderRouting())return null;let r=JTn();return e!==null&&r===e||e!==null&&n===e&&yTn()&&
+02029546 | ko(e)?null:Pb===!0?Bb(t)?"signed_out":"transient":e===null||e==="?"||r===null||r==="?"?"refresh_failed":"identity_changed"}function XTn(e){return YTn(e)!==null}u.app?.whenReady?.()
+02029726 | ?.then((async()=>{bTn();try{fTn(),await Mb()}catch(e){R.warn("[account] warm-up read failed (best-effort, will retry on next access)",{error:e})}}));function Vb(e,t){t().catch((t=>
+02029906 | {R.error(`[account] best-effort ${e} reset failed`,{error:t}),Promise.resolve().then((()=>Fe)).then((n=>{n.withScope((n=>{n.setTag("accountResetTarget",e),n.captureException(t)}))}
+02030086 | )).catch((()=>void 0))}))}Ab((()=>Ob.get().afterOrgChange()));var ZTn=new Set;mp((()=>{let e=fp();if(!e||!e.is

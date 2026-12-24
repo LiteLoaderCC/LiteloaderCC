@@ -1,0 +1,69 @@
+{
+  "authenticatedChunks": [
+    {
+      "index": 1,
+      "headerOffset": 41371,
+      "lengthPrefix": 41367,
+      "plaintextBytes": 41339
+    }
+  ],
+  "firstAuthenticatedIndex": 1,
+  "extraction": {
+    "containerBytes": 41339,
+    "headerLen": 278,
+    "descriptorKeys": [
+      "c",
+      "n"
+    ],
+    "cKeys": [
+      "A",
+      "ARRAY",
+      "B",
+      "BYTES",
+      "C",
+      "OUT",
+      "STAGE",
+      "TEXT",
+      "T_STRING"
+    ],
+    "nKeys": [
+      "attempt",
+      "enter",
+      "hostAct",
+      "hostGrew",
+      "hostRaise",
+      "memory",
+      "module",
+      "receive",
+      "unpack"
+    ],
+    "wasmBytes": 41057,
+    "wasmStartsAt": 282,
+    "wasmMagicOk": true,
+    "wasmImports": [],
+    "wasmExports": [
+      {
+        "name": "memory",
+        "kind": "memory"
+      },
+      {
+        "name": "decapsulate",
+        "kind": "function"
+      },
+      {
+        "name": "encapsulate",
+        "kind": "function"
+      },
+      {
+        "name": "io",
+        "kind": "function"
+      },
+      {
+        "name": "public_key",
+        "kind": "function"
+      }
+    ],
+    "wasmCompileError": null
+  },
+  "note": "Static extraction only. Program wasm was compiled for inspection but no export was called; no network used."
+}

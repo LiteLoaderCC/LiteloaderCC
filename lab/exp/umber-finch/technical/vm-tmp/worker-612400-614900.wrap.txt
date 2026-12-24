@@ -1,0 +1,17 @@
+ildLabeledInfo(t,n,r),r)}_checkInit(){if(this._suiteId===rz)throw Error("Not initialized. Call init()")}},lz=class extends cz{constructor(){super(...a
+rguments),Object.defineProperty(this,"id",{enumerable:!0,configurable:!0,writable:!0,value:ez.HkdfSha256}),Object.defineProperty(this,"hashSize",{enum
+erable:!0,configurable:!0,writable:!0,value:32}),Object.defineProperty(this,"algHash",{enumerable:!0,configurable:!0,writable:!0,value:{name:"HMAC",ha
+sh:"SHA-256",length:256}})}}}));function uz(e,t){if(t<=0)throw Error("i2Osp: too small size");if(e>=256**t)throw Error("i2Osp: too large integer");let
+ n=new Uint8Array(t);for(let r=0;r<t&&e;r++)n[t-(r+1)]=e%256,e=Math.floor(e/256);return n}function Rde(e,t){if(e.byteLength!==t.byteLength)throw Error
+("xor: different length inputs");let n=new Uint8Array(e.byteLength);for(let r=0;r<e.byteLength;r++)n[r]=e[r]^t[r];return n}var zde=e.n((()=>{})),dz,Bd
+e=e.n((()=>{dz=["encrypt","decrypt"]})),fz=e.n((()=>{JR(),QR(),nz(),iz(),JR(),Lde(),zde(),Bde()})),pz,mz,hz,Vde=e.n((()=>{fz(),pz=class extends ZR{con
+structor(e){super(),Object.defineProperty(this,"_rawKey",{enumerable:!0,configurable:!0,writable:!0,value:void 0}),Object.defineProperty(this,"_key",{
+enumerable:!0,configurable:!0,writable:!0,value:void 0}),this._rawKey=oz(e)}async seal(e,t,n){await this._setupKey();let r={name:"AES-GCM",iv:oz(e),ad
+ditionalData:oz(n)};return await this._api.encrypt(r,this._key,oz(t))}async open(e,t,n){await this._setupKey();let r={name:"AES-GCM",iv:oz(e),addition
+alData:oz(n)};return await this._api.decrypt(r,this._key,oz(t))}async _setupKey(){if(this._key!==void 0)return;await this._setup();let e=await this._i
+mportKey(this._rawKey);new Uint8Array(this._rawKey).fill(0),this._key=e}async _importKey(e){return await this._api.importKey("raw",e,{name:"AES-GCM"},
+!0,dz)}},mz=class{constructor(){Object.defineProperty(this,"id",{enumerable:!0,configurable:!0,writable:!0,value:tz.Aes128Gcm}),Object.defineProperty(
+this,"keySize",{enumerable:!0,configurable:!0,writable:!0,value:16}),Object.defineProperty(this,"nonceSize",{enumerable:!0,configurable:!0,writable:!0
+,value:12}),Object.defineProperty(this,"tagSize",{enumerable:!0,configurable:!0,writable:!0,value:16})}createEncryptionContext(e){return new pz(e)}},h
+z=class extends mz{constructor(){super(...arguments),Object.defineProperty(this,"id",{enumerable:!0,configurable:!0,writable:!0,value:tz.Aes256Gcm}),O
+bject.defineProperty(this,"keySize",{enumerable:!0,configurable:!0,writable:!0,value:32}),Object.def

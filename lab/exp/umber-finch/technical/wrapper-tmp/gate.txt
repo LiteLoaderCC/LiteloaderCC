@@ -1,0 +1,46 @@
+=== match '4002574122' at 8735872 (window 8731872..8739882) ===
+08731872 | trictions] could not stop %s in open sessions: a server may keep running until Claude restarts (%s) %s",e,L(t),si(t))}}async function yku(e){await Promise.all([e&&vku("user-added M
+08732052 | CP servers",dGl()),nS("extensions")&&vku("extensions' MCP servers",iGl())])}async function bku(e){try{jIn(),Cg("168567720")?.value!==!0&&await yku(e),await oGl(await I5()),(await P
+08732232 | romise.resolve().then((()=>require("./index.chunk-ighs78by.js")))).schedulePluginBridgeMcpReload()}catch(e){R.warn("[org-restrictions] could not reload local MCP servers and extens
+08732412 | ions (%s) %s",L(e),si(e))}}var xku=`Software\\Classes\\Applications\\${Kfe({isNestBuild:!1,isNestBetaBuild:!1,isStoreBuild:!1})}`,Sku=`${xku}\\shell\\open`,Cku=`${xku}\\SupportedTy
+08732592 | pes`;function wku(){return!u.app.isPackaged||!pr()?null:os()}var Tku=e=>(0,m.access)(e).then((()=>!0),(()=>!1));function Eku(e){for(let t of[`${Sku}\\command`,Cku,Sku,`${xku}\\shel
+08732772 | l`,xku])try{e.deleteRegistryKey("HKCU",t)}catch(e){R.warn(`osEntryPoints: "Open with" entry: could not delete HKCU\\${t}`,{error:e})}}var Dku=0;async function Oku(){let e=wku();if(
+08732952 | !e)return;let t=++Dku;try{let n=J();if(n.authentication.disableDeepLinks||Pm(n)&&!dWt(n)&&!Ip(n)){Eku(e);return}let r=Qen(),i=r!==void 0&&await Tku(r);if(t!==Dku)return;if(!r||!i){
+08733132 | Eku(e),R.warn(`osEntryPoints: "Open with" entry removed: no app execution alias at ${r??"<LOCALAPPDATA>\\Microsoft\\WindowsApps\\<package family>"}`);return}let a=`"${r}" "%1"`,o=n
+08733312 | ew Set(Wfe.map((e=>`.${e}`))),s=e.enumRegistryValues("HKCU",Cku).map((e=>e.name)),[c]=e.readRegistryValues([{hive:"HKCU",keyPath:`${Sku}\\command`,valueName:""}]);if(c?.value===a&&
+08733492 | s.length===o.size&&s.every((e=>o.has(e))))return;s.some((e=>!o.has(e)))&&e.deleteRegistryKey("HKCU",Cku),e.writeRegistryValue("HKCU",xku,"FriendlyAppName",u.app.getName()),e.writeR
+08733672 | egistryValue("HKCU",Sku,"MultiSelectModel","Player"),e.writeRegistryValue("HKCU",`${Sku}\\command`,"",a);for(let t of o)e.writeRegistryValue("HKCU",Cku,t,"");R.info(`osEntryPoints:
+08733852 |  "Open with" entry written for ${o.size} file types`)}catch(e){R.warn('osEntryPoints: "Open with" entry: registry update failed',{error:e})}}var kku=Eb("initVMBundleReads");functio
+08734032 | n Aku(e){kku.set(e)}var jku=async()=>kku.get()(),Mku=Eb("initEarlierTaskSteps");function Nku(e){Mku.set(e)}var Pku=async()=>Mku.get()(),Fku=Eb("initSiblingExtras");function Iku(e){
+08734212 | Fku.set(e)}var Lku=async()=>Fku.get()(),Rku=Eb("initQuitApp");function zku(e){Rku.set(e)}function Bku(){Vb("usage-probe",(()=>Promise.resolve().then((()=>require("./index.chunk-dl7
+08734392 | ray36.js"))).then((e=>e.resetUsageProbeState())))),Vb("watch-record",(()=>Promise.resolve().then((()=>require("./index.chunk-u3w6ne4j.js"))).then((e=>e.retireCopperHeronForIdentity
+08734572 | Change()))));let e=Promise.resolve().then((()=>wti)).then((e=>e.resetRemotePreviewConsentForIdentityChange({closeChatPanes:!0})));Vb("remote-preview-consent",(()=>e)),Vb("remote-se
+08734752 | ssion-presence",(()=>Promise.resolve().then((()=>hti)).then((e=>e.resetRemoteSessionPresenceForIdentityChange())))),Vb("remote-early-uploads",(()=>Promise.resolve().then((()=>requi
+08734932 | re("./index.chunk-e2fix9jr.js"))).then((e=>e.o)).then((e=>e.forgetEarlyUploads()))));let t=Promise.resolve().then((()=>require("./index.chunk-gae1r091.js"))).then((e=>e.a)).then((e
+08735112 | =>e.resetRemoteChromeSessionModeCacheForIdentityChange()));Vb("remote-session-verification",(()=>t)),Vb("browser-organization",(async()=>dJr(Promise.allSettled([e,t])))),Vb("claude
+08735292 | -in-chrome-local-pairing",(()=>Promise.resolve().then((()=>wuo)).then((e=>e.syncPairingLink())))),Vb("sp-section-prompts",(()=>Promise.resolve().then((()=>require("./index.chunk-oj
+08735472 | qehavi.js"))).then((e=>e.s)).then((e=>e.setCachedSpSectionPrompts(void 0)))))}function Vku(){let e=Oo()-1;Promise.resolve().then((()=>DVs)).then((({peekClaudeCodeSessionManager:t})
+08735652 | =>Z("desktop_account_switch",{previous_accounts_signed_in:e,code_sessions_running:t()?.countRunningSessions()??null}))).catch((()=>void 0))}var Hku=3e4;function Uku(e,t){let n=n=>{
+08735832 | let r=n?"grant":t?"sign_in":"launch";Y("4002574122")&&Vb("umber-finch",(()=>Promise.resolve().then((()=>require("./index.chunk-nor0q2vm.js"))).then((t=>t.sendUmberFinch(e,r,n)))))}
+08736012 | ;setTimeout((()=>n()),Hku).unref(),Ahn(e,n),Vb("skerry-burdock-call-off",(()=>Promise.resolve().then((()=>require("./index.chunk-n22a4g41.js"))).then((t=>t.noteSkerryBurdockAccount
+08736192 | Back(e)))))}function Wku({sameUserRelogin:e,isLoggedOut:t}){Vb("claude-in-chrome-local-pairing",(()=>Promise.resolve().then((()=>wuo)).then((n=>{e||n.resetLocalPairingIdentity(),t|
+08736372 | |(n.syncProactivePairing(),n.announceSignIn())}))))}function Gku(){Vb("cri-token-cache",(()=>Promise.resolve().then((()=>require("./index.chunk-mk4an7lj.js"))).then((e=>e.t)).then(
+08736552 | (e=>e.clearCriTokenCache())))),Vb("cri-server-disarm-latch",(()=>Promise.resolve().then((()=>require("./index.chunk-k7qfgvwx.js"))).then((e=>e.n)).then((e=>e.clearServerDisarmLatch
+08736732 | ())))),Vb("watch-record",(()=>Promise.resolve().then((()=>require("./index.chunk-u3w6ne4j.js"))).then((e=>e.retireCopperHeronForIdentityChange()))))}function Kku(){Vb("usage-probe"
+08736912 | ,(()=>Promise.resolve().then((()=>require("./index.chunk-dl7ray36.js"))).then((e=>e.resetUsageProbeState())))),Vb("preview-origin-policy",(()=>Promise.resolve().then((()=>e5r)).the
+08737092 | n((e=>e.resetPreviewOriginPolicyState())))),Vb("project-upload-folder-grants",(()=>Promise.resolve().then((()=>require("./index.chunk-nvdknqph.js"))).then((e=>e.c)).then((e=>e.rele
+08737272 | aseAllProjectUploadFolders())))),Vb("host-mcp-sign-ins",(()=>Promise.resolve().then((()=>require("./index.chunk-o7ssej3s.js"))).then((e=>e.n)).then((e=>e.endAllHostMcpSignIns()))))
+08737452 | ,Vb("gateway-sign-ins",(()=>Promise.resolve().then((()=>require("./index.chunk-i8p6zdyj.js"))).then((e=>e.endAllGatewaySignIns())))),Vb("direct-mcp-chat-grants",(()=>Promise.resolv
+08737632 | e().then((()=>require("./index.chunk-h0n87v2i.js"))).then((e=>e.r)).then((e=>e.clearAllDirectMcpChatGrants())))),Vb("remote-preview-consent",(()=>Promise.resolve().then((()=>wti)).
+08737812 | then((e=>e.resetRemotePreviewConsentForIdentityChange())))),Vb("remote-session-presence",(()=>Promise.resolve().then((()=>hti)).then((e=>e.resetRemoteSessionPresenceForIdentityChan
+08737992 | ge())))),Vb("remote-early-uploads",(()=>Promise.resolve().then((()=>require("./index.chunk-e2fix9jr.js"))).then((e=>e.o)).then((e=>e.forgetEarlyUploads())))),Vb("remote-session-ver
+08738172 | ification",(()=>Promise.resolve().then((()=>require("./index.chunk-gae1r091.js"))).then((e=>e.a)).then((e=>e.resetRemoteChromeSessionModeCacheForIdentityChange())))),Vb("sp-section
+08738352 | -prompts",(()=>Promise.resolve().then((()=>require("./index.chunk-ojqehavi.js"))).then((e=>e.s)).then((e=>e.setCachedSpSectionPrompts(void 0)))))}function qku({accountUuidChanged:e
+08738532 | ,unprovenIdentityLogin:t}){Vb("preview-isolation",(()=>Promise.resolve().then((()=>rMc)).then((n=>n.resetAllPreviewIsolationSurfaces(e||t,e))))),pC?.("evenWhenOff")?.closeAllArtifa
+08738712 | ctAppWindows?.(),(e||t)&&Vb("preview-last-frames",(()=>Promise.resolve().then((()=>r_l)).then((e=>e.forgetAllPreviewLastFrames())))),Vb("handoff-invalidate",(()=>Promise.resolve().
+08738892 | then((()=>Vko)).then((e=>e.invalidateHandoffActivity()))))}var Jku={afterOrgChange:Bku,reportAccountSwitch:Vku,afterSignInReport:Uku,redoBrowserPairing:Wku,afterAnotherPersonOrSign
+08739072 | Out:Gku,afterLoginChange:Kku,afterIdentityLeft:qku},Yku=Eb("initOpenFilePreview");function Xku(e){Yku.set(e)}var Zku=(...e)=>Yku.get()(...e),Qku=Eb("initImportedFirstSendWaivers");
+08739252 | function $ku(e){Qku.set(e)}var eAu=()=>Qku.get(),tAu=Eb("initInternalServerDefs");function nAu(e){tAu.set(e)}var rAu=async()=>tAu.get()();async function iAu(){return{enabled:!1,mod
+08739432 | ule:{}}}var aAu=3e4,oAu=class{constructor(){this.callsRunning=new Map}get anyRunning(){return this.callsRunning.size>0}get timeLimitPassed(){if(this.callWhoseLimitGoverns===void 0)
+08739612 | return!1;let e=this.callsRunning.get(this.callWhoseLimitGoverns);return e!==void 0&&Date.now()>=e}stopCounting(e){this.callsRunning.delete(e),this.callWhoseLimitGoverns===e&&(this.
+08739792 | callWhoseLimitGoverns=void 0)}async run(e,t){let n=Date.now();for(let[e,t]of this.callsRun

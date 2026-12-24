@@ -1,0 +1,11 @@
+######## ROn : 1 candidates
+--- ROn at 2062360 ---
+02062210 | CoreServices/SystemVersion.plist","ProductBuildVersion")??void 0)}catch(e){R.debug("Failed to read system build %o",e)}return FOn||="unknown"}var LOn;function ROn(){if(LOn===void 0
+02062390 | ){LOn=null;try{let e=NOn("UBR"),t=e===void 0?NaN:Number(e);LOn=Number.isSafeInteger(t)?t:null}catch(e){R.debug("Failed to read Windows UBR %o",e)}}return LOn??void 0}var zOn;functi
+02062570 | on BOn(){if(zOn===void 0){zOn=null;try{let e=NOn("EditionID");zOn=e&&/^[A-Za-z0-9]{1,40}$/.test(e)?e:null}catch(e){R.debug("Failed to read Windows EditionID %o",e)}}return zOn??voi
+02062750 | d 0}function VOn(e,t){try{let n=os()?.readRegistryValues([{hive:"HKLM",keyPath:e,valueName:t}])?.[0]?.value;return n!==void 0&&/^\d{1,10}$/.test(n)?Number(n):void 0}catch(e){R.debu
+02062930 | g("Could not read registry value %s, treating it as absent: %o",t,e);return}}var HOn="SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",UOn=()=>VOn(HOn,"TypeOfAdminAp
+02063110 | provalMode"),WOn=()=>VOn(HOn,"ConsentPromptBehaviorAdmin"),GOn="SOFTWARE\\Policies\\Microsoft\\Windows\\Appx";function KOn(){let e=[GOn,"SOFTWARE\\Microsoft\\PolicyManager\\current
+02063290 | \\device\\ApplicationManagement"].map((e=>VOn(e,"BlockNonAdminUserInstall"))).filter((e=>e!==void 0));return e.length>0?Math.max(...e):void 0}function qOn(){let e="SOFTWARE\\Micros
+02063470 | oft\\Windows\\CurrentVersion\\AppModelUnlock",[t,n]=[GOn,e].map((e=>VOn(e,"AllowDevelopmentWithoutDevLicense")));return VOn(e,"AllowAllTrustedApps")===0&&(t===0||t===1?t:n)!==1}fun
+02063650 | ction JOn(){return Promise.resolve(null)}var YOn=Object.freeze({kind:"none"}),XOn="off",ZOn=-1/0;function QOn(

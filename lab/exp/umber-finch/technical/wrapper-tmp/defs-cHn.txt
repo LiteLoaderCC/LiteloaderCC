@@ -1,0 +1,11 @@
+######## cHn : 1 candidates
+--- cHn at 2210632 ---
+02210482 | })}\n${tUe(n.default.dirname(e),n.default.basename(e))}\n\n${i}`,buttons:[G().formatMessage({defaultMessage:"OK",id:"WlhIx7DfFO"})],noLink:!0}))),{}}}function cHn(e=!1){return(e||o
+02210662 | Hn===void 0)&&(oHn=sHn()),oHn}function mC(e){return e()&&!op()&&PNn()}function lHn(){for(let e of u.webContents.getAllWebContents())if(!(e.isDestroyed()||!e.isDevToolsOpened()))try
+02210842 | {e.closeDevTools()}catch(e){R.warn("Developer Mode: could not close DevTools (%s)",e instanceof Error?e.name:typeof e)}}function uHn(){return mC((()=>cHn(!0).allowDevTools??!1))}va
+02211022 | r hC=Object.freeze({mode:"undocked"}),dHn=12,gC=null;function fHn(){gC&&!gC.window.isDestroyed()&&gC.menu.closePopup(gC.window)}var _C=(e,t,n,r)=>{let i=!1,a=()=>{i||(i=!0,r?.onClo
+02211202 | sed?.())};try{gHn(e,t,n,a,r)||a()}catch(e){throw a(),e}};function pHn(e){gC?.window===e&&!e.isDestroyed()&&gC.menu.closePopup(e)}function mHn(e){return _Bn(e)||Pzn(e)||e.startsWith
+02211382 | ("cowork-file:")||e.startsWith(uv)||e.startsWith("blob:")||e==="about:blank#blocked"}function hHn(e){switch(e){case"video":return G().formatMessage({defaultMessage:"Save Video As\u
+02211562 | 2026",id:"ryjuxgn288"});case"audio":return G().formatMessage({defaultMessage:"Save Audio As\u2026",id:"DFrPGRvBWD"});case"image":return G().formatMessage({defaultMessage:"Save Imag
+02211742 | e As\u2026",id:"9sYmtLoTE1"})}}var gHn=(e,t,n,r,i)=>{let a=new u.Menu,o=i?.hostWindow??u.BrowserWindow.fromWebContents(n),s=!1,c=()=>{s&&=(a.append(new u.MenuItem({type:"separator"
+02211922 | })),!1)};if(t.dictionarySuggestions.forEach((e=>{a.append(new u.MenuItem({label:e,click:()=>n.replaceMisspelli

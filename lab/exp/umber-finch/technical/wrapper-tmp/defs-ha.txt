@@ -1,0 +1,11 @@
+######## ha : 1 candidates
+--- ha at 373173 ---
+00373023 | on ma(e,t,n){let r;try{return await Promise.race([e,new Promise(((e,i)=>{r=setTimeout((()=>i(Error(n))),t),r.unref()}))])}finally{r&&clearTimeout(r)}}function ha(e,t,n){let r;retur
+00373203 | n Promise.race([e,new Promise((e=>{r=setTimeout((()=>e(n)),t),r.unref()}))]).finally((()=>clearTimeout(r)))}function ga(e,t){return ha(e.catch((()=>void 0)),t,void 0)}function _a(e
+00373383 | ,t,n){if(!t)return e;if(t.aborted)return e.catch((()=>void 0)),Promise.resolve(n);let r,i=new Promise((e=>{r=()=>e(n),t.addEventListener("abort",r,{once:!0})}));return Promise.race
+00373563 | ([e,i]).finally((()=>{r&&t.removeEventListener("abort",r)}))}function BTe(e,t){return t===void 0?e:t.aborted?(e.catch((()=>void 0)),Promise.reject(t.reason)):new Promise(((n,r)=>{l
+00373743 | et i=()=>r(t.reason);t.addEventListener("abort",i,{once:!0}),e.then(n,r).finally((()=>{t.removeEventListener("abort",i)}))}))}var VTe=1e3,HTe=5e3;function va(e){let t=new AbortCont
+00373923 | roller,n=e=>{let r=Date.now()+e,i=AbortSignal.timeout(e);i.addEventListener("abort",(()=>{Date.now()-r>VTe?n(HTe):t.abort(i.reason)}))};return n(e),t.signal}var UTe=1e3;async funct
+00374103 | ion WTe(e){try{await e.flushStore()}catch(e){R.warn("Cookie store flush failed",{errorType:L(e)})}}var GTe=500,KTe='new Promise(e=>{if(document.hidden){e();return}document.addEvent
+00374283 | Listener("visibilitychange",()=>e(),{once:true});setTimeout(e,250)})',qTe;function JTe(){let e=e=>new Promise((t=>{let n=()=>t();e.once("destroyed",n).once("render-process-gone",n)
+00374463 | ,e.mainFrame.executeJavaScript(KTe).then((()=>e.mainFrame.executeJavaScript("true"))).then(n,n)}));return qTe?

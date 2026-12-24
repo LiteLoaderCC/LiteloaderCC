@@ -5,6 +5,7 @@
 ## 入库内容
 
 - `reports/`：M2/M4/H1–H7/T2 等静态分析与实现报告
+- `exp/umber-finch/`：设备检查（umber-finch）逆向的技术附录和中间文件
 - `tools/`：解包/分析工具、Opus 任务调度脚本（API Key 已改为读取环境变量 `OPUS_API_KEY`，不包含任何密钥）
 - `logs/`：Opus 批次运行输出与测试日志
 - `dist/LiteLoaderCC-Installer.zip`：可直接分发的 Tauri 安装器便携包（约 59 MB，内含 `LiteLoaderCC-Installer.exe` 与 `resources/`）

@@ -1,0 +1,11 @@
+######## lxn : 1 candidates
+--- lxn at 1970064 ---
+01969914 | y=!0,Ebn=!0;return}Uy=e,xbn=!0,Sbn=!0,e.onReadPending(!0),ha(e.jarRequestEnded.catch((()=>void 0)),Xyn,void 0).then((()=>{Uy===e&&!Ky&&!qy&&Gbn()}))}}var lxn=1e4,uxn=I((()=>M({capa
+01970094 | bilities:j(O()),data_retention:Dn().optional(),settings:Dn().optional(),is_workbench_cmek_blocked:Dn().optional(),is_internal_org:Dn().optional()})));function dxn(e,t=!1){if(e.capa
+01970274 | bilities.includes("taint:cmek"))return!0;let n=e.capabilities.includes("cmek_eligible");if(!t&&!n)return e.capabilities.length===0&&null;let r=e.is_workbench_cmek_blocked;return r=
+01970454 | ==!0||(r===!1&&n?!1:null)}var fxn=I((()=>M({account_session_duration_seconds:k().nullable().optional()}).passthrough().nullable().optional())),pxn=new Set(["account_session_invalid
+01970634 | ","account_banned","session_device_binding_lost","account_not_visible","organization_not_visible"]);async function Zy(e){let t=await mxn(e,!1);return t==="session_ended"?null:t}asy
+01970814 | nc function mxn(e,t){try{let n=await u.net.fetch(`${Qn()}/api/organizations/${encodeURIComponent(e)}`,{cache:"no-store",signal:AbortSignal.timeout(lxn)});if(n.status===404)return"u
+01970994 | nknown_org";if(!n.ok)return R.warn(`[account] organization read returned ${n.status}`),t&&pxn.has(Jd(await n.text())??"")?"session_ended":null;let r=uxn().safeParse(await n.json())
+01971174 | ;return r.success?(dxn(r.data)===!0&&sxn(),r.data):(R.warn("[account] organization read failed schema validation"),null)}catch(e){return R.warn(`[account] organization read failed 
+01971354 | (${L(e)})`),null}}async function hxn(e){if(!P().hasOrgPolicyBackend())return"unlimited";let t=await Zy(e);if(t

@@ -1,0 +1,181 @@
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 211656 (window 210756..212567) ===
+00210756 | xp([...Xge,...Zge,/_[sr]k[-_][\w-]{20}/].map((({source:e})=>e)).join("|")),$ge=new RegExp(Qge,"i"),e_e=/(?<![\w-])(?=[\w-]+\.[\w-]{10}[\w-]*\.[\w-]{10})([\w-]*?)\bey[\w-]{10}[\w-]*
+00210936 | \.[\w-]+\.[\w-]+/g,t_e="[:=][:=>~|]*(?![:=>~|])",n_e="(?:\\\\\\\\)*\\\\",r_e=String.raw`("[^"\r\n]*|'[^'\r\n]*|${n_e}(["'])(?:(?!\3)[^\\\r\n]|\\[^"'\r\n]|\\$)*|(?![{[]?\\+["'])(?:[
+00211116 | ^\s"'\\]|\\[^\s"']|\\$)+)(?=(.?))`,i_e=RegExp(`((?<![a-z\\d])${bi}(?:(?:${n_e})?["'])?\\s*${t_e}\\s*)${r_e}`,"gi"),a_e=RegExp(`((?<![\\w-])--?(?:[a-z\\d]+[-_])*${bi}(?:\\s+|=\\s*))
+00211296 | ${r_e}`,"gi"),o_e=`${bi}["']?[ \\t]*${t_e}[ \\t]*`,s_e=new RegExp(String.raw`((?<![a-z\d])${o_e}\r?\n[ \t]*["']?(?:[a-z\d]+[-_])*${o_e}(["']?))([a-z\d][\w-]{0,38})(?<!(?<![a-z\d])(
+00211476 | ?:${bi}|bearer|basic))(?=\2[ \t]*\r?\n)`,"gi"),c_e=/^(?:\\*["'])?(?:<(?:token|redacted|jwt|blob)>|(?:sk-|bedrock-api-key-)?\[redacted(?:-[a-z-]+)?\])(?:(?<=^\\.*)(?:\\\\)+)?$|^$/i;
+00211656 | function l_e(...[e,t,n,,r]){return c_e.test(r?n:n.replace(/\u2026<truncated>$/,""))?e:`${t}${/^\\*["']/.exec(n)?.[0]??""}<redacted>`}function u_e(e){return e.includes("proxy URL in
+00211836 |  ")?e.replace(/(proxy URL in \w+: )[^\n]*/g,"$1<redacted>"):e}var d_e=(e,t)=>$ge.test(e)?t.reduce(((e,t)=>e.replace(t,"<token>")),e):e;function f_e(e,t){let n=e.search(Yge)>=0,r=e.
+00212016 | replace(/\bBearer\s+[\w.~+/=-]{8}[\w.~+/=-]*/gi,"Bearer <token>").replace(/(:\s*)Basic\s+[a-z\d+/=]{8}[a-z\d+/=]*/gi,"$1Basic <token>");return r=d_e(r,Xge),r.includes("ey")&&(r=r.r
+00212196 | eplace(e_e,"$1<jwt>")),n&&(r.includes(`\n`)&&(r=r.replace(s_e,((e,t,n,r)=>t+"\u2022".repeat(r.length)))),r=r.replace(i_e,l_e).replace(a_e,l_e)),t&&r.length>=40&&(r=r.replace(/(?<![
+00212376 | \w+/-])[A-Za-z\d+/]{40}[A-Za-z\d+/]*={0,2}(?![\w+/-])/g,"<blob>").replace(/(?<![\w+-])[\w+-]{40}[\w+-]*={0,2}(?![\w+-])/g,"<blob>")),r=u_e(r),n&&(r=r.replace(/(authorization(?:\\*[
+00212556 | "'])?\s*:\s
+
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 1281808 (window 1280908..1282719) ===
+01280908 | e.view!==void 0&&!r_t(e.view)||e.alwaysOnTop!==void 0&&typeof e.alwaysOnTop!="boolean"||e.frame!==void 0&&!i_t(e.frame))}function s_t(e){return!(!e||typeof e!="object"||!t_t(e.kind
+01281088 | )||!n_t(e.key)||e.view!==void 0&&!r_t(e.view)||e.alwaysOnTop!==void 0&&typeof e.alwaysOnTop!="boolean"||e.frame!==void 0&&!i_t(e.frame)||e.windowId!==void 0&&!qgt(e.windowId)||e.se
+01281268 | ssionId!==void 0&&!Bu(e.sessionId)||e.paneOfSessionId!==void 0&&!Bu(e.paneOfSessionId)||e.takesClicks!==void 0&&typeof e.takesClicks!="boolean"||e.drawsChat!==void 0&&typeof e.draw
+01281448 | sChat!="boolean")}function c_t(e){return!(!e||typeof e!="object"||!(Array.isArray(e.windows)&&e.windows.every((e=>s_t(e))))||e.handled!==void 0&&!(Array.isArray(e.handled)&&e.handl
+01281628 | ed.every((e=>a_t(e))))||e.accountUuid!==void 0&&!$gt(e.accountUuid)||e.mainPaneSessionIds!==void 0&&!(Array.isArray(e.mainPaneSessionIds)&&e.mainPaneSessionIds.every((e=>Bu(e)))))}
+01281808 | function l_t(e){return!(typeof e!="string"||!(e.length<=4096))}function u_t(e){return!(typeof e!="string"||!(e.length<=1024))}var d_t=new Set(["30","60","90"]);function f_t(e){retu
+01281988 | rn d_t.has(e)}var p_t=new Set(["disabled","expired","already-running","not-loaded","offline","not-recorded","bad-selection"]);function Vu(e){return p_t.has(e)}var m_t=new Set(["tur
+01282168 | ned_on","answered_one"]);function h_t(e){return m_t.has(e)}var g_t=new Set(["continue","not_now","passed"]);function __t(e){return g_t.has(e)}function v_t(e){return!(!e||typeof e!=
+01282348 | "object"||e.moment!==void 0&&!h_t(e.moment)||e.sessionId!==void 0&&typeof e.sessionId!="string")}var y_t=new Set(["accepted","declined","unset"]);function b_t(e){return y_t.has(e)}
+01282528 | var x_t=new Set(["written","declined","unavailable"]);function S_t(e){return x_t.has(e)}function C_t(e){return!(!e||typeof e!="object"||typeof e.available!="boolean"||!b_t(e.choice
+01282708 | )||e.gatesH
+
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 1783792 (window 1782892..1784704) ===
+01782892 | ction r7t(e){return di(e)}var i7t=75e3,a7t=[],o7t=[],s7t=[];function s_(e){a7t.push(e),e.beforeInstall&&o7t.push(e),e.stopsChildProcesses&&s7t.push(e)}var c7t=5e3,l7t=2e4,u7t;funct
+01783072 | ion d7t(e){u7t=e}function f7t(){try{u7t?.()}catch{}}var p7t=class{constructor(){this.lastReleaseMono=-1/0}noteRelease(e,t){this.read(e,t);let n=t-this.lastReleaseMono<=l7t;this.las
+01783252 | tReleaseMono=t,this.note=n?void 0:{releasedMono:t,lastInputMono:this.note?.lastInputMono??t-e*1e3}}read(e,t){return this.note&&t-e*1e3>this.note.releasedMono+c7t&&(this.note=void 0
+01783432 | ),this.note?Math.max(e,Math.ceil((t-this.note.lastInputMono)/1e3)):e}},m7t=!1,h7t=!1,g7t=!1;function _7t(){try{let e=os();return e?.isScreenSaverRunning()===!0&&e.isSessionLocked()
+01783612 | ===!1}catch{return!1}}function v7t(){h7t||(h7t=!0,u.powerMonitor.prependListener("lock-screen",(()=>{g7t=!0,y7t(1)})),u.powerMonitor.prependListener("unlock-screen",(()=>g7t=!1)))}
+01783792 | function y7t(e){if(!m7t&&_7t())return v7t(),"locked";let t=u.powerMonitor.getSystemIdleState(e);return m7t||=t!=="locked",g7t?"locked":t}var b7t=new Set,x7t=!1,c_,S7t=new Map,C7t=n
+01783972 | ew p7t,w7t=!1;function l_(e){S7t.delete(e),S7t.set(e,Date.now());for(let t of b7t)try{t(e)}catch(t){R.warn(`[hostActivity] a ${e} listener threw`,t)}}function T7t(){x7t||(x7t=!0,u.
+01784152 | powerMonitor.on("suspend",(()=>l_("suspend"))),u.powerMonitor.on("lock-screen",(()=>{c_=Date.now(),l_("lock")})),u.powerMonitor.on("resume",(()=>l_("resume"))),u.powerMonitor.on("u
+01784332 | nlock-screen",(()=>{c_=void 0,l_("unlock")})),u.powerMonitor.on("user-did-resign-active",(()=>l_("session_left"))),u.powerMonitor.on("user-did-become-active",(()=>l_("session"))),u
+01784512 | .app.on("browser-window-focus",(()=>l_("focus"))))}function E7t(e,t){T7t();let n=t=>e.some((e=>e===t)),r=e=>{n(e)&&t(e)};return b7t.add(r),()=>b7t.delete(r)}function u_(e,t){return
+01784692 |  E7t(e,t)}fu
+
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 1783967 (window 1783067..1784871) ===
+01783067 | function d7t(e){u7t=e}function f7t(){try{u7t?.()}catch{}}var p7t=class{constructor(){this.lastReleaseMono=-1/0}noteRelease(e,t){this.read(e,t);let n=t-this.lastReleaseMono<=l7t;thi
+01783247 | s.lastReleaseMono=t,this.note=n?void 0:{releasedMono:t,lastInputMono:this.note?.lastInputMono??t-e*1e3}}read(e,t){return this.note&&t-e*1e3>this.note.releasedMono+c7t&&(this.note=v
+01783427 | oid 0),this.note?Math.max(e,Math.ceil((t-this.note.lastInputMono)/1e3)):e}},m7t=!1,h7t=!1,g7t=!1;function _7t(){try{let e=os();return e?.isScreenSaverRunning()===!0&&e.isSessionLoc
+01783607 | ked()===!1}catch{return!1}}function v7t(){h7t||(h7t=!0,u.powerMonitor.prependListener("lock-screen",(()=>{g7t=!0,y7t(1)})),u.powerMonitor.prependListener("unlock-screen",(()=>g7t=!
+01783787 | 1)))}function y7t(e){if(!m7t&&_7t())return v7t(),"locked";let t=u.powerMonitor.getSystemIdleState(e);return m7t||=t!=="locked",g7t?"locked":t}var b7t=new Set,x7t=!1,c_,S7t=new Map,
+01783967 | C7t=new p7t,w7t=!1;function l_(e){S7t.delete(e),S7t.set(e,Date.now());for(let t of b7t)try{t(e)}catch(t){R.warn(`[hostActivity] a ${e} listener threw`,t)}}function T7t(){x7t||(x7t=
+01784147 | !0,u.powerMonitor.on("suspend",(()=>l_("suspend"))),u.powerMonitor.on("lock-screen",(()=>{c_=Date.now(),l_("lock")})),u.powerMonitor.on("resume",(()=>l_("resume"))),u.powerMonitor.
+01784327 | on("unlock-screen",(()=>{c_=void 0,l_("unlock")})),u.powerMonitor.on("user-did-resign-active",(()=>l_("session_left"))),u.powerMonitor.on("user-did-become-active",(()=>l_("session"
+01784507 | ))),u.app.on("browser-window-focus",(()=>l_("focus"))))}function E7t(e,t){T7t();let n=t=>e.some((e=>e===t)),r=e=>{n(e)&&t(e)};return b7t.add(r),()=>b7t.delete(r)}function u_(e,t){r
+01784687 | eturn E7t(e,t)}function d_(e,t){return E7t(e,t)}function D7t(){let e=u.powerMonitor.getSystemIdleTime();return w7t||=e>0,e}function f_(){return C7t.read(D7t(),performance.now())}fu
+01784867 | ncti
+
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 1783986 (window 1783086..1784897) ===
+01783086 | =e}function f7t(){try{u7t?.()}catch{}}var p7t=class{constructor(){this.lastReleaseMono=-1/0}noteRelease(e,t){this.read(e,t);let n=t-this.lastReleaseMono<=l7t;this.lastReleaseMono=t
+01783266 | ,this.note=n?void 0:{releasedMono:t,lastInputMono:this.note?.lastInputMono??t-e*1e3}}read(e,t){return this.note&&t-e*1e3>this.note.releasedMono+c7t&&(this.note=void 0),this.note?Ma
+01783446 | th.max(e,Math.ceil((t-this.note.lastInputMono)/1e3)):e}},m7t=!1,h7t=!1,g7t=!1;function _7t(){try{let e=os();return e?.isScreenSaverRunning()===!0&&e.isSessionLocked()===!1}catch{re
+01783626 | turn!1}}function v7t(){h7t||(h7t=!0,u.powerMonitor.prependListener("lock-screen",(()=>{g7t=!0,y7t(1)})),u.powerMonitor.prependListener("unlock-screen",(()=>g7t=!1)))}function y7t(e
+01783806 | ){if(!m7t&&_7t())return v7t(),"locked";let t=u.powerMonitor.getSystemIdleState(e);return m7t||=t!=="locked",g7t?"locked":t}var b7t=new Set,x7t=!1,c_,S7t=new Map,C7t=new p7t,w7t=!1;
+01783986 | function l_(e){S7t.delete(e),S7t.set(e,Date.now());for(let t of b7t)try{t(e)}catch(t){R.warn(`[hostActivity] a ${e} listener threw`,t)}}function T7t(){x7t||(x7t=!0,u.powerMonitor.o
+01784166 | n("suspend",(()=>l_("suspend"))),u.powerMonitor.on("lock-screen",(()=>{c_=Date.now(),l_("lock")})),u.powerMonitor.on("resume",(()=>l_("resume"))),u.powerMonitor.on("unlock-screen",
+01784346 | (()=>{c_=void 0,l_("unlock")})),u.powerMonitor.on("user-did-resign-active",(()=>l_("session_left"))),u.powerMonitor.on("user-did-become-active",(()=>l_("session"))),u.app.on("brows
+01784526 | er-window-focus",(()=>l_("focus"))))}function E7t(e,t){T7t();let n=t=>e.some((e=>e===t)),r=e=>{n(e)&&t(e)};return b7t.add(r),()=>b7t.delete(r)}function u_(e,t){return E7t(e,t)}func
+01784706 | tion d_(e,t){return E7t(e,t)}function D7t(){let e=u.powerMonitor.getSystemIdleTime();return w7t||=e>0,e}function f_(){return C7t.read(D7t(),performance.now())}function O7t(){return
+01784886 |  D7t()>0}fu
+
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 1928191 (window 1927291..1929102) ===
+01927291 | gn[t]];return{config:a,xAuthorization:i!=="production"}}var i_n="3b6a227a-0bc2-4c10-91b0-72226730d013",a_n=!0,o_n={production:{oauthIssuer:Fgn,oauthClientId:i_n,claudeAiOrigin:`htt
+01927471 | ps://${DGt}`},staging:{oauthIssuer:"https://api-staging.anthropic.com",oauthClientId:i_n,claudeAiOrigin:"https://claude-ai.staging.ant.dev"},local:{oauthIssuer:Vgn,oauthClientId:i_
+01927651 | n,claudeAiOrigin:"http://127.0.0.1:4000"}},s_n="user:inference",ay={production:{apiHost:Fgn,clientId:"89355bc3-cbfd-4382-905b-976645cad410",redirectUri:"https://claude.ai/desktop/c
+01927831 | allback",scope:s_n,domain:Ign},staging:{apiHost:"https://api-staging.anthropic.com",clientId:"66b2c32f-27ae-4e83-8328-dc1883bcb512",redirectUri:"https://claude-ai.staging.ant.dev/d
+01928011 | esktop/callback",scope:s_n,domain:ey},local:{apiHost:zgn,clientId:"66b2c32f-27ae-4e83-8328-dc1883bcb512",redirectUri:Ugn,scope:s_n,domain:ey}},c_n=["production","staging","local"];
+01928191 | function l_n(e){return c_n.includes(e)}function oy(){if(globalThis.isDeveloperApprovedDevUrlOverrideEnabled){let e=process.env.OAUTH_ENVIRONMENT;if(e){if(l_n(e))return e;R.warn('[o
+01928371 | auth] ignoring invalid OAUTH_ENVIRONMENT="%s", expected one of: %o',e,c_n)}if(process.env.CLAUDE_AI_URL?.startsWith("http://localhost:")||process.env.CLAUDE_AI_URL?.includes(".stag
+01928551 | ing.ant.dev"))return"staging"}return"production"}function u_n(){return process.env.OAUTH_ENVIRONMENT,"production"}function d_n(){return ry[oy()].apiHost}function sy(e){return{...e,
+01928731 | ...P().oauthConfigOverrides()}}var f_n="user:inference user:profile user:sessions:claude_code";function p_n(){return{...sy(iy[oy()]),scope:f_n}}var m_n="user:profile";function h_n(
+01928911 | ){return{...sy(iy[oy()]),scope:m_n}}var g_n="user:file_upload user:profile";function __n(){return{...sy(iy[oy()]),scope:g_n}}var v_n="user:claude_docs";function y_n(){return{...sy(
+01929091 | iy[oy()]),s
+
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 2525296 (window 2524396..2526207) ===
+02524396 | laude Code does not read this internal build's device profile","use the public build"]}function e_r(e){let t=Zgr();return t?.[qgr(e)]!==void 0&&(e!=="every"||t.claude!==void 0)}var
+02524576 |  t_r=!1,n_r=()=>t_r;function ED(e){let t=e!=="asWritten"&&e_r(e)&&$gr()===void 0&&!Ph();return t_r||=t,t}function r_r(e){let t=F(e.enabledPlugins)?Object.entries(e.enabledPlugins).
+02524756 | filter((([,e])=>e===!1)):[];return Object.fromEntries([...Object.entries(e).filter((([e])=>!Jgr.includes(e)&&!Ygr.includes(e))),...t.length>0?[["enabledPlugins",Object.fromEntries(
+02524936 | t)]]:[]])}function DD(e){return e!=="asWritten"&&ED(e)?Kgr(r_r(Ggr(Zgr()?.[qgr(e)]))):void 0}function i_r(e){let t=DD(e),{permissions:n}=Ggr(t),r=F(n)?n.disableBypassPermissionsMod
+02525116 | e:n;return t&&![void 0,null,!1,"false"].some((e=>r===e))}var a_r=()=>JSON.stringify([DD("cowork"),DD("code")]),o_r,s_r=()=>a_r()!==o_r&&t_r;function c_r(){s_r()&&(o_r=a_r(),Ugr())}
+02525296 | function l_r(){R.warn(`[hostPolicyGate] Claude Code ended without asking this app to confirm the start. Check that ${TD} in the device profile holds this session's settings, and th
+02525476 | at any launcher passes its open file descriptors on.`),Yh()||f3t()}var u_r=new Map;function d_r(e){return Yh()||u_r.set(e,ED(e)),u_r.get(e)??!1}function f_r(){if(Xgr(J().workspace[
+02525656 | TD])===void 0)return[];let e=Zgr(),t=Mh(TD)===void 0?["this app honours it only in this computer's own device profile, written by an administrator","put it there: on macOS in a dev
+02525836 | ice-level profile, on Windows under HKLM\\SOFTWARE\\Policies\\Claude, on Linux in /etc/claude-desktop/managed-settings.json, and in each case a file or key that only an administrat
+02526016 | or can write"]:e&&$gr();if(t!==void 0)return[`${TD} is set but has no effect, because ${t[0]}. This computer's Claude Code managed settings still apply. To use this setting, ${t[1]
+02526196 | }. Otherwis
+
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 3149408 (window 3148508..3150319) ===
+03148508 | RL()):Promise.race([t.executeJavaScript("window.location.href"),new Promise((e=>{n=setTimeout((()=>e(t.isDestroyed()?void 0:t.getURL())),Xgi)}))]).finally((()=>clearTimeout(n)))).t
+03148688 | hen((n=>{if(n===void 0||Zgi(t))return;let r=new URL(n);if((fbt.includes(r.protocol)||Yg(r.host)&&!r.pathname.startsWith("/api/"))&&!n.startsWith("chrome-error://"))R.info("Reloadin
+03148868 | g current URL: %o",Rxe(n)),W?.webContents?.reload();else{let n=$Zn.get(t)??Gs.retryUrl()??$gi(t,e)??Qn();R.info("Loading %o in place of the current URL",Rxe(n)),W?.webContents?.loa
+03149048 | dURL(n).catch((()=>void 0))}})).catch((e=>{t.isDestroyed()||Zgi(t)||(R.error("Error getting current URL: %o",{error:e}),W?.webContents?.loadURL($Zn.get(t)??Qn()).catch((()=>void 0)
+03149228 | ))}))}function t_i(){return null}var n_i=5e3,r_i=new Map,i_i=[],a_i,dF,o_i,s_i=!1;function c_i(e,t){return e===void 0?null:Math.max(0,t-e)}function fF(e,t=Date.now()){r_i.set(e,t)}
+03149408 | function l_i(e){let t=Date.now();fF(e,t),VE({[e]:t})}function u_i(e){e.isVisible()&&l_i("window_shown"),e.on("hide",(()=>l_i("window_hidden"))),e.on("show",(()=>l_i("window_shown")
+03149588 | )),e.on("restore",(()=>l_i("window_shown")))}function d_i(){dF===void 0&&(dF=Date.now(),VE({page_unresponsive:dF}))}function f_i(){return dF!==void 0}function p_i(){dF=void 0,VE({p
+03149768 | age_unresponsive:void 0})}function m_i(e){let t=c_i(dF,e);return p_i(),t}function h_i(){p_i(),fF("navigation_commit"),a_i??=Date.now(),o_i=process.uptime()}function pF(){o_i=void 0
+03149948 | }function g_i(){return o_i===void 0?null:Math.floor(process.uptime()-o_i)}function __i(e){let t=c_i(a_i,e);return a_i=void 0,t}function v_i(){if(s_i)return;s_i=!0,qsr();let e=Eo();
+03150128 | Do((t=>{t?.accountUuid!==e&&$sr(),e=t?.accountUuid??e})),u.powerMonitor.on("user-did-resign-active",(()=>fF("login_session_resigned"))),u.app.on("browser-window-blur",(()=>fF("app_
+03150308 | resigned_ac
+
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 5965832 (window 5964932..5966743) ===
+05964932 | .sep))return new Response(null,{status:403});if(c==="/client-shell-v1.html")return u_s(l);let d=G7o(s);if(d!==void 0){let e=n.default.join(r,"frame-shell.html"),t=q7o(await(0,m.rea
+05965112 | dFile)(e,"utf8"),d);return t.headers.set("Permissions-Policy",a_s),t}try{if((await(0,m.stat)(l)).isFile()){if(await l_s(l,o))return new Response(null,{status:404});if(n.default.rel
+05965292 | ative(a,l)===""||t&&ox()&&/^frame-.*\.html$/i.test(n.default.basename(l)))return p();let e=c_s[n.default.extname(l)];return f(e?new Response(await(0,m.readFile)(l),{headers:{"Conte
+05965472 | nt-Type":e}}):await u.net.fetch((0,i.pathToFileURL)(l).href))}}catch{}return c.startsWith("/assets/")&&R.warn("[custom-3p] a file shipped with the app is missing or unreadable; if 
+05965652 | the window stays blank, quit and reopen Claude"),p()}}var c_s={".html":"text/html",".svg":"image/svg+xml",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css"};async 
+05965832 | function l_s(e,t){if(n.default.relative(t,e)==="")return!0;let r;try{r=await(0,m.stat)(e,{bigint:!0})}catch{return!0}let i;try{i=await(0,m.stat)(t,{bigint:!0})}catch(e){return!(e i
+05966012 | nstanceof Error&&"code"in e&&e.code==="ENOENT")}return r.dev===i.dev&&r.ino===i.ino}async function u_s(e){try{return new Response(await(0,m.readFile)(e,"utf8"),{status:200,headers:
+05966192 | {"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":kps("'self'"),"Permissions-Policy":a_s}})}catch{return new Response(null,{status:404})}}var GY={"Content-Type":
+05966372 | "application/json"},KY={status:200,headers:GY},d_s=JSON.stringify({error:{type:"custom_3p_not_available",message:"This isn\u2019t available in this app."}}),f_s=JSON.stringify({err
+05966552 | or:{type:"custom_3p_stub_failed",message:"Could not access the settings store. Please try again."}}),p_s=JSON.stringify({error:{type:"custom_3p_forward_failed",message:"The request
+05966732 |  to the Ant
+
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 6703989 (window 6703089..6704900) ===
+06703089 | tion r_c(e,t){return $.get(e)?.gateFor(t)?.toolAccessGrantOrigin!=null}function i_c(e,t){let n=$.get(e),r=n?.gateFor(t),i=o1(e,t);r&&i&&fM(i)?.tier1&&(r.actionRefused=!0,n?.emitTab
+06703269 | sChanged())}async function a_c(e,t,n){let r=$.get(e);if(!r)return;let i=r.gateFor(t),a=w8s(e,t);i!==null&&a!==null&&(n!==void 0&&(i.pendingToolAccessGrant=n),await new Promise((n=>
+06703449 | {Qgc(i,a,e,r.fileRoot,n,r.tabs.get(t))})))}function o_c(e){let t=$.get(e);if(t){t.personSeenAt=Date.now();for(let[n,r]of t.tabs)s_c(r.gate,o1(e,n),e,t.fileRoot,(()=>t.emitTabsChang
+06703629 | ed()),r)}}function s_c(e,t,n,r,i,a){if(e.pendingToolAccessGrant=null,e.subframeOriginGrants.clear(),e.subframeGrantEpoch=$6s(),e.toolAccess==="allowed"){if(t===null){e.toolAccess="
+06703809 | needs-grant",e.localFile=void 0,e.toolAccessGrantOrigin=null,e.toolAccessEpoch+=1,i?.();return}Qgc(e,t,n,r,i,a)}}function c_c(e,t,n){return $.get(e)?.keysGoToGrantedFrame(t,n)??!1}
+06703989 | function l_c(e,t){let n=$.get(e);if(n===void 0)return null;let r=n.isChatPane||n.rendersExternalOnlySites||n.hasRenderedExternalOnlySites,i;try{let e=n.webContentsForTab(t);i=e!==n
+06704169 | ull&&!e.isDestroyed()&&([e.mainFrame.url,e.mainFrame.origin,...r?n.tabs.get(t)?.mainFrameNavsInFlight?.keys()??[]:[]].some((e=>e!==void 0&&QE(e)))||r&&!/^https?:/i.test(e.mainFrame
+06704349 | .url)&&Cur(e.mainFrame.origin))}catch{return r?h0(y8r,"tab_gone"):null}return i?m0(wur):null}function u_c(e,t,n){if(!guc()||!vuc())return null;let r=$.get(e),i=r?.tabs.get(t);if(i=
+06704529 | ==void 0&&n!==void 0){let r=Ugc.get(`${e}\n${t}`);if(r===void 0||r.at<n)return null;if(r.earlierAt<n&&r.pageAt<n){if(r.replacedBy!==void 0)return u_c(e,r.replacedBy,n);if(r.madeAt>
+06704709 | =n)return null}}let a;try{let e=r?.webContentsForTab(t);a=!e||e.isDestroyed()?n!==void 0&&"gone":e.mainFrame.framesInSubtree.some((e=>_uc(e.url)||_uc(e.origin)))?!0:n!==void 0&&(i?
+06704889 | .keptOffPag
+
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 8553786 (window 8552886..8554697) ===
+08552886 |  0&&!e_u(e.pending)||e.unstarted!==void 0&&!t_u(e.unstarted))}function r_u(e){return!(!e||typeof e!="object"||typeof e.run!="number"||!Jgu(e.typeId))}function i_u(e){return!(!e||ty
+08553066 | peof e!="object"||typeof e.ok!="boolean"||e.error!==void 0&&typeof e.error!="string"||e.detail!==void 0&&!Ugu(e.detail))}function a_u(e){return!(typeof e!="string"||!(e.length<=102
+08553246 | 4))}function o_u(e){return!(!e||typeof e!="object"||typeof e.udid!="string"||!a_u(e.name)||e.windowId!==void 0&&!igu(e.windowId))}function s_u(e){return!(!e||typeof e!="object"||ty
+08553426 | peof e.outcome!="string"||e.newId!==void 0&&typeof e.newId!="string"||e.reason!==void 0&&typeof e.reason!="string"||e.shutDown!==void 0&&typeof e.shutDown!="boolean")}function c_u(
+08553606 | e){return!(!e||typeof e!="object"||typeof e.outcome!="string"||e.reason!==void 0&&typeof e.reason!="string"||!(Array.isArray(e.removed)&&e.removed.every((e=>typeof e=="string"))))}
+08553786 | function l_u(e){return!(typeof e!="string"||!(e.length<=32))}function u_u(e){return!(!e||typeof e!="object"||!l_u(e.id)||typeof e.bytes!="number"||e.blocked!==void 0&&typeof e.bloc
+08553966 | ked!="string")}function d_u(e){return!(!e||typeof e!="object"||!(Array.isArray(e.rows)&&e.rows.every((e=>u_u(e))))||e.disabled!==void 0&&typeof e.disabled!="boolean")}function f_u(
+08554146 | e){return!(!e||typeof e!="object"||typeof e.shown!="boolean"||typeof e.devicesBytes!="number"||typeof e.buildBytes!="number"||e.incomplete!==void 0&&typeof e.incomplete!="boolean"|
+08554326 | |e.freeBytes!==void 0&&typeof e.freeBytes!="number"||e.rowsOffered!==void 0&&typeof e.rowsOffered!="boolean")}function p_u(e){return!(!e||typeof e!="object"||!l_u(e.id)||e.result!=
+08554506 | =void 0&&typeof e.result!="string"||e.blocked!==void 0&&typeof e.blocked!="string")}function m_u(e){return!(!e||typeof e!="object"||typeof e.outcome!="string"||e.reason!==void 0&&t
+08554686 | ypeof e.rea
+
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 8948106 (window 8947206..8949010) ===
+08947206 | exports.Bm=ZWl,exports.Bmn=Nkt,exports.Bmt=_Qi,exports.Bn=gDu,exports.Bnn=egn,exports.Bnt=QQa,exports.Bo=k_u,exports.Bon=U6t,exports.Bot=pUa,exports.Bp=bZl,exports.Bpn=jAt,exports.
+08947386 | Bpt=B4i,exports.Bq=sos,exports.Bqt=Ayr,exports.Br=MTu,exports.Brn=afn,exports.Brt=PZa,exports.Bs=jdu,exports.Bsn=Wh,exports.Bst=uUa,exports.Bt=rNu,exports.Btn=iy,exports.Btt=o1a,ex
+08947566 | ports.Bu=yeu,exports.Bun=bp,exports.But=aMa,exports.Bv=uTl,exports.Bvn=kQe,exports.Bvt=oRi,exports.Bw=c0c,exports.Bwn=dwe,exports.Bwt=Hdi,exports.Bx=xul,exports.Bxn=zs,exports.Bxt=
+08947746 | BDi,exports.By=k6,exports.Byn=P$e,exports.Byt=JI,exports.Bz=x4s,exports.Bzt=xLr,exports.C=ALu,exports.C$=Zjo,exports.C$t=RT,exports.C0=Jwo,exports.C0t=I$n,exports.C1=qDo,exports.C1
+08947926 | t=Qw,exports.C2=iK,exports.C2t=dXn,exports.C3=P_o,exports.C3t=sXn,exports.C4=hyo,exports.C4t=LYn,exports.C5=h6a,exports.C5t=KS,exports.C6=bG,exports.C6t=Gqn,exports.C7=e8a,exports.
+08948106 | C7t=zFn,exports.C8=_io,exports.C8t=ZC,exports.C9=i4a,exports.C9t=Rx,exports.CA=nMc,exports.CAt=P6r,exports.CB=M2s,exports.CBt=cLr,exports.CC=rnl,exports.CCn=V,exports.CCt=opi,expor
+08948286 | ts.CD=WBc,exports.CDn=pfe,exports.CDt=Fti,exports.CE=qqc,exports.CEn=ghe,exports.CEt=_P,exports.CF=cuc,exports.CFt=LJr,exports.CG=FSs,exports.CGt=cCr,exports.CH=rYs,exports.CHt=wNr
+08948466 | ,exports.CI=Ncc,exports.CIt=hA,exports.CJ=sY,exports.CJt=G_r,exports.CK=Jms,exports.CKt=Rxr,exports.CL=anc,exports.CLt=Vk,exports.CM=ICc,exports.CMt=G$r,exports.CN=Eyc,exports.CNt=
+08948646 | D$r,exports.CO=wRc,exports.COn=Fue,exports.COt=F9r,exports.CP=u0,exports.CPt=aj,exports.CQ=rzo,exports.CQt=Acr,exports.CR=s9s,exports.CRt=nVr,exports.CS=Qcl,exports.CSn=pRe,exports
+08948826 | .CSt=mTi,exports.CT=vYc,exports.CTn=z_e,exports.CTt=bli,exports.CU=IRs,exports.CUt=Djr,exports.CV=TZs,exports.CVt=CPr,exports.CW=oAs,exports.CWt=jO,exports.CX=Q1o,exports.CXt=Npr,e
+08949006 | xpor
+
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 9037831 (window 9036931..9038734) ===
+09036931 | ,exports.lA=TNc,exports.lAt=QM,exports.lB=o4s,exports.lBt=HIr,exports.lC=rrl,exports.lCn=jo,exports.lCt=Qmi,exports.lD=tVc,exports.lDn=Fr,exports.lDt=uP,exports.lE=Rqc,exports.lEn=
+09037111 | whe,exports.lEt=Rai,exports.lF=cdc,exports.lFt=PYr,exports.lG=xws,exports.lGt=PCr,exports.lH=JYs,exports.lHt=jNr,exports.lI=tlc,exports.lIt=SA,exports.lJ=Zns,exports.lJt=Svr,export
+09037291 | s.lK=dhs,exports.lKt=eSr,exports.lL=prc,exports.lLt=lA,exports.lM=owc,exports.lMt=j1r,exports.lN=Qyc,exports.lNt=o1r,exports.lO=O2,exports.lOn=Gue,exports.lOt=hei,exports.lP=Egc,ex
+09037471 | ports.lPt=BZr,exports.lQ=TBo,exports.lQt=Ylr,exports.lR=o1,exports.lRt=WBr,exports.lS=Mll,exports.lSn=tze,exports.lSt=qEi,exports.lT=HZc,exports.lTn=Vi,exports.lTt=$P,exports.lU=OZ
+09037651 | ,exports.lUt=BMr,exports.lV=gZs,exports.lVt=aFr,exports.lW=rMs,exports.lWt=Ykr,exports.lX=z0o,exports.lXt=omr,exports.lY=U7o,exports.lYt=Ghr,exports.lZ=BZo,exports.lZt=ufr,exports.
+09037831 | l_=GDl,exports.l_n=cxt,exports.l_t=Izi,exports.la=ESu,exports.lan=Otn,exports.lat=zJa,exports.lb=P_l,exports.lbn=eQe,exports.lbt=$ji,exports.lc=buu,exports.lcn=QQt,exports.lct=HH,e
+09038011 | xports.ld=r5l,exports.ldn=mVt,exports.ldt=jka,exports.len=aOn,exports.let=z0a,exports.lf=f1l,exports.lfn=czt,exports.lft=Tma,exports.lg=Pjl,exports.lgn=qwt,exports.lgt=LBi,exports.
+09038191 | lh=IBl,exports.lhn=oOt,exports.lht=cYi,exports.li=nTu,exports.lin=Xcn,exports.lit=tZa,exports.lj=_Ac,exports.ljt=a3r,exports.lk=bIc,exports.lkn=kn,exports.lkt=U5r,exports.ll=Psu,ex
+09038371 | ports.lln=XKt,exports.llt=EBa,exports.lm=wXl,exports.lmn=mkt,exports.lmt=GR,exports.ln=vju,exports.lnn=j_n,exports.lnt=b$a,exports.lo=Nvu,exports.lon=A8t,exports.lot=jGa,exports.lp
+09038551 | =HQl,exports.lpn=TMt,exports.lpt=Xz,exports.lq=tls,exports.lqt=lbr,exports.lr=SEu,exports.lrn=Pmn,exports.lrt=yQa,exports.ls=Dpu,exports.lsn=Hh,exports.lst=LHa,exports.lt=qPu,expor
+09038731 | ts.
+
+=== match 'C7t\\s*=|function y7t|y7t\\s*=|function l_|l_\\s*=' at 9069019 (window 9068119..9069923) ===
+09068119 | xports.xm=jJl,exports.xmn=Okt,exports.xmt=D$i,exports.xn=vAu,exports.xnn=jy,exports.xnt=k$a,exports.xo=tvu,exports.xon=rg,exports.xot=IWa,exports.xp=KZl,exports.xpn=uf,exports.xpt=
+09068299 | M6i,exports.xq=Lss,exports.xqt=Pbr,exports.xr=kTu,exports.xrn=wpn,exports.xrt=eQa,exports.xs=Dfu,exports.xsn=ng,exports.xst=qVa,exports.xt=nPu,exports.xtn=Dxn,exports.xtt=m1a,expor
+09068479 | ts.xu=Veu,exports.xun=VHt,exports.xut=aFa,exports.xv=Jwl,exports.xvn=c1e,exports.xvt=DLi,exports.xw=V3c,exports.xwn=va,exports.xwt=afi,exports.xx=Afl,exports.xxn=NBe,exports.xxt=uO
+09068659 | i,exports.xy=z6,exports.xyn=mQe,exports.xyt=GIi,exports.xz=H3s,exports.xzt=CRr,exports.y=ILu,exports.y$=sMo,exports.y$t=HT,exports.y0=qwo,exports.y0t=jw,exports.y1=oOo,exports.y1t=
+09068839 | F4n,exports.y2=rK,exports.y2t=$Yn,exports.y3=K_o,exports.y3t=OJn,exports.y4=kyo,exports.y4t=MYn,exports.y5=n8a,exports.y5t=ZS,exports.y6=zuo,exports.y6t=WXn,exports.y7=z8a,exports.
+09069019 | y7t=LFn,exports.y8=Vio,exports.y8t=yKn,exports.y9=h4a,exports.y9t=Ix,exports.yA=Hjc,exports.yAt=x6r,exports.yB=j2s,exports.yBt=nIr,exports.yC=knl,exports.yCn=U,exports.yCt=vmi,expo
+09069199 | rts.yD=BBc,exports.yDn=Ar,exports.yDt=ini,exports.yE=Uqc,exports.yEn=$r,exports.yEt=Tai,exports.yF=_uc,exports.yFt=BJr,exports.yG=nCs,exports.yGt=fCr,exports.yH=uYs,exports.yHt=vNr
+09069379 | ,exports.yI=Xcc,exports.yIt=qKr,exports.yJ=lY,exports.yJt=mvr,exports.yK=rhs,exports.yKt=nSr,exports.yL=znc,exports.yLt=nWr,exports.yM=LCc,exports.yMt=T$r,exports.yN=kyc,exports.yN
+09069559 | t=NQr,exports.yO=TRc,Object.defineProperty(exports,"yOn",{enumerable:!0,get:function(){return ur()}}),exports.yOt=nei,exports.yP=lgc,exports.yPt=jZr,exports.yQ=pzo,exports.yQt=JE,e
+09069739 | xports.yR=H7s,exports.yRt=EBr,exports.yS=Sll,exports.ySn=ys,exports.ySt=ETi,exports.yT=KYc,exports.yTn=G_e,exports.yTt=Cli,exports.yU=xzs,exports.yUt=yMr,exports.yV=fZs,exports.yVt
+09069919 | =FPr

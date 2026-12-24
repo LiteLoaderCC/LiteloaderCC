@@ -1,0 +1,11 @@
+######## Vpn : 1 candidates
+--- Vpn at 1898194 ---
+01898044 | ectedStorageBackend?.()!=="basic_text":!1}function Tv(e,t=Cv){if(!t())throw Error("safeStorage is unavailable");return u.safeStorage.decryptString(e)}function Vpn(){{let e;try{e=Cv
+01898224 | ()}catch{e=!1}return{available:e}}}var Hpn=e=>e.startsWith("desktop_mac_keychain_refused_"),Upn=new Set,Wpn=new Set,Gpn=new Set,Kpn=!1,qpn=!1,Jpn=!1;function Ypn(){if(!To()){Kpn||(
+01898404 | Kpn=!0,Do(Ypn));return}let e=[...Wpn];Wpn.clear(),xv((t=>{for(let n of e)Hpn(n),t(n,null)}))}function Xpn(e){if(!Upn.has(e)){Upn.add(e),Wpn.add(e);try{Ypn()}catch{}}}function Zpn()
+01898584 | {qpn&&Jpn&&Xpn("desktop_oauth_keystore_sign_in_lost")}function Qpn(){Jpn=!0,Zpn()}function $pn(){qpn=!0,Zpn()}function Ev(e,t){t&&Gpn.add(t),Xpn(e),qpn=!0,Zpn()}function emn(e,t){i
+01898764 | f(Gpn.has(e))try{let e=t();if(typeof e!="string"||e==="")return;let n=JSON.parse(u.safeStorage.decryptString(Buffer.from(e,"base64")));return F(n)?Object.values(n).some((e=>e!==nul
+01898944 | l))||void 0:!1}catch{return!1}}function tmn(e,t){Gpn.delete(e)&&t!==void 0&&Xpn(t?"desktop_oauth_saved_over_readable":"desktop_oauth_saved_over_unreadable")}function nmn(e){Gpn.del
+01899124 | ete(e)}function rmn(){Upn.has("desktop_oauth_keystore_stale_refusal")||(Upn.has("desktop_oauth_load_no_keystore")||Upn.has("desktop_oauth_load_failed")||!Vpn().available)&&Xpn("des
+01899304 | ktop_oauth_keystore_stale_refusal")}async function Dv(e,t={}){let{retries:n=3,minDelayMs:r=1e3,maxDelayMs:i=3e4,factor:a=2,jitter:o=.1,signal:s,shouldRetry:c=()=>!0,minDelayFor:l,o
+01899484 | nRetry:u}=t;if(!Number.isInteger(n)||n<0)throw RangeError("withRetry: retries must be a non-negative integer")

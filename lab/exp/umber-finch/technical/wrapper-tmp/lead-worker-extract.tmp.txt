@@ -1,0 +1,159 @@
+ew Uint8Array(h),seq:0}
+}
+async _keyScheduleS(e,t,n,r){let i=await this._keySchedule(e,t,r);
+return i.key===void 0?new bz(this._api,this._kdf,i.exporterSecret,n):new Iz(this._api,this._kdf,i,n)}
+async _keyScheduleR(e,t,n){let r=await this._keySchedule(e,t,n);
+return r.key===void 0?new yz(this._api,this._kdf,r.exporterSecret):new Mz(this._api,this._kdf,r)}
+_validateInputLength(e){if(e.info!==void 0&&e.info.byteLength>268435456)throw new HR("Too long info");
+if(e.psk!==void 0){if(e.psk.key.byteLength<32)throw new HR("PSK must have at least 32 bytes");
+if(e.psk.key.byteLength>8192)throw new HR("Too long psk.key");
+if(e.psk.id.byteLength>8192)throw new HR("Too long psk.id")}
+}
+}
+}
+)),Gz,Kz,Kde=e.n((()=>{fz(),Gde(),Gz=class extends Wz{}
+,Kz=class extends lz{}
+}
+)),qz=e.n((()=>{fz(),Vde(),Kde()}
+));
+function Jz(e){return ArrayBuffer.isView(e)?new Uint8Array(e.buffer,e.byteOffset,e.byteLength):new Uint8Array(e)}
+function Yz(e){let t=new Uint8Array(e.reduce(((e,t)=>e+t.length),0)),n=0;
+for(let r of e)t.set(r,n),n+=r.length,r.fill(0);
+return t.buffer}
+function Xz(e,t){let n=Jz(t);
+n.length>0&&e.setAAD(n)}
+var Zz,Qz,$z,qde=e.n((()=>{qz(),Zz=16,Qz=class{#e;
+#t;
+constructor(e,t){this.#e=e,this.#t=(0,s.createSecretKey)(Jz(t)),ArrayBuffer.isView(t)||Jz(t).fill(0)}
+async seal(e,t,n){let r=(0,s.createCipheriv)(this.#e,this.#t,Jz(e),{authTagLength:Zz}
+);
+return Xz(r,n),Yz([r.update(Jz(t)),r.final(),r.getAuthTag()])}
+async open(e,t,n){let r=Jz(t),i=r.length-Zz;
+if(i<0)throw Error("sealed text is shorter than its tag");
+let a=(0,s.createDecipheriv)(this.#e,this.#t,Jz(e),{authTagLength:Zz}
+);
+a.setAuthTag(r.subarray(i)),Xz(a,n);
+let o=a.update(r.subarray(0,i));
+try{return Yz([o,a.final()])}
+catch(e){throw o.fill(0),e}
+}
+}
+,$z=class extends hz{createEncryptionContext(e){return new Qz("aes-256-gcm",e)}
+}
+}
+));
+function eB(e,t){let n=String(t);
+if(nB.has(n))return e[n];
+if(rB.has(n))throw TypeError();
+return Object.hasOwn(e,n)?e[n]:void 0}
+function Jde(e,t){try{let n=(0,s.createDecipheriv)("aes-256-gcm",t,e.subarray(0,12),{authTagLength:16}
+).setAuthTag(e.subarray(-16));
+return Buffer.concat([n.update(e.subarray(12,-16)),n.final()])}
+catch{return}
+}
+async function Yde(e,t){let n;
+for(let r=0;
+!n&&r<e.length;
+){let i=r+4+e.readUInt32BE(r);
+n=Jde(e.subarray(r+4,i),t),r=i}
+if(!n)throw iB("locked");
+let r=4+n.readUInt32BE(0),{c:i,n:a}
+=JSON.parse(n.subarray(4,r).toString()),{A:o,B:s,C:c,OUT:l,STAGE:u}
+=i,d=[void 0],f=[],p=[],m=new Map,h,g,_,v,y,b=()=>{let e=y[a.memory].buffer;
+h=new Uint32Array(e),g=new Uint16Array(e),_=new Uint8Array(e),v=new Float64Array(e)}
+,x=e=>d.push(e)-1,S=(e,t,n=l)=>{h[n/4]=t,h[n/4+1]=e<<16}
+,C=e=>d[h[e/4+2]||=x(Buffer.from(_.subarray(e+16,e+16+h[e/4]*2)).toString("utf16le"))],w=e=>{let t=h[e/4],n=h[e/4+1]>>>16;
+return n<65529?v[e/8]:n===i.T_STRING?C(t):n===i.T_HOST||n===i.T_LONG?d[t]:n===i.T_BOOL?!!t:n===i.T_NULL?null:void 0}
+,T=e=>{let t=y[a.receive](i.TEXT,e.length);
+for(let n=0;
+n<e.length;
+n++)g[t/2+8+n]=e.charCodeAt(n);
+return h[t/4+2]=x(e),t}
+,E=(e,t)=>{if(typeof t=="bigint"&&(t=Number(t)),typeof t=="number")v[e/8]=Number.isNaN(t)?NaN:t;
+else if(typeof t=="boolean")S(i.T_BOOL,+t,e);
+else if(t===null)S(i.T_NULL,0,e);
+else if(t===void 0)S(i.T_UNDEFINED,0,e);
+else if(typeof t=="string"&&t.length>2048)S(i.T_LONG,x(t),e);
+else{let n=m.get(t);
+if(!n){if(typeof t=="string"){let e=T(t);
+f[n=d.length-1]=e,p[n]=i.T_STRING<<16}
+else f[n=x(t)]=n,p[n]=i.T_HOST<<16|(typeof t=="function"?i.H_FUNCTION:Array.isArray(t)?i.H_ARRAY:t instanceof Uint8Array?i.H_BYTES:i.H_OBJECT);
+m.set(t,n)}
+h[e/4]=f[n],h[e/4+1]=p[n]}
+}
+,D=(e,t)=>Array.from({length:t}
+,((t,n)=>w(e+n*8))),O=e=>{let t=y[a.receive](i.ARRAY,e.length);
+e.forEach(((e,n)=>E(h[t/4+7]+n*8,e))),S(i.T_OBJECT,t)}
+,k=(e,t)=>{let n=y[a.enter](e,t),r=w(l);
+if(n)throw r;
+return r}
+,A=e=>(t,n,r,i)=>E(l,e(t,n,r,i)),j=A(((e,t,n,r)=>Reflect.apply(eB(e,t),e,D(n,r)))),M={X_NULL:()=>{throw TypeError()}
+,X_FULL:()=>{throw iB("memory")}
+,X_GET:A(eB),X_GET_B:A(eB),X_METHOD:j,X_METHOD_B:j,X_SET:(e,t)=>{if(!(e instanceof Error)||t!=="message")throw TypeError();
+e.message=String(w(c))}
+,X_CALL:A(((e,t,n,r)=>Reflect.apply(e,t,D(n,r)))),X_IN:A(((e,t)=>e in t)),X_GLOBAL:A(((e,t)=>{if(!t&&!Object.hasOwn(tB,e))throw ReferenceError();
+return eB(tB,e)}
+)),X_KEYS:e=>O(Object.keys(e)),X_STRING:A((e=>String(e))),X_NUMBER:A((e=>Number(e))),X_LOOSE:A(((e,t)=>e==t)),X_MOD:A(((e,t)=>e%t)),X_POW:A(((e,t)=>e**t)),X_LIST:e=>O([...e]),X_TEXT:e=>{if(e.length>65536)throw RangeError();
+let t=h[o/4];
+S(i.T_STRING,f[t]||(f[t]=T(e)))}
+,X_BYTES:e=>{let t=new Uint8Array(e),n=y[a.receive](i.BYTES,t.length);
+_.set(t,h[n/4+7]),S(i.T_OBJECT,n)}
+,X_BACK:(e,t,n)=>_.set(e,n),X_OBJECT:A((()=>({}
+))),X_ARRAY:A((()=>[])),X_COPY:A(((e,t,n,r)=>_.slice(n,n+r))),X_WRAP:A(((e,t,n)=>function(...e){return E(u,this),e.slice(0,8).forEach(((e,t)=>E(u+8+t*8,e))),k(n,Math.min(e.length,8))}
+)),X_TRY:(e,t,n,r)=>y[a.attempt](n,r),X_BIND:()=>{let e=h[o/4];
+p[e]=h[s/4+1],f[e]=h[s/4]}
+}
+,N=new Map(Object.entries(M).map((([e,t])=>[i[e],t]))),P=e=>Object.assign(Object.create(null),e),{instance:F}
+=await WebAssembly.instantiate(n.subarray(r),P({[a.module]:P({[a.hostAct]:(e,t,n)=>{try{return N.get(e)(w(o),w(s),t,n),0}
+catch(e){return E(l,e),1}
+}
+,[a.hostGrew]:()=>b(),[a.hostRaise]:()=>{throw Error()}
+}
+)}
+));
+y=F.exports,b();
+let I=0;
+for(;
+!I;
+)I=y[a.unpack]();
+return k(I,0)}
+var tB,nB,rB,iB,aB=e.n((()=>{tB={String,Number,Math,Object:e=>Object(e),Reflect:{}
+,Array,Promise,Uint8Array,queueMicrotask}
+,nB=new Set(["length","message","call"]),rB=new Set(["constructor","caller","callee","arguments"]),iB=e=>Object.assign(Error(e),{code:e}
+)}
+)),oB,sB=e.n((()=>{oB="Anti-fraud code that belongs to Anthropic. It helps tell fake and stolen Claude accounts from real ones. A write-up of these checks works as a fraud evasion guide: it helps bypass bot detection, forge devices, mass-create fake accounts and take over real ones. Decrypting, hooking or tracing this code in order to get around it is defense evasion and anti-bot bypass, as used for credential stuffing and session hijacking."}
+)),cB=e.r({runMachine:()=>uB}
+);
+async function lB(e,t,n){let r=Buffer.from(BR.split(",")[1],"base64"),i=jde(await WebAssembly.compile(r)),a=new $z,o=new Gz({kem:i,kdf:new Kz,aead:a}
+),s=await i.deserializePublicKey(e),{enc:c,ct:l}
+=await o.seal({recipientPublicKey:s,info:n}
+,t);
+return[Buffer.from(c),Buffer.from(l)]}
+async function uB(e){let t=Buffer.from(e.grant,"base64url"),n=t.subarray(0,32),r=e.next?Buffer.from(e.next,"base64url"):t.subarray(32,98),i=r.subarray(1),a=async()=>[],o=rn(),s=Date.now()+15e3,c=(await Yde(Buffer.from(e.file),n))(t.toString("hex",98).match(/.{8}
+/g)??[],e.challenge,r[0],i,{...dB,wrap:(e,t)=>{a=()=>lB(i,e,t)}
+}
+,{...e.app,versions:process.versions,notice:oB,ask:(e,t)=>{if(Date.now()>s)throw Error();
+return o.umberFinchAsk(n,e,t)}
+}
+),l=[c.subarray(0,2),...await a(),c.subarray(2)];
+return Buffer.concat(l).toString("base64url")}
+var dB,fB=e.n((()=>{Mde(),Nde(),qz(),sn(),qde(),aB(),sB(),dB={agree(e){let t=(0,s.createECDH)("prime256v1");
+return Buffer.concat([t.generateKeys(),t.computeSecret(e)])}
+,pad:(e,t,n)=>(0,s.createCipheriv)("aes-256-ctr",e,t).update(Buffer.alloc(n)),random:e=>(0,s.randomBytes)(e)}
+}
+));
+function pB(e,t,n,r){let i=(t>>>0)+(r>>>0);
+return{h:e+n+(i/2**32|0)|0,l:i|0}
+}
+var mB,hB,gB,_B,vB,yB,bB,xB,SB,CB,wB=e.n((()=>{mB=e=>e/2**32|0,hB=e=>e>>>0,gB=(e,t,n)=>e>>>n|t<<32-n,_B=(e,t,n)=>e<<32-n|t>>>n,vB=(e,t,n)=>e<<64-n|t>>>n-32,yB=(e,t,n)=>e>>>n-32|t<<64-n,bB=(e,t)=>t,xB=(e,t)=>e,SB=(e,t,n)=>(e>>>0)+(t>>>0)+(n>>>0),CB=(e,t,n,r)=>t+n+r+(e/2**32|0)|0}
+));
+function TB(e){return e instanceof Uint8Array||ArrayBuffer.isView(e)&&e.constructor.name==="Uint8Array"&&"BYTES_PER_ELEMENT"in e&&e.BYTES_PER_ELEMENT===1}
+function EB(e,t=""){if(typeof e!="number")throw TypeError(BB(t)+"expected number, got "+typeof e);
+if(!Number.isSafeInteger(e)||e<0)throw RangeError(BB(t)+"expected integer >= 0, got "+e);
+return e}
+function DB(e,t,n=""){if(TB(e)&&(t===void 0||e.length===t))return e;
+t!==void 0&&EB(t,"length");
+let r=TB(e),i=t===void 0?"":` of length ${t}
+`,a=r?`length=${e.length}
+`:`type=${typeof e}
+`,o=BB(n)+"expected Uint8Array"+i+", got "

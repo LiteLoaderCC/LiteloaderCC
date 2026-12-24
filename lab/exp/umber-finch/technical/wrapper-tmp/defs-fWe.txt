@@ -1,0 +1,11 @@
+######## fWe : 1 candidates
+--- fWe at 789470 ---
+00789320 | CATION_PORTAL="web_verification_portal",e.WEB_ADMIN="web_admin",e.WEB_AUTH="web_auth",e}(Object.setPrototypeOf(Object.create(null),Object.prototype));function fWe(e){if(e.length===
+00789500 | 0)return e;let t=e.replace(/[^\x20-\x7E]/g,"").trim();return t.length>0?t:"invalid"}var pWe={folderTccProbeResults:{},claudeCodeFolderAccessAsked:!1,tidyLanternAnswered:!1,claudeCo
+00789680 | deFolderAccessOffered:!1,menuBarEnabled:!0,textCursorEnabled:!1,legacyQuickEntryEnabled:!0,chromeExtensionEnabled:!0,chromeExtension:{},quickEntryShortcut:"double-tap-option",amber
+00789860 | LatchEnabled:!1,quietThistleEnabled:!1,wovenFernEnabled:!0,paleJuniperEnabled:!1,quickEntryDictationShortcut:"off",dictationShortcut:"default",hardwareBuddyEnabled:!1,sableOtterEna
+00790040 | bled:!1,sableOtterTalkHold:"right-control+right-shift",sableOtterCardHold:"right-option",sableOtterDictateHold:"right-control",sableOtterShowLiveWords:!0,sableOtterMuteAudio:!0,sab
+00790220 | leOtterCleanUpDictation:"default",sableOtterDictationCount:0,sableOtterModel:"default",sableOtterWindowContext:"ask",sableOtterWindowApps:{},sableOtterExcludedApps:[],sableOtterTer
+00790400 | ms:[],quietPenguinEnabled:!1,louderPenguinEnabled:!1,hushedHeronKey:"off",velvetFinchEnabled:!1,chillingSlothLocation:"default",ccBranchPrefix:"claude",ccMaxWarmWorktrees:3,ccWorkt
+00790580 | reeReapAfterHours:24,secureVmFeaturesEnabled:!0,launchEnabled:!0,launchAutoOpenFiles:!0,coworkBrowserToolsEnabled:!0,coworkPreferredBrowser:"built_in",launchPreviewStorage:"none",l
+00790760 | aunchPreviewPersistedWorkspaces:[],launchPreviewSessionScopedSessions:[],launchPreviewJarsToDelete:[],launchPr

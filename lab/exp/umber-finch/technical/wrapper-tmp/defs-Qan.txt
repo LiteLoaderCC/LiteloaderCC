@@ -1,0 +1,11 @@
+######## Qan : 1 candidates
+--- Qan at 1835117 ---
+01834967 | plice(0).forEach((e=>queueMicrotask(e))),!0)}function Zan(e){(Yan.__onSessionTextRestricted??=[]).push(e)}var L_=()=>Yan.__sessionTextRestricted===!0;function Qan(){return!o4t()&&V
+01835147 | h().length===0&&!L_()&&!op()}function R_(e){return Yf(e)===!0}function $an(e,t){R_(e)!==t&&(R.info(`[${e}] latched ${t?"ON":"OFF"}`),ep(e,t).catch((t=>{let n=t?.code??"unknown";R.w
+01835327 | arn(`[${e}] latch write failed: ${n}`)})))}function z_(e,t){xg(e,(e=>$an(t,e?.value===!0)))}var eon=/^old_Cache_Data_\d{3}$/;async function ton(){await using e=await Us.open(u.app.
+01835507 | getPath("userData"),"appdata",{allowUnc:!0});let t=async t=>(await e.readdir(t).catch((()=>[]))).filter((e=>e.isDirectory&&!e.isSymbolicLink)),n=["Cache",...(await t("Partitions"))
+01835687 | .map((e=>`${e.path}/Cache`))];for(let r of n)for(let n of await t(r))if(eon.test(n.name)){for(let t of await e.readdir(n.path).catch((()=>[])))await e.rm(t.path,{recursive:!0}).cat
+01835867 | ch((()=>void 0));await e.rm(n.path,{recursive:!0}).catch((()=>void 0))}}function B_(e,t){return t?.aborted?Promise.reject(non(t)):new Promise(((n,r)=>{let i=()=>{clearTimeout(a),r(
+01836047 | non(t))},a=setTimeout((()=>{t?.removeEventListener("abort",i),n()}),e);t?.addEventListener("abort",i,{once:!0})}))}function non(e){return e.reason??new DOMException("sleep aborted"
+01836227 | ,"AbortError")}var ron=20,ion=100,aon=0;async function oon(e,t){for(let n of await e.readdir(t))++aon>=ron&&(aon=0,await B_(ion)),await(n.isSymbolicLink?e.rm(n.path):n.isDirectory?
+01836407 | oon(e,n.path):e.unlink(n.path)).catch((()=>void 0));await e.rmdir(t)}async function son(){let e=u.app.getPath(

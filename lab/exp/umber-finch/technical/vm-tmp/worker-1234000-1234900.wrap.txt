@@ -1,0 +1,6 @@
+rtId} (generation ${e.portGen})`),{code:Sde});return t.port}var lhe=()=>new Promise((e=>setImmediate(e)));async function J9(e,t){let n=0,r=(r,i)=>{q9(
+e).postMessage({ticket:e.ticket,seq:n,done:i,messages:r,...i&&e.finishOnRows&&{delivered:{...t.delivered,...e.provenance}}}),n++},i=Mle(e.reads==="fil
+es"?Ele(t.messages):t.messages),a;for(let e of Joe(i))a!==void 0&&(r(a,!1),await lhe()),a=e;return r(a??[],!0),G.info(`[transcript-read] delivered ${t
+.delivered.rows} rows in ${n} chunk(s) to renderer port ${e.portId} (ticket ${e.ticket})`),t.delivered}var Y9=e=>t=>{throw Object.assign(Error(`${e} f
+ailed`),{code:ed(t)})},uhe=4194304,X9={claudeJsonProjection:({file:e})=>eM(e),umberFinch:async t=>(await Promise.resolve().then((()=>(fB(),e.i(cB)))))
+.runMachine(t),ppkConvert:async t=>(await Promise.resolve().then((()=>(nH(),e.i(QV))))).convertPpk(t),connectorAnswer:async t=>(await Promise.resolve(

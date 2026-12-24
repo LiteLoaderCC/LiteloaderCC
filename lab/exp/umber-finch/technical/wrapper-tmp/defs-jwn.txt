@@ -1,0 +1,11 @@
+######## jwn : 1 candidates
+--- jwn at 2013378 ---
+02013228 | ay(e))return e.filter((e=>typeof e=="object"&&!!e&&typeof e.stored=="string"&&typeof e.keptAt=="number"))}catch{}return[{stored:t,keptAt:Date.now()}]}function jwn(e){try{let t=JSON
+02013408 | .parse(u.safeStorage.decryptString(Buffer.from(e,"base64")));return Array.isArray(t)?t.filter(Own):void 0}catch{return}}async function Mwn(){let{store:e}=await Promise.resolve().th
+02013588 | en((()=>Ks)),t=e.get(bwn);if(!t)return[];if(wv())try{let e=JSON.parse(u.safeStorage.decryptString(Buffer.from(t,"base64")));if(!Array.isArray(e)){R.info("[oauth-v2] the owed everyd
+02013768 | ay revokes on disk are not a list");return}return e.filter(Own)}catch(e){R.info("[oauth-v2] the owed everyday revokes could not be read (%s)",e instanceof Error?e.name:"unknown");r
+02013948 | eturn}}async function Nwn(e){try{let{store:t}=await Promise.resolve().then((()=>Ks));return e.length===0?(t.delete(bwn),!0):wv()?(t.set(bwn,u.safeStorage.encryptString(JSON.stringi
+02014128 | fy(e)).toString("base64")),!0):!1}catch(e){return R.info("[oauth-v2] the owed everyday revokes could not be written (%s)",e instanceof Error?e.name:"unknown"),!1}}var Pwn=Promise.r
+02014308 | esolve();function Fwn(e,t={}){let n=async()=>{let n=await Mwn();if(n===void 0&&!t.replaceUnreadable)return!1;let r=e(n??[]);if(n!==void 0&&r.length===n.length&&r.every(((e,t)=>e===
+02014488 | n[t])))return!0;if(n===void 0)try{let{store:e}=await Promise.resolve().then((()=>Ks)),t=e.get(bwn);if(typeof t=="string"&&t!==""){if(!wv())return!1;e.set(kwn,JSON.stringify([...Awn
+02014668 | (e),{stored:t,keptAt:Date.now()}])),R.info("[oauth-v2] an earlier list of owed everyday revokes that could not

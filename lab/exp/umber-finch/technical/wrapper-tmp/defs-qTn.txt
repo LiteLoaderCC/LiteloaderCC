@@ -1,0 +1,11 @@
+######## qTn : 1 candidates
+--- qTn at 2029329 ---
+02029179 | b("revoke","settled");return}wb("revoke","unsettled").then((()=>{Pb===!0&&_wn()&&WTn()}))}),301e3),UTn.unref?.())}var GTn=0;function KTn(){return GTn}function qTn(){return Fb||void
+02029359 |  0}function JTn(){return Pb===!0?null:Nb()??Fb??"?"}function YTn(e,t=Date.now(),n){if(P().managesProviderRouting())return null;let r=JTn();return e!==null&&r===e||e!==null&&n===e&&
+02029539 | yTn()&&ko(e)?null:Pb===!0?Bb(t)?"signed_out":"transient":e===null||e==="?"||r===null||r==="?"?"refresh_failed":"identity_changed"}function XTn(e){return YTn(e)!==null}u.app?.whenRe
+02029719 | ady?.()?.then((async()=>{bTn();try{fTn(),await Mb()}catch(e){R.warn("[account] warm-up read failed (best-effort, will retry on next access)",{error:e})}}));function Vb(e,t){t().cat
+02029899 | ch((t=>{R.error(`[account] best-effort ${e} reset failed`,{error:t}),Promise.resolve().then((()=>Fe)).then((n=>{n.withScope((n=>{n.setTag("accountResetTarget",e),n.captureException
+02030079 | (t)}))})).catch((()=>void 0))}))}Ab((()=>Ob.get().afterOrgChange()));var ZTn=new Set;mp((()=>{let e=fp();if(!e||!e.isLoggedOut&&e.accountUuid===void 0)return;let t=e.accountUuid;if
+02030259 | (yTn()&&!e.isLoggedOut&&t!==void 0&&t!==Fb&&!ko(t)&&Oo()>0){ZTn.has(t)||(ZTn.add(t),ATn(t).finally((()=>ZTn.delete(t))));return}let n=Pb===null;n&&(BTn(e.isLoggedOut),e.isLoggedOut
+02030439 | &&HTn((()=>Kwn("signed_out_at_launch"))));let r=Pb!==e.isLoggedOut,i=Fb!==void 0&&e.accountUuid!==void 0&&Fb!==e.accountUuid;e.accountUuid&&(FTn!==null&&FTn!==e.accountUuid&&(ITn=!
+02030619 | 0),FTn=e.accountUuid);let a=i||r&&e.isLoggedOut;(a||n&&e.isLoggedOut)&&GTn++;let o=i&&!e.isLoggedOut&&e.accoun

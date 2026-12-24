@@ -1,0 +1,11 @@
+######## sr : 1 candidates
+--- sr at 158600 ---
+00158450 | e(null),Object.prototype)),jue=I((()=>M({isNestBuild:A(),buildType:An([N("dev"),N("prod")]),commitHash:O(),commitTimestamp:O(),appVersion:O()}))),Mue;function sr(){return Mue??=Nue
+00158630 | ()}function Nue(){let e={...JSON.parse('{"isNestBuild":false,"buildType":"prod","appVersion":"19.39161.4"}'),...Pue()},t=jue().safeParse(e);return t.success?t.data:{buildType:"prod
+00158810 | ",commitHash:"UNKNOWN",commitTimestamp:"",isNestBuild:!1,appVersion:"0.0.0"}}function Pue(){try{return require("./build-stamp.json")}catch{return{commitHash:"UNKNOWN",commitTimesta
+00158990 | mp:""}}}function cr(){return JSON.parse('{"version":"2.1.353","manifest":{"version":"2.1.353","manifestSignatureEnforcement":"flag","rollbackIndex":1,"commit":"c527e08953daee386c29
+00159170 | 0c6c250e73f85b9cdb09","buildDate":"2026-12-18T06:46:47Z","platforms":{"darwin-arm64":{"binary":"claude.zst","checksum":"18ad07e85cb99016d24ea1de1b1c43c7db86621d554fe25fe4d1326a7ee5
+00159350 | f9d8","size":119617778,"bundle":{"checksum":"aa46899d581de46afead5c6f1a82d367e043a5bd30ec4c3d8ca3a9873bb291b5","size":119617415}},"darwin-x64":{"binary":"claude.zst","checksum":"a8
+00159530 | d8c78c9e0f3812919aff316843c083168564107ff154f59d7f2d0c12deb1d1","size":124198803,"bundle":{"checksum":"ce4bd1b8307bd6e7cdfdc927cb15c9fbeee9a45fe3b2d9b427e40e13adc35a7d","size":1241
+00159710 | 95696}},"linux-arm64":{"binary":"claude.zst","checksum":"936c94327bf4a5adfdb073941fd44312425f7456a33b165c7ad8043f5cbe7763","size":128777490},"linux-x64":{"binary":"claude.zst","che
+00159890 | cksum":"95c3acaccb362875218c36a2bb9f8f3019a7b92298f9bedbbcfc1bc4fa561bb2","size":129882976},"linux-arm64-musl"

@@ -1,0 +1,53 @@
+=== match '(?:async\\s+)?function\\s+Ahn\\s*\\(|Ahn\\s*=' at 1913399 (window 1911199..1915612) ===
+01911199 | et{cookies:a}=u.session.defaultSession,o=yv(await a.get({url:i,name:e})),s=yv(await a.get({url:n,name:e}));return o?s?.value===o.value?"unchanged":(await a.set({url:n,name:e,value:
+01911379 | o.value,secure:!0,httpOnly:t,sameSite:o.sameSite??"lax"}),"copied"):!s||!r?"unchanged":(await a.remove(n,e),"removed")}async function vhn(){try{let e=new URL(Qn()).hostname;if(e.en
+01911559 | dsWith(".ant.dev"))return;let t=t=>t===e||t===`.${e}`,n;for(let t of fhn){let r=await u.session.defaultSession.cookies.get({name:t,url:Qn()});if(r.length>0){n=yv(r,e)?.domain;break
+01911739 | }}if(!n||!t(n))return;for(let n of dhn)await yhn(n,e,t)}catch(e){R.warn("[sessionKeyCookies] clearStaleAncestorSessionKeyLcCookies failed: %o",e)}}async function yhn(e,t,n){let r=a
+01911919 | wait u.session.defaultSession.cookies.get({name:e}),i=r.find((e=>e.domain&&n(e.domain)))?.value;if(i===void 0)return;let a=new Map;for(let e of r){if(!e.domain||n(e.domain))continu
+01912099 | e;let r=e.domain.startsWith(".")?e.domain.slice(1):e.domain;if(!t.endsWith(`.${r}`))continue;let i=a.get(r)??[];i.push(e),a.set(r,i)}for(let[n,r]of a)if(!r.every((e=>e.value===i)))
+01912279 | {if(r.some((e=>e.value===i))){R.warn("[sessionKeyCookies] skipping %s clear at host=%s \u2014 a value-matched entry shares the bare host and cookies.remove would collaterally delet
+01912459 | e it",e,n);continue}for(let i of r){let r=`${i.secure?"https":"http"}://${n}${i.path??"/"}`;try{await u.session.defaultSession.cookies.remove(r,e),R.info("[sessionKeyCookies] clear
+01912639 | ed stale ancestor %s at domain=%s (active host=%s)",e,i.domain,t)}catch(t){R.warn("[sessionKeyCookies] failed to clear %s at %s: %o",e,r,t)}}}}function bhn(e){return e?.accountUuid
+01912819 | ===null&&Oo()>1}async function xhn(){let e=await rhn().catch((()=>void 0));return{pins:e,accountUuid:e?.[0]?.accountUuid??To()?.accountUuid}}async function Shn(e){let{pins:t,accoun
+01912999 | tUuid:n}=await xhn();return n!==void 0&&n!==e?"another_account":bhn(t?.[0])?"no_one":"that_account"}function Chn(e,t){return e.accountUuid!==void 0&&t.accountUuid!==void 0&&e.accou
+01913179 | ntUuid!==t.accountUuid}function whn(e,t){let n=e.pins;return n===void 0||t.pins===void 0?!1:t.pins.some((t=>t!==void 0&&!n.some((e=>e?.digest===t.digest))&&t.accountUuid!==e.accoun
+01913359 | tUuid))}var Thn=45e3,Ehn=[],Dhn,Ohn,khn;function Ahn(e,t){Ohn&&Ohn!==e&&(clearTimeout(Dhn),Ehn.length=0),Ohn=e,khn=t}function jhn(e,t){Ehn.push({org:e,id:t})>1||(Dhn=setTimeout((()
+01913539 | =>{let e=Ehn.splice(0);khn?.(e)}),Thn).unref())}var Mhn=new Map;function Nhn(e,t,n){if(Phn(e))return;let{waitMs:r}=Mv(bv(t),1);Mhn.set(e,{reason:{type:"auth_error",status:429,detai
+01913719 | l:n},notBefore:Date.now()+r})}function Phn(e){let t=Mhn.get(e);return t&&Nv(t.notBefore)?t.reason:void 0}function Fhn(e){return[...Mhn.values()].some((t=>t.reason===e))}var Ihn=new
+01913899 |  Map,Lhn=new Map,Rhn=new ba,zhn=new Set,Bhn=new Set,Vhn=33e3;function Hhn(e,t){let n=Date.now()+Vhn;return Rhn.runExclusive((async()=>Date.now()>n?t:e()))}var Uhn=e.r({APPROVAL_NEE
+01914079 | DED_REASON:()=>rgn,REFUSAL_MEMORY_MS:()=>qhn,REFUSED_AGAIN:()=>Xv,REFUSED_UNSENT:()=>ign,afterSignInResult:()=>agn,approvalBanner:()=>wgn,approvalTry:()=>vgn,approveStepReads:()=>f
+01914259 | gn,askForApprovalBanner:()=>Sgn,clearApprovalRefusals:()=>hgn,closeApprovalRefusal:()=>ggn,continueApproval:()=>jgn,dropSignInResults:()=>ngn,endWait:()=>lgn,holdsSignInResult:()=>
+01914439 | Yv,isApprovalAwaited:()=>_gn,isApproveStepOn:()=>Jv,isMintWaiting:()=>Qv,keepSignInResult:()=>egn,lastApprovalFailure:()=>ygn,markPersonWaiting:()=>bgn,needsApprovalFirst:()=>Zhn,o
+01914619 | fferApproval:()=>Mgn,onApprovalAwaitedChange:()=>Tgn,refusalWhileWaiting:()=>ugn,setApproveStepReads:()=>dgn,takeReminder:()=>Cgn,takeSignInResult:()=>tgn,waitForApproval:()=>cgn,w
+01914799 | aitForApprovePage:()=>Ngn,waitsAfterRefusedSignInResult:()=>ogn,waitsForClick:()=>Qhn}),Whn=6e5,Ghn=15e3,Khn=216e5,qhn=6e5,Jhn=75e3,Hv=new Map,Uv=new Map,Wv=new Map,Yhn=new Set,Gv,
+01914979 | Kv={activeOrg:()=>null,checksSiteUrl:()=>"",siteKey:()=>"",stepServed:()=>!1,observeStepFlags:()=>()=>void 0,pluginsScopeOn:()=>!1,approvePage:()=>Promise.reject(Error("The Approve
+01915159 |  page cannot open: setApproveStepReads was not called."))},Xhn;function qv(){for(let e of Yhn)e()}function Jv(){return Kv.stepServed()}function Zhn(e,t){return Jv()&&(t||e.renewal=
+01915339 | =="sign_in"||e.scope.includes("user:sessions:claude_code"))}function Qhn(e){return e.type==="approval_needed"||e.type==="missing_client_attestation"}var $hn=({clientId:e,scope:t})=
+01915519 | >`${e} ${t}`;function egn(e,t,n){Wv.set($hn(e),{accountUuid:t,token:n,until:Date.now()+Jhn})}
+
+=== match '(?:async\\s+)?function\\s+Ahn\\s*\\(|Ahn\\s*=' at 8944579 (window 8942379..8946783) ===
+08942379 | rts.$n=eDu,exports.$nn=ahn,exports.$nt=$$a,exports.$o=Ppu,exports.$on=j2t,exports.$ot=bHa,exports.$p=iZl,exports.$pn=KOt,exports.$pt=H2i,exports.$q=Oas,exports.$qt=Vvr,exports.$r=X
+08942559 | wu,exports.$rn=qun,exports.$rt=pXa,exports.$s=ldu,exports.$sn=S4t,exports.$st=GVa,exports.$t=$ju,exports.$tn=cy,exports.$tt=j1a,exports.$u=reu,exports.$un=OVt,exports.$ut=vMa,expor
+08942739 | ts.$v=Dwl,exports.$vn=bl,exports.$vt=zLi,exports.$w=GQc,exports.$wn=HSe,exports.$wt=Adi,exports.$x=aul,exports.$xn=As,exports.$xt=JEi,exports.$y=jvl,exports.$yn=G$e,exports.$yt=GI,
+08942919 | exports.$z=a4s,exports.$zt=NIr,exports.A=hLu,exports.A$=Ljo,exports.A$t=D7n,exports.A0=two,exports.A0t=$Zn,exports.A1=EDo,exports.A1t=K2n,exports.A2=Rbo,exports.A2t=vYn,exports.A3=
+08943099 | M_o,exports.A3t=EJn,exports.A4=eK,exports.A4t=mXn,exports.A5=o8a,exports.A5t=DIn,exports.A6=Alo,exports.A6t=Jqn,exports.A7=K6a,exports.A7t=GPn,exports.A8=qro,exports.A8t=zUn,export
+08943279 | s.A9=Z2a,exports.A9t=xx,exports.AA=Njc,exports.AAt=l6r,exports.AB=d2s,exports.ABt=vLr,exports.AC=Uel,exports.ACn=Xke,exports.ACt=ppi,exports.AD=TBc,exports.ADn=sfe,exports.ADt=_ni,
+08943459 | exports.AE=FKc,exports.AEn=the,exports.AEt=Oii,exports.AF=iuc,exports.AFt=FA,exports.AG=PSs,exports.AGt=GSr,exports.AH=cqs,exports.AHt=fNr,exports.AI=bcc,exports.AIt=MKr,exports.AJ
+08943639 | =oY,exports.AJt=H_r,exports.AK=Mms,exports.AKt=pbr,exports.AL=Gtc,exports.ALt=Bk,exports.AM=ECc,exports.AMt=pj,exports.AN=_vc,exports.ANt=Dj,exports.AO=sLc,exports.AOn=gue,exports.
+08943819 | AOt=_9r,exports.AP=Ehc,exports.APt=KXr,exports.AQ=jzo,exports.AQt=Tsr,exports.AR=I7s,exports.ARt=sBr,exports.AS=ucl,exports.ASn=ls,exports.ASt=eTi,exports.AT=jJc,exports.ATn=Si,exp
+08943999 | orts.ATt=xoi,exports.AU=NFs,exports.AUt=jjr,exports.AV=SZs,exports.AVt=rPr,exports.AW=Qks,exports.AWt=XDr,exports.AX=R1o,exports.AXt=Jfr,exports.AY=$6o,exports.AYt=Uhr,exports.AZ=J
+08944179 | Yo,exports.AZt=Qdr,exports.A_=lEl,exports.A_n=hyt,exports.A_t=VIi,exports.Aa=ySu,exports.Aan=f_,exports.Aat=GJa,exports.Ab=tml,exports.Abn=CWe,exports.Abt=bMi,exports.Ac=Ylu,export
+08944359 | s.Acn=Em,exports.Act=YBa,exports.Ad=j2l,exports.Adn=FBt,exports.Adt=VEa,exports.Aen=pEn,exports.Aet=l0a,exports.Af=C$l,exports.Afn=jf,exports.Aft=oua,exports.Ag=WAl,exports.Agn=iwt
+08944539 | ,exports.Agt=GVi,exports.Ah=gIl,exports.Ahn=rEt,exports.Aht=zL,exports.Ai=cwu,exports.Ain=Pon,exports.Ait=EXa,exports.Aj=aDc,exports.Ajt=S4r,exports.Ak=qPc,exports.Akn=fn,exports.A
+08944719 | kt=yN,exports.Al=Pau,exports.Aln=rm,exports.Alt=zLa,exports.Am=lql,exports.Amn=Akt,exports.Amt=bQi,exports.An=rAu,exports.Ann=Oyn,exports.Ant=N$a,exports.Ao=N_u,exports.Aon=xg,expo
+08944899 | rts.Aot=VUa,exports.Ap=WZl,exports.Apn=bjt,exports.Apt=_3i,exports.Aq=Gos,exports.Aqt=GD,exports.Ar=zTu,exports.Arn=hv,exports.Art=WZa,exports.As=Ifu,exports.Asn=jh,exports.Ast=XVa
+08945079 | ,exports.At=WNu,exports.Atn=Cxn,exports.Att=OQa,exports.Au=Teu,exports.Aun=PHt,exports.Aut=gPa,exports.Av=Zwl,exports.Avn=xl,exports.Avt=kIi,exports.Aw=P4,exports.Awn=eTe,exports.A
+08945259 | wt=ifi,exports.Ax=Hul,exports.Axn=Gze,exports.Axt=rOi,exports.Ay=abl,exports.Ayn=z$e,exports.Ayt=WIi,exports.Az=J4s,exports.Azt=Sk,exports.B=aLu,exports.B$=Ajo,exports.B$t=V7n,expo
+08945439 | rts.B0=ICo,exports.B0t=MZn,exports.B1=mOo,exports.B1t=qw,exports.B2=_bo,exports.B2t=yqn,exports.B3=GG,exports.B3t=RJn,exports.B4=Ivo,exports.B4t=wXn,exports.B5=S6a,exports.B5t=qFn,
+08945619 | exports.B6=iG,exports.B6t=aqn,exports.B7=n6a,exports.B7t=oS,exports.B8=Ato,exports.B8t=FUn,exports.B9=P2a,exports.B9t=px,exports.BA=Ajc,exports.BAt=KM,exports.BB=z1s,exports.BBt=QF
+08945799 | r,exports.BC=z5c,exports.BCn=qEe,exports.BCt=tpi,exports.BD=Qzc,exports.BDn=xr,exports.BDt=bti,exports.BE=QHc,exports.BEn=Qpe,exports.BEt=pii,exports.BF=Olc,exports.BFt=yJr,exports
+08945979 | .BG=zbs,exports.BGt=ySr,exports.BH=DUs,exports.BHt=eNr,exports.BI=Yoc,exports.BIt=IGr,exports.BJ=Ets,exports.BJt=Vgr,exports.BK=nms,exports.BKt=WD,exports.BL=Nec,exports.BLt=dHr,ex
+08946159 | ports.BM=_Cc,exports.BMt=j$r,exports.BN=_0,exports.BNt=Z$r,exports.BO=HIc,exports.BOn=zn,exports.BOt=V9r,exports.BP=Gmc,exports.BPt=bXr,exports.BQ=vRo,exports.BQt=znr,exports.BR=$5
+08946339 | s,exports.BRt=Rzr,exports.BS=Lol,exports.BSn=NLe,exports.BSt=Bwi,exports.BT=OJc,exports.BTn=xge,exports.BTt=TP,exports.BU=rPs,exports.BUt=_jr,exports.BV=yZs,exports.BVt=_Pr,exports
+08946519 | .BW=JDs,exports.BWt=CDr,exports.BX=J$o,exports.BXt=Fdr,exports.BY=EJ,exports.BYt=ohr,exports.BZ=hJo,exports.BZt=idr,exports.B_=MTl,exports.B_n=udt,exports.B_t=UPi,exports.Ba=pxu,ex
+08946699 | ports.Ban=s_,exports.Bat=ZH,exports.Bb=oml,exports.Bbn=_c,exports.Bbt=OI,exports.Bc=

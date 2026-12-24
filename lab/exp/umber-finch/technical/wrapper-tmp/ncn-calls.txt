@@ -1,0 +1,25 @@
+=== match 'ncn\\(' at 1858290 (window 1857390..1859194) ===
+01857390 | =new Set(n.filter(Gsn).map((({entry:e})=>e?.ca)));return e.filter((e=>r.has(e)||!e.entry?.ca||!(Gsn(e)?a:i).has(e.entry.ca)))}function qsn(e,t){let n=new Set(t);for(;;){let t=[...n
+01857570 | ].flatMap((({entry:e})=>e??[])),r=e=>t.filter((t=>t.subject===e)),i=new Map,a=(e,t=0)=>{let n=i.get(e);if(n===void 0){i.set(e,!1);let o=t=>e.cert.checkIssued(t.cert);n=o(e)||t<100&
+01857750 | &r(e.issuer).filter(o).every((e=>a(e,t+1))),i.set(e,n)}return n},o=e.filter((e=>!n.has(e)&&!r(e.entry?.subject??"").every((e=>a(e)))));if(o.length===0)return e.filter((e=>n.has(e))
+01857930 | );o.forEach((e=>n.add(e)))}}var Jsn=qo("default_cas:set",(()=>{C.default.setDefaultCACertificates(Wsn(C.default.getCACertificates("default")))}));function Ysn(){zsn.clear()}functio
+01858110 | n Xsn(){return Bsn.size}var Zsn=/(^|\.)(anthropic\.com|claude\.(ai|com))$/,Qsn=new Map([["claude.ai","page"],["assets-proxy.anthropic.com","assets"]]),$sn,ecn=new Set,tcn;function 
+01858290 | ncn({errorCode:e,hostname:t,isIssuedByKnownRoot:n}){if(e===0&&Zsn.test(t)){$sn||=!n;let e=Qsn.get(t),r=e&&`desktop_tls_root_${e}_${n?"public":"private"}`;r&&!ecn.has(r)&&(ecn.add(r
+01858470 | ),tcn?.(r))}}function rcn(e){tcn=e,ecn.forEach((t=>e(t)))}function icn(){return $sn!==!1}function acn(){return $sn}var ocn=new Set([...Nsn,"0169613548123dab14afffcb5a3f0e804c70ac90
+01858650 | 3f29ecad55ed43dc75f13881","04db3b7ddf683b1d4b5b64fe743a3a8d8c3d71f0c339d7dc25b343e665a9eb5b","12dd68cd491523b8e627ab6f192d32d6cbb3655275c17afa61bc511e7ca34d4c","1a942e3925b809896b4
+01858830 | b291a8cd2e7bc5f1d533aa523b8353b2df377b0f0adbe","27616f251b91b3df6a241b45854a5db0a7b1bedd13a296f5cacb670aeac460e5","2ff90b0e2bd10089c13500a8cb86bee9027f7a71f12a1c074aa07bb8a08e2724"
+01859010 | ,"32159657965e44ec9b1b7f0933475009e50479a0fae1dfbb236a8dad4ff7a6a6","34556838281688d1c967d43d1372a1bbaf389277222f03e1017b18b348a1f00e","43bffa19d6ef651451f6841e019931e96f6f2eaeff28
+01859190 | ab4b
+
+=== match 'ncn\\(' at 1861635 (window 1860735..1862539) ===
+01860735 | 6d624425da822728"]);function scn(e){for(let t=e;t;t=t.issuerCert){let e=Isn(t.data);if(e!==void 0&&ocn.has(e))return e}}var ccn=100,lcn=new Set,ucn=new Set;function dcn(e,t){return
+01860915 |  t==="net::ERR_FAILED"&&ucn.has(URL.parse(e)?.hostname??"")?"This server\u2019s certificate depends on emSign (eMudhra), a certificate authority that Claude doesn\u2019t trust. Ask
+01861095 |  whoever runs the server to replace the certificate with one that doesn\u2019t depend on emSign.":void 0}function fcn({hostname:e,validatedCertificate:t}){let n=scn(t);if(n===void 
+01861275 | 0)return ucn.delete(e),!1;ucn.size<ccn&&ucn.add(e);let r=`${e} ${n}`;return!lcn.has(r)&&lcn.size<ccn&&(lcn.add(r),R.warn("Refused the connection to %s (net::ERR_FAILED): its certif
+01861455 | icate chain holds the key %s, which this app distrusts",e,n)),!0}var pcn=new Map,mcn;function hcn(e,t){let n=pcn.get(e);e.setCertificateVerifyProc(((e,r)=>{t&&(mcn?.(),mcn=void 0),
+01861635 | ncn(e),fcn(e)?r(-2):n?n(e,r):r(-3)}))}function gcn(e,t){pcn.set(e,t),hcn(e,!1)}var _cn=1e3;function vcn(e){let t=e?"info":"warn";mcn=()=>{R[t]("A session has asked its check for di
+01861815 | strusted keys for the first time since the Network Service exited")};for(let e of[50,250,_cn])setTimeout((()=>{let n=0;for(let e of pcn.keys())try{hcn(e,!0)}catch{n++}R[t]("%d ms a
+01861995 | fter the Network Service exited: set the check for distrusted keys again on %d sessions, and %d threw",e,pcn.size-n,n)}),e)}var ycn=String.raw`\s\u115F\u1160\u3164\uFFA0${nxt}`,bcn
+01862175 | =String.raw`\p{C}\p{DI}`,xcn=RegExp(`[${ycn}](?:[${bcn}]*[${ycn}])+[${bcn}]*`,"gu"),Scn=RegExp(`^[${ycn}${bcn}]+`,"u"),Ccn=RegExp(`(?<![.${ycn}${bcn}])[.${ycn}${bcn}]+$`,"u");funct
+01862355 | ion wcn(e){return e.replace(xcn," ").replace(Scn,"").replace(Ccn,"")}function Tcn(e){let t=Scn.exec(e)?.[0]??"",n=Ccn.exec(e.slice(t.length))?.[0]??"";return t+e.slice(t.length,e.l
+01862535 | engt

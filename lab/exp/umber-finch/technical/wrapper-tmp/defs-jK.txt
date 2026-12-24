@@ -1,0 +1,11 @@
+######## jK : 1 candidates
+--- jK at 4854902 ---
+04854752 | o}),bDo=class extends Error{constructor(e,t,n){super(t),this.category=e,this.name="HeavyWorkError",n?.stack&&(this.stack=n.stack),this.code=n?.code}};function jK(e){if(e instanceof
+04854932 |  bDo||e instanceof IH)return e.category;let t=e?.code;return t==="EGITSHADOW"||t==="EGITINDEXCOPY"||t==="EGITUNAVAILABLE"||t==="EGITCONFIGHOOKSREFUSED"?"context_unavailable":"unkno
+04855112 | wn"}function xDo(e){return e instanceof bDo?e.code:void 0}function SDo(){return{type:gDo,on:oRe()}}var MK=class{constructor(e){this.exitListeners=new Set;let{keepWhenIdle:t,idleAft
+04855292 | erMs:n=y6n.afterMs,...r}=e;this.host=new tVa({...r,idleExit:t?void 0:{...y6n,afterMs:n},worker:{buildName:"heavy-work-worker",fileName:"heavyWorkWorker.js",exitsOnSigterm:!0},parse
+04855472 | Reply:vDo,parseProgress:_Do,onWorkerExit:()=>{for(let e of this.exitListeners)e()},atSpawn:SDo}),sRe((()=>{this.host.post(SDo())}))}async request(e,t,n={}){let r=await this.host.re
+04855652 | quest({task:e,params:t},{label:e,...n});if(r.type==="error")throw new bDo("handler_error",r.message,{stack:r.stack,code:r.code});return r.result}post(e){this.host.post(e)}transferP
+04855832 | ort(e,t,n){this.host.transferPort(e,t,n)}dropTransfer(e){this.host.dropTransfer(e)}prewarm(){this.host.prewarm()}prewarmUnlessLeftIdle(){this.host.prewarmUnlessLeftIdle()}release()
+04856012 | {this.host.release()}retire(){this.host.retire()}onWorkerExit(e){return this.exitListeners.add(e),()=>this.exitListeners.delete(e)}},CDo=new MK({name:"heavy-work",serviceName:"Clau
+04856192 | de Desktop Heavy Work",qos:RH,rpcTimeoutMs:12e4}),wDo=new MK({name:"worktree-copy",serviceName:"Claude Desktop

@@ -1,0 +1,11 @@
+######## ri : 1 candidates
+--- ri at 198485 ---
+00198335 | }${Zr}`}function mhe(){let e=hr(),t=ti();return e?$r(n.dirname(t),e,"Local",n.basename(t)):null}function ni(){return u.app.getPath("userData")===ti()}function ri(e=Qr){return Ufe(e
+00198515 | ,process.env)??null}function hhe(e=Qr){let t=ri(e);if(t===null)return[];let n=[hr()??"Claude_pzs8sxrjxfjjc",...Jr].map((e=>gme(t,e)));return[...new Set(n.filter((e=>e!==null)))]}fu
+00198695 | nction ghe(){let e=ri(),{label:t}=the();return e===null||t===null||t==="stay_chosen_folder"?null:Wme(e,hr()??null)}function _he(){let e=process.env.LOCALAPPDATA;return{child:hhe().
+00198875 | at(0)??null,dataDir:ri(),squirrel1p:n.join(u.app.getPath("appData"),Qr),msix1p:e?$r(e,_me,"Roaming",Qr):null}}function vhe(){let e=Qde("CLAUDE_E2E_1P_USERDATA");if(e)return[e];if(p
+00199055 | rocess.platform==="win32"){let{child:e,dataDir:t,squirrel1p:n,msix1p:r}=_he();return[e,t,n,r].filter((e=>e!==null))}let t=u.app.getPath("userData");return t.endsWith(Zr)?[t.slice(0
+00199235 | ,-3)]:[n.join(u.app.getPath("appData"),Qr)]}function yhe(){let e=vhe();if(e.length===1)return{dir:e[0],logsNamedFor:e[0]};let{child:t,dataDir:n,squirrel1p:r,msix1p:i}=_he(),o=hr(),
+00199415 | s=process.env.LOCALAPPDATA,c=(o===void 0?[n,r,t,i]:[t,n,r,i]).find((e=>{if(e===null)return!1;if(e!==t)return(e!==n||Mr(r))&&a.existsSync(e);let i=o??"Claude_pzs8sxrjxfjjc";return q
+00199595 | me({fs:a,isShare:Mr,to:e,packageCopy:s?$r(s,i,"Roaming",Qr):null,packageFamily:i,installIdFile:tfe})==="moved"}))??r;return{dir:c,logsNamedFor:c===t?r:c}}function bhe(){return yhe(
+00199775 | ).dir}function xhe(){return process.platform!=="win32"||!process.env.APPDATA?null:n.join(process.env.APPDATA,s

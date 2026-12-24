@@ -1,0 +1,45 @@
+positions: [11944430, 11944489, 11944548]
+=== at 11944430 ===
+ates\tokio-1.47.1\src\util\linked_list.rs
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library\alloc\src\collections\btree\map\entry.rs
+numberumberFinchAsk
+Failed to register function `umber_finch_ask`umberFinchNow
+Failed to register function `umber_finch_now`umberFinchStep
+Failed to register function `umber_finch_step`
+;g[bY
+;EcP
+A"kxm[F
+/w{M
+-G.f
+=== at 11944489 ===
+/rustc/48a229ceaefd4985c50990b14116b6d856af0985/library\alloc\src\collections\btree\map\entry.rs
+numberumberFinchAsk
+Failed to register function `umber_finch_ask`umberFinchNow
+Failed to register function `umber_finch_now`umberFinchStep
+Failed to register function `umber_finch_step`
+;g[bY
+;EcP
+A"kxm[F
+/w{M
+-G.f
+=== at 11944548 ===
+ary\alloc\src\collections\btree\map\entry.rs
+numberumberFinchAsk
+Failed to register function `umber_finch_ask`umberFinchNow
+Failed to register function `umber_finch_now`umberFinchStep
+Failed to register function `umber_finch_step`
+;g[bY
+;EcP
+A"kxm[F
+/w{M
+-G.f
+J;Dh
+### all Finch runs
+11726008: src\umber_finch\mod.rs
+11938672: failedslowrefusedfixedremovablenetworkfile_systemotheroursabsentexposedencryptedunsuitedmountedopen_drivedeniedtakenfiledirlinkspecialcode{-}\src\umber_finch\win32.rs
+11942780: src\umber_finch\mod.rs
+11943624: src\umber_finch\steps.rs
+11944424: numberumberFinchAsk
+11944444: Failed to register function `umber_finch_ask`umberFinchNow
+11944503: Failed to register function `umber_finch_now`umberFinchStep
+11944563: Failed to register function `umber_finch_step`

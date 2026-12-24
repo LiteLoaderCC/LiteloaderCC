@@ -1,0 +1,24 @@
+{
+  "c": {
+    "A": 100,
+    "B": 108,
+    "C": 116,
+    "OUT": 124,
+    "STAGE": 128,
+    "T_STRING": 65529,
+    "TEXT": 1,
+    "ARRAY": 2,
+    "BYTES": 3
+  },
+  "n": {
+    "memory": "memory",
+    "hostAct": "hostAct",
+    "hostGrew": "hostGrew",
+    "hostRaise": "hostRaise",
+    "receive": "receive",
+    "enter": "enter",
+    "attempt": "attempt",
+    "unpack": "unpack",
+    "module": "env"
+  }
+}

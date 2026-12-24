@@ -1,0 +1,198 @@
+{
+  "task": "task-3",
+  "subject": "umber-finch grant / decrypted payload controlled capture",
+  "generated_at": "2026-12-25T00:56:00+08:00",
+  "status": "blocked_no_1p_session",
+  "grant_captured": false,
+  "payload_decrypted": false,
+  "decrypted_payload_present": false,
+  "artifacts": {
+    "grant.txt": null,
+    "decrypted.bin": null,
+    "plaintext_sha256": null
+  },
+  "summary": "No grant and no decrypted payload were obtained. The only 1p account present on this machine was involuntarily logged out on 2026-12-24 01:26:46 after the server had already answered its claude.ai API calls with 403. Neither 1p cookie store contains a sessionKey (also absent from raw SQLite bytes and from the post-logout Volume Shadow Copy 2). The running Claude profile is 3p, which the wrapper rejects at MOn().type === '1p'. No local file/cache/log contains a prior umber-finch response or grant. No process was launched and no HTTP request was made by this task.",
+  "blocking_facts": [
+    {
+      "id": "F1",
+      "fact": "The real 1p user data is Roaming\\Claude + Local\\Claude-Data\\claude_pzs8sxrjxfjjc (+ Local\\Claude\\logs). lab\\exp\\profile-1p is actually a byte-identical copy of the 3p profile (config.json sha256 3a92fd3b... and claude_desktop_config.json deploymentMode='3p'), so it cannot serve as a 1p session copy.",
+      "evidence": "hashes in evidence.files; claude-3p_...claude_desktop_config.json deploymentMode=3p"
+    },
+    {
+      "id": "F2",
+      "fact": "1p session is server-rejected and gone. Log: 2026-12-24 01:22:38 [signin] /api/account answered 403; 01:22:39 oauth authorize returned 403 permission_error and 'everyday token revoke accepted, and the server now refuses the token'; 01:26:44 'Navigated to /logout, synthesizing logged-out' (involuntary=1: yes); 01:26:46 'cookie sessionKey removed: cause expired-overwrite; it had 622 h left; still in the cookie store: neither session cookie'; later 01:28/01:41/01:49 'oauth failed: no sessionKey cookie found'. Last 'claude.ai account active and logged in' was 2026-12-21 22:47:19.",
+      "evidence": "C:\\Users\\Administrator\\AppData\\Local\\Claude\\logs\\main.log lines 12277, 19629, 19712-19733, 20551-20572, 21035, 21758, 22643, 22671"
+    },
+    {
+      "id": "F3",
+      "fact": "No 1p sessionKey survives locally. Both 1p cookie SQLite stores have no sessionKey/sessionKeyV3 row and zero raw occurrences of the byte string 'sessionKey' or 'sk-ant-sid02-' anywhere in the file (including freelist pages). Volume Shadow Copy 2 was created 2026-12-25 00:46:35, after logout, and its copies are byte-identical to the live stores; Volume Shadow Copy 1 (2026-06-04) predates every Claude directory (no Claude dirs inside).",
+      "evidence": "evidence.files.*_cookies*, vss in evidence.volume_shadow_copies"
+    },
+    {
+      "id": "F4",
+      "fact": "No prior grant or decrypted artifact exists on disk. Scan of 7,098 files / 1,885,955,565 bytes over Roaming\\Claude, Local\\Claude-Data\\claude_pzs8sxrjxfjjc, Local\\Claude-3p, Local\\Claude\\logs, lab\\exp, lab\\backup, lab\\build, lab\\dist, lab\\logs, lab\\reports: markers 'umber-finch', 'umberFinch', 'device_check_token' and '\"grant\"' appear only in lab application code/reports, never in Claude user data/logs. 'sessionKey' appears only in main.log (messages, no value) and lab code. No sk-ant-sid02- outside the scan script. Crashpad dirs contain no dumps (3 files / 55 bytes for 1p). No umber-finch* config/state file in any profile.",
+      "evidence": "evidence.scans"
+    },
+    {
+      "id": "F5",
+      "fact": "3p cannot be used: the wrapper's send predicate requires MOn().type === '1p' (plus Uen()/Hen() identity match, Con('4002574122'), Pin(), !bIt(), and !osn().telemetry.disableEssential), and the wrapper also refetches /api/account and org memberships (te) requiring HIPAA not_regulated and no customerKey before POSTing. Claude-3p\\claude_desktop_config.json sets deploymentMode='3p'; its cookie store has only .claude.ai __cf_bm; its lastKnownAccountUuid differs from the 1p account. Its log says 'claude.ai account active and logged in' but that is the 3p OAuth path, not a claude.ai sessionKey, and the wrapper never calls device_check_token in 3p.",
+      "evidence": "lab\\unpacked\\app\\.vite\\build\\index.chunk-nor0q2vm.js lines 123-124 of extracted wrapper; 3p config and cookie store"
+    }
+  ],
+  "not_attempted": [
+    "Launching an isolated 1p runtime: no valid 1p session exists, so the normal flow cannot reach device_check_token; avoided to keep the real profile untouched.",
+    "Restoring/using the removed sessionKey: value is not present in any accessible local store or shadow copy; the server had already returned 403 before removal.",
+    "Editing deploymentMode of an isolated 3p copy to force 1p: would not create a claude.ai session, would be client-side gate manipulation, and cannot pass the server-side account/session checks.",
+    "Forging a grant, crafting dummy device data, or contacting claude.ai/anthropic endpoints: forbidden by task boundary.",
+    "Recovering deleted data from unallocated disk clusters: out of scope. (Lead separately scanned the VSS2 pagefile.sys read-only for device_check_token/umber-finch/grant-like tokens and found no valid grant candidate.)"
+  ],
+  "unblock_conditions": [
+    "User signs in normally to a 1p (claude.ai) account inside an isolated profile copy (user action; no password handoff to the analyst), or supplies a full logged-in 1p profile snapshot exported while its session is valid.",
+    "The account/org must pass the wrapper's normal eligibility checks: current account and org match, org membership present, HIPAA not_regulated, no customerKey, feature gate Con('4002574122') on, telemetry essential not disabled, Pin() true.",
+    "With a valid 1p session, the normal launch/sign-in flow would POST /api/organizations/{org}/device_check_token and return g; an isolated instrumented copy of the wrapper could record g and worker output n to lab/exp/umber-finch/ (not done here)."
+  ],
+  "safety": {
+    "official_claude_processes_interfered_with": false,
+    "new_processes_launched": false,
+    "network_requests_made": false,
+    "real_profile_modified": false,
+    "lab_runtime_or_unpacked_modified": false,
+    "writes_in_this_task": [
+      "lab\\exp\\umber-finch\\capture.json",
+      "lab\\reports\\umber-finch-re\\capture-notes.md"
+    ]
+  },
+  "evidence": {
+    "volume_shadow_copies": [
+      {
+        "name": "HarddiskVolumeShadowCopy1",
+        "created": "2026-06-04T01:02:04",
+        "contains_claude_dirs": false
+      },
+      {
+        "name": "HarddiskVolumeShadowCopy2",
+        "created": "2026-12-25T00:46:35",
+        "contains_claude_dirs": true,
+        "note": "post-logout; 1p cookie stores byte-identical to live"
+      }
+    ],
+    "files": {
+      "1p_web_cookies": {
+        "path": "C:\\Users\\Administrator\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\Network\\Cookies",
+        "size": 36864,
+        "mtime": "2026-12-24T01:49:49",
+        "sha256": "a13bb3937575363250ca80cae7ded7bb13df9d509966820e2059e4bb3d95b52c",
+        "sessionKey_raw_occurrences": 0,
+        "sessionKeyV3_raw_occurrences": 0,
+        "sk_ant_sid02_raw_occurrences": 0,
+        "note": "sqlite rows: 19, page_count 9, freelist 2; contains __Host-ant_t4, __Host-ant_trusted_device, lastActiveOrg, anthropic-device-id, activitySessionId, cf_clearance, __cf_bm, __ssid, etc.; no sessionKey row"
+      },
+      "1p_web_cookies_shadow2": {
+        "path": "\\\\?\\GLOBALROOT\\Device\\HarddiskVolumeShadowCopy2\\Users\\Administrator\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\Network\\Cookies",
+        "size": 36864,
+        "mtime": "2026-12-24T01:49:49",
+        "sha256": "a13bb3937575363250ca80cae7ded7bb13df9d509966820e2059e4bb3d95b52c",
+        "sessionKey_raw_occurrences": 0
+      },
+      "1p_roaming_cookies": {
+        "path": "C:\\Users\\Administrator\\AppData\\Roaming\\Claude\\Network\\Cookies",
+        "size": 28672,
+        "mtime": "2026-12-24T01:21:05",
+        "sha256": "c1fe94088e2d1eca0e5377f30cf7a83a25223697dfa104db85d8f1de83035a32",
+        "sessionKey_raw_occurrences": 0,
+        "note": "sqlite rows: 11; no sessionKey row"
+      },
+      "1p_roaming_cookies_shadow2": {
+        "path": "\\\\?\\GLOBALROOT\\Device\\HarddiskVolumeShadowCopy2\\Users\\Administrator\\AppData\\Roaming\\Claude\\Network\\Cookies",
+        "size": 28672,
+        "mtime": "2026-12-24T01:21:05",
+        "sha256": "c1fe94088e2d1eca0e5377f30cf7a83a25223697dfa104db85d8f1de83035a32",
+        "sessionKey_raw_occurrences": 0
+      },
+      "3p_cookies_shadow2": {
+        "path": "\\\\?\\GLOBALROOT\\Device\\HarddiskVolumeShadowCopy2\\Users\\Administrator\\AppData\\Local\\Claude-3p\\Network\\Cookies",
+        "size": 20480,
+        "sha256": "faaa3191fcabf7ced3ce962246c82020b6d705a93fb089816dca65601139d182",
+        "sessionKey_raw_occurrences": 0,
+        "note": "single row: .claude.ai __cf_bm"
+      },
+      "1p_data_config": {
+        "path": "C:\\Users\\Administrator\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\config.json",
+        "sha256": "93e72ff7e49b4c64df84ca13ac8ed8ad5c8dbf8b3ef069c6a7e05a2975ab6020",
+        "note": "lastKnownAccountUuid=<1p-account-uuid>; lastActiveOrgUuid=<1p-org-uuid>; oauth:tokenCache present but log reports token cache loaded with 0 entries"
+      },
+      "3p_config": {
+        "path": "C:\\Users\\Administrator\\AppData\\Local\\Claude-3p\\config.json",
+        "sha256": "3a92fd3b832fd688745546a5bbb7d4cc26724fe7045f5a4ae548210e0ef8e8b0",
+        "note": "lastKnownAccountUuid=<3p-account-uuid>"
+      },
+      "3p_desktop_config": {
+        "path": "C:\\Users\\Administrator\\AppData\\Local\\Claude-3p\\claude_desktop_config.json",
+        "sha256": "8e05c541217378ae61357f6e2325a56634078ee6994e6db3deda824a15d61437",
+        "deploymentMode": "3p"
+      },
+      "lab_profile1p_config": {
+        "path": "W:\\data\\GithubProjects\\LiteloaderCC\\lab\\exp\\profile-1p\\config.json",
+        "sha256": "3a92fd3b832fd688745546a5bbb7d4cc26724fe7045f5a4ae548210e0ef8e8b0",
+        "note": "identical to 3p config"
+      },
+      "lab_profile1p_desktop_config": {
+        "path": "W:\\data\\GithubProjects\\LiteloaderCC\\lab\\exp\\profile-1p\\claude_desktop_config.json",
+        "sha256": "8e05c541217378ae61357f6e2325a56634078ee6994e6db3deda824a15d61437",
+        "deploymentMode": "3p",
+        "note": "identical to 3p desktop config"
+      },
+      "1p_main_log": {
+        "path": "C:\\Users\\Administrator\\AppData\\Local\\Claude\\logs\\main.log",
+        "size": 2696929,
+        "mtime": "2026-12-24T02:04:08",
+        "sha256": "9effeb6f73691e020078d15d13e72f7c355b61873a6140d4ad46aa7d1df9bf6f",
+        "note": "frozen; 1p profile inactive since 02:04:08"
+      },
+      "3p_main_log": {
+        "path": "C:\\Users\\Administrator\\AppData\\Local\\Claude-3p\\logs\\main.log",
+        "size": 323086,
+        "mtime": "2026-12-25T00:54:20",
+        "note": "actively written by the running 3p app; hash intentionally not recorded as stable"
+      }
+    },
+    "scans": {
+      "marker_scan": {
+        "roots": [
+          "C:\\Users\\Administrator\\AppData\\Roaming\\Claude",
+          "C:\\Users\\Administrator\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc",
+          "C:\\Users\\Administrator\\AppData\\Local\\Claude-3p",
+          "C:\\Users\\Administrator\\AppData\\Local\\Claude\\logs",
+          "W:\\data\\GithubProjects\\LiteloaderCC\\lab\\exp",
+          "W:\\data\\GithubProjects\\LiteloaderCC\\lab\\backup",
+          "W:\\data\\GithubProjects\\LiteloaderCC\\lab\\build",
+          "W:\\data\\GithubProjects\\LiteloaderCC\\lab\\dist",
+          "W:\\data\\GithubProjects\\LiteloaderCC\\lab\\logs",
+          "W:\\data\\GithubProjects\\LiteloaderCC\\lab\\reports"
+        ],
+        "files_scanned": 7098,
+        "bytes_scanned": 1885955565,
+        "skipped_dirs": ["Cache", "Code Cache", "GPUCache", "DawnGraphiteCache", "DawnWebGPUCache", "GrShaderCache", "ShaderCache", "GPUPersistentCache", "Shared Dictionary", "Dictionaries", "Crashpad", "Crashpad-local", "node_modules", ".git", "sentry", "CacheStorage"],
+        "markers": {
+          "umber-finch": "13 files, all lab code/reports (none in Claude user data)",
+          "umberFinch": "12 files, all lab code/reports (none in Claude user data)",
+          "device_check_token": "4 files, all lab code/reports (none in Claude user data)",
+          "\"grant\"": "9 files, all lab code/reports (none in Claude user data)",
+          "sessionKey": "22 files: main.log + lab code (none in Claude-Data/Roaming data files)"
+        }
+      },
+      "session_token_scan": {
+        "roots": ["AppData\\Roaming\\Claude", "AppData\\Local\\Claude-Data", "AppData\\Local\\Claude-3p", "AppData\\Local\\Claude", "AppData\\Local\\Temp", "Desktop", "Documents", "Downloads", "lab\\exp"],
+        "markers": ["sk-ant-sid02-", "sessionKey=", "\"sessionKey\"", "sessionKeyV3"],
+        "result": "only the temporary scan script matched; no token value found",
+        "file_size_cap_bytes": 17000000
+      },
+      "crashpad_scan": {
+        "1p": "3 files / 55 bytes, no dumps",
+        "3p": "2 files / 40 bytes, no dumps",
+        "markers_checked": ["umber-finch", "umberFinch", "device_check_token", "\"grant\"", "sk-ant-sid02-", "sessionKey"],
+        "result": "no hits"
+      }
+    }
+  }
+}

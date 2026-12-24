@@ -1,0 +1,83 @@
+######## disableEssential : 16 matches
+--- disableEssential at 1002829 ---
+01002479 | ired!="boolean"||e.chatsAndSessions!==void 0&&typeof e.chatsAndSessions!="string")}function I3e(e){if(!e||typeof e!="object")return!1;for(let t of Object.keys(e))if(typeof t!="stri
+01002659 | ng"||typeof e[t]!="string")return!1;return!0}function L3e(e){return!(!e||typeof e!="object"||e.loginSsoOrgDomain!==void 0&&typeof e.loginSsoOrgDomain!="string"||typeof e.disableEss
+01002839 | entialTelemetry!="boolean"||typeof e.disableNonessentialTelemetry!="boolean"||typeof e.disableMobileSimulatorTools!="boolean"||e.banner!==void 0&&!k3e(e.banner)||e.deploymentDispla
+01003019 | yName!==void 0&&typeof e.deploymentDisplayName!="string"||e.deploymentDisplaySubtitle!==void 0&&typeof e.deploymentDisplaySubtitle!="string"||e.dictationAvailable!==void 0&&typ
+--- disableEssential at 1675274 ---
+01674924 | ,origin:"main",purpose:kYt},jYt(TGt),AYt]:[{host:e,path:"/api/desktop/",pathSuffix:"/update",origin:"renderer",purpose:kYt},{host:nm,path:"/api/desktop/",pathSuffix:"/update",origi
+01675104 | n:"renderer",purpose:fm({defaultMessage:"Update feed (releases.claude.com when updateViaUpdatesHost is set)",id:"jAA6DpK01B"})},jYt(nm),AYt]},"crash-reports":{toggleKey:"disableEss
+01675284 | entialTelemetry",label:fm({defaultMessage:"Essential telemetry",id:"4tdiEppQ3S"}),endpoints:[{host:DGt,path:"/api/landfill/desktop/",post:!0,origin:"main",purpose:MYt}]},"datadog-r
+01675464 | um":{toggleKey:"disableEssentialTelemetry",label:fm({defaultMessage:"Essential telemetry",id:"4tdiEppQ3S"}),endpoints:({anthropicHost:e})=>[{host:e,path:"/api/v2/rum",exactPath
+--- disableEssential at 1675480 ---
+01675130 | efaultMessage:"Update feed (releases.claude.com when updateViaUpdatesHost is set)",id:"jAA6DpK01B"})},jYt(nm),AYt]},"crash-reports":{toggleKey:"disableEssentialTelemetry",label:fm(
+01675310 | {defaultMessage:"Essential telemetry",id:"4tdiEppQ3S"}),endpoints:[{host:DGt,path:"/api/landfill/desktop/",post:!0,origin:"main",purpose:MYt}]},"datadog-rum":{toggleKey:"disableEss
+01675490 | entialTelemetry",label:fm({defaultMessage:"Essential telemetry",id:"4tdiEppQ3S"}),endpoints:({anthropicHost:e})=>[{host:e,path:"/api/v2/rum",exactPath:!0,post:!0,origin:"renderer",
+01675670 | cspDirective:[],undeliveredAs503:!0,purpose:FYt},...KGt.map((e=>({host:e,origin:"renderer",purpose:FYt})))]},"anthropic-telemetry":{toggleKey:"disableNonessentialTelemetry",lab
+--- disableEssential at 1678712 ---
+01678362 | ameOnDevice:o}=n;return r.filter((e=>(i===void 0||!e.platforms||e.platforms.includes(i))&&!(a&&e.origin==="subprocess")&&!(o&&e.host===RGt)))}function RYt(e,t=""){return LYt(e.endp
+01678542 | oints,t).flatMap((e=>[e.host,...e.firewallAlso??[]]))}function zYt(e,t){switch(t){case"disableAutoUpdates":return(e.autoUpdate?.disabled??e.disableAutoUpdates)===!0;case"disableEss
+01678722 | entialTelemetry":return(e.telemetry?.disableEssential??e.disableEssentialTelemetry)===!0;case"disableNonessentialTelemetry":return(e.telemetry?.disableNonessential??e.disableNoness
+01678902 | entialTelemetry)===!0;case"disableNonessentialServices":return(e.telemetry?.disableNonessentialServices??e.disableNonessentialServices)===!0}}function hm(e){return IYt.filter((
+--- disableEssential at 1678759 ---
+01678409 | 0||!e.platforms||e.platforms.includes(i))&&!(a&&e.origin==="subprocess")&&!(o&&e.host===RGt)))}function RYt(e,t=""){return LYt(e.endpoints,t).flatMap((e=>[e.host,...e.firewallAlso?
+01678589 | ?[]]))}function zYt(e,t){switch(t){case"disableAutoUpdates":return(e.autoUpdate?.disabled??e.disableAutoUpdates)===!0;case"disableEssentialTelemetry":return(e.telemetry?.disableEss
+01678769 | ential??e.disableEssentialTelemetry)===!0;case"disableNonessentialTelemetry":return(e.telemetry?.disableNonessential??e.disableNonessentialTelemetry)===!0;case"disableNonessentialS
+01678949 | ervices":return(e.telemetry?.disableNonessentialServices??e.disableNonessentialServices)===!0}}function hm(e){return IYt.filter((t=>{let{toggleKey:n}=mm[t];return n===null||!zY
+--- disableEssential at 1678779 ---
+01678429 | latforms.includes(i))&&!(a&&e.origin==="subprocess")&&!(o&&e.host===RGt)))}function RYt(e,t=""){return LYt(e.endpoints,t).flatMap((e=>[e.host,...e.firewallAlso??[]]))}function zYt(
+01678609 | e,t){switch(t){case"disableAutoUpdates":return(e.autoUpdate?.disabled??e.disableAutoUpdates)===!0;case"disableEssentialTelemetry":return(e.telemetry?.disableEssential??e.disableEss
+01678789 | entialTelemetry)===!0;case"disableNonessentialTelemetry":return(e.telemetry?.disableNonessential??e.disableNonessentialTelemetry)===!0;case"disableNonessentialServices":return(e.te
+01678969 | lemetry?.disableNonessentialServices??e.disableNonessentialServices)===!0}}function hm(e){return IYt.filter((t=>{let{toggleKey:n}=mm[t];return n===null||!zYt(e,n)}))}function B
+--- disableEssential at 1696782 ---
+01696432 | ar TZt=null,EZt,DZt,OZt;function kZt(e,t){if(typeof e!="object"||!e||typeof t!="string")return;let n=e;return{applied:vZt(n),displayName:yZt(n.deploymentDisplayName),declaresBlock:
+01696612 | wZt(n),leftHostOut:n[xZt]===!0,visualsOff:n[SZt],leftVmOff:n[CZt]===!0,host:t}}function AZt(e){let t=e[nr.value],n=e[nr.host];return t===!0&&typeof n=="string"?{applied:{disableEss
+01696792 | entialTelemetry:t},displayName:void 0,declaresBlock:!1,visualsOff:void 0,leftVmOff:!1,host:n}:void 0}function jZt(){let e=JSON.parse(a.readFileSync(whe(),"utf8"));EZt=e[_ue],DZt=e[
+01696972 | er],OZt=e[vue];let t={};for(let n of tr){let r=$n[n];t[n]=kZt(e[r.partial],e[r.host])}return t.legacy??=AZt(e),t}function MZt(){if(TZt===null)try{TZt=jZt()}catch(e){if(e.code!=
+--- disableEssential at 1732675 ---
+01732325 | Enabled===!1,i2t=e=>e.managedTierMachineScoped&&e.managedTier.disableAutoUpdates===!0,a2t=e=>r2t(e)||i2t(e);function o2t(e){let t=sh===void 0&&Mp(e.managedTier)===Mp(oh);O1t||=t&&(
+01732505 | i2t(e)||!e.awaitingFirstServedBody&&r2t(e))}function ph(){if(Jm===void 0){let e=$m;Jm=$0t(),o2t(Jm),Ym??=Jm;for(let t of $m)e.includes(t)||R.warn(t);n2t||=!0,l2t(eh);let{disableEss
+01732685 | ential:t,disableNonessential:n}=Jm.config.telemetry;if(v1t&&!(t&&n)){v1t=!1;try{y1t?.()}catch(e){R.warn("could not tell the open pages that telemetry is allowed",{errorType:L(e)})}
+01732865 | }}return Jm}var s2t,mh,c2t=36e5;function l2t(e){let t=Date.now(),n;for(let r of e)try{let e=KKt(r,t);e!==void 0&&(n===void 0||e<n)&&(n=e)}catch{}if(n===s2t||(mh!==void 0&&(clea
+--- disableEssential at 1742400 ---
+01742050 | void 0}function v4t(e,t){if(!(e.stoodIn.has(t)||_h()?.[t]!==void 0))return g4t(e,t)?"device":e.tierOf.get(t)==="remoteTier"?_4t(e):void 0}function y4t(){let e=ph(),t={disableDeskto
+01742230 | pLocalSessions:J().codeSurface.disableDesktopLocalSessions!==!0,sshHostAllowlist:gh(e)||e.deviceAwaitsServedBody,forceLoginOrgUUID:z2t()?.source!=="force_login_org_uuid",disableEss
+01742410 | entialTelemetry:gh(e),disableNonessentialTelemetry:gh(e)},n={};for(let r of eGt()){let i=t[r]?void 0:v4t(e,r);i!==void 0&&(n[r]=i)}let r=v4t(Ym??e,"selfHostedUrl");return r!==void 
+01742590 | 0&&(n.sessionHost=r),n}function Nh(e){return ph().pendingServed.has(e)}function Ph(){return ph().awaitingFirstServedBody}function b4t(){let e=ph();return e.awaitingFirstServedB
+--- disableEssential at 1753221 ---
+01752871 | nerValidationFailure",{reason:t.reason,field:t.field,receivedValue:e.banner?.[t.field??"text"]});let n=z2t(),r=[...R3t(e),...SXt(e)];return{forceLoginOrgUUIDs:n?.ids??null,...n?.so
+01753051 | urce==="saved_org_lock"&&{forceLoginOrgUUIDsFromSavedLock:!0},loginSsoOrgDomain:e.authentication.ssoOrgDomain?.trim().toLowerCase()||(e.authentication.ssoOrgDomain,null),disableEss
+01753231 | entialTelemetry:e.telemetry.disableEssential,disableNonessentialTelemetry:e.telemetry.disableNonessential,disableMobileSimulatorTools:p1t(),banner:EYt(t),deploymentDisplayName:e.ap
+01753411 | pearance?.deploymentDisplayName??null,deploymentDisplaySubtitle:e.appearance?.deploymentDisplaySubtitle??null,dictationAvailable:OHt(e)!==null,userPluginMarketplacesEnabled:j3t
+--- disableEssential at 1753259 ---
+01752909 | ,field:t.field,receivedValue:e.banner?.[t.field??"text"]});let n=z2t(),r=[...R3t(e),...SXt(e)];return{forceLoginOrgUUIDs:n?.ids??null,...n?.source==="saved_org_lock"&&{forceLoginOr
+01753089 | gUUIDsFromSavedLock:!0},loginSsoOrgDomain:e.authentication.ssoOrgDomain?.trim().toLowerCase()||(e.authentication.ssoOrgDomain,null),disableEssentialTelemetry:e.telemetry.disableEss
+01753269 | ential,disableNonessentialTelemetry:e.telemetry.disableNonessential,disableMobileSimulatorTools:p1t(),banner:EYt(t),deploymentDisplayName:e.appearance?.deploymentDisplayName??null,
+01753449 | deploymentDisplaySubtitle:e.appearance?.deploymentDisplaySubtitle??null,dictationAvailable:OHt(e)!==null,userPluginMarketplacesEnabled:j3t(e),userPluginUploadsEnabled:M3t(e),..
+--- disableEssential at 2504276 ---
+02503926 | },...(e.telemetry.disableNonessential||s)&&{CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC:"1"},DISABLE_FEEDBACK_COMMAND:"1",...c!=="unpinned"&&{CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS:c=
+02504106 | =="legacy"?"":"1"},...c==="off"&&e.workspace.toolSearchEnabled===!1&&{CLAUDE_CODE_MODEL_CAPABILITIES:"-per_turn_effort"},CLAUDE_CODE_DISABLE_FAST_MODE:"1",...e.telemetry.disableEss
+02504286 | ential&&{DISABLE_ERROR_REPORTING:"1"},...n.diagnosticsFile!==void 0&&{CLAUDE_CODE_DIAGNOSTICS_FILE:n.diagnosticsFile},CLAUDE_CODE_ENABLE_AUTO_MODE:Lp(e)[n.surface]?"1":"",...n.auto
+02504466 | ModeChecksOnServer!==void 0&&{CLAUDE_CODE_AUTO_MODE_SERVER:n.autoModeChecksOnServer?"1":"0"},...c==="legacy"&&{ENABLE_TOOL_SEARCH:"true"},...i!==void 0&&{MCP_TOOL_TIMEOUT:Strin
+--- disableEssential at 8422006 ---
+08421656 | s Claude's simulator tools at the next policy read instead`)}})),Wou=!0}catch(e){R.warn(`[SimulatorPolicy] ccd_mimikyu_org_sandbox_gate cannot be watched (${L(e)}); a turn of it re
+08421836 | aches Claude's simulator tools at the next policy read instead`)}}function Kou(){let e=L3t(),t=WGa()!==void 0,n=zY();return{loginSsoOrgDomain:e.loginSsoOrgDomain??void 0,disableEss
+08422016 | entialTelemetry:e.disableEssentialTelemetry,disableNonessentialTelemetry:e.disableNonessentialTelemetry,disableMobileSimulatorTools:e.disableMobileSimulatorTools,banner:e.banner??v
+08422196 | oid 0,deploymentDisplayName:e.deploymentDisplayName??void 0,deploymentDisplaySubtitle:e.deploymentDisplaySubtitle??void 0,dictationAvailable:e.dictationAvailable||t,...t&&{dict
+--- disableEssential at 8422034 ---
+08421684 | t the next policy read instead`)}})),Wou=!0}catch(e){R.warn(`[SimulatorPolicy] ccd_mimikyu_org_sandbox_gate cannot be watched (${L(e)}); a turn of it reaches Claude's simulator too
+08421864 | ls at the next policy read instead`)}}function Kou(){let e=L3t(),t=WGa()!==void 0,n=zY();return{loginSsoOrgDomain:e.loginSsoOrgDomain??void 0,disableEssentialTelemetry:e.disableEss
+08422044 | entialTelemetry,disableNonessentialTelemetry:e.disableNonessentialTelemetry,disableMobileSimulatorTools:e.disableMobileSimulatorTools,banner:e.banner??void 0,deploymentDisplayName:
+08422224 | e.deploymentDisplayName??void 0,deploymentDisplaySubtitle:e.deploymentDisplaySubtitle??void 0,dictationAvailable:e.dictationAvailable||t,...t&&{dictationTicketFailureShownByApp
+--- disableEssential at 8870753 ---
+08870403 |  the keyboard"):R.info("[page-popups] guard %s",n?"on":"off (kill switch)")};c(),Vg(c)}I_("main_imports_loaded");var H9,bBu=!1;u.app.once("will-quit",(()=>{bBu=!u.app.isReady()})),
+08870583 | iTe(),yTe(),Bhe();var xBu=e=>{let t=He()?.getOptions();t&&!PXt()&&(t.enabled=!1,NXt(),R.info(`Sentry disabled (${e})`),ABu().catch((()=>void 0)))},SBu=()=>{J().telemetry.disableEss
+08870763 | ential&&(xBu("disableEssentialTelemetry"),bLo())};SBu(),$h(SBu),$h(c_r),BBs(),kNn(),Sqc(He()),Nju(),uVt((async e=>(await Promise.resolve().then((()=>require("./index.chunk-gz6lh3dp
+08870943 | .js")))).showUpdateRequiredDialog(e))),U_s({registerSpaIpcHandlers:abu,supportedFeatures:PU}),_8o({scheduleBridgeReload:async()=>(await Promise.resolve().then((()=>require("./i
+--- disableEssential at 8870777 ---
+08870427 | [page-popups] guard %s",n?"on":"off (kill switch)")};c(),Vg(c)}I_("main_imports_loaded");var H9,bBu=!1;u.app.once("will-quit",(()=>{bBu=!u.app.isReady()})),iTe(),yTe(),Bhe();var xB
+08870607 | u=e=>{let t=He()?.getOptions();t&&!PXt()&&(t.enabled=!1,NXt(),R.info(`Sentry disabled (${e})`),ABu().catch((()=>void 0)))},SBu=()=>{J().telemetry.disableEssential&&(xBu("disableEss
+08870787 | entialTelemetry"),bLo())};SBu(),$h(SBu),$h(c_r),BBs(),kNn(),Sqc(He()),Nju(),uVt((async e=>(await Promise.resolve().then((()=>require("./index.chunk-gz6lh3dp.js")))).showUpdateRequi
+08870967 | redDialog(e))),U_s({registerSpaIpcHandlers:abu,supportedFeatures:PU}),_8o({scheduleBridgeReload:async()=>(await Promise.resolve().then((()=>require("./index.chunk-e9ksusmt.js")
+######## type1p : 0 matches
+######## type3p : 0 matches

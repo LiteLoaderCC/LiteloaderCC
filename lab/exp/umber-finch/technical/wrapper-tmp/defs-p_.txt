@@ -1,0 +1,11 @@
+######## p_ : 1 candidates
+--- p_ at 1784941 ---
+01784791 | return w7t||=e>0,e}function f_(){return C7t.read(D7t(),performance.now())}function O7t(){return D7t()>0}function k7t(){return D7t(),w7t}d7t((()=>{}));function p_(e=Date.now()){retu
+01784971 | rn T7t(),c_!==void 0&&e-f_()*1e3>c_+2e3&&(c_=void 0),y7t(1)==="locked"||c_!==void 0}function m_(e){return p_()||f_()>=e}function h_(e){return T7t(),S7t.get(e)}function A7t(e){retur
+01785151 | n T7t(),[...S7t.keys()].findLast((t=>e.includes(t)))}function g_(e=Date.now()){let t=t=>t===void 0?null:Math.round((e-t)/1e3);try{return{seconds_since_resume:t(h_("resume")),second
+01785331 | s_since_unlock:t(h_("unlock")),system_idle_seconds:f_(),screen_locked:p_(e),on_battery:u.powerMonitor.isOnBatteryPower()}}catch{return{seconds_since_resume:null,seconds_since_unloc
+01785511 | k:null,system_idle_seconds:null,screen_locked:null,on_battery:null}}}function j7t(e){let t=e.split("_$_");return t.length>=3?`${t[t.length-2]}.${t[t.length-1]}`:e}function M7t(e){l
+01785691 | et t=e.handle.bind(e);e.handle=(e,n)=>{let r=qo(j7t(e),n);t(e,r)}}var N7t=new WeakSet;function P7t(e){let t=e.ipc;if(t!==e.ipc){R.error("[stall-breadcrumb] wc.ipc is not a stable i
+01785871 | nstance");return}N7t.has(t)||(N7t.add(t),M7t(t))}function F7t(){N7t.has(u.ipcMain)||(N7t.add(u.ipcMain),M7t(u.ipcMain))}function __(e,t,n=()=>Qs){try{return n().get(e)}catch(n){R.w
+01786051 | arn("[store] config read failed; treating key as absent",{key:e,error:n}),t?.();return}}var v_=new Set,I7t=!1,L7t=qo("persistedHint.flush",(()=>{for(let e of[...v_])e()}));function
+01786231 |  R7t(){I7t||(I7t=!0,s_({name:"persisted-hints",beforeInstall:!0,fn:async()=>L7t()}),u_(["suspend","lock"],(()=

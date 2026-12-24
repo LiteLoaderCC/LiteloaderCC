@@ -1,0 +1,11 @@
+######## pA : 1 candidates
+--- pA at 2788568 ---
+02788418 | ("[compliance] org policy: crash reports are off for the rest of this run"),LKr.splice(0).forEach(zKr))}function VKr(){BKr(),RKr.forEach(zKr)}mp(VKr);function pA(){return fA}functi
+02788598 | on mA(){let e=dA();return IKr()||!fA&&(e==="untainted"||e==="loggedOut")}function hA(e){fA?zKr(e):LKr.push(e)}function HKr(e){RKr.push(e)}var gA;function _A(){let e=fp()?.organizat
+02788778 | ionUuid;return!e||IKr()||dA()!=="unknown"?Promise.resolve(!1):UKr(e)}function UKr(e){let t=dA()==="unknown";if(gA?.org===e)return t&&gA.settle(),gA.done;R.info("[compliance] asking
+02788958 |  the server for the org's policy");let n=lEn(e).then((n=>{if(n?.length){oxn(n);let r=n.includes("taint:hipaa_regulated");(r||t)&&NKr.set(e,r),r?PKr.delete(e):PKr.set(e,Date.now()),
+02789138 | BKr(r),VKr()}})).catch((()=>void 0)).then((()=>(gA?.done===n&&(gA=void 0),!0)));return gA={org:e,done:n,settle:()=>{t=!0}},n}function WKr(e){let t=()=>!!fp()?.organizationUuid||dA(
+02789318 | )!=="unknown";return t()?Promise.resolve():new Promise((n=>{let r=()=>{clearTimeout(i),a(),n()},i=setTimeout(r,e);i.unref();let a=mp((()=>{t()&&r()}))}))}async function GKr(e){retu
+02789498 | rn IKr()||await WKr(e),_A()}function KKr(e,t){let n=Date.now()-(PKr.get(e)??NaN);return n>=0&&n<=t}async function qKr(e,t){if(IKr())return;await WKr(e);let n=fp()?.organizationUuid
+02789678 | ,r=dA();n&&(r==="unknown"||r==="untainted"&&!KKr(n,t))&&await UKr(n)}var JKr=e.r({EXTERNAL_PREVIEW_AGENT_POLICY_MESSAGE:()=>Eqr,FILE_OPEN_AGENT_POLICY_MESSAGE:()=>Dqr,areCertificat
+02789858 | eExceptionsDisabledByManagedPolicy:()=>Cqr,arePreviewScriptsBarredByManagedPolicy:()=>CA,externalNavigationOff

@@ -1,0 +1,21 @@
+######## cs : 2 candidates
+--- cs at 704436 ---
+00704286 | if(as!==void 0)return as;try{as=sa()}catch(e){as=null,FLe=e,R.error("Failed to load Claude Native %o",e)}return as&&e?.(),as}function ss(){return FLe}function cs(){let e=os();if(e=
+00704466 | ==null)throw Error("@ant/claude-native is required for safe-fs containment but failed to load; refusing to fall back to a path-based open (CC-2885)",{cause:FLe});return e}var ls=cl
+00704646 | ass extends Error{constructor(e,t){super(t),this.name="SafeFsError",this.code=e}},us=class extends ls{constructor(e){super("ERR_SAFE_FS_ESCAPE",`Path escapes root: ${JSON.stringify
+00704826 | (e)}`),this.name="PathEscapeError"}},ds=class extends ls{constructor(e){super("ERR_SAFE_FS_SYMLINK",`Refusing to follow symlink under root at: ${e}`),this.name="SymlinkEncounteredE
+00705006 | rror"}},fs=class extends ls{constructor(e,t,n){super("ERR_SAFE_FS_MULTILINK",n===void 0?`Refusing multi-link inode (nlink=${t}) under root at: ${e}`:`Refusing ${e}: ${n}`),this.nam
+00705186 | e="MultiLinkEncounteredError",this.nlink=t}};function ps(e){return e instanceof fs&&e.nlink<=1}var ILe=class extends ls{constructor(e,t){super("ERR_SAFE_FS_REPLACED",`${e} is no lo
+00705366 | nger the file this write created (it was replaced or linked after the write)`),this.name="FileReplacedError",this.reason=t}},ms=class extends ls{constructor(e,t=!1){super("ERR_SAFE
+00705546 | _FS_NOT_REGULAR",`Not a regular file: ${e}`),this.name="NotRegularFileError",this.isDirectory=t}},hs=class extends ls{constructor(e){super("ERR_SAFE_FS_SIZE",e),this.name="SizeLimi
+00705726 | tError"}},gs=class extends ls{constructor(e,t){super("ERR_SAFE_FS_ROOT",e),this.name="UnsafeRootError",t?.caus
+--- cs at 6859083 ---
+06858933 | document.body)||eff(document.documentElement)||"";const at=t=>{const e=document.elementFromPoint(Math.floor(innerWidth/2),t);return e&&walk(e)||body};const cs=t=>t&&getComputedStyl
+06859113 | e(t).colorScheme||"";const rootCs=cs(document.documentElement);const meta=document.querySelector('meta[name="color-scheme" i]');const dark=/dark/i.test(rootCs&&rootCs!=="normal"?ro
+06859293 | otCs:cs(document.body))||/dark/i.test(meta&&meta.content||"");const paints=t=>/^(canvas|video|img|iframe|svg|embed|object)$/i.test(t.tagName)||getComputedStyle(t).backgroundImage!=
+06859473 | ="none";const edgePaints=t=>{let e=document.elementFromPoint(Math.floor(innerWidth/2),t);while(e&&e!==document.documentElement){if(paints(e))return true;e=e.parentElement}return fa
+06859653 | lse};const rootImg=[document.documentElement,document.body].some(t=>!!t&&getComputedStyle(t).backgroundImage!=="none");const img=rootImg||edgePaints(1)||edgePaints(Math.max(0,inner
+06859833 | Height-2));const top=at(1);const bottom=at(Math.max(0,innerHeight-2));const darkText=t=>{const e=/^(rgba?|oklch|oklab|lch|lab)\\(([\\d.]+),? ([^ ,]+),? ([^ ,)]+)/.exec(getComputedS
+06860013 | tyle(t).color);return!!e&&(e[1][0]==="r"?.3*e[2]+.59*e[3]+.11*e[4]<128:e[2]<(e[1][0]==="o"?.6:55))};const drawn=t=>{const e=t.getBoundingClientRect();return e.width>1&&e.height>1&&
+06860193 | e.right+scrollX>0&&e.bottom+scrollY>0&&t.checkVisibility({visibilityProperty:true,opacityProperty:true})};const texts=[];let left=300;const visit=t=>{for(const e of t.childNodes){i
+06860373 | f(texts.length>=10||left--<=0)return;if(e.nodeType===3){if(e.data.trim()&&drawn(t))texts.push(darkText(t))}els

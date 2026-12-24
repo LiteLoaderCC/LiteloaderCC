@@ -1,0 +1,45 @@
+=== match 'jhn\\(' at 1913485 (window 1911685..1915289) ===
+01911685 | me:t,url:Qn()});if(r.length>0){n=yv(r,e)?.domain;break}}if(!n||!t(n))return;for(let n of dhn)await yhn(n,e,t)}catch(e){R.warn("[sessionKeyCookies] clearStaleAncestorSessionKeyLcCoo
+01911865 | kies failed: %o",e)}}async function yhn(e,t,n){let r=await u.session.defaultSession.cookies.get({name:e}),i=r.find((e=>e.domain&&n(e.domain)))?.value;if(i===void 0)return;let a=new
+01912045 |  Map;for(let e of r){if(!e.domain||n(e.domain))continue;let r=e.domain.startsWith(".")?e.domain.slice(1):e.domain;if(!t.endsWith(`.${r}`))continue;let i=a.get(r)??[];i.push(e),a.se
+01912225 | t(r,i)}for(let[n,r]of a)if(!r.every((e=>e.value===i))){if(r.some((e=>e.value===i))){R.warn("[sessionKeyCookies] skipping %s clear at host=%s \u2014 a value-matched entry shares the
+01912405 |  bare host and cookies.remove would collaterally delete it",e,n);continue}for(let i of r){let r=`${i.secure?"https":"http"}://${n}${i.path??"/"}`;try{await u.session.defaultSession
+01912585 | .cookies.remove(r,e),R.info("[sessionKeyCookies] cleared stale ancestor %s at domain=%s (active host=%s)",e,i.domain,t)}catch(t){R.warn("[sessionKeyCookies] failed to clear %s at %
+01912765 | s: %o",e,r,t)}}}}function bhn(e){return e?.accountUuid===null&&Oo()>1}async function xhn(){let e=await rhn().catch((()=>void 0));return{pins:e,accountUuid:e?.[0]?.accountUuid??To()
+01912945 | ?.accountUuid}}async function Shn(e){let{pins:t,accountUuid:n}=await xhn();return n!==void 0&&n!==e?"another_account":bhn(t?.[0])?"no_one":"that_account"}function Chn(e,t){return e
+01913125 | .accountUuid!==void 0&&t.accountUuid!==void 0&&e.accountUuid!==t.accountUuid}function whn(e,t){let n=e.pins;return n===void 0||t.pins===void 0?!1:t.pins.some((t=>t!==void 0&&!n.som
+01913305 | e((e=>e?.digest===t.digest))&&t.accountUuid!==e.accountUuid))}var Thn=45e3,Ehn=[],Dhn,Ohn,khn;function Ahn(e,t){Ohn&&Ohn!==e&&(clearTimeout(Dhn),Ehn.length=0),Ohn=e,khn=t}function 
+01913485 | jhn(e,t){Ehn.push({org:e,id:t})>1||(Dhn=setTimeout((()=>{let e=Ehn.splice(0);khn?.(e)}),Thn).unref())}var Mhn=new Map;function Nhn(e,t,n){if(Phn(e))return;let{waitMs:r}=Mv(bv(t),1)
+01913665 | ;Mhn.set(e,{reason:{type:"auth_error",status:429,detail:n},notBefore:Date.now()+r})}function Phn(e){let t=Mhn.get(e);return t&&Nv(t.notBefore)?t.reason:void 0}function Fhn(e){retur
+01913845 | n[...Mhn.values()].some((t=>t.reason===e))}var Ihn=new Map,Lhn=new Map,Rhn=new ba,zhn=new Set,Bhn=new Set,Vhn=33e3;function Hhn(e,t){let n=Date.now()+Vhn;return Rhn.runExclusive((a
+01914025 | sync()=>Date.now()>n?t:e()))}var Uhn=e.r({APPROVAL_NEEDED_REASON:()=>rgn,REFUSAL_MEMORY_MS:()=>qhn,REFUSED_AGAIN:()=>Xv,REFUSED_UNSENT:()=>ign,afterSignInResult:()=>agn,approvalBan
+01914205 | ner:()=>wgn,approvalTry:()=>vgn,approveStepReads:()=>fgn,askForApprovalBanner:()=>Sgn,clearApprovalRefusals:()=>hgn,closeApprovalRefusal:()=>ggn,continueApproval:()=>jgn,dropSignIn
+01914385 | Results:()=>ngn,endWait:()=>lgn,holdsSignInResult:()=>Yv,isApprovalAwaited:()=>_gn,isApproveStepOn:()=>Jv,isMintWaiting:()=>Qv,keepSignInResult:()=>egn,lastApprovalFailure:()=>ygn,
+01914565 | markPersonWaiting:()=>bgn,needsApprovalFirst:()=>Zhn,offerApproval:()=>Mgn,onApprovalAwaitedChange:()=>Tgn,refusalWhileWaiting:()=>ugn,setApproveStepReads:()=>dgn,takeReminder:()=>
+01914745 | Cgn,takeSignInResult:()=>tgn,waitForApproval:()=>cgn,waitForApprovePage:()=>Ngn,waitsAfterRefusedSignInResult:()=>ogn,waitsForClick:()=>Qhn}),Whn=6e5,Ghn=15e3,Khn=216e5,qhn=6e5,Jhn
+01914925 | =75e3,Hv=new Map,Uv=new Map,Wv=new Map,Yhn=new Set,Gv,Kv={activeOrg:()=>null,checksSiteUrl:()=>"",siteKey:()=>"",stepServed:()=>!1,observeStepFlags:()=>()=>void 0,pluginsScopeOn:()
+01915105 | =>!1,approvePage:()=>Promise.reject(Error("The Approve page cannot open: setApproveStepReads was not called."))},Xhn;function qv(){for(let e of Yhn)e()}function Jv(){return Kv.step
+01915285 | Serv
+
+=== match 'jhn\\(' at 1955002 (window 1953202..1956806) ===
+01953202 | t n=Tg("1629866860",Rgn),r=typeof n=="number"&&Number.isFinite(n)&&n>0?n:Rgn;return e===m_n?xmn(r):r}async function wyn(e,t,n,r,i){let a=`${e.apiHost}/v1/oauth/token`,o=e.takesServ
+01953382 | ersLifetime?void 0:Cyn(e.scope),s=o!==void 0&&i!==void 0?Math.min(o,Math.floor(i)):o,c=await Syn(a,{method:"POST",headers:t,body:JSON.stringify(s===void 0?n:{...n,expires_in:s})});
+01953562 | if(c.status!==400||s===void 0||i!==void 0)return Tyn(c,s);let l=await c.clone().text();return!/expires_in|expiry/i.test(l)||r!==void 0&&l.includes(r)?Tyn(c,s):(R.warn("[oauth] toke
+01953742 | n endpoint rejected custom expires_in, retrying without it: %s",$d(l)),Tyn(await Syn(a,{method:"POST",headers:t,body:JSON.stringify(n)}),s))}function Tyn(e,t){let n=Ry.get(e);retur
+01953922 | n n&&t!==void 0&&(n.askedSeconds=t),e}async function zy(e,t,n){let r=n.scope??e.scope,i=await Eyn(e,t,r),a=!Oy(i)&&r!==e.scope&&WDt(i)?"scope_expansion":"refresh";return Oy(i)||R[a
+01954102 | ==="scope_expansion"?"warn":"error"]("OAuth token refresh failed %s",tf(i)),Z_n(a,i,e,n.personWaiting,!1,n.replacesSecondsLeft,void 0,n.earlierCallGot5xx),i}async function Eyn(e,t,
+01954282 | n){let r;try{r=await wyn(e,{"anthropic-version":"2023-06-01","Content-Type":"application/json"},{grant_type:"refresh_token",client_id:e.clientId,refresh_token:t,scope:n})}catch(e){
+01954462 | return vyn(e)}let i=e=>hyn(e,Ry.get(r));if(r.status!==200){let e=await r.text();return r.status>=500?i({type:"server_error",status:r.status,detail:e,...byn(r,"renewal")}):i({type:"
+01954642 | auth_error",status:r.status,detail:e,request:"renewal"})}return i($vn(await eyn(r),t))}async function Dyn(e,t,n){let r=n.callerChecksAllowedOrgs?void 0:await Ly(t.orgId);if(r)retur
+01954822 | n r;let i=n.pluginsScope===!0,a=()=>Byn(e,t,i,n.leaveNoStaleSessionEvidence!==!0,n),o=await(n.attestation?Hhn(a,rgn):a()),s="code"in o?await Vyn(e,o,n):o;return Oy(s)&&s.signInId&&
+01955002 | jhn(t.orgId,s.signInId),!Oy(s)&&s.type==="approval_needed"||Fhn(s)||s===Xv||s===ign||Z_n("initial",s,e,n.personWaiting,i,void 0,n.countedAs),s}async function Oyn(...e){let t=await 
+01955182 | kyn(...e);return t==="blocked"?void 0:t}async function kyn(e,t,n,r){try{let i=new URLSearchParams({client_id:e.clientId,scope:n}),a=await uyn(`${Ayn()}/v1/oauth/${t}/authorize?${i.
+01955362 | toString()}`,{credentials:"include",headers:{"anthropic-version":"2023-06-01",...Vmn(r)},redirect:"error",cache:"no-store",signal:AbortSignal.timeout(syn)});if(a.status!==200){let{
+01955542 | status:e}=a;return Qd({type:"auth_error",status:e,detail:await a.text()})?"blocked":void 0}let{session_stale_for_elevated_grant:o}=await Pgn(a,"authorize info endpoint");return o==
+01955722 | =!0}catch{return}}var Ayn=()=>new URL(Qn()).origin;function jyn(e,t,n){return t?Myn(e):Nyn(e),{type:Gd,detail:n}}function Myn(e){yy=e,Nyn(e),Py()}function Nyn(e){let t=_y,n=n=>[e,.
+01955902 | .._y===t?n:[]].forEach((({digest:e})=>H_n.add(e)));$mn().then(n,(()=>n([])))}function Pyn(){return Dg("4283904245",!0)}function Fyn(){return Dg("4175551826",!0)}function Iyn(){retu
+01956082 | rn Fyn()?Qmn():zv()}async function Lyn(){try{let e=new Set;for(let{accountUuid:t}of await ehn())t!==null&&e.add(t);return e}catch{return new Set}}async function Ryn(){try{let e=(aw
+01956262 | ait thn()).map((e=>e.accountUuid));return e.includes(null)?void 0:new Set(e.filter((e=>e!==null)))}catch{return}}async function zyn(e){return(await Lyn()).has(e)}async function Byn
+01956442 | (e,t,n,r,{attestation:i,outsideApproveStep:a,personWaiting:o,countedAs:s}){let c;if("pin"in t){if(Fyn()&&t.pin.digest!==(await Qmn().catch((()=>void 0)))?.digest)return R.info("oau
+01956622 | th failed: supplied sessionKey is not the current httpOnly sessionKey cookie"),{type:"not_logged_in",detail:"supplied sessionKey is not the current httpOnly sessionKey cookie"};c=t
+01956802 | }els

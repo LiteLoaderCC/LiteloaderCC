@@ -1,0 +1,10 @@
+=== match '(?:async\\s+)?function\\s+pen\\s*\\(|(?<![.\\w$])pen\\s*=' at 1793767 (window 1792967..1794580) ===
+01792967 | ontinue;o=!0;break}for(let a of i)if(a.endsWith(".dmp")){try{if(!ten(await e.stat(n.default.join(t,r,a))))continue}catch{}o=!0;break}}let s=o?0:ien(a)+1;return s>=J9t?(await e.rm(i
+01793147 | ,{force:!0}),"retired"):(await e.writeFile(i,nen(s)),o?"reset":"counted")}var sen=".restricted-session",cen=`${JSON.stringify({note:"Log files in this directory were written while 
+01793327 | an organization policy applied and are left out of what the app uploads by itself."})}\n`,len="Could not write the marker that keeps this session's logs out of uploads; a later lau
+01793507 | nch could upload them",uen="LOGS_STAY_ON_DEVICE";async function den(e,t){try{return await e.lstat(n.default.join(t,sen)),!0}catch(e){return!aen(e)}}function fen(){return u.app.isPa
+01793687 | ckaged?process.resourcesPath:n.default.resolve(__dirname,"..","..","resources")}function pen(){return n.default.join(u.app.getAppPath(),"resources")}function men(){return n.default
+01793867 | .join(fen(),u.app.isPackaged?"ion-dist.asar":"ion-dist")}async function hen(e){let{promises:t}=await import("original-fs");return t.lstat(e).then((e=>e.isFile()),(()=>!1))}function
+01794047 |  gen(){return n.default.join(fen(),"icon.png")}var _en={low:0,normal:1,critical:2};function ven(e){return e.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}function
+01794227 |  yen(e){return e.replace(/\0/g,"")}function ben(e){return{appName:u.app.getName(),replacesId:0,appIcon:(0,i.pathToFileURL)(gen()).href,summary:yen(e.title),body:ven(yen(e.body)),ac
+01794407 | tions:e.actions??[],urgency:_en[e.urgency],desktopEntry:e.desktopEntry,silent:e.silent??!1,expireTimeoutMs:e.expireTimeoutMs}}function xen(e,t,n="critical"){U9t(!0);try{u.di

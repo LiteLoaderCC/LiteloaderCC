@@ -1,0 +1,11 @@
+######## jb : 1 candidates
+--- jb at 2024563 ---
+02024413 | Observed:()=>LTn}),Ob=Eb("initIdentityResets");function cTn(e){Ob.set(e)}var kb=null,lTn=new Set;function Ab(e){return lTn.add(e),()=>{lTn.delete(e)}}function jb(){return kb}functi
+02024593 | on uTn(e){kb=e}function dTn(e){if(e!==kb){kb=e;for(let t of lTn)t(e)}}function fTn(){u.session.defaultSession.cookies.on("changed",((e,t,n,r)=>{if(!(t.name!=="lastActiveOrg"||!Bv(t
+02024773 | .domain))){if(!r||n.startsWith("inserted")){let e=Smn(t.value);mTn(e),dTn(e)}else n!=="overwrite"&&mTn(null)}}))}function pTn(){let e=__(MVe);return typeof e=="string"?Smn(e):null}
+02024953 | function mTn(e){if(!(P().orgUuidOverride()||e===pTn()))try{e?Qs.set(MVe,e):Qs.delete(MVe)}catch(e){R.warn(`[account] could not save the active organization (${L(e)})`)}}async funct
+02025133 | ion hTn(){let e=pTn();return e===null||process.argv.some((e=>e.startsWith("--claude-hybrid-switch-org=")))||await Vv()||kb||(R.info("[account] no organization cookie and no sign-in
+02025313 | : putting back the saved organization"),await gTn(e)),kb}async function Mb(){if(kb)return kb;let e=P().orgUuidOverride();if(e)return kb=e,kb;let t=await u.session.defaultSession.co
+02025493 | okies.get({url:Qn(),name:"lastActiveOrg"});if(kb)return kb;if(!t||t.length===0)return hTn();for(let e of bpn(t)){let t=Smn(e.value);if(t)return kb=t}return null}async function gTn(
+02025673 | e){uTn(e);let t=Qn();await u.session.defaultSession.cookies.remove(t,"lastActiveOrg").catch((()=>void 0));try{await u.session.defaultSession.cookies.set({url:t,name:"lastActiveOrg"
+02025853 | ,value:e,domain:ipn(new URL(t).hostname),secure:t.startsWith("https:"),sameSite:"lax",expirationDate:Math.floo

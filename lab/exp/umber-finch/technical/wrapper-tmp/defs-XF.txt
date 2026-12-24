@@ -1,0 +1,11 @@
+######## XF : 1 candidates
+--- XF at 3222358 ---
+03222208 | tionDisabled===!0;try{t||=u.app.commandLine.hasSwitch("disable-gpu")}catch{}YF=t?e.isHardwareAccelerationAutoDisabled===!0?"auto_off":"user_off":"on"}function XF(){return pwi()||rw
+03222388 | i==="software"||rwi==="disabled"||iwi==="microsoft_basic"}function owi(e){return nwi.add(e),()=>nwi.delete(e)}function swi(e,t){if(uwi(e),!XCi){XCi=!0;try{u.app.on("gpu-info-update
+03222568 | ",(()=>ZF("gpu_info_update"))),u.screen.on("display-added",(()=>ZF("display_change"))),u.screen.on("display-removed",(()=>ZF("display_change"))),u.screen.on("display-metrics-change
+03222748 | d",(()=>ZF("display_change")))}catch{}hwi({features:ywi()}),t().catch((()=>void 0)).then(dwi)}}function cwi(e=Date.now()){qCi=Math.min(ACi,qCi+1),JCi=e,XCi&&ZF("gpu_restart")}funct
+03222928 | ion lwi(e,t=Date.now()){return ZCi?{...VCi,hw_accel_setting:YF,gpu_restarts:qCi,since_gpu_restart_ms:JCi===void 0?void 0:Math.min(jCi,Math.max(0,Math.round(t-JCi))),...HCi,...e.inc
+03223108 | ludeDisplay?KCi:void 0}:{}}function uwi(e){YCi=e;try{e.on("move",(()=>ZF("display_change"))),e.once("closed",(()=>{YCi===e&&(YCi=null)}))}catch{}}async function dwi(){KCi=Swi(),awa
+03223288 | it mwi(),HCi??=zCi,ZCi=!0,_wi("launch")}function ZF(e){clearTimeout(twi.get(e)),twi.set(e,setTimeout((()=>{twi.delete(e),fwi(e)}),DCi))}async function fwi(e){let t=vwi();e==="displ
+03223468 | ay_change"?KCi=Swi():await mwi(),(e==="gpu_restart"||vwi()!==t)&&gwi(e)}function pwi(){return YF==="user_off"||YF==="auto_off"}async function mwi(){hwi({features:ywi()}),await bwi(
+03223648 | )}function hwi(e){let t=XF();if(VCi=e.features??VCi,e.vendor){let{gpu_device_id:t,gpu_driver_version:n,...r}=e

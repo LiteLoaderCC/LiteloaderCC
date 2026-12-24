@@ -1,0 +1,40 @@
+({isNestBuild:!1,isNestBetaBuild:!1,isStoreBuild:!1})}`,Sku=`${xku}\\shell\\open`,Cku=`${xku}\\SupportedTypes`;function wku(){return!u.app.isPackaged|
+|!pr()?null:os()}var Tku=e=>(0,m.access)(e).then((()=>!0),(()=>!1));function Eku(e){for(let t of[`${Sku}\\command`,Cku,Sku,`${xku}\\shell`,xku])try{e.
+deleteRegistryKey("HKCU",t)}catch(e){R.warn(`osEntryPoints: "Open with" entry: could not delete HKCU\\${t}`,{error:e})}}var Dku=0;async function Oku()
+{let e=wku();if(!e)return;let t=++Dku;try{let n=J();if(n.authentication.disableDeepLinks||Pm(n)&&!dWt(n)&&!Ip(n)){Eku(e);return}let r=Qen(),i=r!==void
+ 0&&await Tku(r);if(t!==Dku)return;if(!r||!i){Eku(e),R.warn(`osEntryPoints: "Open with" entry removed: no app execution alias at ${r??"<LOCALAPPDATA>\
+\Microsoft\\WindowsApps\\<package family>"}`);return}let a=`"${r}" "%1"`,o=new Set(Wfe.map((e=>`.${e}`))),s=e.enumRegistryValues("HKCU",Cku).map((e=>e
+.name)),[c]=e.readRegistryValues([{hive:"HKCU",keyPath:`${Sku}\\command`,valueName:""}]);if(c?.value===a&&s.length===o.size&&s.every((e=>o.has(e))))re
+turn;s.some((e=>!o.has(e)))&&e.deleteRegistryKey("HKCU",Cku),e.writeRegistryValue("HKCU",xku,"FriendlyAppName",u.app.getName()),e.writeRegistryValue("
+HKCU",Sku,"MultiSelectModel","Player"),e.writeRegistryValue("HKCU",`${Sku}\\command`,"",a);for(let t of o)e.writeRegistryValue("HKCU",Cku,t,"");R.info
+(`osEntryPoints: "Open with" entry written for ${o.size} file types`)}catch(e){R.warn('osEntryPoints: "Open with" entry: registry update failed',{erro
+r:e})}}var kku=Eb("initVMBundleReads");function Aku(e){kku.set(e)}var jku=async()=>kku.get()(),Mku=Eb("initEarlierTaskSteps");function Nku(e){Mku.set(
+e)}var Pku=async()=>Mku.get()(),Fku=Eb("initSiblingExtras");function Iku(e){Fku.set(e)}var Lku=async()=>Fku.get()(),Rku=Eb("initQuitApp");function zku
+(e){Rku.set(e)}function Bku(){Vb("usage-probe",(()=>Promise.resolve().then((()=>require("./index.chunk-dl7ray36.js"))).then((e=>e.resetUsageProbeState
+())))),Vb("watch-record",(()=>Promise.resolve().then((()=>require("./index.chunk-u3w6ne4j.js"))).then((e=>e.retireCopperHeronForIdentityChange()))));l
+et e=Promise.resolve().then((()=>wti)).then((e=>e.resetRemotePreviewConsentForIdentityChange({closeChatPanes:!0})));Vb("remote-preview-consent",(()=>e
+)),Vb("remote-session-presence",(()=>Promise.resolve().then((()=>hti)).then((e=>e.resetRemoteSessionPresenceForIdentityChange())))),Vb("remote-early-u
+ploads",(()=>Promise.resolve().then((()=>require("./index.chunk-e2fix9jr.js"))).then((e=>e.o)).then((e=>e.forgetEarlyUploads()))));let t=Promise.resol
+ve().then((()=>require("./index.chunk-gae1r091.js"))).then((e=>e.a)).then((e=>e.resetRemoteChromeSessionModeCacheForIdentityChange()));Vb("remote-sess
+ion-verification",(()=>t)),Vb("browser-organization",(async()=>dJr(Promise.allSettled([e,t])))),Vb("claude-in-chrome-local-pairing",(()=>Promise.resol
+ve().then((()=>wuo)).then((e=>e.syncPairingLink())))),Vb("sp-section-prompts",(()=>Promise.resolve().then((()=>require("./index.chunk-ojqehavi.js"))).
+then((e=>e.s)).then((e=>e.setCachedSpSectionPrompts(void 0)))))}function Vku(){let e=Oo()-1;Promise.resolve().then((()=>DVs)).then((({peekClaudeCodeSe
+ssionManager:t})=>Z("desktop_account_switch",{previous_accounts_signed_in:e,code_sessions_running:t()?.countRunningSessions()??null}))).catch((()=>voi
+d 0))}var Hku=3e4;function Uku(e,t){let n=n=>{let r=n?"grant":t?"sign_in":"launch";Y("4002574122")&&Vb("umber-finch",(()=>Promise.resolve().then((()=>
+require("./index.chunk-nor0q2vm.js"))).then((t=>t.sendUmberFinch(e,r,n)))))};setTimeout((()=>n()),Hku).unref(),Ahn(e,n),Vb("skerry-burdock-call-off",(
+()=>Promise.resolve().then((()=>require("./index.chunk-n22a4g41.js"))).then((t=>t.noteSkerryBurdockAccountBack(e)))))}function Wku({sameUserRelogin:e,
+isLoggedOut:t}){Vb("claude-in-chrome-local-pairing",(()=>Promise.resolve().then((()=>wuo)).then((n=>{e||n.resetLocalPairingIdentity(),t||(n.syncProact
+ivePairing(),n.announceSignIn())}))))}function Gku(){Vb("cri-token-cache",(()=>Promise.resolve().then((()=>require("./index.chunk-mk4an7lj.js"))).then
+((e=>e.t)).then((e=>e.clearCriTokenCache())))),Vb("cri-server-disarm-latch",(()=>Promise.resolve().then((()=>require("./index.chunk-k7qfgvwx.js"))).th
+en((e=>e.n)).then((e=>e.clearServerDisarmLatch())))),Vb("watch-record",(()=>Promise.resolve().then((()=>require("./index.chunk-u3w6ne4j.js"))).then((e
+=>e.retireCopperHeronForIdentityChange()))))}function Kku(){Vb("usage-probe",(()=>Promise.resolve().then((()=>require("./index.chunk-dl7ray36.js"))).t
+hen((e=>e.resetUsageProbeState())))),Vb("preview-origin-policy",(()=>Promise.resolve().then((()=>e5r)).then((e=>e.resetPreviewOriginPolicyState())))),
+Vb("project-upload-folder-grants",(()=>Promise.resolve().then((()=>require("./index.chunk-nvdknqph.js"))).then((e=>e.c)).then((e=>e.releaseAllProjectU
+ploadFolders())))),Vb("host-mcp-sign-ins",(()=>Promise.resolve().then((()=>require("./index.chunk-o7ssej3s.js"))).then((e=>e.n)).then((e=>e.endAllHost
+McpSignIns())))),Vb("gateway-sign-ins",(()=>Promise.resolve().then((()=>require("./index.chunk-i8p6zdyj.js"))).then((e=>e.endAllGatewaySignIns())))),V
+b("direct-mcp-chat-grants",(()=>Promise.resolve().then((()=>require("./index.chunk-h0n87v2i.js"))).then((e=>e.r)).then((e=>e.clearAllDirectMcpChatGran
+ts())))),Vb("remote-preview-consent",(()=>Promise.resolve().then((()=>wti)).then((e=>e.resetRemotePreviewConsentForIdentityChange())))),Vb("remote-ses
+sion-presence",(()=>Promise.resolve().then((()=>hti)).then((e=>e.resetRemoteSessionPresenceForIdentityChange())))),Vb("remote-early-uploads",(()=>Prom
+ise.resolve().then((()=>require("./index.chunk-e2fix9jr.js"))).then((e=>e.o)).then((e=>e.forgetEarlyUploads())))),Vb("remote-session-verification",(()
+=>Promise.resolve().then((()=>require("./index.chunk-gae1r091.js"))).then((e=>e.a)).then((e=>e.resetRemoteChromeSessionModeCacheForIdentityChange())))
+),Vb("sp-section-prompts",(()=>Promise.resolve().then((()=>require("./index.chunk-ojqehavi.js"))).then((e=>e.s)).then((e=>e.setCachedSpSectionPrompts(

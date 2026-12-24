@@ -1,0 +1,40 @@
+=== match 'umberFinch' at 4854647 (window 4851147..4858157) ===
+04851147 | d 0,spread_hours:t.spreadHours}),a}var iDo=!1,aDo=0,oDo;function sDo(){if(iDo)return;iDo=!0;let e=++aDo;if(bK.shipsInPlaceHostCli()){R.info("[CCD-autoupdate] Disabled: offline MSIX
+04851327 |  (preseeded CLI)");return}let t=3,n=!1,r=!1,i=t=>{if(e!==aDo)return;let n=1+(Math.random()*2-1)*KEo,r=setTimeout((()=>{oDo=void 0,a().finally(i)}),t??UEo*n);r.unref(),oDo=r};Vg((()
+04851507 | =>{e===aDo&&r&&oDo!==void 0&&(r=!1,clearTimeout(oDo),i(0))}));let a=async()=>{if(!Y("762798616"))return;if(J().autoUpdate.disabled){n||(n=!0,R.info("[CCD-autoupdate] Disabled by en
+04851687 | terprise policy"));return}if(await bK.hasLocalBinaryOverride())return;t+=1;let e=QEo();if(t<$Eo(e.config))return;e.stale?r||(r=!0,bg(),R.info("[CCD-autoupdate] Feature flags have n
+04851867 | ot refreshed in the last two hours; not checking for a CLI update until they do")):(t=0,r=!1);let{gateReason:i}=await rDo(e);i==="managed_settings_unsettled"&&(t=$Eo(e.config))};R.
+04852047 | info("[CCD-autoupdate] Poll loop started (flag-gated)"),i()}var cDo=()=>"off";function lDo(e){cDo=e}var uDo=()=>cDo(),dDo=4294930434,fDo=()=>!0;function pDo(e){fDo=e}var mDo={switc
+04852227 | hedOff:()=>fDo(),endIfStranded:async e=>await Gui()===!1&&e.pid!==void 0&&os()?.endChildIfSuspended(e.pid,dDo)==="ended"},hDo="TRANSCRIPT_PORT_MISSING",gDo="safeFsEntryCheck";funct
+04852407 | ion _Do(e){if(typeof e!="object"||!e)return null;let{type:t,requestId:n,files:r,bytes:i}=e,a=e=>typeof e=="number"&&Number.isSafeInteger(e)&&e>=0;return t==="progress"&&a(n)&&a(r)&
+04852587 | &a(i)?{type:t,requestId:n,files:r,bytes:i}:null}function vDo(e){if(typeof e!="object"||!e)return null;let t=e;if(typeof t.requestId!="number")return null;switch(t.type){case"result
+04852767 | ":return typeof t.task=="string"?{type:"result",requestId:t.requestId,task:t.task,result:t.result}:null;case"error":return typeof t.message=="string"?{type:"error",requestId:t.requ
+04852947 | estId,message:t.message,stack:typeof t.stack=="string"?t.stack:void 0,code:typeof t.code=="string"?t.code:void 0}:null;default:return null}}var yDo=e.r({HeavyWorkService:()=>MK,app
+04853127 | rovalHashService:()=>dOo,artifactCopyService:()=>ODo,artifactFolderService:()=>DDo,cliFirstRunService:()=>ZDo,cliPatchService:()=>yOo,configReadService:()=>RDo,connectorAnswerServi
+04853307 | ce:()=>BDo,coworkArchiveService:()=>nOo,coworkDeletionService:()=>iOo,designSystemFolderService:()=>fOo,diagnosticsReadService:()=>YDo,dispatchCensusService:()=>aOo,dispatchHistory
+04853487 | ReadService:()=>oOo,dxtArchiveService:()=>kDo,earlierStepsService:()=>GDo,flowCaptureLookService:()=>lOo,folderCheckService:()=>tOo,folderTextScanService:()=>hOo,gitWorkService:()=
+04853667 | >qDo,heavyWorkErrorCategory:()=>jK,heavyWorkErrorCode:()=>xDo,heavyWorkService:()=>CDo,keyConvertService:()=>zDo,notebookCheckService:()=>WDo,organizationDesignSystemFolderService:
+04853847 | ()=>pOo,repositoryScanService:()=>NK,sandboxStatusService:()=>QDo,scratchCarryService:()=>EDo,sensitiveTextService:()=>HDo,sessionExportService:()=>rOo,settingsSandboxStatusService
+04854027 | :()=>$Do,simulatorAccessibilityService:()=>cOo,simulatorAppDatesService:()=>bOo,simulatorDeviceSizesService:()=>IDo,simulatorInstallService:()=>uOo,simulatorStepService:()=>LDo,sim
+04854207 | ulatorStorageService:()=>FDo,simulatorTotalsService:()=>PDo,skillFolderService:()=>mOo,spacesInventoryService:()=>NDo,sshCopyLinesService:()=>KDo,storageScanLanes:()=>jDo,storageSc
+04854387 | anService:()=>ADo,systemCertificatesService:()=>XDo,terminalScreenService:()=>VDo,tombstoneRemoveService:()=>sOo,transcriptFindService:()=>vOo,transcriptImageService:()=>_Oo,transc
+04854567 | riptReadService:()=>JDo,transcriptReportService:()=>gOo,treeWalkService:()=>MDo,umberFinchService:()=>TDo,versionRunService:()=>eOo,webPageTextService:()=>UDo,worktreeCopyService:(
+04854747 | )=>wDo}),bDo=class extends Error{constructor(e,t,n){super(t),this.category=e,this.name="HeavyWorkError",n?.stack&&(this.stack=n.stack),this.code=n?.code}};function jK(e){if(e insta
+04854927 | nceof bDo||e instanceof IH)return e.category;let t=e?.code;return t==="EGITSHADOW"||t==="EGITINDEXCOPY"||t==="EGITUNAVAILABLE"||t==="EGITCONFIGHOOKSREFUSED"?"context_unavailable":"
+04855107 | unknown"}function xDo(e){return e instanceof bDo?e.code:void 0}function SDo(){return{type:gDo,on:oRe()}}var MK=class{constructor(e){this.exitListeners=new Set;let{keepWhenIdle:t,id
+04855287 | leAfterMs:n=y6n.afterMs,...r}=e;this.host=new tVa({...r,idleExit:t?void 0:{...y6n,afterMs:n},worker:{buildName:"heavy-work-worker",fileName:"heavyWorkWorker.js",exitsOnSigterm:!0},
+04855467 | parseReply:vDo,parseProgress:_Do,onWorkerExit:()=>{for(let e of this.exitListeners)e()},atSpawn:SDo}),sRe((()=>{this.host.post(SDo())}))}async request(e,t,n={}){let r=await this.ho
+04855647 | st.request({task:e,params:t},{label:e,...n});if(r.type==="error")throw new bDo("handler_error",r.message,{stack:r.stack,code:r.code});return r.result}post(e){this.host.post(e)}tran
+04855827 | sferPort(e,t,n){this.host.transferPort(e,t,n)}dropTransfer(e){this.host.dropTransfer(e)}prewarm(){this.host.prewarm()}prewarmUnlessLeftIdle(){this.host.prewarmUnlessLeftIdle()}rele
+04856007 | ase(){this.host.release()}retire(){this.host.retire()}onWorkerExit(e){return this.exitListeners.add(e),()=>this.exitListeners.delete(e)}},CDo=new MK({name:"heavy-work",serviceName:
+04856187 | "Claude Desktop Heavy Work",qos:RH,rpcTimeoutMs:12e4}),wDo=new MK({name:"worktree-copy",serviceName:"Claude Desktop Worktree Copy",qos:RH,rpcTimeoutMs:18e5}),TDo=new MK({name:"umbe
+04856367 | r-finch",serviceName:"Claude Desktop Umber Finch",qos:RH,rpcTimeoutMs:3e4,quietStdio:!0}),EDo=new MK({name:"scratch-carry",serviceName:"Claude Desktop Scratch Carry",qos:RH,rpcTime
+04856547 | outMs:12e4}),DDo=new MK({name:"artifact-folders",serviceName:"Claude Desktop Artifact Folders",qos:RH,rpcTimeoutMs:18e5,quietStdio:!0}),ODo=new MK({name:"artifact-copy",serviceName
+04856727 | :"Claude Desktop Artifact Copy",qos:RH,rpcTimeoutMs:3e5,quietStdio:!0}),NK=new MK({name:"repository-scan",serviceName:"Claude Desktop Repository Scan",qos:LH,rpcTimeoutMs:15e3}),kD
+04856907 | o=new MK({name:"heavy-work-archive",serviceName:"Claude Desktop Archive Work",qos:zH,rpcTimeoutMs:9e5}),ADo=new MK({name:"storage-scan",serviceName:"Claude Desktop Storage Scan",qo
+04857087 | s:RH,rpcTimeoutMs:3e5}),jDo=[1,2,3,4].map((e=>new MK({name:`storage-scan-${e}`,serviceName:`Claude Desktop Storage Scan ${e}`,qos:RH,rpcTimeoutMs:3e5}))),MDo=new MK({name:"tree-wal
+04857267 | k",serviceName:"Claude Desktop Storage Walk",qos:zH,rpcTimeoutMs:66e4,quietStdio:!0}),NDo=new MK({name:"spaces-inventory",serviceName:"Claude Desktop Spaces Inventory",qos:RH,rpcTi
+04857447 | meoutMs:12e4}),PDo=new MK({name:"simulator-velvet-flame-totals",serviceName:"Claude Desktop Simulator Helper",qos:RH,quietStdio:!0}),FDo=new MK({name:"simulator-velvet-flame",servi
+04857627 | ceName:"Claude Desktop Simulator Helper",qos:RH,quietStdio:!0}),IDo=new MK({name:"simulator-velvet-flame-devices",serviceName:"Claude Desktop Simulator Helper",qos:RH,quietStdio:!0
+04857807 | }),LDo=new MK({name:"simulator-velvet-flame-step",serviceName:"Claude Desktop Simulator Helper",qos:RH,keepWhenIdle:!0,quietStdio:!0}),RDo=new MK({name:"config-read",serviceName:"C
+04857987 | laude Desktop Config Read",qos:LH,rpcTimeoutMs:3e4}),zDo=new MK({name:"key-convert",serviceName:"Claude Desktop Key Conversion",qos:RH,rpcTimeoutMs:6e4}),BDo=new MK({name

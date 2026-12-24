@@ -1,0 +1,367 @@
+=== match 'disableEssential' at 1002829 (window 1001029..1004645) ===
+01001029 | oolean"||!S3e(e.value)||e.unsupportedCode!==void 0&&!E3e(e.unsupportedCode))}function O3e(e){return!(!e||typeof e!="object"||typeof e.activeIndex!="number"||typeof e.total!="number
+01001209 | "||e.partial!==void 0&&typeof e.partial!="boolean")}function k3e(e){return!(!e||typeof e!="object"||typeof e.text!="string"||typeof e.backgroundColor!="string"||typeof e.textColor!
+01001389 | ="string"||e.linkUrl!==void 0&&typeof e.linkUrl!="string")}function A3e(e){return!(!e||typeof e!="object"||typeof e.key!="string"||typeof e.path!="string"||e.use!==void 0&&typeof e
+01001569 | .use!="string"||typeof e.effect!="string"||e.warnFrom!==void 0&&typeof e.warnFrom!="string"||e.supportEnds!==void 0&&typeof e.supportEnds!="string"||e.channel!==void 0&&typeof e.ch
+01001749 | annel!="string"||e.hosts!==void 0&&!(Array.isArray(e.hosts)&&e.hosts.every((e=>typeof e=="string"))))}function j3e(e){return!(typeof e!="string"||!(e.length>=1)||!(e.length<=64))}f
+01001929 | unction M3e(e){return!(!e||typeof e!="object"||!j3e(e.id)||typeof e.placement!="string"||typeof e.title!="string"||typeof e.body!="string")}function N3e(e){return!(!e||typeof e!="o
+01002109 | bject"||e.said!==void 0&&typeof e.said!="string")}function P3e(e){return!(!e||typeof e!="object"||e.ids!==null&&!(Array.isArray(e.ids)&&e.ids.every((e=>typeof e=="string"))))}funct
+01002289 | ion F3e(e){return!(!e||typeof e!="object"||typeof e.name!="string"||e.values!==void 0&&!(Array.isArray(e.values)&&e.values.every((e=>typeof e=="string")))||e.required!==void 0&&typ
+01002469 | eof e.required!="boolean"||e.chatsAndSessions!==void 0&&typeof e.chatsAndSessions!="string")}function I3e(e){if(!e||typeof e!="object")return!1;for(let t of Object.keys(e))if(typeo
+01002649 | f t!="string"||typeof e[t]!="string")return!1;return!0}function L3e(e){return!(!e||typeof e!="object"||e.loginSsoOrgDomain!==void 0&&typeof e.loginSsoOrgDomain!="string"||typeof e.
+01002829 | disableEssentialTelemetry!="boolean"||typeof e.disableNonessentialTelemetry!="boolean"||typeof e.disableMobileSimulatorTools!="boolean"||e.banner!==void 0&&!k3e(e.banner)||e.deploy
+01003009 | mentDisplayName!==void 0&&typeof e.deploymentDisplayName!="string"||e.deploymentDisplaySubtitle!==void 0&&typeof e.deploymentDisplaySubtitle!="string"||e.dictationAvailable!==void 
+01003189 | 0&&typeof e.dictationAvailable!="boolean"||e.dictationTicketFailureShownByApp!==void 0&&typeof e.dictationTicketFailureShownByApp!="boolean"||e.userPluginMarketplacesEnabled!==void
+01003369 |  0&&typeof e.userPluginMarketplacesEnabled!="boolean"||e.userPluginUploadsEnabled!==void 0&&typeof e.userPluginUploadsEnabled!="boolean"||e.noSessionRunsOnThisDevice!==void 0&&type
+01003549 | of e.noSessionRunsOnThisDevice!="boolean"||e.orgConfigurationNotLoaded!==void 0&&typeof e.orgConfigurationNotLoaded!="boolean"||e.noTypedArtifactOpens!==void 0&&typeof e.noTypedArt
+01003729 | ifactOpens!="boolean"||e.typedArtifactListOffered!==void 0&&typeof e.typedArtifactListOffered!="boolean"||e.artifactConnectorsOff!==void 0&&typeof e.artifactConnectorsOff!="boolean
+01003909 | "||e.projectPages!==void 0&&!i2e(e.projectPages)||e.sessionHostTrouble!==void 0&&!N3e(e.sessionHostTrouble)||e.sessionHostBlocksApp!==void 0&&typeof e.sessionHostBlocksApp!="boolea
+01004089 | n"||e.projectTags!==void 0&&!(Array.isArray(e.projectTags)&&e.projectTags.every((e=>F3e(e))))||e.mcpAppFrameUrl!==void 0&&typeof e.mcpAppFrameUrl!="string"||e.configDeprecations!==
+01004269 | void 0&&!(Array.isArray(e.configDeprecations)&&e.configDeprecations.every((e=>A3e(e))))||e.configDeprecationNoticesSuppressed!==void 0&&typeof e.configDeprecationNoticesSuppressed!
+01004449 | ="boolean"||e.configOrgDelivered!==void 0&&typeof e.configOrgDelivered!="boolean"||e.configPersonOwned!==void 0&&typeof e.configPersonOwned!="boolean"||e.userContentFrameAllowed!==
+01004629 | void 0&&typeof e
+
+=== match 'disableEssential' at 1675274 (window 1673474..1677090) ===
+01673474 |  DYt(e){return typeof e=="string"?{anthropicHost:e}:e}var OYt=fm({defaultMessage:"Core (downloads from Anthropic)",id:"B8MwWxlGau"}),kYt=fm({defaultMessage:"Update feed",id:"KbnxmP
+01673654 | wS+u"}),AYt={host:tm,followRedirects:!0,origin:"main",purpose:fm({defaultMessage:"Update binaries",id:"kEckiEomWG"})},jYt=e=>({host:e,path:"/api/desktop/linux/",origin:"main",platf
+01673834 | orms:["linux"],purpose:fm({defaultMessage:"Update feed (Linux)",id:"K8Qtv3XAzu"})}),MYt=fm({defaultMessage:"Crash and error reporting",id:"KebbKnJWUP"}),NYt=fm({defaultMessage:"Con
+01674014 | nector favicons",id:"WD43CRFsX6"}),PYt=fm({defaultMessage:"Analytics events",id:"dEx3lCin50"}),FYt=fm({defaultMessage:"Performance timing",id:"/01LkRl6b6"}),mm={"vm-bundle":{toggle
+01674194 | Key:null,label:OYt,endpoints:({sessionsOffDevice:e})=>e?[]:[{host:tm,origin:"main",purpose:fm({defaultMessage:"VM workspace bundle and Claude CLI binary, fetched in the background 
+01674374 | or at session start",id:"KuP75AjRVN"})}]},"model-catalog":{toggleKey:null,label:OYt,endpoints:({sessionsOffDevice:e})=>e?[]:[{host:tm,origin:"main",purpose:fm({defaultMessage:"Clau
+01674554 | de Code model catalog (signed picker metadata), polled every 5\u201315 minutes",id:"B6i3SyZAU2"})}]},updater:{toggleKey:"disableAutoUpdates",label:fm({defaultMessage:"Auto-updates"
+01674734 | ,id:"PNFwYup600"}),endpoints:({anthropicHost:e,updateViaUpdatesHost:t,sessionsOffDevice:n,anthropicAnswersUpdateChecks:r})=>n&&!r?[AYt]:t?[{host:TGt,path:"/api/desktop/",pathSuffix
+01674914 | :"/update",origin:"main",purpose:kYt},jYt(TGt),AYt]:[{host:e,path:"/api/desktop/",pathSuffix:"/update",origin:"renderer",purpose:kYt},{host:nm,path:"/api/desktop/",pathSuffix:"/upd
+01675094 | ate",origin:"renderer",purpose:fm({defaultMessage:"Update feed (releases.claude.com when updateViaUpdatesHost is set)",id:"jAA6DpK01B"})},jYt(nm),AYt]},"crash-reports":{toggleKey:"
+01675274 | disableEssentialTelemetry",label:fm({defaultMessage:"Essential telemetry",id:"4tdiEppQ3S"}),endpoints:[{host:DGt,path:"/api/landfill/desktop/",post:!0,origin:"main",purpose:MYt}]},
+01675454 | "datadog-rum":{toggleKey:"disableEssentialTelemetry",label:fm({defaultMessage:"Essential telemetry",id:"4tdiEppQ3S"}),endpoints:({anthropicHost:e})=>[{host:e,path:"/api/v2/rum",exa
+01675634 | ctPath:!0,post:!0,origin:"renderer",cspDirective:[],undeliveredAs503:!0,purpose:FYt},...KGt.map((e=>({host:e,origin:"renderer",purpose:FYt})))]},"anthropic-telemetry":{toggleKey:"d
+01675814 | isableNonessentialTelemetry",label:fm({defaultMessage:"Nonessential telemetry",id:"UzLHrala3Q"}),endpoints:({anthropicHost:e})=>[{host:e,path:"/api/event_logging/",post:!0,origin:"
+01675994 | renderer",purpose:PYt},{host:nm,path:"/api/event_logging/",post:!0,origin:"subprocess",purpose:fm({defaultMessage:"Claude Code usage telemetry, Anthropic\u2019s list of plugins, wh
+01676174 | ich Claude Code checks for plugin updates, and, on Gateway and Claude API only, Anthropic\u2019s list of MCP servers, which Claude Code reads when it starts",id:"WNoZneBK4O"})}]},"
+01676354 | connector-favicons":{toggleKey:"disableNonessentialServices",label:fm({defaultMessage:"Nonessential services",id:"Pc8UzwjRqD"}),endpoints:[{host:PGt,path:"/s2/favicons",followRedir
+01676534 | ects:!0,origin:"renderer",cspDirective:"img-src",purpose:NYt},{host:FGt,path:"/faviconV2",origin:"renderer",cspDirective:"img-src",purpose:NYt}]},"artifact-sandbox":{toggleKey:"dis
+01676714 | ableNonessentialServices",label:fm({defaultMessage:"Nonessential services",id:"Pc8UzwjRqD"}),endpoints:({artifactIframeHost:e,sessionsOffDevice:t})=>t&&e===void 0?[]:[{host:e??IGt,
+01676894 | origin:"renderer",cspDirective:"frame-src",purpose:fm({defaultMessage:"Artifact preview iframe",id:"e6F+tBnFYh"}),firewallAlso:["cdnjs.cloudflare.com","fonts.googleapis.com","cdn.j
+01677074 | sdelivr.net"],fi
+
+=== match 'disableEssential' at 1675480 (window 1673680..1677296) ===
+01673680 | wRedirects:!0,origin:"main",purpose:fm({defaultMessage:"Update binaries",id:"kEckiEomWG"})},jYt=e=>({host:e,path:"/api/desktop/linux/",origin:"main",platforms:["linux"],purpose:fm(
+01673860 | {defaultMessage:"Update feed (Linux)",id:"K8Qtv3XAzu"})}),MYt=fm({defaultMessage:"Crash and error reporting",id:"KebbKnJWUP"}),NYt=fm({defaultMessage:"Connector favicons",id:"WD43C
+01674040 | RFsX6"}),PYt=fm({defaultMessage:"Analytics events",id:"dEx3lCin50"}),FYt=fm({defaultMessage:"Performance timing",id:"/01LkRl6b6"}),mm={"vm-bundle":{toggleKey:null,label:OYt,endpoin
+01674220 | ts:({sessionsOffDevice:e})=>e?[]:[{host:tm,origin:"main",purpose:fm({defaultMessage:"VM workspace bundle and Claude CLI binary, fetched in the background or at session start",id:"K
+01674400 | uP75AjRVN"})}]},"model-catalog":{toggleKey:null,label:OYt,endpoints:({sessionsOffDevice:e})=>e?[]:[{host:tm,origin:"main",purpose:fm({defaultMessage:"Claude Code model catalog (sig
+01674580 | ned picker metadata), polled every 5\u201315 minutes",id:"B6i3SyZAU2"})}]},updater:{toggleKey:"disableAutoUpdates",label:fm({defaultMessage:"Auto-updates",id:"PNFwYup600"}),endpoin
+01674760 | ts:({anthropicHost:e,updateViaUpdatesHost:t,sessionsOffDevice:n,anthropicAnswersUpdateChecks:r})=>n&&!r?[AYt]:t?[{host:TGt,path:"/api/desktop/",pathSuffix:"/update",origin:"main",p
+01674940 | urpose:kYt},jYt(TGt),AYt]:[{host:e,path:"/api/desktop/",pathSuffix:"/update",origin:"renderer",purpose:kYt},{host:nm,path:"/api/desktop/",pathSuffix:"/update",origin:"renderer",pur
+01675120 | pose:fm({defaultMessage:"Update feed (releases.claude.com when updateViaUpdatesHost is set)",id:"jAA6DpK01B"})},jYt(nm),AYt]},"crash-reports":{toggleKey:"disableEssentialTelemetry"
+01675300 | ,label:fm({defaultMessage:"Essential telemetry",id:"4tdiEppQ3S"}),endpoints:[{host:DGt,path:"/api/landfill/desktop/",post:!0,origin:"main",purpose:MYt}]},"datadog-rum":{toggleKey:"
+01675480 | disableEssentialTelemetry",label:fm({defaultMessage:"Essential telemetry",id:"4tdiEppQ3S"}),endpoints:({anthropicHost:e})=>[{host:e,path:"/api/v2/rum",exactPath:!0,post:!0,origin:"
+01675660 | renderer",cspDirective:[],undeliveredAs503:!0,purpose:FYt},...KGt.map((e=>({host:e,origin:"renderer",purpose:FYt})))]},"anthropic-telemetry":{toggleKey:"disableNonessentialTelemetr
+01675840 | y",label:fm({defaultMessage:"Nonessential telemetry",id:"UzLHrala3Q"}),endpoints:({anthropicHost:e})=>[{host:e,path:"/api/event_logging/",post:!0,origin:"renderer",purpose:PYt},{ho
+01676020 | st:nm,path:"/api/event_logging/",post:!0,origin:"subprocess",purpose:fm({defaultMessage:"Claude Code usage telemetry, Anthropic\u2019s list of plugins, which Claude Code checks for
+01676200 |  plugin updates, and, on Gateway and Claude API only, Anthropic\u2019s list of MCP servers, which Claude Code reads when it starts",id:"WNoZneBK4O"})}]},"connector-favicons":{toggl
+01676380 | eKey:"disableNonessentialServices",label:fm({defaultMessage:"Nonessential services",id:"Pc8UzwjRqD"}),endpoints:[{host:PGt,path:"/s2/favicons",followRedirects:!0,origin:"renderer",
+01676560 | cspDirective:"img-src",purpose:NYt},{host:FGt,path:"/faviconV2",origin:"renderer",cspDirective:"img-src",purpose:NYt}]},"artifact-sandbox":{toggleKey:"disableNonessentialServices",
+01676740 | label:fm({defaultMessage:"Nonessential services",id:"Pc8UzwjRqD"}),endpoints:({artifactIframeHost:e,sessionsOffDevice:t})=>t&&e===void 0?[]:[{host:e??IGt,origin:"renderer",cspDirec
+01676920 | tive:"frame-src",purpose:fm({defaultMessage:"Artifact preview iframe",id:"e6F+tBnFYh"}),firewallAlso:["cdnjs.cloudflare.com","fonts.googleapis.com","cdn.jsdelivr.net"],firewallAlso
+01677100 | Purpose:fm({defaultMessage:"Artifact preview asset CDNs",id:"F3E8xAmcXF"})}]},"mcp-app-sandbox":{toggleKey:"disableNonessentialServices",label:fm({defaultMessage:"Nonessential serv
+01677280 | ices",id:"Pc8Uzw
+
+=== match 'disableEssential' at 1678712 (window 1676912..1680528) ===
+01676912 | cspDirective:"frame-src",purpose:fm({defaultMessage:"Artifact preview iframe",id:"e6F+tBnFYh"}),firewallAlso:["cdnjs.cloudflare.com","fonts.googleapis.com","cdn.jsdelivr.net"],fire
+01677092 | wallAlsoPurpose:fm({defaultMessage:"Artifact preview asset CDNs",id:"F3E8xAmcXF"})}]},"mcp-app-sandbox":{toggleKey:"disableNonessentialServices",label:fm({defaultMessage:"Nonessent
+01677272 | ial services",id:"Pc8UzwjRqD"}),endpoints:[{host:RGt,path:"/mcp_apps",exactPath:!0,libraryPath:"/libs/",origin:"renderer",cspDirective:"frame-src",purpose:fm({defaultMessage:"MCP A
+01677452 | pp widget iframe",id:"1VKIczmlHd"}),firewallAlso:[BGt],firewallAlsoPurpose:fm({defaultMessage:"Fonts loaded by MCP App widget iframes",id:"KZlBInyqLF"})}]},"spellcheck-dictionary":
+01677632 | {toggleKey:"disableNonessentialServices",label:fm({defaultMessage:"Nonessential services",id:"Pc8UzwjRqD"}),endpoints:[{host:VGt,origin:"main",platforms:["linux"],purpose:fm({defau
+01677812 | ltMessage:"Spellcheck dictionary download (Linux)",id:"RV5jkrepds"}),firewallAlso:[HGt],firewallAlsoPurpose:fm({defaultMessage:"Redirect targets of the spellcheck dictionary downlo
+01677992 | ad (Linux)",id:"2PMBhDP0Gf"})}]},dictation:{toggleKey:null,label:OYt,endpoints:({dictationCsp:e})=>e?[e.path,...e.secondPath?[e.secondPath]:[]].map((t=>({host:e.host,origin:"render
+01678172 | er",cspDirective:"connect-src",cspScheme:e.scheme,cspPath:t}))):[]}},IYt=Object.keys(mm);function LYt(e,t){let n=DYt(t),r=typeof e=="function"?e(n):e,{platform:i,sessionsOffDevice:
+01678352 | a,mcpAppFrameOnDevice:o}=n;return r.filter((e=>(i===void 0||!e.platforms||e.platforms.includes(i))&&!(a&&e.origin==="subprocess")&&!(o&&e.host===RGt)))}function RYt(e,t=""){return 
+01678532 | LYt(e.endpoints,t).flatMap((e=>[e.host,...e.firewallAlso??[]]))}function zYt(e,t){switch(t){case"disableAutoUpdates":return(e.autoUpdate?.disabled??e.disableAutoUpdates)===!0;case"
+01678712 | disableEssentialTelemetry":return(e.telemetry?.disableEssential??e.disableEssentialTelemetry)===!0;case"disableNonessentialTelemetry":return(e.telemetry?.disableNonessential??e.dis
+01678892 | ableNonessentialTelemetry)===!0;case"disableNonessentialServices":return(e.telemetry?.disableNonessentialServices??e.disableNonessentialServices)===!0}}function hm(e){return IYt.fi
+01679072 | lter((t=>{let{toggleKey:n}=mm[t];return n===null||!zYt(e,n)}))}function BYt(e,t){return hm(e).flatMap((e=>{let n=mm[e];return RYt(n,t).map((e=>({host:e,toggleKey:n.toggleKey})))}))
+01679252 | }function VYt(e,t){return e.flatMap((e=>LYt(mm[e].endpoints,t).filter((e=>e.origin==="renderer")).map((({host:e,path:t,pathSuffix:n,exactPath:r,followRedirects:i,undeliveredAs503:a
+01679432 | })=>({host:e,...t!==void 0&&{path:t},...n!==void 0&&{pathSuffix:n},...r!==void 0&&{exactPath:r},...i!==void 0&&{followRedirects:i},...a!==void 0&&{undeliveredAs503:a}})))))}functio
+01679612 | n HYt(e,t){return e.flatMap((e=>LYt(mm[e].endpoints,t).filter((e=>e.origin!=="subprocess")).flatMap((e=>[e,...e.libraryPath?[{host:e.host,path:e.libraryPath}]:[],...(e.firewallAlso
+01679792 | ??[]).map((e=>({host:e})))]))))}var UYt="claude.ai",WYt=e=>e.autoUpdate?.viaUpdatesHost===!0||WUt(e)===`https://${EGt}`;function GYt(e,t,n,r=!1){let i=Up(e);if(!Kp(i).includes("3p"
+01679972 | )||!i.egressRequirements||!dm({meta:i},n))return[];let a=!r&&um(n)&&!KWt(i)?void 0:t[e];return typeof i.egressRequirements=="function"?i.egressRequirements(a,n):i.egressRequirement
+01680152 | s}function KYt(e,t){let n=cm(e);return Gp(t).filter(gKt).flatMap((t=>GYt(t,n,e).flatMap((e=>{let n=im(e);return n===void 0?[]:[{host:n,fieldKey:t}]}))))}function qYt(e,t){let n=cm(
+01680332 | e);return new Set(Gp(t).filter((e=>!Up(e).egressNotFromDesktop)).flatMap((t=>GYt(t,n,e,!0))))}function JYt(e,t,n=UYt,r,i=[]){let a=new Set,o=[],s=(e,t)=>{!e||a.has(e)||(a.add(e),o.
+01680512 | push({host:e,fie
+
+=== match 'disableEssential' at 1678759 (window 1676959..1680575) ===
+01676959 | sage:"Artifact preview iframe",id:"e6F+tBnFYh"}),firewallAlso:["cdnjs.cloudflare.com","fonts.googleapis.com","cdn.jsdelivr.net"],firewallAlsoPurpose:fm({defaultMessage:"Artifact pr
+01677139 | eview asset CDNs",id:"F3E8xAmcXF"})}]},"mcp-app-sandbox":{toggleKey:"disableNonessentialServices",label:fm({defaultMessage:"Nonessential services",id:"Pc8UzwjRqD"}),endpoints:[{hos
+01677319 | t:RGt,path:"/mcp_apps",exactPath:!0,libraryPath:"/libs/",origin:"renderer",cspDirective:"frame-src",purpose:fm({defaultMessage:"MCP App widget iframe",id:"1VKIczmlHd"}),firewallAls
+01677499 | o:[BGt],firewallAlsoPurpose:fm({defaultMessage:"Fonts loaded by MCP App widget iframes",id:"KZlBInyqLF"})}]},"spellcheck-dictionary":{toggleKey:"disableNonessentialServices",label:
+01677679 | fm({defaultMessage:"Nonessential services",id:"Pc8UzwjRqD"}),endpoints:[{host:VGt,origin:"main",platforms:["linux"],purpose:fm({defaultMessage:"Spellcheck dictionary download (Linu
+01677859 | x)",id:"RV5jkrepds"}),firewallAlso:[HGt],firewallAlsoPurpose:fm({defaultMessage:"Redirect targets of the spellcheck dictionary download (Linux)",id:"2PMBhDP0Gf"})}]},dictation:{tog
+01678039 | gleKey:null,label:OYt,endpoints:({dictationCsp:e})=>e?[e.path,...e.secondPath?[e.secondPath]:[]].map((t=>({host:e.host,origin:"renderer",cspDirective:"connect-src",cspScheme:e.sche
+01678219 | me,cspPath:t}))):[]}},IYt=Object.keys(mm);function LYt(e,t){let n=DYt(t),r=typeof e=="function"?e(n):e,{platform:i,sessionsOffDevice:a,mcpAppFrameOnDevice:o}=n;return r.filter((e=>
+01678399 | (i===void 0||!e.platforms||e.platforms.includes(i))&&!(a&&e.origin==="subprocess")&&!(o&&e.host===RGt)))}function RYt(e,t=""){return LYt(e.endpoints,t).flatMap((e=>[e.host,...e.fir
+01678579 | ewallAlso??[]]))}function zYt(e,t){switch(t){case"disableAutoUpdates":return(e.autoUpdate?.disabled??e.disableAutoUpdates)===!0;case"disableEssentialTelemetry":return(e.telemetry?.
+01678759 | disableEssential??e.disableEssentialTelemetry)===!0;case"disableNonessentialTelemetry":return(e.telemetry?.disableNonessential??e.disableNonessentialTelemetry)===!0;case"disableNon
+01678939 | essentialServices":return(e.telemetry?.disableNonessentialServices??e.disableNonessentialServices)===!0}}function hm(e){return IYt.filter((t=>{let{toggleKey:n}=mm[t];return n===nul
+01679119 | l||!zYt(e,n)}))}function BYt(e,t){return hm(e).flatMap((e=>{let n=mm[e];return RYt(n,t).map((e=>({host:e,toggleKey:n.toggleKey})))}))}function VYt(e,t){return e.flatMap((e=>LYt(mm[
+01679299 | e].endpoints,t).filter((e=>e.origin==="renderer")).map((({host:e,path:t,pathSuffix:n,exactPath:r,followRedirects:i,undeliveredAs503:a})=>({host:e,...t!==void 0&&{path:t},...n!==voi
+01679479 | d 0&&{pathSuffix:n},...r!==void 0&&{exactPath:r},...i!==void 0&&{followRedirects:i},...a!==void 0&&{undeliveredAs503:a}})))))}function HYt(e,t){return e.flatMap((e=>LYt(mm[e].endpo
+01679659 | ints,t).filter((e=>e.origin!=="subprocess")).flatMap((e=>[e,...e.libraryPath?[{host:e.host,path:e.libraryPath}]:[],...(e.firewallAlso??[]).map((e=>({host:e})))]))))}var UYt="claude
+01679839 | .ai",WYt=e=>e.autoUpdate?.viaUpdatesHost===!0||WUt(e)===`https://${EGt}`;function GYt(e,t,n,r=!1){let i=Up(e);if(!Kp(i).includes("3p")||!i.egressRequirements||!dm({meta:i},n))retur
+01680019 | n[];let a=!r&&um(n)&&!KWt(i)?void 0:t[e];return typeof i.egressRequirements=="function"?i.egressRequirements(a,n):i.egressRequirements}function KYt(e,t){let n=cm(e);return Gp(t).fi
+01680199 | lter(gKt).flatMap((t=>GYt(t,n,e).flatMap((e=>{let n=im(e);return n===void 0?[]:[{host:n,fieldKey:t}]}))))}function qYt(e,t){let n=cm(e);return new Set(Gp(t).filter((e=>!Up(e).egres
+01680379 | sNotFromDesktop)).flatMap((t=>GYt(t,n,e,!0))))}function JYt(e,t,n=UYt,r,i=[]){let a=new Set,o=[],s=(e,t)=>{!e||a.has(e)||(a.add(e),o.push({host:e,fieldKey:t}))},c=DJt(e),l=t.update
+01680559 | ChecksAnsweredBy
+
+=== match 'disableEssential' at 1678779 (window 1676979..1680595) ===
+01676979 | ew iframe",id:"e6F+tBnFYh"}),firewallAlso:["cdnjs.cloudflare.com","fonts.googleapis.com","cdn.jsdelivr.net"],firewallAlsoPurpose:fm({defaultMessage:"Artifact preview asset CDNs",id
+01677159 | :"F3E8xAmcXF"})}]},"mcp-app-sandbox":{toggleKey:"disableNonessentialServices",label:fm({defaultMessage:"Nonessential services",id:"Pc8UzwjRqD"}),endpoints:[{host:RGt,path:"/mcp_app
+01677339 | s",exactPath:!0,libraryPath:"/libs/",origin:"renderer",cspDirective:"frame-src",purpose:fm({defaultMessage:"MCP App widget iframe",id:"1VKIczmlHd"}),firewallAlso:[BGt],firewallAlso
+01677519 | Purpose:fm({defaultMessage:"Fonts loaded by MCP App widget iframes",id:"KZlBInyqLF"})}]},"spellcheck-dictionary":{toggleKey:"disableNonessentialServices",label:fm({defaultMessage:"
+01677699 | Nonessential services",id:"Pc8UzwjRqD"}),endpoints:[{host:VGt,origin:"main",platforms:["linux"],purpose:fm({defaultMessage:"Spellcheck dictionary download (Linux)",id:"RV5jkrepds"}
+01677879 | ),firewallAlso:[HGt],firewallAlsoPurpose:fm({defaultMessage:"Redirect targets of the spellcheck dictionary download (Linux)",id:"2PMBhDP0Gf"})}]},dictation:{toggleKey:null,label:OY
+01678059 | t,endpoints:({dictationCsp:e})=>e?[e.path,...e.secondPath?[e.secondPath]:[]].map((t=>({host:e.host,origin:"renderer",cspDirective:"connect-src",cspScheme:e.scheme,cspPath:t}))):[]}
+01678239 | },IYt=Object.keys(mm);function LYt(e,t){let n=DYt(t),r=typeof e=="function"?e(n):e,{platform:i,sessionsOffDevice:a,mcpAppFrameOnDevice:o}=n;return r.filter((e=>(i===void 0||!e.plat
+01678419 | forms||e.platforms.includes(i))&&!(a&&e.origin==="subprocess")&&!(o&&e.host===RGt)))}function RYt(e,t=""){return LYt(e.endpoints,t).flatMap((e=>[e.host,...e.firewallAlso??[]]))}fun
+01678599 | ction zYt(e,t){switch(t){case"disableAutoUpdates":return(e.autoUpdate?.disabled??e.disableAutoUpdates)===!0;case"disableEssentialTelemetry":return(e.telemetry?.disableEssential??e.
+01678779 | disableEssentialTelemetry)===!0;case"disableNonessentialTelemetry":return(e.telemetry?.disableNonessential??e.disableNonessentialTelemetry)===!0;case"disableNonessentialServices":r
+01678959 | eturn(e.telemetry?.disableNonessentialServices??e.disableNonessentialServices)===!0}}function hm(e){return IYt.filter((t=>{let{toggleKey:n}=mm[t];return n===null||!zYt(e,n)}))}func
+01679139 | tion BYt(e,t){return hm(e).flatMap((e=>{let n=mm[e];return RYt(n,t).map((e=>({host:e,toggleKey:n.toggleKey})))}))}function VYt(e,t){return e.flatMap((e=>LYt(mm[e].endpoints,t).filt
+01679319 | er((e=>e.origin==="renderer")).map((({host:e,path:t,pathSuffix:n,exactPath:r,followRedirects:i,undeliveredAs503:a})=>({host:e,...t!==void 0&&{path:t},...n!==void 0&&{pathSuffix:n},
+01679499 | ...r!==void 0&&{exactPath:r},...i!==void 0&&{followRedirects:i},...a!==void 0&&{undeliveredAs503:a}})))))}function HYt(e,t){return e.flatMap((e=>LYt(mm[e].endpoints,t).filter((e=>e
+01679679 | .origin!=="subprocess")).flatMap((e=>[e,...e.libraryPath?[{host:e.host,path:e.libraryPath}]:[],...(e.firewallAlso??[]).map((e=>({host:e})))]))))}var UYt="claude.ai",WYt=e=>e.autoUp
+01679859 | date?.viaUpdatesHost===!0||WUt(e)===`https://${EGt}`;function GYt(e,t,n,r=!1){let i=Up(e);if(!Kp(i).includes("3p")||!i.egressRequirements||!dm({meta:i},n))return[];let a=!r&&um(n)&
+01680039 | &!KWt(i)?void 0:t[e];return typeof i.egressRequirements=="function"?i.egressRequirements(a,n):i.egressRequirements}function KYt(e,t){let n=cm(e);return Gp(t).filter(gKt).flatMap((t
+01680219 | =>GYt(t,n,e).flatMap((e=>{let n=im(e);return n===void 0?[]:[{host:n,fieldKey:t}]}))))}function qYt(e,t){let n=cm(e);return new Set(Gp(t).filter((e=>!Up(e).egressNotFromDesktop)).fl
+01680399 | atMap((t=>GYt(t,n,e,!0))))}function JYt(e,t,n=UYt,r,i=[]){let a=new Set,o=[],s=(e,t)=>{!e||a.has(e)||(a.add(e),o.push({host:e,fieldKey:t}))},c=DJt(e),l=t.updateChecksAnsweredBy,u=c
+01680579 | m(e),d=um(e),f=M
+
+=== match 'disableEssential' at 1696782 (window 1694982..1698598) ===
+01694982 | .search=n,r.hash="",r}var fZt=/^[A-Za-z0-9._~!$&'()*+,=:@-]+$/,pZt=e=>fZt.test(e)&&/[A-Za-z0-9]/.test(e),mZt=e=>!/^\.{0,2}$/.test(e)&&!/[\p{Cc}/\\?#;:%]/u.test(e);function hZt(e,t=
+01695162 | pZt){if(!e.startsWith("/"))return!1;let n=e.slice(1).split("/");return n.every(((e,r)=>{if(e==="")return r===n.length-1;let i;try{i=decodeURIComponent(e)}catch{return!1}return t(i)
+01695342 | }))}function gZt(e,t){return t.startsWith("*.")?e.endsWith(t.slice(1)):e===t}function _Zt(e,t,n){for(let r of e)if(gZt(t,r.host)&&!(r.exactPath?n!==r.path:r.path&&!n.startsWith(r.p
+01695522 | ath))&&!(r.pathSuffix&&!n.endsWith(r.pathSuffix)))return r}function Om(){return!u.app.isPackaged}function km(e){if(typeof e=="string"&&e!=="")try{return new URL(/^[a-z][a-z0-9+.-]*
+01695702 | :\/\//i.test(e)?e:`https://${e}`).hostname.replace(/\.$/,"").toLowerCase()}catch{return}}function vZt(e){let t={},n=BWt({includeInternal:Om()});for(let r of n){let n=e[r],i=HWt(r)&
+01695882 | &n!==null&&n!=="";if(n===void 0||Qp(r)||!(i||Hp.shape[r].safeParse(n).success))continue;let a=VWt(r,n);a!==void 0&&(t[r]=a)}return t}function yZt(e){let t=Hp.shape.deploymentDispla
+01696062 | yName.safeParse(e);return t.success&&typeof t.data=="string"?t.data:void 0}var bZt="$sessionHostDeclared",xZt="$sessionHostLeftOut",SZt="$visualsOff",CZt="$workspaceVmOff";function
+01696242 |  wZt(e,t=[]){let n={includeInternal:Om()};return e.$sessionHostDeclared===!0||Gp(n).some((t=>e[t]!==void 0&&Up(t).activates?.mode==="3p-selfHosted"))||pYt(t.map((e=>({key:e,msg:""}
+01696422 | ))),n,e)}var TZt=null,EZt,DZt,OZt;function kZt(e,t){if(typeof e!="object"||!e||typeof t!="string")return;let n=e;return{applied:vZt(n),displayName:yZt(n.deploymentDisplayName),decl
+01696602 | aresBlock:wZt(n),leftHostOut:n[xZt]===!0,visualsOff:n[SZt],leftVmOff:n[CZt]===!0,host:t}}function AZt(e){let t=e[nr.value],n=e[nr.host];return t===!0&&typeof n=="string"?{applied:{
+01696782 | disableEssentialTelemetry:t},displayName:void 0,declaresBlock:!1,visualsOff:void 0,leftVmOff:!1,host:n}:void 0}function jZt(){let e=JSON.parse(a.readFileSync(whe(),"utf8"));EZt=e[_
+01696962 | ue],DZt=e[er],OZt=e[vue];let t={};for(let n of tr){let r=$n[n];t[n]=kZt(e[r.partial],e[r.host])}return t.legacy??=AZt(e),t}function MZt(){if(TZt===null)try{TZt=jZt()}catch(e){if(e.
+01697142 | code!=="ENOENT")return;TZt={}}return TZt}function Am(e){let t=MZt()??{},n=km(e),r=e?Em(e):void 0,i={};for(let e of tr){let a=t[e];a!==void 0&&a.host===n&&(r===void 0||a.applied.dep
+01697322 | loymentOrganizationUuid?.toLowerCase()===r)&&(i[e]=a)}return i}function NZt(e){let t=Am(e);return t.probed??t.served??t.legacy}function PZt(e){let t=NZt(e)?.applied;if(t===void 0)r
+01697502 | eturn;let{served:n,probed:r,legacy:i}=Am(e),a=Object.fromEntries([n,r,i].flatMap((e=>Object.entries(e?.applied??{}).filter((([e])=>HWt(e)||UWt(e))))));return Object.keys(a).length=
+01697682 | ==0?t:{...t,...a}}function FZt(e){return NZt(e)?.displayName}function IZt(e){let{served:t,probed:n,legacy:r}=Am(e);return t!==void 0&&!(t.declaresBlock||n?.declaresBlock||r?.declar
+01697862 | esBlock)}function LZt(){return MZt()&&{record:EZt}}function RZt(e){return Object.values(Am(e)).some((e=>e.declaresBlock))}function zZt(e){return Am(e).served?.leftHostOut===!0}func
+01698042 | tion BZt(e){let t=Am(e);return t.served?.visualsOff===!1&&!Object.values(t).some((e=>e.visualsOff===!0))}function VZt(e){return!RZt(e)&&DZt===km(e)}function HZt(e){return Am(e).ser
+01698222 | ved?.leftVmOff===!0}var UZt=6e5;function WZt(){let e=MZt()===void 0||OZt,t=typeof e=="number"?Date.now()-e:process.uptime()*1e3;return(e===!0||typeof e=="number")&&Math.abs(t)<UZt}
+01698402 | function jm(e,t,n){TZt={...MZt(),[e]:kZt(t,n)}}var GZt=e.r({PERSISTED_DEPLOYMENT_MODE_KEY:()=>KZt,_setPersistedDeploymentModeCache:()=>qZt,asksForThirdPartyMode:()=>XZt,deploymentM
+01698582 | odeIs3p:()=>Pm,d
+
+=== match 'disableEssential' at 1732675 (window 1730875..1734491) ===
+01730875 | ser"&&e.state==="read"&&e.keys.length>0)),sessionHost:ie,onPointer:u,pointerInDoubt:Ym?.pointerInDoubt??(u===void 0&&J0t(l)),profileAtLaunch:Ym?.profileAtLaunch??(a||o),source:p,st
+01731055 | aticTier:h,stoodIn:se,managedKeys:n,managedOverlay:m,displaced:ce,tierOf:le,pendingServed:ue,awaitingFirstServedBody:de,deviceAwaitsServedBody:de&&I0t(v.bootstrapUrl),managedTierMa
+01731235 | chineScoped:nh,managedConfigUnreadable:g0t,managedPlists:C1t,machinePlistTier:w1t,managedTier:s,managedTierReports:t,managedTierErrors:Qm.filter((e=>e.tier==="managed")),managedTie
+01731415 | rAttempted:th,managedTierAsWritten:d?W0t(rh):rh,managedTierStoodIn:[...new Set([...ch.managed,...ch.asWritten])].filter((e=>d===void 0||U0t.has(e))),refused:fe,profileKeepsUpdateCh
+01731595 | ecks:m!==void 0&&!g&&R0t().some(w0t)}}function e2t(e,t){let{staticTier:n,managedOverlay:r}=ph(),i=t?.staticTier??n,a=t?.staticTier===void 0?Z0t():void 0,o=E0t(a??i,{remoteTier:t?.b
+01731775 | odyErrors}),s=t?.forceMode,c=t=>vYt(i,e,r,{...o,servedCapabilities:t,...s!==void 0&&{resolveMode:()=>s}}),l=_h(),u=c(l),{config:d,raw:f,refused:p}=l===void 0||um(u.raw)?u:c(void 0)
+01731955 | ;return t2t(d,f,s??(C2t()?"3p":void 0)),a!==void 0&&Q0t(d,f),{config:d,refused:p}}function t2t(e,t,n){!(n===void 0?Pm(e):n==="3p")&&t.extensions?.enabled===void 0&&(e.extensions.en
+01732135 | abled=Up("isDesktopExtensionEnabled").firstPartyDefault===!0)}var n2t=!1,r2t=({config:e})=>e.autoUpdate.disabled===!0||e.telemetry.disableNonessential===!0||e.plugins?.userPluginMa
+01732315 | rketplacesEnabled===!1,i2t=e=>e.managedTierMachineScoped&&e.managedTier.disableAutoUpdates===!0,a2t=e=>r2t(e)||i2t(e);function o2t(e){let t=sh===void 0&&Mp(e.managedTier)===Mp(oh);
+01732495 | O1t||=t&&(i2t(e)||!e.awaitingFirstServedBody&&r2t(e))}function ph(){if(Jm===void 0){let e=$m;Jm=$0t(),o2t(Jm),Ym??=Jm;for(let t of $m)e.includes(t)||R.warn(t);n2t||=!0,l2t(eh);let{
+01732675 | disableEssential:t,disableNonessential:n}=Jm.config.telemetry;if(v1t&&!(t&&n)){v1t=!1;try{y1t?.()}catch(e){R.warn("could not tell the open pages that telemetry is allowed",{errorTy
+01732855 | pe:L(e)})}}}return Jm}var s2t,mh,c2t=36e5;function l2t(e){let t=Date.now(),n;for(let r of e)try{let e=KKt(r,t);e!==void 0&&(n===void 0||e<n)&&(n=e)}catch{}if(n===s2t||(mh!==void 0&
+01733035 | &(clearTimeout(mh),mh=void 0),s2t=n,n===void 0))return;let r=e=>{mh=setTimeout((()=>{if(Date.now()<e){r(e);return}mh=void 0,R.warn("A deprecated configuration spelling crossed a no
+01733215 | tice date; re-reading configuration"),tg()}),Math.min(Math.max(e-Date.now(),0)+1e3,c2t)),mh.unref?.()};r(n)}function u2t(e,t){return t?.saved?pm({...e.raw},e.savedServer.raw,"boots
+01733395 | trap"):e.raw}function d2t(e,t){return yYt(DJt(e,t),qm)}var f2t=new WeakMap,p2t=new WeakMap,m2t=new WeakSet,h2t=!1,g2t=!1,_2t=!1;function v2t(e,t=!1){let n=t?y2t(e):e,r=Object.fromE
+01733575 | ntries(Object.entries(e).filter((([,e])=>e!==void 0)));return p2t.set(n,{target:e,top:r}),n}function y2t(e){let t=(e,t)=>{if(!_2t){_2t=!0;let n=Error(`[managedConfig] ignored an at
+01733755 | tempt to ${e} top-level key "${String(t)}" of the shared managed config; later attempts are ignored without a report`);R.error(n.message,n),ze(n,{extra:{op:e,key:String(t)}})}retur
+01733935 | n!0},n=new Proxy(e,{set:(e,n)=>t("set",n),deleteProperty:(e,n)=>t("delete",n),defineProperty:(e,n)=>t("define",n)});return m2t.add(n),n}function b2t(e,t,n){let r=n.target,i;for(let
+01734115 |  e in n.top){let t=r[e];Object.is(t,n.top[e])||((i??={})[e]=t)}if(i===void 0)return!1;let a=m2t.has(t),o=a?!g2t:!h2t;a?g2t=!0:h2t=!0;let s,c=[],l=[],u=!1;try{if(o)try{s=x2t(r,i,n.t
+01734295 | op)}catch(e){s={probeFailed:e instanceof Error?e.name:typeof e}}for(let e in i)Reflect.set(r,e,n.top[e])?Object.is(r[e],n.top[e])||l.push(e):c.push(e);u=!0}finally{if(o){let n={...
+01734475 | s,notRestored:c,
+
+=== match 'disableEssential' at 1742400 (window 1740600..1744216) ===
+01740600 | {return!Gm(ih)&&!WZt()&&n4t()}function i4t(e){let t=D1t;return D1t=e||Eh(),t!==D1t}function Eh(){return D1t&&ih}function a4t(){return(Ym??ph()).awaitingFirstServedBody}function o4t
+01740780 | (){let{source:e}=ph();return e.type==="managed"||e.managedUnusable===!0}function Dh(){return o4t()||ph().source.remote}function Oh(){return Pm(J())&&!Dh()&&!ph().awaitingFirstServe
+01740960 | dBody&&!A3t(vh())}function s4t(){return Oh()&&!j1t&&!M4t()}function c4t(){return M1t}function kh(e){return ph().stoodIn.has(e)}function l4t(e){return ph().tierOf.has(e)}function Ah
+01741140 | (e){return d4t(e)||jh(e)}function u4t(){return Xm&&`sha256:${(0,d.createHash)("sha256").update(Mp(Xm)).digest("hex")}`}function d4t(e){return ph().tierOf.get(e)==="remoteTier"}func
+01741320 | tion jh(e){return g4t(ph(),e)}function f4t(e){return!kh(e)&&_h()?.[e]===void 0&&(jh(e)||Ah(e)&&Bh())}function p4t(e){let t=ph();return t.managedTierMachineScoped?t.managedTier[e]??
+01741500 | void 0:void 0}function Mh(e){let{machinePlistTier:t}=ph();if(V4t(e))return t?t[e]??void 0:p4t(e)}function m4t(){let e=ph();return g4t(Ym??e,"selfHostedUrl")}function h4t(e){let t=p
+01741680 | h();return g4t(Ym??t,e)}function g4t(e,t){switch(e.tierOf.get(t)){case"managedOverlay":return e.managedTierMachineScoped;case"staticTier":return e.source.type==="managed"&&e.manage
+01741860 | dTierMachineScoped&&!(e.onPointer!==void 0&&H0t(t));default:return!1}}function _4t(e){if(e.source.remote)return bm(e.config.bootstrap?.url??"")?"console":e.serverUrlDeviceDelivered
+01742040 | ?"server":void 0}function v4t(e,t){if(!(e.stoodIn.has(t)||_h()?.[t]!==void 0))return g4t(e,t)?"device":e.tierOf.get(t)==="remoteTier"?_4t(e):void 0}function y4t(){let e=ph(),t={dis
+01742220 | ableDesktopLocalSessions:J().codeSurface.disableDesktopLocalSessions!==!0,sshHostAllowlist:gh(e)||e.deviceAwaitsServedBody,forceLoginOrgUUID:z2t()?.source!=="force_login_org_uuid",
+01742400 | disableEssentialTelemetry:gh(e),disableNonessentialTelemetry:gh(e)},n={};for(let r of eGt()){let i=t[r]?void 0:v4t(e,r);i!==void 0&&(n[r]=i)}let r=v4t(Ym??e,"selfHostedUrl");return
+01742580 |  r!==void 0&&(n.sessionHost=r),n}function Nh(e){return ph().pendingServed.has(e)}function Ph(){return ph().awaitingFirstServedBody}function b4t(){let e=ph();return e.awaitingFirstS
+01742760 | ervedBody&&!gh(e)&&!j0t(e.raw.bootstrap?.url)}function x4t(){return ph().deviceAwaitsServedBody}function S4t(){let{awaitingFirstServedBody:e,config:t}=ph();return e&&HZt(t.bootstra
+01742940 | p?.url)}function Fh(e){if(ph(),e===void 0)return[...new Set(Qm.map((e=>e.msg)))];let t=Jh(e);return Qm.filter((n=>n.key===void 0||t&&n.key===e)).map((e=>e.msg))}function C4t(e,t){l
+01743120 | et n=(Vp.get(t)??[]).map((e=>e.toLowerCase())),r=[t.toLowerCase(),n.join("")].filter(Boolean);return[...e].some((e=>{let t=e.replace(/[^a-z0-9]/g,"");return r.some((e=>t.includes(e
+01743300 | )))}))||n.length>0&&n.every((t=>e.has(t)))}var w4t=(e,t,n)=>e.tier==="managed"&&e.key===void 0&&!(n&&t!==void 0&&e.namesUnread!==void 0&&!C4t(e.namesUnread,t)),Ih=(e,t,n=!1)=>e.som
+01743480 | e((e=>w4t(e,t,n)||e.tier==="managed"&&e.key===t&&!e.superseded));function T4t(e){return ph(),Qm.some((t=>!t.computerUseMayIgnore&&e.some((e=>w4t(t,e,!0)))))}function E4t(e,t=!1){re
+01743660 | turn ph(),Ih(Qm,e,t)}function D4t(e){return ph(),Qm.some((t=>t.tier==="managed"&&t.key===void 0&&[...t.namesUnread??[]].some((t=>e.test(t.replace(/[^a-z0-9]/g,""))))))}function O4t
+01743840 | (){return ph().pointerInDoubt}function Lh(e={}){return ph(),e.staticOnly?D0t((e=>e!=="remote")):D0t((()=>!0)).filter((e=>Jh(e.key)))}function k4t(){return ph().refused}function A4t
+01744020 | (){return ph().source.managedUnusable===!0}function j4t(){return ph().managedConfigUnreadable}function M4t(){return ph(),Qm.some((e=>e.tier==="managed"))}function Rh(){return A4t()
+01744200 | ||M4t()}function
+
+=== match 'disableEssential' at 1753221 (window 1751421..1755037) ===
+01751421 | parseErrors,x1t=r.trustedDelivery,e}S3t(i)}function O3t(e,t,n={}){if(Xm===void 0)return[];let{config:r,reports:i,moved:a}=zWt({config:Xm,reports:Zm,whole:b1t},{config:e,reports:t},
+01751601 | {...n,platform:dr});if(a.length===0)return[];let o={tier:Xm,reports:Zm};Xm=r,Zm=i;try{tg()}catch(e){return Xm=o.tier,Zm=o.reports,R.error("managed config rebuild failed; hot-applie
+01751781 | d keys wait",e),[]}return a}function k3t(e){if(Mp(e??null)===Mp(S1t??null))return!1;S1t=e,R.debug("Managed config served capabilities set",{keys:Object.keys(e??{})});try{tg()}catch
+01751961 | (e){R.error("managed config rebuild failed; served capabilities wait",{error:e instanceof Error?e.name:typeof e})}return!0}function ng(){let{sessionHost:e,sessionHostInMachinePolic
+01752141 | y:t}=Ym??ph(),n;return e&&{...e,license:t1t(e.endpoint,e.adminSet),get licenseNow(){return n??=e1t(e.endpoint,e.adminSet||ph().sessionHostInMachinePolicyAtRestart)},licenseAwaited:
+01752321 | n1t(e.endpoint,e.adminSet),policyUnknown:t==="unknown"&&!Gm(e.adminSet)}}function A3t(e){return JXt(e,ph().deviceAwaitsServedBody)}function j3t(e){return e.plugins?.userPluginMarke
+01752501 | tplacesEnabled!==!1}function M3t(e){return e.plugins?.userPluginUploadsEnabled!==!1}function N3t(e){return cZt(e,gh(ph()))}function P3t(){let e=wh;return wh={list:z2t()},K2t(),e&&J
+01752681 | SON.stringify(e)!==JSON.stringify(wh)&&U2t(),L3t()}function F3t(){return ph(),v1t}function I3t(e){y1t=e}function L3t(){let e=J(),t=TYt(e.banner);!t.renders&&t.reason==="invalid"&&R
+01752861 | .warn("bannerValidationFailure",{reason:t.reason,field:t.field,receivedValue:e.banner?.[t.field??"text"]});let n=z2t(),r=[...R3t(e),...SXt(e)];return{forceLoginOrgUUIDs:n?.ids??nul
+01753041 | l,...n?.source==="saved_org_lock"&&{forceLoginOrgUUIDsFromSavedLock:!0},loginSsoOrgDomain:e.authentication.ssoOrgDomain?.trim().toLowerCase()||(e.authentication.ssoOrgDomain,null),
+01753221 | disableEssentialTelemetry:e.telemetry.disableEssential,disableNonessentialTelemetry:e.telemetry.disableNonessential,disableMobileSimulatorTools:p1t(),banner:EYt(t),deploymentDispla
+01753401 | yName:e.appearance?.deploymentDisplayName??null,deploymentDisplaySubtitle:e.appearance?.deploymentDisplaySubtitle??null,dictationAvailable:OHt(e)!==null,userPluginMarketplacesEnabl
+01753581 | ed:j3t(e),userPluginUploadsEnabled:M3t(e),...A3t(vh())&&{noSessionRunsOnThisDevice:!0},...YXt(vh(),ph().deviceAwaitsServedBody)&&{orgConfigurationNotLoaded:!0},configDeprecations:r
+01753761 | ,configDeprecationNoticesSuppressed:e.appearance?.disableConfigDeprecationWarnings===!0,configOrgDelivered:Dh(),...Oh()&&{configPersonOwned:!0},userContentFrameAllowed:!Pm(e)||N3t(
+01753941 | e).admitted,disableAutoUpdates:e.autoUpdate.disabled}}function R3t(e){let t=Pm(e)?"3p":"1p";return eh.filter((e=>{let n=Wp(e.key);return n!==void 0&&e.supportEnds!==void 0&&GKt(e)!
+01754121 | =="expired"&&Kp(n).includes(t)&&Jh(n.flatKey)&&!n.deprecations?.some((t=>t.path===e.path&&t.noUserWarning))}))}function z3t(){let e=U4t(),t=e.find((e=>e.scope==="machine")),n=e.fin
+01754301 | d((e=>e.scope==="user"));if(t?.state!=="read"||n?.state!=="passedOver")return!1;let r=new Set(t.keys.flatMap((e=>[e,...DUt().flatMap((([t,n])=>e===t?[n]:e===n?[t]:[]))])));return n
+01754481 | .keys?.some((e=>!r.has(e)&&!Qp(e)))===!0&&Mh("disableConfigDeprecationWarnings")!==!0}var rg=e.r({areFeaturesFetchedFor:()=>Fg,areFeaturesFromNetworkFetch:()=>Pg,areFeaturesFromThi
+01754661 | sRun:()=>Lg,areFeaturesLoaded:()=>_g,backgroundRefreshSpread:()=>Ug,featuresEvaluatedForOrganization:()=>Ig,getCurrentAccountOrganizationUuid:()=>Ng,getCurrentAccountUuid:()=>c8t,g
+01754841 | etFeatureChangeCount:()=>C6t,getFeatureValue:()=>Tg,getLastGrowthBookNetworkFetchAtMs:()=>zg,getParsedFeatureValueForKey:()=>Hg,growthbookEmitter:()=>ig,initGrowthBook:()=>G6t,isAn
+01755021 | yFeatureApplied:
+
+=== match 'disableEssential' at 1753259 (window 1751459..1755075) ===
+01751459 | t(i)}function O3t(e,t,n={}){if(Xm===void 0)return[];let{config:r,reports:i,moved:a}=zWt({config:Xm,reports:Zm,whole:b1t},{config:e,reports:t},{...n,platform:dr});if(a.length===0)re
+01751639 | turn[];let o={tier:Xm,reports:Zm};Xm=r,Zm=i;try{tg()}catch(e){return Xm=o.tier,Zm=o.reports,R.error("managed config rebuild failed; hot-applied keys wait",e),[]}return a}function k
+01751819 | 3t(e){if(Mp(e??null)===Mp(S1t??null))return!1;S1t=e,R.debug("Managed config served capabilities set",{keys:Object.keys(e??{})});try{tg()}catch(e){R.error("managed config rebuild fa
+01751999 | iled; served capabilities wait",{error:e instanceof Error?e.name:typeof e})}return!0}function ng(){let{sessionHost:e,sessionHostInMachinePolicy:t}=Ym??ph(),n;return e&&{...e,licens
+01752179 | e:t1t(e.endpoint,e.adminSet),get licenseNow(){return n??=e1t(e.endpoint,e.adminSet||ph().sessionHostInMachinePolicyAtRestart)},licenseAwaited:n1t(e.endpoint,e.adminSet),policyUnkno
+01752359 | wn:t==="unknown"&&!Gm(e.adminSet)}}function A3t(e){return JXt(e,ph().deviceAwaitsServedBody)}function j3t(e){return e.plugins?.userPluginMarketplacesEnabled!==!1}function M3t(e){re
+01752539 | turn e.plugins?.userPluginUploadsEnabled!==!1}function N3t(e){return cZt(e,gh(ph()))}function P3t(){let e=wh;return wh={list:z2t()},K2t(),e&&JSON.stringify(e)!==JSON.stringify(wh)&
+01752719 | &U2t(),L3t()}function F3t(){return ph(),v1t}function I3t(e){y1t=e}function L3t(){let e=J(),t=TYt(e.banner);!t.renders&&t.reason==="invalid"&&R.warn("bannerValidationFailure",{reaso
+01752899 | n:t.reason,field:t.field,receivedValue:e.banner?.[t.field??"text"]});let n=z2t(),r=[...R3t(e),...SXt(e)];return{forceLoginOrgUUIDs:n?.ids??null,...n?.source==="saved_org_lock"&&{fo
+01753079 | rceLoginOrgUUIDsFromSavedLock:!0},loginSsoOrgDomain:e.authentication.ssoOrgDomain?.trim().toLowerCase()||(e.authentication.ssoOrgDomain,null),disableEssentialTelemetry:e.telemetry.
+01753259 | disableEssential,disableNonessentialTelemetry:e.telemetry.disableNonessential,disableMobileSimulatorTools:p1t(),banner:EYt(t),deploymentDisplayName:e.appearance?.deploymentDisplayN
+01753439 | ame??null,deploymentDisplaySubtitle:e.appearance?.deploymentDisplaySubtitle??null,dictationAvailable:OHt(e)!==null,userPluginMarketplacesEnabled:j3t(e),userPluginUploadsEnabled:M3t
+01753619 | (e),...A3t(vh())&&{noSessionRunsOnThisDevice:!0},...YXt(vh(),ph().deviceAwaitsServedBody)&&{orgConfigurationNotLoaded:!0},configDeprecations:r,configDeprecationNoticesSuppressed:e.
+01753799 | appearance?.disableConfigDeprecationWarnings===!0,configOrgDelivered:Dh(),...Oh()&&{configPersonOwned:!0},userContentFrameAllowed:!Pm(e)||N3t(e).admitted,disableAutoUpdates:e.autoU
+01753979 | pdate.disabled}}function R3t(e){let t=Pm(e)?"3p":"1p";return eh.filter((e=>{let n=Wp(e.key);return n!==void 0&&e.supportEnds!==void 0&&GKt(e)!=="expired"&&Kp(n).includes(t)&&Jh(n.f
+01754159 | latKey)&&!n.deprecations?.some((t=>t.path===e.path&&t.noUserWarning))}))}function z3t(){let e=U4t(),t=e.find((e=>e.scope==="machine")),n=e.find((e=>e.scope==="user"));if(t?.state!=
+01754339 | ="read"||n?.state!=="passedOver")return!1;let r=new Set(t.keys.flatMap((e=>[e,...DUt().flatMap((([t,n])=>e===t?[n]:e===n?[t]:[]))])));return n.keys?.some((e=>!r.has(e)&&!Qp(e)))===
+01754519 | !0&&Mh("disableConfigDeprecationWarnings")!==!0}var rg=e.r({areFeaturesFetchedFor:()=>Fg,areFeaturesFromNetworkFetch:()=>Pg,areFeaturesFromThisRun:()=>Lg,areFeaturesLoaded:()=>_g,b
+01754699 | ackgroundRefreshSpread:()=>Ug,featuresEvaluatedForOrganization:()=>Ig,getCurrentAccountOrganizationUuid:()=>Ng,getCurrentAccountUuid:()=>c8t,getFeatureChangeCount:()=>C6t,getFeatur
+01754879 | eValue:()=>Tg,getLastGrowthBookNetworkFetchAtMs:()=>zg,getParsedFeatureValueForKey:()=>Hg,growthbookEmitter:()=>ig,initGrowthBook:()=>G6t,isAnyFeatureApplied:()=>q6t,isFeatureEnabl
+01755059 | ed:()=>Y,isFeatu
+
+=== match 'disableEssential' at 2504276 (window 2502476..2506092) ===
+02502476 | nse};if(n===void 0||!Y("1348754649")||!(e instanceof u.BrowserWindow)||fmr()||gT().accessibilityFeatures.includes("screenReader"))return a();let o=e.isFocused(),s=()=>r()&&!t.signa
+02502656 | l?.aborted&&(!o||e.isFocused()),c=()=>vmr(e,t,n,s),l=kur();return Vhe(e,dmr()?.watched?lmr(e,c):c()).then((e=>e??(s()?a():hmr))).finally(l)}function bmr(e,t){if(t.thirdParty&&!pWt(
+02502836 | e))return"unpinned";let n=e.workspace.toolSearchEnabled;return!t.thirdParty||!(n??mWt(e))?"off":e.inference?.provider==="gateway"&&t.honorsHostToolSearch?.()===!0?"host":n===!0?"le
+02503016 | gacy":"off"}function xmr(e,t,n){return t.thirdParty&&!Lp(e)[n]}function Smr(e){let t=e.mcp.toolTimeoutSec;return t===void 0?void 0:t*1e3}function Cmr(e,t,n){let{thirdParty:r}=t,i=S
+02503196 | mr(e),a=e.inference,o=a?.provider==="gateway"?a.streamIdleTimeoutSec:void 0,s=a?.provider==="gateway"&&n.authEnvVar==="ANTHROPIC_API_KEY",c=bmr(e,t);return{...e.workspace.disableBu
+02503376 | ndledSkills&&{CLAUDE_CODE_DISABLE_BUNDLED_SKILLS:"1"},...r&&{CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL:"1"},...t.managesProviderRouting&&{CLAUDE_CODE_PROVIDER_MANAGED_BY
+02503556 | _HOST:"1"},...n.authEnvVar&&{CLAUDE_CODE_HOST_AUTH_ENV_VAR:n.authEnvVar},...n.skillSwitches&&{CLAUDE_CODE_DESKTOP_SKILL_SWITCHES:"1"},...r&&{DISABLE_GROWTHBOOK:"1",...t.managesProv
+02503736 | iderRouting&&(n.modelCatalogFileUrl===void 0?{CLAUDE_CODE_MODEL_CATALOG:"0"}:{CLAUDE_CODE_MODEL_CATALOG_URL:n.modelCatalogFileUrl}),...e.telemetry.disableNonessential&&{DISABLE_TEL
+02503916 | EMETRY:"1"},...(e.telemetry.disableNonessential||s)&&{CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC:"1"},DISABLE_FEEDBACK_COMMAND:"1",...c!=="unpinned"&&{CLAUDE_CODE_DISABLE_EXPERIMENTA
+02504096 | L_BETAS:c==="legacy"?"":"1"},...c==="off"&&e.workspace.toolSearchEnabled===!1&&{CLAUDE_CODE_MODEL_CAPABILITIES:"-per_turn_effort"},CLAUDE_CODE_DISABLE_FAST_MODE:"1",...e.telemetry.
+02504276 | disableEssential&&{DISABLE_ERROR_REPORTING:"1"},...n.diagnosticsFile!==void 0&&{CLAUDE_CODE_DIAGNOSTICS_FILE:n.diagnosticsFile},CLAUDE_CODE_ENABLE_AUTO_MODE:Lp(e)[n.surface]?"1":""
+02504456 | ,...n.autoModeChecksOnServer!==void 0&&{CLAUDE_CODE_AUTO_MODE_SERVER:n.autoModeChecksOnServer?"1":"0"},...c==="legacy"&&{ENABLE_TOOL_SEARCH:"true"},...i!==void 0&&{MCP_TOOL_TIMEOUT
+02504636 | :String(i)},...o!==void 0&&{CLAUDE_STREAM_IDLE_TIMEOUT_MS:String(o*1e3)}}}}var wmr=q("cbace62fa35c"),Tmr=q("c10739be3513"),Emr=q("11db3ea02efd"),Dmr=q("9c3ea11588a7"),Omr=q("2fb17b
+02504816 | 644467"),kmr=q("b16cbe37b90b"),Amr=q("4b2a102274c3"),jmr=q("1af91f293586"),Mmr=q("951a85c94c1f"),Nmr=q("bfdc7a2dd725"),Pmr=q("9799afe387f8"),Fmr=q("da82126775b0"),Imr=q("67f7775e63
+02504996 | 63");function Lmr(e,t){let n=e?.models?.filter((e=>!t(e.name)));if(!(e?.multiplier===void 0&&!n?.length))return{...e?.multiplier!==void 0&&{multiplier:e.multiplier},...n?.length&&{
+02505176 | overrides:n.reduce(((e,t)=>Object.hasOwn(e,t.name)?e:{...e,[t.name]:{input:t.inputPerMtok,output:t.outputPerMtok,cacheRead:t.cacheReadPerMtok,cacheWrite:t.cacheWritePerMtok}}),{})}
+02505356 | }}function Rmr(e,t){if(!t.managesProviderRouting)return{};let{isRestrictedModel:n}=t,r=t.modelNamesNeedingUpdate?.(e.models?.list),i=e.models?.list?.filter((e=>!n(e.name)&&!r?.has(
+02505536 | e.name))),a=i?.map((e=>e.name)),o=i?.flatMap((e=>e.behavesAs?[{model:e.name,behavesAs:e.behavesAs}]:[])),s=Lmr(ZUt(e),n);return{...a?.length&&{availableModels:a,enforceAvailableMod
+02505716 | els:!1,availableModelsMatch:"exact"},...s&&{modelPricing:s},...o?.length&&{modelPicker:{options:o}}}}function zmr(e,t){return t.thirdParty&&e.workspace.disableBypassPermissionsMode
+02505896 | ===!0}function Bmr(e,t){return(e.mcp.managedServers??[]).some(tHt)||t.isConfigValueStoodIn("managedMcpServers")}function Vmr(e,t){if(!t.thirdParty)return{};let n=e.mcp.allowedPlugi
+02506076 | nServers?.map(((
+
+=== match 'disableEssential' at 8422006 (window 8420206..8423822) ===
+08420206 | imulator tools are off: ${e.deviceWithheld&&e.orgWithheld?"Claude Code's managed settings on this computer and the organization's on claude.ai both require":e.orgWithheld?"The orga
+08420386 | nization's Claude Code settings on claude.ai require":"Claude Code's managed settings on this computer require"} its sandbox with unsandboxed commands disallowed, and those tools r
+08420566 | un project code outside it. An administrator can keep them on with allowMobileSimulatorToolsOutsideSandbox: true ${e.deviceWithheld&&e.orgWithheld?`${t} and ${n}, one for each`:e.o
+08420746 | rgWithheld?n:t}.${e.orgOptInSet?e.orgWithheld?` The opt-in in the organization's settings on claude.ai is not counted: ${e.orgOptInUncountedWhy}.`:e.deviceWithheld?" An opt-in set 
+08420926 | in the organization's settings on claude.ai does not lift a requirement set on this computer.":"":e.held&&e.orgWithheld?" An opt-in on claude.ai does not count for now: claude.ai l
+08421106 | ast answered with no settings, so the app is using the organization's earlier settings, without any opt-in, until settings load again.":""}`}var Bou;function Vou(e){e!==void 0&&e!=
+08421286 | =Bou&&R.info(`[SimulatorPolicy] ${e}`),Bou=e}var Hou;function Uou(e){e!==void 0&&e!==Hou&&R.warn(`[SimulatorPolicy] ${e}`),Hou=e}Vgr((()=>I7),Aou);var Wou=!1;function Gou(){if(!Wou
+08421466 | )try{let e=TU();Vg((()=>{try{let t=TU();t!==e&&(e=t,Pou())}catch(e){R.warn(`[SimulatorPolicy] ccd_mimikyu_org_sandbox_gate could not be read after a flag fetch (${L(e)}); a turn of
+08421646 |  it reaches Claude's simulator tools at the next policy read instead`)}})),Wou=!0}catch(e){R.warn(`[SimulatorPolicy] ccd_mimikyu_org_sandbox_gate cannot be watched (${L(e)}); a tur
+08421826 | n of it reaches Claude's simulator tools at the next policy read instead`)}}function Kou(){let e=L3t(),t=WGa()!==void 0,n=zY();return{loginSsoOrgDomain:e.loginSsoOrgDomain??void 0,
+08422006 | disableEssentialTelemetry:e.disableEssentialTelemetry,disableNonessentialTelemetry:e.disableNonessentialTelemetry,disableMobileSimulatorTools:e.disableMobileSimulatorTools,banner:e
+08422186 | .banner??void 0,deploymentDisplayName:e.deploymentDisplayName??void 0,deploymentDisplaySubtitle:e.deploymentDisplaySubtitle??void 0,dictationAvailable:e.dictationAvailable||t,...t&
+08422366 | &{dictationTicketFailureShownByApp:!0},userPluginMarketplacesEnabled:e.userPluginMarketplacesEnabled,userPluginUploadsEnabled:e.userPluginUploadsEnabled,...e.noSessionRunsOnThisDev
+08422546 | ice&&{noSessionRunsOnThisDevice:!0},...e.orgConfigurationNotLoaded&&{orgConfigurationNotLoaded:!0},...Hjl()&&{noTypedArtifactOpens:!0},...zjl()&&{typedArtifactListOffered:!0},...U8
+08422726 | ("connectors")!==void 0&&{artifactConnectorsOff:!0},projectPages:wx()?Zca():ULa()?ml.Open:void 0,sessionHostTrouble:Pso(),sessionHostBlocksApp:Rkn()||void 0,projectTags:n.length>0?
+08422906 | n:void 0,mcpAppFrameUrl:m9o(),configDeprecations:e.configDeprecations,configDeprecationNoticesSuppressed:e.configDeprecationNoticesSuppressed,configOrgDelivered:e.configOrgDelivere
+08423086 | d,...e.configPersonOwned&&{configPersonOwned:!0},userContentFrameAllowed:e.userContentFrameAllowed,disableAutoUpdates:e.disableAutoUpdates,...F3t()&&{telemetryBlockedSinceLaunch:!0
+08423266 | },announcement:eou(),configKeySources:y4t(),savedOrgLockLoosened:W2t()}}var qou=new Map,Jou=!1;function You(e,{hasDictation:t=!0,namesSshHosts:n=!1}={}){let r=e=>({...e,...!t&&{dic
+08423446 | tationAvailable:!1},configDeprecations:n?e.configDeprecations?.map((e=>UKt(e)?{...e,hosts:_Xt(e.key)}:e)):e.configDeprecations?.filter((e=>!UKt(e)))});if(Ovt.for(e).setImplementati
+08423626 | on({getInitialManagedRendererConfigState:()=>r(Kou()),dismissAnnouncement:nou}),qou.set(e,r),e.once("destroyed",(()=>qou.delete(e))),Jou)return;Jou=!0;let i=()=>{let e=Kou();for(le
+08423806 | t[t,n]of qou)if(
+
+=== match 'disableEssential' at 8422034 (window 8420234..8423850) ===
+08420234 | deviceWithheld&&e.orgWithheld?"Claude Code's managed settings on this computer and the organization's on claude.ai both require":e.orgWithheld?"The organization's Claude Code setti
+08420414 | ngs on claude.ai require":"Claude Code's managed settings on this computer require"} its sandbox with unsandboxed commands disallowed, and those tools run project code outside it. 
+08420594 | An administrator can keep them on with allowMobileSimulatorToolsOutsideSandbox: true ${e.deviceWithheld&&e.orgWithheld?`${t} and ${n}, one for each`:e.orgWithheld?n:t}.${e.orgOptIn
+08420774 | Set?e.orgWithheld?` The opt-in in the organization's settings on claude.ai is not counted: ${e.orgOptInUncountedWhy}.`:e.deviceWithheld?" An opt-in set in the organization's settin
+08420954 | gs on claude.ai does not lift a requirement set on this computer.":"":e.held&&e.orgWithheld?" An opt-in on claude.ai does not count for now: claude.ai last answered with no setting
+08421134 | s, so the app is using the organization's earlier settings, without any opt-in, until settings load again.":""}`}var Bou;function Vou(e){e!==void 0&&e!==Bou&&R.info(`[SimulatorPoli
+08421314 | cy] ${e}`),Bou=e}var Hou;function Uou(e){e!==void 0&&e!==Hou&&R.warn(`[SimulatorPolicy] ${e}`),Hou=e}Vgr((()=>I7),Aou);var Wou=!1;function Gou(){if(!Wou)try{let e=TU();Vg((()=>{try
+08421494 | {let t=TU();t!==e&&(e=t,Pou())}catch(e){R.warn(`[SimulatorPolicy] ccd_mimikyu_org_sandbox_gate could not be read after a flag fetch (${L(e)}); a turn of it reaches Claude's simulat
+08421674 | or tools at the next policy read instead`)}})),Wou=!0}catch(e){R.warn(`[SimulatorPolicy] ccd_mimikyu_org_sandbox_gate cannot be watched (${L(e)}); a turn of it reaches Claude's sim
+08421854 | ulator tools at the next policy read instead`)}}function Kou(){let e=L3t(),t=WGa()!==void 0,n=zY();return{loginSsoOrgDomain:e.loginSsoOrgDomain??void 0,disableEssentialTelemetry:e.
+08422034 | disableEssentialTelemetry,disableNonessentialTelemetry:e.disableNonessentialTelemetry,disableMobileSimulatorTools:e.disableMobileSimulatorTools,banner:e.banner??void 0,deploymentDi
+08422214 | splayName:e.deploymentDisplayName??void 0,deploymentDisplaySubtitle:e.deploymentDisplaySubtitle??void 0,dictationAvailable:e.dictationAvailable||t,...t&&{dictationTicketFailureShow
+08422394 | nByApp:!0},userPluginMarketplacesEnabled:e.userPluginMarketplacesEnabled,userPluginUploadsEnabled:e.userPluginUploadsEnabled,...e.noSessionRunsOnThisDevice&&{noSessionRunsOnThisDev
+08422574 | ice:!0},...e.orgConfigurationNotLoaded&&{orgConfigurationNotLoaded:!0},...Hjl()&&{noTypedArtifactOpens:!0},...zjl()&&{typedArtifactListOffered:!0},...U8("connectors")!==void 0&&{ar
+08422754 | tifactConnectorsOff:!0},projectPages:wx()?Zca():ULa()?ml.Open:void 0,sessionHostTrouble:Pso(),sessionHostBlocksApp:Rkn()||void 0,projectTags:n.length>0?n:void 0,mcpAppFrameUrl:m9o(
+08422934 | ),configDeprecations:e.configDeprecations,configDeprecationNoticesSuppressed:e.configDeprecationNoticesSuppressed,configOrgDelivered:e.configOrgDelivered,...e.configPersonOwned&&{c
+08423114 | onfigPersonOwned:!0},userContentFrameAllowed:e.userContentFrameAllowed,disableAutoUpdates:e.disableAutoUpdates,...F3t()&&{telemetryBlockedSinceLaunch:!0},announcement:eou(),configK
+08423294 | eySources:y4t(),savedOrgLockLoosened:W2t()}}var qou=new Map,Jou=!1;function You(e,{hasDictation:t=!0,namesSshHosts:n=!1}={}){let r=e=>({...e,...!t&&{dictationAvailable:!1},configDe
+08423474 | precations:n?e.configDeprecations?.map((e=>UKt(e)?{...e,hosts:_Xt(e.key)}:e)):e.configDeprecations?.filter((e=>!UKt(e)))});if(Ovt.for(e).setImplementation({getInitialManagedRendere
+08423654 | rConfigState:()=>r(Kou()),dismissAnnouncement:nou}),qou.set(e,r),e.once("destroyed",(()=>qou.delete(e))),Jou)return;Jou=!0;let i=()=>{let e=Kou();for(let[t,n]of qou)if(!t.isDestroy
+08423834 | ed())try{Ovt.get
+
+=== match 'disableEssential' at 8870753 (window 8868953..8872569) ===
+08868953 | oid 0}function _Bu(e){return e.getNativeWindowHandle().readInt32LE()}function vBu(e){let t=u.BaseWindow.getAllWindows(),n=t.map((e=>Reflect.get(e,"emit")));for(let e of t){let t=e.
+08869133 | emit.bind(e);e.emit=(e,...n)=>e!=="move"&&t(e,...n)}try{e()}finally{t.forEach(((e,t)=>Reflect.set(e,"emit",n[t])))}}function yBu(e){let t=os(),n,r,i=!1,a=t=>{let n=u.webContents.ge
+08869313 | tAllWebContents();if(!(t==="older"||n.some(e)))return n.find((e=>e.isDevToolsFocused()))?.devToolsWebContents??gBu(n.filter((e=>t==="pen"&&e.isFocused())))},o=e=>vBu((()=>t?.endPag
+08869493 | ePopup(e))),s={new:s=>{if(!n){t?.showPagePopup(s);return}let c,l=bqc((()=>{c=t?.sendPagePopupEvent(s)}));if(c==="gone"&&l.length===0)return;let u=l.length>0?gBu(l):a(c);if(!u&&!i&&
+08869673 | (i=!0,R.warn("[page-popups] closed a list or picker of an unknown page")),r&&l.includes(r.page)&&r.hide(),!u?.isFocused()||e(u)||!t?.showPagePopup(s)){o(s);return}r?.hide();let d=u
+08869853 | ,f=()=>{r=void 0,hBu.forEach((e=>d.off(e,f))),t.hidePagePopup(s)};hBu.forEach((e=>d.prependListener(e,f))),r={popup:s,page:u,hide:f}},owed:o,missed:e=>{u.BaseWindow.getAllWindows()
+08870033 | .some((t=>_Bu(t)===e))||R.error("[page-popups] did not hold back a page's window")},gone:e=>{r?.popup===e&&r.hide()}},c=()=>{let e=!(Pg()&&Y(mBu));if(e===n)return;n=e;let r=!1;try{
+08870213 | r=t?.setPagePopupGuard(n,((e,t)=>s[t](e)))===!0}catch(e){R.error("[page-popups] the add-on's call failed: %o",e)}n&&!r?R.error("[page-popups] guard not in place: pages can show lis
+08870393 | ts without the keyboard"):R.info("[page-popups] guard %s",n?"on":"off (kill switch)")};c(),Vg(c)}I_("main_imports_loaded");var H9,bBu=!1;u.app.once("will-quit",(()=>{bBu=!u.app.isR
+08870573 | eady()})),iTe(),yTe(),Bhe();var xBu=e=>{let t=He()?.getOptions();t&&!PXt()&&(t.enabled=!1,NXt(),R.info(`Sentry disabled (${e})`),ABu().catch((()=>void 0)))},SBu=()=>{J().telemetry.
+08870753 | disableEssential&&(xBu("disableEssentialTelemetry"),bLo())};SBu(),$h(SBu),$h(c_r),BBs(),kNn(),Sqc(He()),Nju(),uVt((async e=>(await Promise.resolve().then((()=>require("./index.chun
+08870933 | k-gz6lh3dp.js")))).showUpdateRequiredDialog(e))),U_s({registerSpaIpcHandlers:abu,supportedFeatures:PU}),_8o({scheduleBridgeReload:async()=>(await Promise.resolve().then((()=>requir
+08871113 | e("./index.chunk-e9ksusmt.js")))).scheduleDirectMcpBridgeReload()}),cGl({reloadRemoteTools:()=>n4("mcp_config_change")}),S1o({startProgramInVm:async(e,t)=>(await Promise.resolve().
+08871293 | then((()=>require("./index.chunk-m9bwo4i6.js"))).then((e=>e.s))).startProgramInVm(e,t)}),Lds({registerSpaIpcHandlers:abu}),Mys({anthropicOriginUrl:yc,getApiHost:d_n,getOauthToken:j
+08871473 | y,getAccountUuid:()=>fp()?.accountUuid??null}),P().type==="3p"&&(Cbr(),EVt(),u.app.on("session-created",T8o),M_s(),P().overlayApplied().then(V7o)),u.app.on("session-created",(e=>gc
+08871653 | n(e))),u.app.on("session-created",VVs),u.app.on("session-created",qcn),u.app.on("session-created",Kcn),u.app.on("session-created",LUs),iLs(),u.app.on("session-created",(e=>Bcn(e,TF
+08871833 | s,(e=>e===t_()),(()=>u.session.defaultSession))));var CBu=Promise.resolve(),wBu="dump-organizations.json",TBu=()=>Us.openEnsured(n.default.join(u.app.getPath("userData"),"sentry"),
+08872013 | "appdata",{allowUnc:!0});function EBu(e){let t=async()=>{try{let t=n.default.join(u.app.getPath("userData"),"sentry");await using r=await Us.openEnsured(t,"appdata",{allowUnc:!0});
+08872193 | return e==="write"?await FRo(r):await r.rm(jXt),!0}catch{return!1}},r=CBu.then(t,t);return CBu=r,r}var DBu=IRo({marker:EBu,flush:()=>void Ve().catch((()=>void 0))}),OBu=!1,kBu=[We(
+08872373 | ),Ge(),Ue()];async function ABu(){try{let e=n.default.join(u.app.getPath("userData"),"sentry");await using t=await Us.open(e,"appdata",{allowUnc:!0});await t.rm("queue",{recursive:
+08872553 | !0,maxRetries:2}
+
+=== match 'disableEssential' at 8870777 (window 8868977..8872593) ===
+08868977 | turn e.getNativeWindowHandle().readInt32LE()}function vBu(e){let t=u.BaseWindow.getAllWindows(),n=t.map((e=>Reflect.get(e,"emit")));for(let e of t){let t=e.emit.bind(e);e.emit=(e,.
+08869157 | ..n)=>e!=="move"&&t(e,...n)}try{e()}finally{t.forEach(((e,t)=>Reflect.set(e,"emit",n[t])))}}function yBu(e){let t=os(),n,r,i=!1,a=t=>{let n=u.webContents.getAllWebContents();if(!(t
+08869337 | ==="older"||n.some(e)))return n.find((e=>e.isDevToolsFocused()))?.devToolsWebContents??gBu(n.filter((e=>t==="pen"&&e.isFocused())))},o=e=>vBu((()=>t?.endPagePopup(e))),s={new:s=>{i
+08869517 | f(!n){t?.showPagePopup(s);return}let c,l=bqc((()=>{c=t?.sendPagePopupEvent(s)}));if(c==="gone"&&l.length===0)return;let u=l.length>0?gBu(l):a(c);if(!u&&!i&&(i=!0,R.warn("[page-popu
+08869697 | ps] closed a list or picker of an unknown page")),r&&l.includes(r.page)&&r.hide(),!u?.isFocused()||e(u)||!t?.showPagePopup(s)){o(s);return}r?.hide();let d=u,f=()=>{r=void 0,hBu.for
+08869877 | Each((e=>d.off(e,f))),t.hidePagePopup(s)};hBu.forEach((e=>d.prependListener(e,f))),r={popup:s,page:u,hide:f}},owed:o,missed:e=>{u.BaseWindow.getAllWindows().some((t=>_Bu(t)===e))||
+08870057 | R.error("[page-popups] did not hold back a page's window")},gone:e=>{r?.popup===e&&r.hide()}},c=()=>{let e=!(Pg()&&Y(mBu));if(e===n)return;n=e;let r=!1;try{r=t?.setPagePopupGuard(n
+08870237 | ,((e,t)=>s[t](e)))===!0}catch(e){R.error("[page-popups] the add-on's call failed: %o",e)}n&&!r?R.error("[page-popups] guard not in place: pages can show lists without the keyboard"
+08870417 | ):R.info("[page-popups] guard %s",n?"on":"off (kill switch)")};c(),Vg(c)}I_("main_imports_loaded");var H9,bBu=!1;u.app.once("will-quit",(()=>{bBu=!u.app.isReady()})),iTe(),yTe(),Bh
+08870597 | e();var xBu=e=>{let t=He()?.getOptions();t&&!PXt()&&(t.enabled=!1,NXt(),R.info(`Sentry disabled (${e})`),ABu().catch((()=>void 0)))},SBu=()=>{J().telemetry.disableEssential&&(xBu("
+08870777 | disableEssentialTelemetry"),bLo())};SBu(),$h(SBu),$h(c_r),BBs(),kNn(),Sqc(He()),Nju(),uVt((async e=>(await Promise.resolve().then((()=>require("./index.chunk-gz6lh3dp.js")))).showU
+08870957 | pdateRequiredDialog(e))),U_s({registerSpaIpcHandlers:abu,supportedFeatures:PU}),_8o({scheduleBridgeReload:async()=>(await Promise.resolve().then((()=>require("./index.chunk-e9ksusm
+08871137 | t.js")))).scheduleDirectMcpBridgeReload()}),cGl({reloadRemoteTools:()=>n4("mcp_config_change")}),S1o({startProgramInVm:async(e,t)=>(await Promise.resolve().then((()=>require("./ind
+08871317 | ex.chunk-m9bwo4i6.js"))).then((e=>e.s))).startProgramInVm(e,t)}),Lds({registerSpaIpcHandlers:abu}),Mys({anthropicOriginUrl:yc,getApiHost:d_n,getOauthToken:jy,getAccountUuid:()=>fp(
+08871497 | )?.accountUuid??null}),P().type==="3p"&&(Cbr(),EVt(),u.app.on("session-created",T8o),M_s(),P().overlayApplied().then(V7o)),u.app.on("session-created",(e=>gcn(e))),u.app.on("session
+08871677 | -created",VVs),u.app.on("session-created",qcn),u.app.on("session-created",Kcn),u.app.on("session-created",LUs),iLs(),u.app.on("session-created",(e=>Bcn(e,TFs,(e=>e===t_()),(()=>u.s
+08871857 | ession.defaultSession))));var CBu=Promise.resolve(),wBu="dump-organizations.json",TBu=()=>Us.openEnsured(n.default.join(u.app.getPath("userData"),"sentry"),"appdata",{allowUnc:!0})
+08872037 | ;function EBu(e){let t=async()=>{try{let t=n.default.join(u.app.getPath("userData"),"sentry");await using r=await Us.openEnsured(t,"appdata",{allowUnc:!0});return e==="write"?await
+08872217 |  FRo(r):await r.rm(jXt),!0}catch{return!1}},r=CBu.then(t,t);return CBu=r,r}var DBu=IRo({marker:EBu,flush:()=>void Ve().catch((()=>void 0))}),OBu=!1,kBu=[We(),Ge(),Ue()];async funct
+08872397 | ion ABu(){try{let e=n.default.join(u.app.getPath("userData"),"sentry");await using t=await Us.open(e,"appdata",{allowUnc:!0});await t.rm("queue",{recursive:!0,maxRetries:2})}catch(
+08872577 | e){throw R.warn(

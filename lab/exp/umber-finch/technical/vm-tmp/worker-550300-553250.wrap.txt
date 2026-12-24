@@ -1,0 +1,20 @@
+D_NOT_HELD",wde="safeFsEntryCheck";function AR(e){for(let[t,n]of Object.entries(e))if(n!==void 0)throw Error(`X-Wing takes no ${t}`)}function jR(e,t,n
+){let r=ArrayBuffer.isView(e)?e:new DataView(e);if(r.byteLength!==t)throw Error(`An X-Wing ${n} is ${t} bytes`);return Uint8Array.from(new Uint8Array(
+r.buffer,r.byteOffset,t))}var Tde=e.n((()=>{}));function Ede(e){return e!==void 0&&"encapsulateBits"in e}function MR(){if(!Ede(crypto.subtle))throw ne
+w DOMException("Web Crypto has no X-Wing here","NotSupportedError");return crypto.subtle}function NR(e){return()=>Promise.reject(Error(`This X-Wing KE
+M does not support ${e}`))}function PR(e,t){return{id:25722,...IR,deserializePublicKey:async t=>{let n=jR(t,IR.publicKeySize,"public key");if(n.subarr
+ay(0,LR).every((e=>e===0)))throw Error("The X-Wing public key's ML-KEM part is all zeros");return e(n)},encap:async({recipientPublicKey:e,senderKey:n,
+ekm:r})=>{AR({senderKey:n,ekm:r});let{ciphertext:i,sharedKey:a}=await t(e),o=jR(i,IR.encSize,"ciphertext"),s=jR(a,IR.secretSize,"shared key");if(s.red
+uce(((e,t)=>e|t))===0)throw Error("The X-Wing shared key is all zeros");return{enc:o.buffer,sharedSecret:s.buffer}},decap:NR("decap"),generateKeyPair:
+NR("generateKeyPair"),deriveKeyPair:NR("deriveKeyPair"),importKey:NR("importKey"),serializePublicKey:NR("serializePublicKey"),serializePrivateKey:NR("
+serializePrivateKey"),deserializePrivateKey:NR("deserializePrivateKey")}}function Dde(e){let t=new WeakMap;return PR((e=>new Promise((n=>{let r={algor
+ithm:FR,extractable:!1,type:"public",usages:[]};t.set(r,e),n(r)}))),(async n=>{let r=t.get(n);if(r===void 0)throw Error("Pass a key from this KEM's de
+serializePublicKey");return e(r.slice())}))}var FR,IR,LR,RR,Ode=e.n((()=>{Tde(),FR=Object.freeze({name:"MLKEM768-X25519"}),IR={secretSize:32,encSize:1
+120,publicKeySize:1216,privateKeySize:32},LR=1152,RR={...PR((async e=>MR().importKey("raw-public",e,FR,!0,["encapsulateBits"])),(async e=>MR().encapsu
+lateBits(FR,e))),decap:async({recipientKey:e,enc:t,senderPublicKey:n})=>{AR({senderPublicKey:n});let r="privateKey"in e?e.privateKey:e;return MR().dec
+apsulateBits(FR,r,t)},generateKeyPair:async()=>MR().generateKey(FR,!1,["encapsulateBits","decapsulateBits"]),serializePublicKey:async e=>jR(await MR()
+.exportKey("raw-public",e),IR.publicKeySize,"public key").buffer,deserializePrivateKey:async e=>MR().importKey("raw-seed",e,FR,!1,["decapsulateBits"])
+}}));function kde(e,t){return["memory","io",t].every((t=>t in e))}async function Ade(e,t,n,r){let{exports:i}=await WebAssembly.instantiate(e);if(!kde(
+i,t))throw Error("Pass a module compiled from x_wing.wasm");let{memory:a}=i;try{let e=i.io();if(r(new Uint8Array(a.buffer,e)),i[t]()!==1)throw Error("
+The X-Wing public key or ciphertext is invalid");return new Uint8Array(a.buffer.slice(e,e+n))}finally{new Uint8Array(a.buffer).fill(0)}}function jde(e
+){return Dde((async t=>{let n=await Ade(e,"encapsulate",RR.encSize+RR.secretSize,(e=>{e.set(t);let n

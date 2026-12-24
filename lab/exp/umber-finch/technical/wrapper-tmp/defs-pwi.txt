@@ -1,0 +1,11 @@
+######## pwi : 1 candidates
+--- pwi at 3223540 ---
+03223390 | ()=>{twi.delete(e),fwi(e)}),DCi))}async function fwi(e){let t=vwi();e==="display_change"?KCi=Swi():await mwi(),(e==="gpu_restart"||vwi()!==t)&&gwi(e)}function pwi(){return YF==="us
+03223570 | er_off"||YF==="auto_off"}async function mwi(){hwi({features:ywi()}),await bwi()}function hwi(e){let t=XF();if(VCi=e.features??VCi,e.vendor){let{gpu_device_id:t,gpu_driver_version:n
+03223750 | ,...r}=e.vendor;HCi=r,UCi={gpu_device_id:t,gpu_driver_version:n}}let n=e.features?.gpu_compositing??"unknown";n!=="unknown"&&(rwi=n);let r=e.vendor?.gpu_vendor??"unknown";r!=="unkn
+03223930 | own"&&(iwi=r);let i=XF();if(i!==t)for(let e of nwi)e(i)}function gwi(e){!ZCi||ewi!==void 0||(ewi=setTimeout((()=>{ewi=void 0,_wi(e)}),OCi))}function _wi(e){let t=vwi();QCi>=kCi||e!
+03224110 | =="launch"&&t===$Ci||(QCi++,$Ci=t,Z("desktop_gpu_state",{trigger:e,gpu_drivers_hidden:wCi(),...lwi({includeDisplay:!0}),...UCi}))}function vwi(){return JSON.stringify([VCi,YF,qCi,H
+03224290 | Ci,UCi,KCi])}function ywi(){try{return u.app.commandLine.hasSwitch("disable-gpu")?LCi:Cwi(u.app.getGPUFeatureStatus())}catch{return RCi}}async function bwi(){let e=++WCi,t=await xw
+03224470 | i();t!==void 0&&e>GCi&&(GCi=e,hwi({vendor:t}))}async function xwi(){if(pwi())return zCi;let e;try{let t=Symbol("timeout"),n=await Promise.race([u.app.getGPUInfo("basic"),new Promis
+03224650 | e((n=>{e=setTimeout((()=>n(t)),ECi)}))]);return n===t?void 0:Twi(n)}catch{return}finally{clearTimeout(e)}}function Swi(){try{let e=YCi;return Dwi(e!==null&&!e.isDestroyed()?u.scree
+03224830 | n.getDisplayMatching(e.isMinimized()?e.getNormalBounds():e.getBounds()):u.screen.getPrimaryDisplay(),u.screen.

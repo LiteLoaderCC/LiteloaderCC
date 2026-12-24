@@ -5,7 +5,7 @@
 - 加密载荷：`resources/umber-finch.bin`，191,337 B，SHA-256 `141b6234bb2e3268fba32ae5892e7c3b7ad53dddcb2d2e624c09720002818429`
 - 结论状态：**外层的触发条件、采集类别、协议轮廓和加密/VM 加载器已逆向；内层加密程序未取得明文。**
 
-> 这是一份面向隐私透明度与安全审计的报告。逐项字段、代码偏移、协议校验、容器/VM ABI 和 native 细节放在 `lab/exp/umber-finch/technical/`（该目录被 `.gitignore` 排除，不随仓库公开）；公开版本只保留读者理解“收集什么、何时、发到哪、能否关”所需的事实。不提供绕过、伪造、重放或规避反欺诈的操作步骤。
+> 这是一份面向隐私透明度与安全审计的报告。逐项字段、代码偏移、协议校验、容器/VM ABI 和 native 细节放在 `lab/exp/umber-finch/technical/`；本文只保留读者理解“收集什么、何时、发到哪、能否关”所需的事实。不提供绕过、伪造、重放或规避反欺诈的操作步骤。
 
 > 更简短的人类可读结论：[设备检查逆向结论](../../../docs/device-check-umber-finch-conclusions.md)
 
@@ -80,9 +80,9 @@
 - 本次只分析 Windows `19.39161.4`；macOS `19.39161.7` 是否同样实现需另行核对。
 - 若要继续：由用户本人在隔离的 1p profile 中正常登录，或提供抓到的 `g`（不要把 grant/账号标识贴到公开 issue/文档）。拿到后先做静态抽取，不要先动态执行。
 
-## 6. 本地技术附录（不随仓库公开）
+## 6. 技术附录
 
-位于 `lab/exp/umber-finch/technical/`（被 `.gitignore` 排除）：
+位于 `lab/exp/umber-finch/technical/`：
 
 | 文件 | 内容 |
 | --- | --- |

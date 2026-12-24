@@ -1,0 +1,11 @@
+######## hYs : 1 candidates
+--- hYs at 6295852 ---
+06295702 | !1}let n=t?.error;if(typeof n!="object"||!n)return!1;let{type:r,details:i}=n;return r===dYs||typeof i=="object"&&!!i&&i.error_code===dYs}var mYs=15e3;async function hYs(e,t){try{le
+06295882 | t n=await u.net.fetch(`${Qn()}/api/account`,{method:"GET",cache:"no-store",redirect:"error",credentials:"include",headers:{...uYs(e),...t&&{"anthropic-client-feature":t}},signal:Ab
+06296062 | ortSignal.timeout(mYs)}),r=e=>({unread:{status:n.status,reason:e}});if(!n.ok)return r("http");let i=await n.json().catch((()=>null));return!F(i)||typeof i.uuid!="string"?r("no-uuid
+06296242 | "):i.uuid.toLowerCase()===e.toLowerCase()?F(i.settings)?{settings:i.settings,memberships:i.memberships,membershipsIncomplete:i.memberships_incomplete,email:i.email_address}:r("no-s
+06296422 | ettings"):r("other-account")}catch(e){return{unread:{code:L(e)}}}}var gYs="launchPreviewFirstOrg",_Ys=1e4,ZZ=y_(gYs,(e=>typeof e=="string"?e:void 0),"[Preview] Could not copy the b
+06296602 | rowser keeper",""),QZ=()=>ZZ.read()||Yf(gYs);function vYs(){ZZ.reset();let e=QZ();if(ZZ.loadFailed()){setTimeout(vYs,_Ys).unref();return}ZZ.remember(e),e!==Yf(gYs)&&!tp()&&ep(gYs,e
+06296782 | ).catch((()=>void 0))}var yYs=()=>QZ()===""&&ZZ.loadFailed(),bYs=()=>QZ()===""&&!ZZ.loadFailed()&&!tp();async function xYs(e){await ep(gYs,e),ZZ.remember(e)}var SYs=new Set;functio
+06296962 | n CYs(e){return SYs.add(e),()=>SYs.delete(e)}function wYs(e,t){for(let n of SYs)try{n(e)}catch(e){t(e)}}function TYs(e){return(e.domain??"").replace(/^\./,"")}function EYs(e){retur
+06297142 | n`${e.secure?"https":"http"}://${TYs(e)}${e.path??"/"}`}function DYs(e,t){return{url:EYs(e),name:e.name,value:

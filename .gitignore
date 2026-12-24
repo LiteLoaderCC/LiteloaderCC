@@ -3,10 +3,13 @@ dev-host/
 .DS_Store
 *.log
 
-# lab: only small text artifacts and the portable installer zip are tracked
+# lab: only small text artifacts, the umber-finch analysis and the portable installer zip are tracked
 lab/*
 !lab/README.md
 !lab/reports/
+!lab/exp/
+lab/exp/*
+!lab/exp/umber-finch/
 !lab/logs/
 !lab/logs/*.log
 !lab/tools/

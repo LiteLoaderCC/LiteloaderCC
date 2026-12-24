@@ -1,0 +1,259 @@
+=== match 'configFileMode' at 685950 (window 685050..686864) ===
+00685050 | l was not written over this store file");return n?o:o.toString("utf8")},ue=e=>{try{return se(l.readFileSync(e))}catch(e){return e?.code==="ENOENT"?ae:void 0}},de=e=>e?.code==="EXDE
+00685230 | V",fe=(e,t,n)=>_.writeFile(e,t,{mode:n}).catch((r=>{if(!de(r))throw r;return l.promises.writeFile(e,t,{mode:n,flush:!0})})),pe=(e,t,n)=>{try{_.writeFileSync(e,t,{mode:n,fsync:!1,ch
+00685410 | own:!1})}catch(r){if(!de(r))throw r;l.writeFileSync(e,t,{mode:n})}},me=(e,t,n)=>{try{_.writeFileSync(e,t,{mode:n})}catch(r){if(!de(r))throw r;l.writeFileSync(e,t,{mode:n,flush:!0})
+00685590 | }},he="__internal__",ge=`${he}.migrations.version`,_e=class{constructor(e={}){i.set(this,void 0),a.set(this,void 0),o.set(this,void 0),s.set(this,{}),this._deserialize=e=>JSON.pars
+00685770 | e(e),this._serialize=e=>JSON.stringify(e,void 0,"\t");let t={configName:"config",fileExtension:"json",projectSuffix:"nodejs",clearInvalidConfig:!1,accessPropertiesByDotNotation:!0,
+00685950 | configFileMode:438,...e},c=S((()=>{let e=h.sync({cwd:E});return(e&&JSON.parse(l.readFileSync(e,"utf8")))??{}}));if(!t.cwd){if(t.projectName||=c().name,!t.projectName)throw Error("P
+00686130 | roject name could not be inferred. Please specify the `projectName` option.");t.cwd=g(t.projectName,{suffix:t.projectSuffix}).config}if(n(this,o,t,"f"),t.schema){if(typeof t.schema
+00686310 | !="object")throw TypeError("The `schema` option must be an object.");let e=new v.default({allErrors:!0,useDefaults:!0});(0,y.default)(e);let a={type:"object",properties:t.schema};n
+00686490 | (this,i,e.compile(a),"f");for(let[e,n]of Object.entries(t.schema))n?.default&&(r(this,s,"f")[e]=n.default)}t.defaults&&n(this,s,{...r(this,s,"f"),...t.defaults},"f"),t.serialize&&(
+00686670 | this._serialize=t.serialize),t.deserialize&&(this._deserialize=t.deserialize),this.events=new p.EventEmitter,n(this,a,t.encryptionKey,"f");let d=t.fileExtension?`.${t.fileExtension
+00686850 | }`:"";this.pat
+
+=== match 'configFileMode' at 690760 (window 689860..691674) ===
+00689860 | e(Buffer.from(e)),t.final()]).toString("utf8")}}catch{}}catch{}return e.toString()}_handleChange(e,t){let n=e(),r=()=>{let r=n,i=e();(0,c.isDeepStrictEqual)(i,r)||(n=i,t.call(this,
+00690040 | i,r))};return this.events.on("change",r),()=>this.events.removeListener("change",r)}_validate(e){if(!r(this,i,"f")||r(this,i,"f").call(this,e)||!r(this,i,"f").errors)return;let t=r
+00690220 | (this,i,"f").errors.map((({instancePath:e,message:t=""})=>`\`${e.slice(1)}\` ${t}`));throw Error("Config schema violation: "+t.join("; "))}_ensureDirectory(){l.mkdirSync(u.dirname(
+00690400 | this.path),{recursive:!0})}_write(e){let t=this._serialize(e);if(r(this,a,"f")){let e=d.randomBytes(16),n=d.pbkdf2Sync(r(this,a,"f"),e.toString(),1e4,32,"sha512"),i=d.createCipheri
+00690580 | v(C,n,e);t=Buffer.concat([e,Buffer.from(":"),i.update(Buffer.from(t)),i.final()])}this._persist(t)}_persist(e){if(process.env.SNAP){l.writeFileSync(this.path,e,{mode:r(this,o,"f").
+00690760 | configFileMode}),this._storeFileRead=void 0;return}this._storeFileRead===void 0?this._storeFileDigest===void 0&&(this._storeFileDigest=ue(this.path)):(this._storeFileDigest=this._s
+00690940 | toreFileRead===null?ae:se(this._storeFileRead),this._storeFileRead=void 0),pe(this._journalPath(),ce(e,[this._storeFileDigest,this._committingDigest||oe]),r(this,o,"f").configFileM
+00691120 | ode),this._pendingData=e,ie.add(this),!te&&!re.has(this)&&this._commit()}isSaved(e,t){if(r(this,a,"f"))return!1;let n=this._serialize(e);if(this._pendingData!==void 0)return re.has
+00691300 | (this)&&this._pendingData===n;let i=Buffer.from(n,"utf8"),s=()=>Buffer.isBuffer(this._storeFileRead)&&this._storeFileRead.equals(i);if(!s())return!1;let c=t();if(c===void 0||!s()||
+00691480 | process.platform!=="win32"&&c&511&~r(this,o,"f").configFileMode)return!1;try{return l.lstatSync(this._journalPath(),{throwIfNoEntry:!1})===void 0}catch{return!1}}onLanded(){}adoptL
+00691660 | anded(e){retur
+
+=== match 'configFileMode' at 691109 (window 690209..692023) ===
+00690209 | urn;let t=r(this,i,"f").errors.map((({instancePath:e,message:t=""})=>`\`${e.slice(1)}\` ${t}`));throw Error("Config schema violation: "+t.join("; "))}_ensureDirectory(){l.mkdirSync
+00690389 | (u.dirname(this.path),{recursive:!0})}_write(e){let t=this._serialize(e);if(r(this,a,"f")){let e=d.randomBytes(16),n=d.pbkdf2Sync(r(this,a,"f"),e.toString(),1e4,32,"sha512"),i=d.cr
+00690569 | eateCipheriv(C,n,e);t=Buffer.concat([e,Buffer.from(":"),i.update(Buffer.from(t)),i.final()])}this._persist(t)}_persist(e){if(process.env.SNAP){l.writeFileSync(this.path,e,{mode:r(t
+00690749 | his,o,"f").configFileMode}),this._storeFileRead=void 0;return}this._storeFileRead===void 0?this._storeFileDigest===void 0&&(this._storeFileDigest=ue(this.path)):(this._storeFileDig
+00690929 | est=this._storeFileRead===null?ae:se(this._storeFileRead),this._storeFileRead=void 0),pe(this._journalPath(),ce(e,[this._storeFileDigest,this._committingDigest||oe]),r(this,o,"f").
+00691109 | configFileMode),this._pendingData=e,ie.add(this),!te&&!re.has(this)&&this._commit()}isSaved(e,t){if(r(this,a,"f"))return!1;let n=this._serialize(e);if(this._pendingData!==void 0)re
+00691289 | turn re.has(this)&&this._pendingData===n;let i=Buffer.from(n,"utf8"),s=()=>Buffer.isBuffer(this._storeFileRead)&&this._storeFileRead.equals(i);if(!s())return!1;let c=t();if(c===voi
+00691469 | d 0||!s()||process.platform!=="win32"&&c&511&~r(this,o,"f").configFileMode)return!1;try{return l.lstatSync(this._journalPath(),{throwIfNoEntry:!1})===void 0}catch{return!1}}onLande
+00691649 | d(){}adoptLanded(e){return this._pendingData!==void 0||se(e)!==this._storeFileDigest?!1:this._storeFileRead===void 0?(this._storeFileRead=e,!0):this._storeFileRead!==null&&this._st
+00691829 | oreFileRead.equals(e)}_journalPath(){return`${this.path}.journal`}_commitLeftoverJournal(){if(this._storeFileDigest=ue(this.path),te)return;let e;try{e=l.readFileSync(this._journal
+00692009 | Path())}catch(
+
+=== match 'configFileMode' at 691529 (window 690629..692443) ===
+00690629 | date(Buffer.from(t)),i.final()])}this._persist(t)}_persist(e){if(process.env.SNAP){l.writeFileSync(this.path,e,{mode:r(this,o,"f").configFileMode}),this._storeFileRead=void 0;retur
+00690809 | n}this._storeFileRead===void 0?this._storeFileDigest===void 0&&(this._storeFileDigest=ue(this.path)):(this._storeFileDigest=this._storeFileRead===null?ae:se(this._storeFileRead),th
+00690989 | is._storeFileRead=void 0),pe(this._journalPath(),ce(e,[this._storeFileDigest,this._committingDigest||oe]),r(this,o,"f").configFileMode),this._pendingData=e,ie.add(this),!te&&!re.ha
+00691169 | s(this)&&this._commit()}isSaved(e,t){if(r(this,a,"f"))return!1;let n=this._serialize(e);if(this._pendingData!==void 0)return re.has(this)&&this._pendingData===n;let i=Buffer.from(n
+00691349 | ,"utf8"),s=()=>Buffer.isBuffer(this._storeFileRead)&&this._storeFileRead.equals(i);if(!s())return!1;let c=t();if(c===void 0||!s()||process.platform!=="win32"&&c&511&~r(this,o,"f").
+00691529 | configFileMode)return!1;try{return l.lstatSync(this._journalPath(),{throwIfNoEntry:!1})===void 0}catch{return!1}}onLanded(){}adoptLanded(e){return this._pendingData!==void 0||se(e)
+00691709 | !==this._storeFileDigest?!1:this._storeFileRead===void 0?(this._storeFileRead=e,!0):this._storeFileRead!==null&&this._storeFileRead.equals(e)}_journalPath(){return`${this.path}.jou
+00691889 | rnal`}_commitLeftoverJournal(){if(this._storeFileDigest=ue(this.path),te)return;let e;try{e=l.readFileSync(this._journalPath())}catch(e){if(["EISDIR","ENOTDIR","ELOOP"].includes(e?
+00692069 | .code))try{l.unlinkSync(this._journalPath())}catch{try{l.rmdirSync(this._journalPath())}catch(e){try{e?.code==="ENOTEMPTY"&&l.rmSync(this._journalPath(),{recursive:!0,force:!0})}ca
+00692249 | tch{}}}return}if(this._storeFileDigest===void 0)return;let t;try{t=le(e,this._storeFileDigest,!!r(this,a,"f")),this._validate(this._deserialize(this._encryptData(t)))}catch{this._d
+00692429 | ropJournal();r
+
+=== match 'configFileMode' at 692482 (window 691582..693396) ===
+00691582 | journalPath(),{throwIfNoEntry:!1})===void 0}catch{return!1}}onLanded(){}adoptLanded(e){return this._pendingData!==void 0||se(e)!==this._storeFileDigest?!1:this._storeFileRead===voi
+00691762 | d 0?(this._storeFileRead=e,!0):this._storeFileRead!==null&&this._storeFileRead.equals(e)}_journalPath(){return`${this.path}.journal`}_commitLeftoverJournal(){if(this._storeFileDige
+00691942 | st=ue(this.path),te)return;let e;try{e=l.readFileSync(this._journalPath())}catch(e){if(["EISDIR","ENOTDIR","ELOOP"].includes(e?.code))try{l.unlinkSync(this._journalPath())}catch{tr
+00692122 | y{l.rmdirSync(this._journalPath())}catch(e){try{e?.code==="ENOTEMPTY"&&l.rmSync(this._journalPath(),{recursive:!0,force:!0})}catch{}}}return}if(this._storeFileDigest===void 0)retur
+00692302 | n;let t;try{t=le(e,this._storeFileDigest,!!r(this,a,"f")),this._validate(this._deserialize(this._encryptData(t)))}catch{this._dropJournal();return}try{me(this.path,t,r(this,o,"f").
+00692482 | configFileMode),this._storeFileDigest=se(t),this._dropJournal()}catch{this._pendingData=t,ie.add(this)}}_commit(){let e=this._pendingData;re.add(this),this._committingDigest=se(e);
+00692662 | let t=()=>fe(this.path,e,r(this,o,"f").configFileMode),n=D.get(this);this._committing=(n?n.over.then(t):t()).then((()=>{if(re.delete(this),this._storeFileDigest=this._committingDig
+00692842 | est,this._committingDigest=void 0,te)return;if(this._pendingData!==e)return this._commit();this._dropJournal(e),this._pendingData=void 0;let t=new AbortController,n=this.onLanded(t
+00693022 | );if(n){let e=()=>{D.delete(this)};D.set(this,{stop:t,over:n.then(e,e)})}}),(()=>{re.delete(this),this._committingDigest=void 0}))}_dropJournal(e){try{(e===void 0||this._journalHol
+00693202 | ds(e))&&l.unlinkSync(this._journalPath())}catch{}ie.delete(this)}_journalHolds(e){return l.readFileSync(this._journalPath()).toString("latin1",0,64)===se(e)}static quiesce(){te=!0;
+00693382 | let e=ne,t=[..
+
+=== match 'configFileMode' at 692701 (window 691801..693615) ===
+00691801 | oreFileRead!==null&&this._storeFileRead.equals(e)}_journalPath(){return`${this.path}.journal`}_commitLeftoverJournal(){if(this._storeFileDigest=ue(this.path),te)return;let e;try{e=
+00691981 | l.readFileSync(this._journalPath())}catch(e){if(["EISDIR","ENOTDIR","ELOOP"].includes(e?.code))try{l.unlinkSync(this._journalPath())}catch{try{l.rmdirSync(this._journalPath())}catc
+00692161 | h(e){try{e?.code==="ENOTEMPTY"&&l.rmSync(this._journalPath(),{recursive:!0,force:!0})}catch{}}}return}if(this._storeFileDigest===void 0)return;let t;try{t=le(e,this._storeFileDiges
+00692341 | t,!!r(this,a,"f")),this._validate(this._deserialize(this._encryptData(t)))}catch{this._dropJournal();return}try{me(this.path,t,r(this,o,"f").configFileMode),this._storeFileDigest=s
+00692521 | e(t),this._dropJournal()}catch{this._pendingData=t,ie.add(this)}}_commit(){let e=this._pendingData;re.add(this),this._committingDigest=se(e);let t=()=>fe(this.path,e,r(this,o,"f").
+00692701 | configFileMode),n=D.get(this);this._committing=(n?n.over.then(t):t()).then((()=>{if(re.delete(this),this._storeFileDigest=this._committingDigest,this._committingDigest=void 0,te)re
+00692881 | turn;if(this._pendingData!==e)return this._commit();this._dropJournal(e),this._pendingData=void 0;let t=new AbortController,n=this.onLanded(t);if(n){let e=()=>{D.delete(this)};D.se
+00693061 | t(this,{stop:t,over:n.then(e,e)})}}),(()=>{re.delete(this),this._committingDigest=void 0}))}_dropJournal(e){try{(e===void 0||this._journalHolds(e))&&l.unlinkSync(this._journalPath(
+00693241 | ))}catch{}ie.delete(this)}_journalHolds(e){return l.readFileSync(this._journalPath()).toString("latin1",0,64)===se(e)}static quiesce(){te=!0;let e=ne,t=[...D.values()];return t.for
+00693421 | Each((e=>e.stop.abort())),Promise.allSettled([...[...re].map((e=>e._committing)),...t.map((e=>e.over))]).then((()=>{if(e===ne){for(let e of ie)if(!(re.has(e)||e._pendingData===void
+00693601 |  0||ue(e.path)
+
+=== match 'configFileMode' at 693686 (window 692786..694600) ===
+00692786 | e.delete(this),this._storeFileDigest=this._committingDigest,this._committingDigest=void 0,te)return;if(this._pendingData!==e)return this._commit();this._dropJournal(e),this._pendin
+00692966 | gData=void 0;let t=new AbortController,n=this.onLanded(t);if(n){let e=()=>{D.delete(this)};D.set(this,{stop:t,over:n.then(e,e)})}}),(()=>{re.delete(this),this._committingDigest=voi
+00693146 | d 0}))}_dropJournal(e){try{(e===void 0||this._journalHolds(e))&&l.unlinkSync(this._journalPath())}catch{}ie.delete(this)}_journalHolds(e){return l.readFileSync(this._journalPath())
+00693326 | .toString("latin1",0,64)===se(e)}static quiesce(){te=!0;let e=ne,t=[...D.values()];return t.forEach((e=>e.stop.abort())),Promise.allSettled([...[...re].map((e=>e._committing)),...t
+00693506 | .map((e=>e.over))]).then((()=>{if(e===ne){for(let e of ie)if(!(re.has(e)||e._pendingData===void 0||ue(e.path)!==e._storeFileDigest))try{let t=e._pendingData;me(e.path,t,r(e,o,"f").
+00693686 | configFileMode),e._storeFileDigest=se(t),e._dropJournal(t),e._pendingData=void 0}catch{}}}))}static resume(){te=!1,ne++;for(let e of ie)!re.has(e)&&e._pendingData!==void 0&&e._comm
+00693866 | it()}_watch(){this._ensureDirectory(),l.existsSync(this.path)||this._write(w()),process.platform==="win32"?l.watch(this.path,{persistent:!1},b((()=>{this.events.emit("change")}),{w
+00694046 | ait:100})):l.watchFile(this.path,{persistent:!1},b((()=>{this.events.emit("change")}),{wait:5e3}))}_migrate(e,t,n){let r=this._get(ge,"0.0.0"),i=Object.keys(e).filter((e=>this._sho
+00694226 | uldPerformMigration(e,r,t))),a={...this.store};for(let o of i)try{n&&n(this,{fromVersion:r,toVersion:o,finalVersion:t,versions:i});let s=e[o];s(this),this._set(ge,o),r=o,a={...this
+00694406 | .store}}catch(e){throw this.store=a,Error(`Something went wrong during the migration! Changes applied to the store until this failed migration will be restored. ${e}`)}(this._isVer
+00694586 | sionInRangeFor
+
+=== match 'configFileMode' at 762704 (window 761804..763618) ===
+00761804 | pServer:()=>hHe,resetMainWindowBounds:()=>BVe,runBeforeMainWindowFirstShown:()=>tc,setErrorCardNotice:()=>DHe,setErrorOverlay:()=>cc,setFindInPageView:()=>aHe,setMainView:()=>eHe,s
+00761984 | etMainViewCovered:()=>CHe,setMainWindow:()=>$Ve,setMainWindowState:()=>zVe,store:()=>Qs,waitForMainViewHandOff:()=>iHe,waitForMainViewReady:()=>nc}),qs=void 0,IVe,Js=new Promise((e
+00762164 | =>{IVe=e})),W=void 0,LVe=!1,RVe=void 0;function zVe(e){RVe=e}async function BVe(){try{Qs.delete(NVe)}catch(e){R.warn("[globals] failed to clear windowSizeWasSignedIn",{error:e})}aw
+00762344 | ait(RVe?.discard()??a.promises.unlink(n.default.join(u.app.getPath("userData"),"window-state.json")).catch((()=>void 0)))}var Ys=void 0,Xs=new Set,Zs=new WeakSet;Do(((e,t)=>{if(e&&
+00762524 | t&&e.accountUuid!==t.accountUuid)for(let e of Xs)e.isDestroyed()||e.destroy()}));function VVe(e){let t=[...Xs].find((t=>t===e));return t&&!t.isDestroyed()?t:void 0}var HVe=!1,UVe={
+00762704 | configFileMode:384,deserialize:e=>{try{return gr(e)}catch(e){if(e instanceof SyntaxError)return R.error("Config file corrupted, resetting to defaults: %o",e),HVe=!0,{};throw e}}},W
+00762884 | Ve=new Set(["EISDIR","ELOOP","ENOTDIR"]),GVe=new Set(["UNKNOWN","EBUSY","EIO"]),KVe=[250,500];function qVe(e){Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,e)}function 
+00763064 | JVe(){let e;for(let t=0;;t++){let n;try{n=new Yo(UVe)}catch(n){let r=n?.code,i=KVe[t];if(!r||!GVe.has(r)||i===void 0)throw n;e=n,R.warn("Opening config.json failed with transient %
+00763244 | s, retrying in %dms: %o",r,i,n),qVe(i);continue}if(e!==void 0)try{ze(e,{tags:{event:"config-open-retried-at-launch"},fingerprint:["config-open-retried-at-launch"],level:"warning"})
+00763424 | }catch{}return n}}function YVe(){try{return JVe()}catch(e){let t=e?.code;if(!t||!WVe.has(t))throw e;let r=n.default.join(u.app.getPath("userData"),"config.json");try{a.renameSync(r
+00763604 | ,`${r}.corrupt
+
+=== match 'configFileMode' at 3021637 (window 3020737..3022551) ===
+03020737 | ii(n);R.error("[store] file is not valid JSON; using empty contents and rewriting it",{store:e.name,errorType:L(s),length:n.length,shape:t}),Lii(e.name,t)}return{}}}}),s}function I
+03020917 | ii(e){return e.length===0?"empty":/^\0+$/.test(e)?"nul-filled":"other"}function Lii(e,t){Promise.resolve().then((()=>Fe)).then((n=>{n.withScope((n=>{n.setTag("store",e),n.setTag("s
+03021097 | hape",t),n.captureException(Error("electron-store file was not valid JSON; reset to empty"))}))})).catch((()=>void 0))}function mP(e=Cv){if(!e())return"safeStorage is unavailable";
+03021277 | let t=(0,d.randomBytes)(32).toString("base64");try{return u.safeStorage.decryptString(u.safeStorage.encryptString(t))===t?void 0:"the value came back changed"}catch(e){return e ins
+03021457 | tanceof Error?e.message:String(e)}}function Rii(e,t=Cv){let n=()=>{try{return e()===null}catch{return!0}};return n()&&mP(t)===void 0&&n()}var hP=Fii({name:"ccd-environment-config",
+03021637 | configFileMode:384}),zii="envVars",Bii="scopedEnvVars",Vii=/^[A-Za-z0-9_-]{1,64}$/,Hii=200,gP=null,Uii,Wii=!1;function Gii(e){if(!Cv())throw Error("Encryption not available on this
+03021817 |  system");let t=JSON.stringify(e),n=u.safeStorage.encryptString(t);hP.set(zii,n.toString("base64")),gP=null,Wii=!1,qii(e)}var Kii="tmpDirOverride";function qii(e){let t=e.CLAUDE_CO
+03021997 | DE_TMPDIR,n=typeof t=="string"&&t!==""?t:null;hP.get(Kii)!==n&&hP.set(Kii,n)}function Jii(){let e=hP.get(Kii);return e===void 0?void 0:typeof e=="string"?e:null}var Yii="...",Xii="
+03022177 | \u2022\u2022\u2022\u2022\u2022\u2022",Zii=10,Qii=17;function $ii(e){return e.length<Qii?Xii:e.slice(0,Zii)+Yii+e.slice(-4)}function _P(){if(gP!==null)return{...gP};let e=hP.get(zii
+03022357 | );if(!Cv())return R.warn("Encryption not available, returning empty env vars"),e?null:{};if(!e)return gP={},{};let t;try{let n=Buffer.from(e,"base64");t=u.safeStorage.decryptString
+03022537 | (n)}catch(e){r
+
+=== match 'configFileMode' at 3480260 (window 3479360..3481174) ===
+03479360 | eshToken:s.refresh_token??e.refreshToken,idToken:s.id_token??e.idToken,expiresAt:typeof s.expires_in=="number"?Date.now()+s.expires_in*1e3:Date.now()+y$i,grantedScopes:s.scope?s.sc
+03479540 | ope.split(/[\s,]+/).filter(Boolean):e.grantedScopes,requestedScopes:e.requestedScopes,grantedAt:e.grantedAt,refreshTokenExpiresAt:(()=>{let t=s.refresh_token_expires_in??s.refresh_
+03479720 | expires_in;return typeof t=="number"&&t>0?Date.now()+t*1e3:s.refresh_token?void 0:e.refreshTokenExpiresAt})(),tokenUrl:e.tokenUrl,clientId:e.clientId,clientSecret:e.clientSecret}})
+03479900 | :(DR("refresh_response_missing_access_token",Error("refresh response missing access_token")),n("refresh_response_missing_access_token",{http_status:o.status}),{ok:!1,invalidGrant:!
+03480080 | 1,httpStatus:o.status})}var P$i="consented",F$i=e=>(0,d.createHash)("sha256").update(e).digest("base64"),I$i;function L$i(){return I$i??=new Yo({name:"custom3p-local-exec-consent",
+03480260 | configFileMode:384,clearInvalidConfig:!0})}function R$i(e){let t=L$i().get(P$i,{});return e.filter((e=>{let n=F$i(e.value);return![e.label,...e.formerLabels??[]].some((e=>t[e]===n)
+03480440 | )}))}function z$i(e){let t={...L$i().get(P$i,{})};for(let n of e)t[n.label]=F$i(n.value);L$i().set(P$i,t)}var jR=e=>e.replace(/[^\x20-\x7E]|U(?=\+[0-9A-Fa-f])/gu,(e=>`\u2039U+${(e.
+03480620 | codePointAt(0)??0).toString(16).toUpperCase().padStart(4,"0")}\u203a`)),B$i=Eb("initConsentWindow");function V$i(e){B$i.set(e)}var H$i={status:"consented"},MR="idle",NR,U$i=()=>NR?
+03480800 | .by==="configuration_server"||NR?.other!==void 0,W$i={managedMcpServers:"MCP connector",allowedPluginMarketplaces:"plugin marketplace"};function G$i(e){if(e.entryIndex!==void 0){le
+03480980 | t t=W$i[e.key]??e.key;return`${jR(e.entryId??e.label)} \u2014 ${t}`}let t=Up(e.key)?.title;return t?G().formatMessage(t):e.key}function K$i(e,t){if(t.trustedDelivery)return H$i;let
+03481160 |  n=rJt(e),r;tr
+
+=== match 'configFileMode' at 3487294 (window 3486394..3488208) ===
+03486394 | ${e.subject}`).digest("hex").slice(0,32)}`}function x1i(e){return b1i({namespace:"claudeai",subject:e.toLowerCase()})}function FR(e){let t=iQt(e);return t?b1i({namespace:"oidc",iss
+03486574 | uer:t.issuer,subject:`${t.by}:${t.subject}`}):void 0}function S1i(e){let t=e?.trim().toLowerCase();return t?b1i({namespace:"email",subject:t}):void 0}function C1i(e){return e?b1i({
+03486754 | namespace:"gateway",subject:e}):void 0}var w1i=e=>typeof e=="string"&&/^u-[0-9a-f]{32}$/.test(e)?e:void 0;function T1i(e){return{[l1i]:e[l1i],[u1i]:e[u1i]}}function E1i(e,t){return
+03486934 |  y_(e,w1i,"[connector-owner] could not persist the signed-in person; kept for this run only",void 0,{memoryOnly:t})}var IR=E1i(l1i),D1i=E1i(u1i,(()=>IR.loadFailed()));function O1i(
+03487114 | e){return{read:()=>e().get(y1i),write:t=>e().set(y1i,t)}}var k1i=new Map;function A1i(e){let t=new Map;return n=>{let r=t.get(n);return r||(r=new Yo({name:n,...e!==void 0&&{cwd:e},
+03487294 | configFileMode:384,clearInvalidConfig:!0}),t.set(n,r)),r}}function j1i(e){let t=n.default.join($ri(),e),r=k1i.get(t);if(!r){let e=A1i(t),i;r={builtinCacheRoot:n.default.join(t,m1i)
+03487474 | ,get grants(){let t=e(h1i);return i??=O1i((()=>t))},get builtinDesired(){return e(g1i)},get toolSchemas(){return e(_1i)},pluginSignIns:n.default.join(t,v1i),sharedLogin:!0},k1i.set
+03487654 | (t,r)}return r}function M1i(){let e=u.app.getPath("userData"),t=k1i.get(e);if(!t){let r=A1i();t={builtinCacheRoot:n.default.join(e,d1i),grants:O1i((()=>Qs)),get builtinDesired(){re
+03487834 | turn r(f1i)},get toolSchemas(){return r(p1i)},pluginSignIns:eii(),get sharedLogin(){return D1i.read()!==void 0||D1i.loadFailed()},get unread(){let e=IR.read();return e===void 0?voi
+03488014 | d 0:j1i(e)}},k1i.set(e,t)}return t}function LR(e){return e===void 0||e===IR.read()?M1i():j1i(e)}function N1i(e,t){t(e);try{let{unread:n}=e;n&&t(n)}catch(e){R.warn("[connector-owner
+03488194 | ] clear in the
+
+=== match 'configFileMode' at 3533354 (window 3532454..3534268) ===
+03532454 | );n[r]!==void 0&&delete t[n[r]],n[r]=e,t[e]=i}return t}var C3i=e.r({bootstrapAuthedFetch:()=>m6i,bootstrapRequestHeadersFor:()=>p6i,bootstrapSignInOwner:()=>v6i,clearBootstrapToken
+03532634 | :()=>w6i,describeBootstrapCredential:()=>_6i,diffBootstrapConfigs:()=>e6i,getCachedHybridBearer:()=>d6i,getHybridBearer:()=>o6i,getHybridControlPlaneIdentity:()=>i6i,getHybridFlagF
+03532814 | etchBearer:()=>u6i,getLastBootstrapRefreshOutcome:()=>g6i,getLastGoodBootstrap:()=>lz,hybridCredentialPresence:()=>y6i,invalidateBootstrapResponseCache:()=>j3i,isTrustedBootstrapDe
+03532994 | livery:()=>k3i,listStoredHybridSlots:()=>E6i,namesSessionHost:()=>B3i,resolveBootstrapConfig:()=>z3i,runBootstrapInteractiveAuth:()=>t6i,servedGatewaySpendAdmin:()=>L3i,setLastGood
+03533174 | Bootstrap:()=>R3i,toManagedConfigOverlay:()=>uz}),w3i=3e4,T3i=5e3,E3i=36e5,D3i=6e4,rz="custom3pBootstrapOidc",O3i;function iz(){return O3i??=new Yo({name:"custom3p-bootstrap-oidc",
+03533354 | configFileMode:384})}function k3i(e){return bm(e)?!0:J().bootstrap.url===e?zh().bootstrap?.trustBootstrapDelivery??Bh():!1}var az=class extends Error{constructor(){super("bootstrap
+03533534 | Oidc requires interactive sign-in"),this.name="NeedsBootstrapAuthError"}},A3i=class extends Error{constructor(e,t){super("token refresh failed transiently; the sign-in is still val
+03533714 | id"),this.name="BootstrapTokenRefreshTransientError",this.retryAt=e,this.unreached=t}},oz=null;function j3i(){oz=null}var M3i,N3i=GR(),P3i=GR(),F3i=new Map,sz={},cz=new nz,I3i=!1;f
+03533894 | unction L3i(){return I3i}function lz(){return M3i}function R3i(e){M3i=e}async function z3i(e){let t=J(),n=t.bootstrap.url;if(!n||!t.bootstrap.enabled)return{ok:!1,kind:"unconfigure
+03534074 | d"};let r=Date.now();if(!e?.bypassCache&&oz&&(e?.preferCache||oz.expiresAt>r)&&oz.value.sourceUrl===n)return oz.value;let i=cz.capture(),a=k3i(n),o=M3i?.sourceUrl===n?M3i:void 0,s=
+03534254 | i=>X3i(n,t.boo
+
+=== match 'configFileMode' at 3572631 (window 3571731..3573545) ===
+03571731 | {if("applied"in e)return{cfg:e.applied,keyedErrors:Lh(),refused:k4t(),remoteApplied:e.settled===!0||bh().remote};let{config:t,refused:n}=e2t(e.body,{forceMode:e.forceMode,staticTie
+03571911 | r:e.staticTier,bodyErrors:e.bodyErrors});return{cfg:t,refused:n,keyedErrors:[...e.staticTier?[]:Lh({staticOnly:!0}).filter((e=>e.key!=="bootstrapUrl")),...e.bodyErrors],remoteAppli
+03572091 | ed:!0,quoteReasons:e.quoteReasons}}function x5i(e){let{cfg:t,...n}=b5i(e);return XXt(t,n)}function S5i(e){let{cfg:t,...n}=b5i(e);return ZXt(t,n)}function C5i(e){let{cfg:t,keyedErro
+03572271 | rs:n,...r}=b5i(e);return g5i(t,n,r)}function wz(e){return"accessToken"in e}function w5i(e){return wz(e)&&typeof e.accessToken=="string"&&SUt(e.accessToken)}var T5i="custom3pAnthrop
+03572451 | icConsoleOAuth",E5i="custom3pAnthropicConsoleToken",Tz="custom3pAnthropicConsoleHandover",D5i=1e4,O5i="custom3p-anthropic-console",k5i;function A5i(){return k5i??=new Yo({name:O5i,
+03572631 | configFileMode:384,cwd:ti(),deserialize:e=>{try{return gr(e)}catch(e){if(e instanceof SyntaxError)return R.error("[custom-3p:console] key store corrupted, resetting: %o",e),{};thro
+03572811 | w e}}}),k5i}var Ez={get:e=>A5i().get(e),set:(e,t)=>A5i().set(e,t),delete:e=>A5i().delete(e)},j5i=new V1i(T5i,"[custom-3p:console] Anthropic minted API key",Ez),M5i=new V1i(E5i,"[cu
+03572991 | stom-3p:console] Claude Console sign-in",Ez),Dz=null,N5i=!1,P5i=()=>j5i.read()??M5i.read(),F5i=()=>j5i.has()||M5i.has(),I5i=()=>Ez.get(Tz)!==void 0,L5i=()=>fde==="user-dpapi";funct
+03573171 | ion R5i(){return L5i()&&!ni()}function Oz(){if(Dz===null&&!N5i){let e=()=>Dz=P5i();N5i=F5i()&&u.app.isReady()?Rii(e,wv):(e(),!1)}return Dz}function z5i(){if(R5i())return null;try{r
+03573351 | eturn P5i()}catch{return null}}function B5i(e){Dz=e,N5i=!1}var V5i;function H5i(){return Dz===null&&V5i===void 0&&u.app.isReady()&&(Oz(),V5i=F5i()||I5i()?"some":"none"),Dz===null?N
+03573531 | 5i?"unreadable
+
+=== match 'configFileMode' at 3776759 (window 3775859..3777673) ===
+03775859 | ase()}function xla(e,t){return t!==""&&e!==t&&e.startsWith(t+"/")}function Sla(e){let t=e.platform??dla,n=e.raw.replaceAll("\\","/");if(/^\/mnt\/[A-Za-z](\/|$)/.test(n))return"wsl_
+03776039 | drive";if(/^\/mnt(\/|$)/.test(n))return"container_mnt";if(/^\/sessions\/[^/]+\/mnt\//.test(n))return"sessions_mnt_alias";if(/^\/sessions(\/|$)/.test(n))return"container_sessions";l
+03776219 | et r=bla(e.resolved,t),i=bla(e.home,t);if(n.startsWith("~/mnt/")||xla(r,i+"/mnt"))return"home_mnt_alias";let a=e.roots.map((e=>bla(e,t)));if(a.some((e=>xla(e,r)||r==="")))return"an
+03776399 | cestor_of_root";if(xla(r,i))return t==="win32"&&xla(r,i+"/appdata/local/temp")?"temp":"under_home";if(/^(\/private)?\/(tmp|var\/folders|var\/tmp)(\/|$)/.test(r))return"temp";let o=
+03776579 | /^[a-z]:/.exec(r)?.[0];return t==="win32"&&o!==void 0&&!a.some((e=>e.startsWith(o)))?"other_drive":"other"}var Cla,wla=()=>Cla??=new Yo({name:"claude-in-chrome-connected-browsers",
+03776759 | configFileMode:384,clearInvalidConfig:!0});function Tla(e){let t=wla().get(e);return Array.isArray(t)?t.filter((e=>e==="Chrome"||e==="Edge")):[]}var Ela=(e,t)=>wla().set(e,[...new 
+03776939 | Set([...Tla(e),t])]),Dla=()=>Tla("written"),Ola=e=>Ela("written",e),kla=e=>wla().set("written",Tla("written").filter((t=>t!==e))),Ala=()=>Tla("leftAlone"),jla=e=>Ela("leftAlone",e)
+03777119 | ,Mla=()=>wla().set("leftAlone",[]),Nla="CLAUDE_E2E_LOCAL_PAIRING_ISSUER_BASE_URL",Pla="CLAUDE_E2E_LOCAL_PAIRING_BEARER",Fla="CLAUDE_E2E_LOCAL_PAIRING_ORG",Ila=!1;function Lla(){let
+03777299 |  e;try{e=yr(Nla)}catch(e){Ila||(Ila=!0,R.warn(`[Chrome Extension MCP] ${String(e)}`));return}let t=xr(Pla);if(!(!e||!t))return{apiOrigin:new URL(e).origin,bearer:t,org:xr(Fla)}}var
+03777479 |  Rla=Nla;function zla(){return!0}function Bla(e){if(!Ula(e))return;if(!zla())return"not supported on this platform";if(e.mcp?.localStdioEnabled===!1)return"requires isLocalDevMcpEn
+03777659 | abled (local M
+
+=== match 'configFileMode' at 6086379 (window 6085479..6087293) ===
+06085479 | {file:n.default.basename(e)}),!1):(await Ea(e,t,bOs),!0)}function IOs(e){return e instanceof Error&&"code"in e?e.code:void 0}async function LOs(e){if(!TOs())return;let t=process.ex
+06085659 | ecPath,r=jOs(t),i=r.filter((t=>e[t.page])),a=[t,...i.map((e=>e.name))].join(`\n`);if(a!==xOs)try{await NOs(new Set(i.map((e=>e.name))));for(let e of r){let t=n.default.join(COs(),e
+06085839 | .name),r=i.includes(e)&&await FOs(t,e.script);for(let t of wOs(e.menuFile))await(r?FOs(t,e.menu):POs(t))}xOs=a}catch(e){R.warn("osEntryPoints: file manager verb write failed",{code
+06086019 | :IOs(e)})}}async function ROs(){if(TOs()){try{await NOs();for(let e of[_Os,vOs].flatMap(wOs))await POs(e)}catch(e){R.warn("osEntryPoints: file manager verb removal failed",{code:IO
+06086199 | s(e)})}xOs=void 0}}var zOs=new Set;function BOs(e){zOs.add(e)}function VOs(){for(let e of zOs)e()}var HOs="byAccount",UOs=200,WOs=524288,GOs=!1,KOs=Fii({name:"ccd-session-presets",
+06086379 | configFileMode:384,onCorruptFile:()=>{GOs=!0}}),qOs=()=>void 0;function JOs(e){qOs=e}function YOs(e){let t=qOs();if(typeof t=="string")return t===e||t===sY()?t:void 0}function XOs(
+06086559 | e){return F(e)&&Array.isArray(e.presets)&&e.presets.every(F)&&(e.builtIns===void 0||F(e.builtIns))&&(e.seededFromDraft===void 0||typeof e.seededFromDraft=="boolean")}function ZOs()
+06086739 | {GOs=!1;let e=KOs.get(HOs);if(GOs)return"corrupt";let t=Object.create(null);if(F(e))for(let[n,r]of Object.entries(e))XOs(r)&&(t[n]=r);return t}function QOs(e){let t=YOs(e);if(t===v
+06086919 | oid 0)return null;let n;try{n=ZOs()}catch(e){return R.warn("[sessionPresets] read failed",{errorType:L(e)}),null}return n==="corrupt"?null:n[t]??{presets:[]}}function $Os(){let e=q
+06087099 | Os();return typeof e=="string"?QOs(e):null}function eks(){let e=ZOs();if(e==="corrupt")return;let t=qOs();return Object.entries(e).flatMap((([e,{presets:n}])=>e===t?[]:n)).flatMap(
+06087279 | (e=>F(e)&&F(e.
+
+=== match 'configFileMode' at 6225246 (window 6224346..6226160) ===
+06224346 | sed:!1};return HHs.set(e??t,n),n}async function WHs(){for(let e=0;e<40&&f_()<1;e++)await(0,h.setTimeout)(250)}function GHs(e,t,n){let r=UHs(e,t);if(!r)return!1;let i=0,a=r.turns.co
+06224526 | ncurrency-r.turns.pending;for(let e of[...r.waiting].slice(a))try{i+=Math.max(e.getTotalBytes(),e.getReceivedBytes())}catch{r.waiting.delete(e)}let o=r.waiting.size>=RHs||i>=zHs;re
+06224706 | turn o&&!r.refused&&n(),r.refused=o}function KHs(e,t,n){let r=UHs(e,t);if(!r)return;let i=Promise.withResolvers(),a,o=!1,s=()=>{r.waiting.delete(n),o||i.resolve()};return r.waiting
+06224886 | .add(n),{leave:s,turn:()=>new Promise((t=>{let a=!1,o=async()=>(a&&r.waiting.has(n)&&await WHs(),r.waiting.delete(n),t(),i.promise);r.turns.add((()=>e&&!e.isDestroyed()?o():VHs.add
+06225066 | (o))),a=!0})),keep:(e,t)=>(clearTimeout(a),o=!0,e().finally((()=>{o=!1,a=setTimeout(s,t).unref()})))}}var qHs;function JHs(){return qHs??=new Yo({name:"last-save-folder",cwd:oii(),
+06225246 | configFileMode:384,clearInvalidConfig:!0})}var YHs=I((()=>M({written:O(),real:O().min(1)})));function XHs(e){return e===n.default.resolve(e)&&(!(Mr(e)||jr(e)||Ls(e)||zs(e))||["home
+06225426 | ","desktop","documents"].some((t=>Vr(e,u.app.getPath(t)))))}var ZHs,QHs={get(){try{if(ZHs)return ZHs.folder;let{data:e}=YHs().safeParse(JHs().get("folder")),t=e?.written;return t&&
+06225606 | XHs(t)?{...e,written:t}:void 0}catch{return}},set(e){ZHs={folder:e};try{JHs().set("folder",e??{})}catch{}}},$Hs="Claude Downloads",eUs=1048576,RZ=5e3,tUs=12e4,nUs=["getFilename","g
+06225786 | etReceivedBytes","getSaveDialogOptions","getState","getTotalBytes","getURL","getURLChain"],rUs=new WeakMap,iUs=new Map,aUs=new Set;s_({name:"staged-downloads",beforeInstall:!0,fn:a
+06225966 | sync()=>void await Promise.allSettled(aUs)});async function oUs(e,t){if(e===t)return!1;if(await sUs(t))return!0;let r=tY();if(!r?.areSessionsLoaded()||!jH.peek()){let r=u.app.getPa
+06226146 | th("home"),i=V
+
+=== match 'configFileMode' at 6301626 (window 6300726..6302540) ===
+06300726 | ask the person to do it.";function $Z(e){let t=URL.parse(e);return t!==null&&/^https?:$/.test(t.protocol)&&Z_(t.hostname)}function cXs(e,t={}){let n=e=>Object.entries(t).filter((([
+06300906 | t])=>t.toLowerCase()===e)).flatMap((([,e])=>e)).join();return $Z(e)&&/json/i.test(n("content-type"))&&!/^\s*attachment/i.test(n("content-disposition"))}var lXs="2113183072",uXs=[lX
+06301086 | s,eXs,"2292018128"],dXs="3727595727",fXs=!1,pXs=!1,mXs=!1,eQ;function hXs(){return fXs||=BYs().size>0||uXs.some((e=>kg(e)==="on"&&(e!==lXs||Cg(e)?.value!=="off")))&&P().shouldEnabl
+06301266 | eSessionsBridge(),fXs||!Lg()}function gXs(){let e=hXs()&&!(Pg()&&Y(dXs));return e&&pXs&&eQ!==void 0&&setImmediate(eQ,$Z),pXs=!e,e}function _Xs(e){return $Z(e)&&/(^|\.)claude\.ai\.*
+06301446 | $/.test(URL.parse(e)?.hostname??"")}var vXs,tQ=y_("seen",(e=>e===void 0?void 0:e!==!1),"[Preview] could not save a look-only mark",!1,{store:()=>vXs??=new Yo({name:"slate-mooring",
+06301626 | configFileMode:384})});function yXs(e){let t=e||tQ.read()===!0;tQ.loadFailed()&&tQ.reset(),t&&tQ.remember(!0)}function bXs(){let e=Pg()?P().type!=="3p"&&(kg("462069570")!=="off"||(
+06301806 | tQ.read()===!0||tQ.loadFailed())&&!Y(dXs)):!Lg();return e&&mXs&&eQ!==void 0&&setImmediate(eQ,_Xs),mXs=!e,e}function xXs(){let e=bXs();return gXs()?$Z:e?_Xs:void 0}var SXs=/^[a-z][a
+06301986 | -z-]{0,63}=(\*|self|\(((self|\*|"[\w*.:/-]{1,255}")( (?!\))|(?=\)))){0,32}\))$/;function CXs(e,t){if(t.cancel===!0||!_Xs(e.url)||!bXs())return t;let n=Object.entries(t.responseHead
+06302166 | ers??e.responseHeaders??{}),r=([e])=>/^permissions-policy$/i.test(e),i=n.filter(r).flatMap((([,e])=>e)).flatMap((e=>e.split(","))).map((e=>e.trim())).filter((e=>SXs.test(e))).slice
+06302346 | (0,64);return{...t,responseHeaders:{...Object.fromEntries(n.filter((e=>!r(e)))),"Permissions-Policy":[...i,"publickey-credentials-get=(), publickey-credentials-create=()"].join(", 
+06302526 | ")}}}function 
+
+=== match 'configFileMode' at 6333927 (window 6333027..6334841) ===
+06333027 | :o,pane:n,title:c?.title,typed:r&&s.some((e=>e.typed))||c?.typed===!0,lastAt:Date.now()},...a.addresses.filter((e=>e!==c))].slice(0,H$s)},yQ.set(Y$s({url:o,pane:n}),{findVisits:i,s
+06333207 | avedAt:Date.now()}),t1s()}function bQ(e){if(X$s++,e!==void 0){let t=a1s();return t!==null&&r1s({owner:t.owner,addresses:t.addresses.filter((t=>t.url!==e))})}e1s(),_Q=void 0;try{ret
+06333387 | urn J$s.has()&&J$s.clear(),!0}catch{return _Q={owner:"",addresses:[]},!1}}function l1s(e){try{let t=a1s(),n=t?.addresses.filter((({pane:t})=>t!==e));t&&n&&n.length<t.addresses.leng
+06333567 | th&&r1s({owner:t.owner,addresses:n})}catch{}}function u1s(){tp()||(Yf("launchPreviewStorage")!=="shared"||Ag(z$s)==="off"?bQ():a1s())}function d1s(){Wqr().then(u1s),Sg(z$s,u1s)}var
+06333747 |  f1s="414248959",xQ="1658949756",p1s="previewSavedPanes",m1s=100,h1s=6048e5,g1s;function _1s(){return Qs.has(p1s)&&Qs.delete(p1s),g1s??=new Yo({name:"saved-browser-tabs",cwd:oii(),
+06333927 | configFileMode:384,clearInvalidConfig:!0})}var SQ=new H1i(p1s,"[Preview] saved tabs",_1s),CQ=new Map;function v1s(e){e.tabs.length>0&&!Y("1676920299")&&CQ.set(e.previewId,{...e,own
+06334107 | er:E1s(e.previewId)})}var y1s=[];function wQ(e){return Sj(hj(e)??"")}var TQ=new Map;function b1s(e,t){TQ.set(e,t)}function x1s(){TQ.clear()}function S1s(e){e===void 0?TQ.clear():TQ
+06334287 | .delete(e),EQ((t=>e===void 0?wQ(t.previewId):t.previewId===e))}var C1s=e=>Yf("launchPreviewStorage")==="none"&&(!Mzt()||AA(e)||op()||pA());function w1s({previewId:e,jar:t}){return 
+06334467 | DA()&&(wQ(e)?Y(xQ):!C1s(t)&&Y(f1s))}function T1s({previewId:e,jar:t}){return wQ(e)?Ag(xQ)==="off":!tp()&&(C1s(t)||Ag(f1s)==="off")}function E1s(e){if(wQ(e))return TQ.get(e)??null;l
+06334647 | et t=hj(e),n=xw();if(t===null||n===void 0||!(yj(e)||n.hasSession(t)))return null;let{accountId:r,orgId:i}=n.getAccountIds();return r===null||i===null?null:`${r}/${i}`}var D1s=(e,t)
+06334827 | =>t!==null&&Ma
+
+=== match 'configFileMode' at 7529010 (window 7528110..7529924) ===
+07528110 | ed",(()=>{n.forEach((e=>e?.())),t?.forgetPageReads?.()}))}))}var Ucl=null;function Wcl(){return Ucl}var Gcl="4036545407",Kcl="2961769646";function qcl(){let e=Tg(Gcl,"");return typ
+07528290 | eof e=="string"?e:""}function Jcl(){let e=Qn(),{protocol:t,hostname:n}=new URL(e);return oy()==="production"&&t==="http:"&&Wn(n)?`https://${DGt}`:e}var Ycl={checksSiteUrl:Jcl,siteK
+07528470 | ey:qcl,stepServed:()=>qcl()!==""&&Y(Kcl),observeStepFlags:e=>{let t=[Sg(Gcl,e),Sg(Kcl,e)];return()=>t.forEach((e=>e()))},pluginsScopeOn:vxn,approvePage:()=>Promise.resolve().then((
+07528650 | ()=>require("./index.chunk-jop3awxb.js")))};function Xcl(e,t){return e!==void 0&&Zcl(e)===Zcl(t)&&!/#./.test(t)}function Zcl(e){return e.split(/[?#]/,1)[0]}function Qcl(e){!e||e.is
+07528830 | Destroyed()||e.isMinimized()||e.showInactive()}function s6(){return gT().accessibilitySupportEnabled&&Wwi()==="here"}var $cl,ell={store:()=>$cl??=new Yo({name:"restricted-program",
+07529010 | configFileMode:384})};function tll(e){return e.loadFailed()&&e.reset(),e.loadFailed()}var nll=y_("claudeBinaryPathLastSeen",(e=>typeof e=="boolean"?e:void 0),"[CCD] could not save 
+07529190 | whether this device's policy has claudeBinaryPath",!1,ell);cwo({read:()=>tll(nll)||nll.read(),remember:e=>nll.remember(e)});var rll=e=>Array.isArray(e)&&e.every((e=>Array.isArray(e
+07529370 | )&&e.length===2&&e.every((e=>typeof e=="string")))),c6=e=>e.join("\0"),ill=!1,l6=y_("restrictedProgramFolders",(e=>(ill=e!==void 0&&!rll(e),rll(e)?e:void 0)),"[CCD] could not save 
+07529550 | which folders a restricted managed program was given; their project settings and worktree hooks may count again after a restart",void 0,ell),all=!1,oll=!1,sll=[],u6=[],cll=new Set;
+07529730 | function d6(e,t){return Vr(Fs(e),Fs(t))}var lll=3e3,ull={refuseSubstitutedPath:Ls};async function f6(e){if(Is(e))return(0,n.resolve)(e);let t=await ha(fS(e,ull),lll,void 0);return 
+07529910 | t?.kind==="mis
+
+=== match 'configFileMode' at 8351482 (window 8350582..8352396) ===
+08350582 | ||e===Seu||e===zeu||e===Ceu&&Weu(t)||e===Aeu&&typeof t=="object"&&!!t&&"target"in t&&t.target==="split"||e.startsWith("browser:")&&F(t)&&t._perActionOnly===!0&&typeof t.tool=="stri
+08350762 | ng"||geu(e,t)||e===Reu&&Heu(t)}function Yeu(e){return e.defaultToNo===!0||e.onlyOnCard===!0||Keu(e.toolName)||Jeu(e.toolName,e.input)}var Xeu="Review the first dynamic workflow bef
+08350942 | ore auto-approving.",Zeu="workflow_first_run";function Qeu(e){return e==="Review the first dynamic workflow before auto-approving."?{body:"Claude wants to run a workflow. Open Clau
+08351122 | de to review.",allowOnceAction:!1}:{}}var $eu=88,etu=8,ttu=42,ntu=18,rtu=["command","file_path","path","pattern","url","query","prompt"],itu=new Map([["Bash",["description","timeou
+08351302 | t","run_in_background"]],["Read",["offset","limit"]],["WebFetch",["prompt"]],["PowerShell",["description","timeout","run_in_background"]]]),M7=new Map,atu=Fii({name:"buddy-tokens",
+08351482 | configFileMode:384}),otu=0,N7={date:"",tokens:0},stu=!1;function ctu(e){return`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,"0")}-${String(e.getDate()).padStart(2,"0")}`}
+08351662 | function ltu(){let e=atu.get("tokens-today",{date:"",tokens:0}),t=ctu(new Date);N7=e.date===t?e:{date:t,tokens:0}}function utu(){let e=ctu(new Date);N7.date!==e&&(N7={date:e,tokens
+08351842 | :0})}function dtu(){if(stu){stu=!1;try{atu.set("tokens-today",N7)}catch(e){stu=!0,R.debug("[buddy] tokens-today persist failed",{error:e})}}}function ftu(e,t){let n=e;if(n?.type!==
+08352022 | "message"||!n.sessionId||!n.message)return!1;let r=n.message,i=r.type==="result"?r.usage?.output_tokens:void 0,a=typeof i=="number"&&i>0;a&&(otu+=i,utu(),N7.tokens+=i,stu=!0);let o
+08352202 | =blc(n.message);if(o===null)return a;!t&&!M7.has(n.sessionId)&&M7.clear();let s=M7.get(n.sessionId)??{msgs:[],at:0};return s.msgs.push(o),s.msgs.length>etu&&s.msgs.shift(),s.at=Dat
+08352382 | e.now(),M7.set

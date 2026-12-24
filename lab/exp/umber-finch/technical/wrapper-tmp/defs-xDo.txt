@@ -1,0 +1,11 @@
+######## xDo : 1 candidates
+--- xDo at 4855116 ---
+04854966 | egory;let t=e?.code;return t==="EGITSHADOW"||t==="EGITINDEXCOPY"||t==="EGITUNAVAILABLE"||t==="EGITCONFIGHOOKSREFUSED"?"context_unavailable":"unknown"}function xDo(e){return e insta
+04855146 | nceof bDo?e.code:void 0}function SDo(){return{type:gDo,on:oRe()}}var MK=class{constructor(e){this.exitListeners=new Set;let{keepWhenIdle:t,idleAfterMs:n=y6n.afterMs,...r}=e;this.ho
+04855326 | st=new tVa({...r,idleExit:t?void 0:{...y6n,afterMs:n},worker:{buildName:"heavy-work-worker",fileName:"heavyWorkWorker.js",exitsOnSigterm:!0},parseReply:vDo,parseProgress:_Do,onWork
+04855506 | erExit:()=>{for(let e of this.exitListeners)e()},atSpawn:SDo}),sRe((()=>{this.host.post(SDo())}))}async request(e,t,n={}){let r=await this.host.request({task:e,params:t},{label:e,.
+04855686 | ..n});if(r.type==="error")throw new bDo("handler_error",r.message,{stack:r.stack,code:r.code});return r.result}post(e){this.host.post(e)}transferPort(e,t,n){this.host.transferPort(
+04855866 | e,t,n)}dropTransfer(e){this.host.dropTransfer(e)}prewarm(){this.host.prewarm()}prewarmUnlessLeftIdle(){this.host.prewarmUnlessLeftIdle()}release(){this.host.release()}retire(){this
+04856046 | .host.retire()}onWorkerExit(e){return this.exitListeners.add(e),()=>this.exitListeners.delete(e)}},CDo=new MK({name:"heavy-work",serviceName:"Claude Desktop Heavy Work",qos:RH,rpcT
+04856226 | imeoutMs:12e4}),wDo=new MK({name:"worktree-copy",serviceName:"Claude Desktop Worktree Copy",qos:RH,rpcTimeoutMs:18e5}),TDo=new MK({name:"umber-finch",serviceName:"Claude Desktop Um
+04856406 | ber Finch",qos:RH,rpcTimeoutMs:3e4,quietStdio:!0}),EDo=new MK({name:"scratch-carry",serviceName:"Claude Deskto

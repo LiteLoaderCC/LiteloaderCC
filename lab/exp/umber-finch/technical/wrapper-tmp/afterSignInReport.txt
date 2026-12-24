@@ -1,0 +1,53 @@
+=== match 'afterSignInReport' at 2031244 (window 2029044..2033461) ===
+02029044 | n HTn(e){setTimeout((()=>{Bb()&&e()}),301e3).unref?.()}var UTn;function WTn(){UTn===void 0&&(UTn=setTimeout((()=>{if(UTn=void 0,Bb()){wb("revoke","settled");return}wb("revoke","uns
+02029224 | ettled").then((()=>{Pb===!0&&_wn()&&WTn()}))}),301e3),UTn.unref?.())}var GTn=0;function KTn(){return GTn}function qTn(){return Fb||void 0}function JTn(){return Pb===!0?null:Nb()??F
+02029404 | b??"?"}function YTn(e,t=Date.now(),n){if(P().managesProviderRouting())return null;let r=JTn();return e!==null&&r===e||e!==null&&n===e&&yTn()&&ko(e)?null:Pb===!0?Bb(t)?"signed_out":
+02029584 | "transient":e===null||e==="?"||r===null||r==="?"?"refresh_failed":"identity_changed"}function XTn(e){return YTn(e)!==null}u.app?.whenReady?.()?.then((async()=>{bTn();try{fTn(),awai
+02029764 | t Mb()}catch(e){R.warn("[account] warm-up read failed (best-effort, will retry on next access)",{error:e})}}));function Vb(e,t){t().catch((t=>{R.error(`[account] best-effort ${e} r
+02029944 | eset failed`,{error:t}),Promise.resolve().then((()=>Fe)).then((n=>{n.withScope((n=>{n.setTag("accountResetTarget",e),n.captureException(t)}))})).catch((()=>void 0))}))}Ab((()=>Ob.g
+02030124 | et().afterOrgChange()));var ZTn=new Set;mp((()=>{let e=fp();if(!e||!e.isLoggedOut&&e.accountUuid===void 0)return;let t=e.accountUuid;if(yTn()&&!e.isLoggedOut&&t!==void 0&&t!==Fb&&!
+02030304 | ko(t)&&Oo()>0){ZTn.has(t)||(ZTn.add(t),ATn(t).finally((()=>ZTn.delete(t))));return}let n=Pb===null;n&&(BTn(e.isLoggedOut),e.isLoggedOut&&HTn((()=>Kwn("signed_out_at_launch"))));let
+02030484 |  r=Pb!==e.isLoggedOut,i=Fb!==void 0&&e.accountUuid!==void 0&&Fb!==e.accountUuid;e.accountUuid&&(FTn!==null&&FTn!==e.accountUuid&&(ITn=!0),FTn=e.accountUuid);let a=i||r&&e.isLoggedO
+02030664 | ut;(a||n&&e.isLoggedOut)&&GTn++;let o=i&&!e.isLoggedOut&&e.accountUuid!==void 0&&yTn()&&ko(e.accountUuid);if(e.isLoggedOut){xTn=!i&&!STn;try{aNe(null)}finally{xTn=!1}}else o&&e.acc
+02030844 | ountUuid!==void 0?(lNe(e.accountUuid),Ob.get().reportAccountSwitch()):e.accountUuid!==void 0&&(aNe(e.accountUuid),(i||r||n)&&ATn(e.accountUuid));let s=r&&!e.isLoggedOut&&Fb!==void 
+02031024 | 0&&e.accountUuid!==void 0&&Fb===e.accountUuid,c=r&&!e.isLoggedOut&&Fb===void 0&&e.accountUuid!==void 0;if(r&&!e.isLoggedOut&&da("desktop_login_succeeded",null),!e.isLoggedOut&&e.ac
+02031204 | countUuid!==void 0&&(r||i||n)&&Ob.get().afterSignInReport(e.accountUuid,i&&!o||c||s&&(ETn()||Bb())),r||i){if(R.info(`[account] Login-state transition (loggedOut: ${Pb} \u2192 ${e.i
+02031384 | sLoggedOut}, uuid: ${Fb??"<none>"} \u2192 ${e.accountUuid??"<none>"}), `+(s?"preserving oauth cache (same account uuid)":"clearing oauth cache")),Ob.get().redoBrowserPairing({sameU
+02031564 | serRelogin:s,isLoggedOut:e.isLoggedOut}),o)eTn(),wb("revoke","another_account");else if(s)e.accountUuid!==void 0&&wb("release",e.accountUuid);else{bvn({identityChanged:!0});let t=e
+02031744 | .isLoggedOut&&!i&&!STn;Ywn("account_identity_change",{everydayRevoke:t?"hold":"now"}),t?WTn():wb("revoke",STn?"all_devices":"account_replaced")}r&&e.isLoggedOut&&HTn((()=>VTn("sign
+02031924 | _out_settled"))),s||Ob.get().afterAnotherPersonOrSignOut(),xvn(),Ob.get().afterLoginChange()}if((a||c)&&Ob.get().afterIdentityLeft({accountUuidChanged:i,unprovenIdentityLogin:c}),i
+02032104 | ){let e=Promise.resolve().then((()=>Xn));Vb("mcp-user-tool-toggles",(()=>e.then((e=>e.getDeploymentMode().resetUserToolToggles())))),Vb("connector-sign-ins",(()=>e.then((e=>e.getDe
+02032284 | ploymentMode().disconnectConnectorsForNewPerson()))))}if(BTn(e.isLoggedOut),e.isLoggedOut||(STn=!1,(r||i)&&(wTn=null)),e.accountUuid!==void 0){if(e.accountUuid!==Fb)try{Qs.set(jVe,
+02032464 | e.accountUuid)}catch(e){R.warn("[account] failed to persist lastKnownAccountUuid",{error:e})}Fb=e.accountUuid}}));function QTn(){let e=fp();return!e||e.isLoggedOut?null:e.accountTa
+02032644 | ggedId??null}var $Tn=I((()=>M({enabled_wiggle_egress:A().nullish(),wiggle_egress_hosts_template:O().nullish(),wiggle_egress_allowed_hosts:j(O()).nullish()})));async function eEn(e)
+02032824 | {let t=P().hasOrgPolicyBackend()?await Zy(e):null;if(t===null)return"read_failed";if(t==="unknown_org")return t;if(!t.capabilities.includes("raven"))return lpn(t.capabilities)?"ind
+02033004 | ividual_plan":"plan_unknown";let n=$Tn().safeParse(t.settings);return n.success?{enabled:n.data.enabled_wiggle_egress??void 0,hostsTemplate:n.data.wiggle_egress_hosts_template??voi
+02033184 | d 0,allowedHosts:n.data.wiggle_egress_allowed_hosts??void 0}:"unexpected_shape"}var tEn=I((()=>M({operon_package_mirror_pip_index_url:O().nullish(),operon_package_mirror_channel:O(
+02033364 | ).nullish()})));async function nEn(e){let t=P().hasOrgPolicyBackend()?await Zy(e):null;if(t===nul
+
+=== match 'afterSignInReport' at 8739003 (window 8736803..8741220) ===
+08736803 | dex.chunk-u3w6ne4j.js"))).then((e=>e.retireCopperHeronForIdentityChange()))))}function Kku(){Vb("usage-probe",(()=>Promise.resolve().then((()=>require("./index.chunk-dl7ray36.js"))
+08736983 | ).then((e=>e.resetUsageProbeState())))),Vb("preview-origin-policy",(()=>Promise.resolve().then((()=>e5r)).then((e=>e.resetPreviewOriginPolicyState())))),Vb("project-upload-folder-g
+08737163 | rants",(()=>Promise.resolve().then((()=>require("./index.chunk-nvdknqph.js"))).then((e=>e.c)).then((e=>e.releaseAllProjectUploadFolders())))),Vb("host-mcp-sign-ins",(()=>Promise.re
+08737343 | solve().then((()=>require("./index.chunk-o7ssej3s.js"))).then((e=>e.n)).then((e=>e.endAllHostMcpSignIns())))),Vb("gateway-sign-ins",(()=>Promise.resolve().then((()=>require("./inde
+08737523 | x.chunk-i8p6zdyj.js"))).then((e=>e.endAllGatewaySignIns())))),Vb("direct-mcp-chat-grants",(()=>Promise.resolve().then((()=>require("./index.chunk-h0n87v2i.js"))).then((e=>e.r)).the
+08737703 | n((e=>e.clearAllDirectMcpChatGrants())))),Vb("remote-preview-consent",(()=>Promise.resolve().then((()=>wti)).then((e=>e.resetRemotePreviewConsentForIdentityChange())))),Vb("remote-
+08737883 | session-presence",(()=>Promise.resolve().then((()=>hti)).then((e=>e.resetRemoteSessionPresenceForIdentityChange())))),Vb("remote-early-uploads",(()=>Promise.resolve().then((()=>req
+08738063 | uire("./index.chunk-e2fix9jr.js"))).then((e=>e.o)).then((e=>e.forgetEarlyUploads())))),Vb("remote-session-verification",(()=>Promise.resolve().then((()=>require("./index.chunk-gae1
+08738243 | r091.js"))).then((e=>e.a)).then((e=>e.resetRemoteChromeSessionModeCacheForIdentityChange())))),Vb("sp-section-prompts",(()=>Promise.resolve().then((()=>require("./index.chunk-ojqeh
+08738423 | avi.js"))).then((e=>e.s)).then((e=>e.setCachedSpSectionPrompts(void 0)))))}function qku({accountUuidChanged:e,unprovenIdentityLogin:t}){Vb("preview-isolation",(()=>Promise.resolve(
+08738603 | ).then((()=>rMc)).then((n=>n.resetAllPreviewIsolationSurfaces(e||t,e))))),pC?.("evenWhenOff")?.closeAllArtifactAppWindows?.(),(e||t)&&Vb("preview-last-frames",(()=>Promise.resolve(
+08738783 | ).then((()=>r_l)).then((e=>e.forgetAllPreviewLastFrames())))),Vb("handoff-invalidate",(()=>Promise.resolve().then((()=>Vko)).then((e=>e.invalidateHandoffActivity()))))}var Jku={aft
+08738963 | erOrgChange:Bku,reportAccountSwitch:Vku,afterSignInReport:Uku,redoBrowserPairing:Wku,afterAnotherPersonOrSignOut:Gku,afterLoginChange:Kku,afterIdentityLeft:qku},Yku=Eb("initOpenFil
+08739143 | ePreview");function Xku(e){Yku.set(e)}var Zku=(...e)=>Yku.get()(...e),Qku=Eb("initImportedFirstSendWaivers");function $ku(e){Qku.set(e)}var eAu=()=>Qku.get(),tAu=Eb("initInternalSe
+08739323 | rverDefs");function nAu(e){tAu.set(e)}var rAu=async()=>tAu.get()();async function iAu(){return{enabled:!1,module:{}}}var aAu=3e4,oAu=class{constructor(){this.callsRunning=new Map}g
+08739503 | et anyRunning(){return this.callsRunning.size>0}get timeLimitPassed(){if(this.callWhoseLimitGoverns===void 0)return!1;let e=this.callsRunning.get(this.callWhoseLimitGoverns);return
+08739683 |  e!==void 0&&Date.now()>=e}stopCounting(e){this.callsRunning.delete(e),this.callWhoseLimitGoverns===e&&(this.callWhoseLimitGoverns=void 0)}async run(e,t){let n=Date.now();for(let[e
+08739863 | ,t]of this.callsRunning)t!==void 0&&n>=t+aAu&&this.stopCounting(e);let r={};this.callsRunning.set(r,void 0);try{let n=e((e=>{this.callsRunning.has(r)&&(this.callsRunning.set(r,e),t
+08740043 | his.callWhoseLimitGoverns=r)}));return n===void 0&&this.stopCounting(r),{result:await(n??t()),answeredByAltToolMode:n!==void 0}}finally{this.stopCounting(r)}}};function O9(e){retur
+08740223 | n{content:[{type:"text",text:e}],isError:!0}}function sAu(e){for(let t of e.content)Object.freeze(t);return Object.freeze(e.content),e._meta!=null&&Object.freeze(e._meta),Object.fr
+08740403 | eeze(e)}var cAu=sAu(x2(O9("Workspace still starting. The isolated Linux environment on this device is booting in the background (usually 10\u201330 seconds). Try again shortly."),"
+08740583 | workspace_starting")),lAu=sAu(x2(O9("Workspace still downloading. This device is downloading the isolated Linux environment, which can take several minutes. Until it finishes, use 
+08740763 | device_list_dir / device_stage_files / device_commit_files instead."),"workspace_starting")),uAu="Workspace unavailable. The isolated Linux environment on this device failed to sta
+08740943 | rt. Use device_stage_files / device_commit_files instead.",dAu=sAu(x2(O9(uAu),"workspace_failed")),fAu=new Map(Object.entries({VM_DISK_SPACE_INSUFFICIENT:" Cause: this device has t
+08741123 | oo little free disk space to set up the environment, which needs up to 17 GB. The user can free u

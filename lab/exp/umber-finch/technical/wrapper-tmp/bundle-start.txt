@@ -1,0 +1,13 @@
+=== match '__claudeMainBundleStartMs' at 1720310 (window 1719910..1720735) ===
+01719910 | des(e)}function o0t(e,t){return`Per-user policy (HKCU\\${e}) is not applied, because machine policy (HKLM\\${e}) holds a value, or held one earlier in this run of the app. Settings
+01720090 |  not applied: ${t.join(", ")}. Set the ones that this computer needs in HKLM\\${e}, which every account on the computer uses and can read, or remove every value from HKLM\\${e}. Th
+01720270 | en restart the app.`}function s0t(){ym("__claudeMainBundleStartMs")===void 0&&nXt("__claudeMainPreNativeAddonLoadedMs")}var c0t="could not decode value (unsupported registry type?)
+01720450 | ",l0t="could not be read, usually because of its registry type. You can remove it, or write it as a string value (JSON text for a list) or a DWORD value (a number, or 1 or 0). Any 
+01720630 | value that is read in HKLM stops every HKCU value from applying.",u0t=[2,3],d0t=()=>`SOFTWARE\\Policies\\
+
+=== match '__claudeMainBundleStartMs' at 1828750 (window 1828350..1829175) ===
+01828350 | wait_ms:ye?.heldWaitMs??null,native_addon_held_no_policy_key:ye?.heldNoPolicyKey??null,main_pre_managed_config_read_ms:ym("__claudeMainPreManagedConfigReadMs")??null,main_pre_sentr
+01828530 | y_init_start_ms:ym("__claudeMainPreSentryInitStartMs")??null,crash_reporter_start_ms:ym("__claudeCrashReporterStartMs")??null,crash_reporter_started_ms:ym("__claudeCrashReporterSta
+01828710 | rtedMs")??null,main_bundle_start_ms:ym("__claudeMainBundleStartMs")??null,main_compile_cache:Orn(),launch_chunk_cache_used:Arn()?.used??null,launch_chunk_cache_rejected:Arn()?.reje
+01828890 | cted??null,launch_chunk_read:Rrn(),logical_processors:(0,g.availableParallelism)(),mapped_script_text:Trn()?.outcome??null,mapped_script_text_wait_ms:Trn()?.waitMs??null,mapped_scr
+01829070 | ipt_text_copied:Trn()?.copied??null,main_imports_loaded_ms:j_.get("main_imports_loaded")??null,app_ready_

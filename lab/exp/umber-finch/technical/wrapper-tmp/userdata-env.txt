@@ -1,0 +1,521 @@
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 182414 (window 181814..183027) ===
+00181814 | fy segment: ${l} (${t})`,t)}if(e.isSymbolicLink())break}if(u===c.length)return;if(++o>40)throw new Fr(`Symlink hop limit exceeded: ${e}`);let d;try{d=hfe(l)}catch(e){let t=e.code;t
+00181994 | hrow new Ir(`Cannot read link: ${l} (${t})`,t)}let f=Tr(d);if(yfe.test(d))throw new Pr(`Symlink to raw wsl$ target: ${l} -> ${d}`);if(wr(f)||jr(f))throw new Pr(`Symlink to UNC targ
+00182174 | et: ${l} -> ${f}`);if(a=n.default.resolve(n.default.dirname(l),f,...c.slice(u+1)),wr(a)&&!s)throw new Pr(`Symlink chain into a WSL target: ${a}`);s=wr(a)}}var Vfe="-Data";function 
+00182354 | Hfe(e,t){if(Mr(e))return Ufe(n.default.win32.basename(e),t)}function Ufe(e,t){if(!(!t.LOCALAPPDATA||Mr(t.LOCALAPPDATA)))return n.default.join(t.LOCALAPPDATA,`${e}${Vfe}`)}var Wfe=[
+00182534 | {name:"CSV document",extensions:["csv"],uti:"public.comma-separated-values-text",mac:"text"},{name:"TSV document",extensions:["tsv"],uti:"public.tab-separated-values-text",mac:"tex
+00182714 | t"},{name:"Excel workbook",extensions:["xlsx"],uti:"org.openxmlformats.spreadsheetml.sheet",mac:"none"},{name:"Excel macro-enabled workbook",extensions:["xlsm"],uti:"org.openxmlfor
+00182894 | mats.spreadsheetml.sheet.macroenabled",mac:"none"},{name:"Excel 97-2004 workbook",extensions:["xls"],uti:"com.microsoft.excel.xls",ma
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 192146 (window 191546..192759) ===
+00191546 | ===!0,ime=e=>e!==null&&e<eme&&!Kr(),ame=19044,ome="[a-z0-9.-]+_[a-z0-9]+",sme=RegExp(`^${ome}$`),cme=["left","blocked","back","copied","whole","uncopied","parent"],lme=(e,t)=>`.use
+00191726 | r-data-${e}.${t.toLowerCase()}`,ume=RegExp(`^\\.user-data-(${cme.join("|")})\\.(${ome})$`),dme=(e,t)=>n.join(n.dirname(e),`.user-data-leaving.${t.toLowerCase()}`),fme=(e,t)=>{let r
+00191906 | =qr(t);return e===null||r===null?null:n.join(n.dirname(e),`.user-data-ids.${r}`)},pme="from-old-data-folder";function qr(e){let t=e?.toLowerCase()??null;return t!==null&&sme.test(t
+00192086 | )?t:null}var mme=e=>e.toLowerCase(),hme=e=>ume.test(mme(e));function gme(e,t){let r=qr(t);return r===null?null:n.join(e,r)}var _me="Claude_pzs8sxrjxfjjc",vme="AnthropicPBC.Claude_f
+00192266 | nn82j28hfe8t",yme="ClaudeNestBeta_pzs8sxrjxfjjc",Jr=[_me,vme];function bme(e){let t=e.replace(/[^\\/]+/g,(e=>{let t=qr(e),n=t===null?-1:Jr.findIndex((e=>qr(e)===t));if(n===-1)retur
+00192446 | n e;let r=Jr[+(n===0)];return e===t?mme(r):r}));return t===e?null:t}var xme="lockfile",Sme=["singletoncookie","singletonlock","singletonsocket"],Cme=e=>mme(e)==="lockfile"||Sme.inc
+00192626 | ludes(mme(e)),wme=e=>ime(e),Tme=e=>ime(e)&&(e??0)>=ame,Eme=(e,t)=>t>e+6e4,Yr=e=>e?.code??"unknown";function Dme(e,t,n){if(t===null)re
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 192315 (window 191715..192918) ===
+00191715 | e,t)=>`.user-data-${e}.${t.toLowerCase()}`,ume=RegExp(`^\\.user-data-(${cme.join("|")})\\.(${ome})$`),dme=(e,t)=>n.join(n.dirname(e),`.user-data-leaving.${t.toLowerCase()}`),fme=(e
+00191895 | ,t)=>{let r=qr(t);return e===null||r===null?null:n.join(n.dirname(e),`.user-data-ids.${r}`)},pme="from-old-data-folder";function qr(e){let t=e?.toLowerCase()??null;return t!==null&
+00192075 | &sme.test(t)?t:null}var mme=e=>e.toLowerCase(),hme=e=>ume.test(mme(e));function gme(e,t){let r=qr(t);return r===null?null:n.join(e,r)}var _me="Claude_pzs8sxrjxfjjc",vme="AnthropicP
+00192255 | BC.Claude_fnn82j28hfe8t",yme="ClaudeNestBeta_pzs8sxrjxfjjc",Jr=[_me,vme];function bme(e){let t=e.replace(/[^\\/]+/g,(e=>{let t=qr(e),n=t===null?-1:Jr.findIndex((e=>qr(e)===t));if(n
+00192435 | ===-1)return e;let r=Jr[+(n===0)];return e===t?mme(r):r}));return t===e?null:t}var xme="lockfile",Sme=["singletoncookie","singletonlock","singletonsocket"],Cme=e=>mme(e)==="lockfil
+00192615 | e"||Sme.includes(mme(e)),wme=e=>ime(e),Tme=e=>ime(e)&&(e??0)>=ame,Eme=(e,t)=>t>e+6e4,Yr=e=>e?.code??"unknown";function Dme(e,t,n){if(t===null)return"unavailable";try{let r=e.lstatS
+00192795 | ync(t);return r.isDirectory()?"moved":r.isSymbolicLink()?kme(e,t,n)?"moved":"unavailable":"occupied"}catch(e){if(Yr(e)!=="E
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 197636 (window 197036..198239) ===
+00197036 | ??null}function nhe(){let e=Xr();return e?.outside?e.seen:null}function rhe(){let e=Xr();return e===null||the().label==="stay_chosen_folder"?[]:(e.outside?[e.packageCopy]:[e.seen,e
+00197216 | .packageCopy]).filter((e=>e!==null))}function ihe(e){let t=Xr();return t?.outside&&Vr(e,t.to)?[...rhe().map((e=>({left:e,what:"the app package's copy of the old data folder"}))),{l
+00197396 | eft:n.join(t.to,pme),what:pme}].map((({left:r,what:i})=>({what:i,root:n.dirname(r),rel:n.join(n.basename(r),n.relative(t.to,e)).replaceAll("\\","/")}))):[]}function ahe(){let e=Xr(
+00197576 | );return e?.outside?e.seen??e.packageCopy:null}var Zr="-3p",Qr="Claude",ohe="AnthropicClaude",she=`${`${Qr}`}${Zr}`,che=`${Qr}${Zr}`,lhe="Claude-NativeHost";function $r(e,t,r,i){re
+00197756 | turn n.join(e,"Packages",t,"LocalCache",r,i)}function uhe(e,t){let n=process.env.LOCALAPPDATA;return process.platform==="win32"&&n?[...Jr].map((r=>$r(n,r,e,t))):[]}function dhe(){r
+00197936 | eturn uhe("Roaming",Qr)}function fhe(){let e=hr()?.toLowerCase();return Jr.filter((t=>t.toLowerCase()!==e))}var ei="claude_desktop_config.json",phe=1048576;function ti(){if(process
+00198116 | .env.CLAUDE_USER_DATA_DIR)return u.app.getPath("userData");if(process.platform==="win32"&&process.env.LOCALAPPDATA)return n
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2798420 (window 2797820..2799023) ===
+02797820 | ".key",".p12",".pfx",".keychain",".keychain-db",".kdbx",".ppk",".jks",".p8",".ovpn",".localstorage",".localstorage-journal",".localstorage-wal",".localstorage-shm",".env","_history
+02798000 | "].map(As);function Zqr(e){return e.split(/[/\\]/).filter((e=>e!==""&&e!==".")).map(As)}var Qqr=[".tmpl",".literal"],$qr=/^(?:encrypted_|empty_|private_|readonly_|executable_|exact
+02798180 | _|literal_|create_|modify_|remove_|symlink_|once_|onchange_)+/;function eJr(e){let t=e;for(let e of Qqr)t.endsWith(e)&&(t=t.slice(0,-e.length));let n=/(?:^|_)dot_(.+)$/.exec(t);ret
+02798360 | urn t=n===null?t.replace($qr,""):"."+n[1],t===e?null:t}var tJr=/~\d{1,6}(\.[^.]*)?$/,nJr=/^[a-z]:$/;function rJr(e,t){return t.some((e=>e==="..namedfork"))?!0:(e.includes("\\")||t.
+02798540 | some((e=>nJr.test(e))))&&t.some((e=>e.includes(":")&&!nJr.test(e)))}function iJr(e){let t=Zqr(e);if(t.length===0)return!1;if(t.some((e=>tJr.test(e)))||rJr(e,t)||t[0]===".vol"||t[0]
+02798720 | ==="proc")return!0;let n=t.map((e=>eJr(e)??e));return aJr(t)||n.some(((e,n)=>e!==t[n]))&&aJr(n)}function aJr(e){if(e.some((e=>Kqr.includes(e))))return!0;for(let t of qqr)for(let n=
+02798900 | 0;n+t.length<=e.length;n++)if(t.every(((t,r)=>e[n+r]===t)))return!0;let t=e[e.length-1];return Jqr.includes(t)||Yqr.some((e
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2798446 (window 2797846..2799049) ===
+02797846 | chain",".keychain-db",".kdbx",".ppk",".jks",".p8",".ovpn",".localstorage",".localstorage-journal",".localstorage-wal",".localstorage-shm",".env","_history"].map(As);function Zqr(e)
+02798026 | {return e.split(/[/\\]/).filter((e=>e!==""&&e!==".")).map(As)}var Qqr=[".tmpl",".literal"],$qr=/^(?:encrypted_|empty_|private_|readonly_|executable_|exact_|literal_|create_|modify_
+02798206 | |remove_|symlink_|once_|onchange_)+/;function eJr(e){let t=e;for(let e of Qqr)t.endsWith(e)&&(t=t.slice(0,-e.length));let n=/(?:^|_)dot_(.+)$/.exec(t);return t=n===null?t.replace($
+02798386 | qr,""):"."+n[1],t===e?null:t}var tJr=/~\d{1,6}(\.[^.]*)?$/,nJr=/^[a-z]:$/;function rJr(e,t){return t.some((e=>e==="..namedfork"))?!0:(e.includes("\\")||t.some((e=>nJr.test(e))))&&t
+02798566 | .some((e=>e.includes(":")&&!nJr.test(e)))}function iJr(e){let t=Zqr(e);if(t.length===0)return!1;if(t.some((e=>tJr.test(e)))||rJr(e,t)||t[0]===".vol"||t[0]==="proc")return!0;let n=t
+02798746 | .map((e=>eJr(e)??e));return aJr(t)||n.some(((e,n)=>e!==t[n]))&&aJr(n)}function aJr(e){if(e.some((e=>Kqr.includes(e))))return!0;for(let t of qqr)for(let n=0;n+t.length<=e.length;n++
+02798926 | )if(t.every(((t,r)=>e[n+r]===t)))return!0;let t=e[e.length-1];return Jqr.includes(t)||Yqr.some((e=>t.startsWith(e)))||Xqr.s
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2801847 (window 2801247..2802450) ===
+02801247 | &&(r.message=t.formatMessage({defaultMessage:"Allow Claude on {host} for this session?",id:"U8WG0ZXTBW"},{host:e.cardOrigin??e.host}),r.detail=t.formatMessage({defaultMessage:"Clau
+02801427 | de can read and act on this site for up to 24 hours, without asking at each step.",id:"3Gk3YFfhMS"}),r.buttons=[t.formatMessage({defaultMessage:"Allow for this session",id:"lIpns6e
+02801607 | dZi"}),...r.buttons.slice(1)]);let i=e.parentWindow,a=()=>!!i&&!i.isDestroyed()&&i.isVisible(),o=i&&a()?await ymr(i,r,e.scope==="session"?"site_for_session":void 0,a):(await u.dial
+02801787 | og.showMessageBox(r)).response;return o<0?void 0:o===0}var sJr=null;function cJr(e){sJr=e}function lJr(){return sJr===null?"":sJr.key()}function uJr(e){return sJr?.isAnotherOrg(e)?
+02801967 | ?!1}function dJr(e){sJr?.orgChanged(e)}var fJr="cowork-shared",pJr="persist:launch-preview-";function mJr(){let e=lJr();return e===null?null:e===""?fJr:`${fJr}-${e}`}function hJr()
+02802147 | {let e=mJr();return e===null?null:`${pJr}${e}`}function gJr(e){return/^cowork-shared(-[0-9a-f-]{36})?$/.test(e??"")}function AA(e){return e.startsWith(pJr)&&gJr(e.slice(23))}functi
+02802327 | on jA(){let e=lJr();return e===""?{get:(e,t)=>t?t[e]:Yf(e),set:(e,t)=>ep(e,t)}:e===null?{get:()=>void 0,set:()=>Promise.res
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2801872 (window 2801272..2802475) ===
+02801272 | age({defaultMessage:"Allow Claude on {host} for this session?",id:"U8WG0ZXTBW"},{host:e.cardOrigin??e.host}),r.detail=t.formatMessage({defaultMessage:"Claude can read and act on th
+02801452 | is site for up to 24 hours, without asking at each step.",id:"3Gk3YFfhMS"}),r.buttons=[t.formatMessage({defaultMessage:"Allow for this session",id:"lIpns6edZi"}),...r.buttons.slice
+02801632 | (1)]);let i=e.parentWindow,a=()=>!!i&&!i.isDestroyed()&&i.isVisible(),o=i&&a()?await ymr(i,r,e.scope==="session"?"site_for_session":void 0,a):(await u.dialog.showMessageBox(r)).res
+02801812 | ponse;return o<0?void 0:o===0}var sJr=null;function cJr(e){sJr=e}function lJr(){return sJr===null?"":sJr.key()}function uJr(e){return sJr?.isAnotherOrg(e)??!1}function dJr(e){sJr?.
+02801992 | orgChanged(e)}var fJr="cowork-shared",pJr="persist:launch-preview-";function mJr(){let e=lJr();return e===null?null:e===""?fJr:`${fJr}-${e}`}function hJr(){let e=mJr();return e===n
+02802172 | ull?null:`${pJr}${e}`}function gJr(e){return/^cowork-shared(-[0-9a-f-]{36})?$/.test(e??"")}function AA(e){return e.startsWith(pJr)&&gJr(e.slice(23))}function jA(){let e=lJr();retur
+02802352 | n e===""?{get:(e,t)=>t?t[e]:Yf(e),set:(e,t)=>ep(e,t)}:e===null?{get:()=>void 0,set:()=>Promise.resolve()}:{get:(t,n)=>(n?n.
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2801900 (window 2801300..2802503) ===
+02801300 | laude on {host} for this session?",id:"U8WG0ZXTBW"},{host:e.cardOrigin??e.host}),r.detail=t.formatMessage({defaultMessage:"Claude can read and act on this site for up to 24 hours, 
+02801480 | without asking at each step.",id:"3Gk3YFfhMS"}),r.buttons=[t.formatMessage({defaultMessage:"Allow for this session",id:"lIpns6edZi"}),...r.buttons.slice(1)]);let i=e.parentWindow,a
+02801660 | =()=>!!i&&!i.isDestroyed()&&i.isVisible(),o=i&&a()?await ymr(i,r,e.scope==="session"?"site_for_session":void 0,a):(await u.dialog.showMessageBox(r)).response;return o<0?void 0:o===
+02801840 | 0}var sJr=null;function cJr(e){sJr=e}function lJr(){return sJr===null?"":sJr.key()}function uJr(e){return sJr?.isAnotherOrg(e)??!1}function dJr(e){sJr?.orgChanged(e)}var fJr="cowor
+02802020 | k-shared",pJr="persist:launch-preview-";function mJr(){let e=lJr();return e===null?null:e===""?fJr:`${fJr}-${e}`}function hJr(){let e=mJr();return e===null?null:`${pJr}${e}`}functi
+02802200 | on gJr(e){return/^cowork-shared(-[0-9a-f-]{36})?$/.test(e??"")}function AA(e){return e.startsWith(pJr)&&gJr(e.slice(23))}function jA(){let e=lJr();return e===""?{get:(e,t)=>t?t[e]:
+02802380 | Yf(e),set:(e,t)=>ep(e,t)}:e===null?{get:()=>void 0,set:()=>Promise.resolve()}:{get:(t,n)=>(n?n.launchPreviewSitesByOrg:Yf("
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2802011 (window 2801411..2802614) ===
+02801411 | ultMessage:"Claude can read and act on this site for up to 24 hours, without asking at each step.",id:"3Gk3YFfhMS"}),r.buttons=[t.formatMessage({defaultMessage:"Allow for this sess
+02801591 | ion",id:"lIpns6edZi"}),...r.buttons.slice(1)]);let i=e.parentWindow,a=()=>!!i&&!i.isDestroyed()&&i.isVisible(),o=i&&a()?await ymr(i,r,e.scope==="session"?"site_for_session":void 0,
+02801771 | a):(await u.dialog.showMessageBox(r)).response;return o<0?void 0:o===0}var sJr=null;function cJr(e){sJr=e}function lJr(){return sJr===null?"":sJr.key()}function uJr(e){return sJr?.
+02801951 | isAnotherOrg(e)??!1}function dJr(e){sJr?.orgChanged(e)}var fJr="cowork-shared",pJr="persist:launch-preview-";function mJr(){let e=lJr();return e===null?null:e===""?fJr:`${fJr}-${e}
+02802131 | `}function hJr(){let e=mJr();return e===null?null:`${pJr}${e}`}function gJr(e){return/^cowork-shared(-[0-9a-f-]{36})?$/.test(e??"")}function AA(e){return e.startsWith(pJr)&&gJr(e.s
+02802311 | lice(23))}function jA(){let e=lJr();return e===""?{get:(e,t)=>t?t[e]:Yf(e),set:(e,t)=>ep(e,t)}:e===null?{get:()=>void 0,set:()=>Promise.resolve()}:{get:(t,n)=>(n?n.launchPreviewSit
+02802491 | esByOrg:Yf("launchPreviewSitesByOrg"))?.[e]?.[t],set:(t,n)=>{let r=Yf("launchPreviewSitesByOrg");return ep("launchPreviewSi
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2802031 (window 2801431..2802634) ===
+02801431 | an read and act on this site for up to 24 hours, without asking at each step.",id:"3Gk3YFfhMS"}),r.buttons=[t.formatMessage({defaultMessage:"Allow for this session",id:"lIpns6edZi"
+02801611 | }),...r.buttons.slice(1)]);let i=e.parentWindow,a=()=>!!i&&!i.isDestroyed()&&i.isVisible(),o=i&&a()?await ymr(i,r,e.scope==="session"?"site_for_session":void 0,a):(await u.dialog.s
+02801791 | howMessageBox(r)).response;return o<0?void 0:o===0}var sJr=null;function cJr(e){sJr=e}function lJr(){return sJr===null?"":sJr.key()}function uJr(e){return sJr?.isAnotherOrg(e)??!1}
+02801971 | function dJr(e){sJr?.orgChanged(e)}var fJr="cowork-shared",pJr="persist:launch-preview-";function mJr(){let e=lJr();return e===null?null:e===""?fJr:`${fJr}-${e}`}function hJr(){let
+02802151 |  e=mJr();return e===null?null:`${pJr}${e}`}function gJr(e){return/^cowork-shared(-[0-9a-f-]{36})?$/.test(e??"")}function AA(e){return e.startsWith(pJr)&&gJr(e.slice(23))}function j
+02802331 | A(){let e=lJr();return e===""?{get:(e,t)=>t?t[e]:Yf(e),set:(e,t)=>ep(e,t)}:e===null?{get:()=>void 0,set:()=>Promise.resolve()}:{get:(t,n)=>(n?n.launchPreviewSitesByOrg:Yf("launchPr
+02802511 | eviewSitesByOrg"))?.[e]?.[t],set:(t,n)=>{let r=Yf("launchPreviewSitesByOrg");return ep("launchPreviewSitesByOrg",{...r,[e]:
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2802659 (window 2802059..2803262) ===
+02802059 | ;function mJr(){let e=lJr();return e===null?null:e===""?fJr:`${fJr}-${e}`}function hJr(){let e=mJr();return e===null?null:`${pJr}${e}`}function gJr(e){return/^cowork-shared(-[0-9a-
+02802239 | f-]{36})?$/.test(e??"")}function AA(e){return e.startsWith(pJr)&&gJr(e.slice(23))}function jA(){let e=lJr();return e===""?{get:(e,t)=>t?t[e]:Yf(e),set:(e,t)=>ep(e,t)}:e===null?{get
+02802419 | :()=>void 0,set:()=>Promise.resolve()}:{get:(t,n)=>(n?n.launchPreviewSitesByOrg:Yf("launchPreviewSitesByOrg"))?.[e]?.[t],set:(t,n)=>{let r=Yf("launchPreviewSitesByOrg");return ep("
+02802599 | launchPreviewSitesByOrg",{...r,[e]:{...r[e],[t]:n}})}}}var _Jr=new te.AsyncLocalStorage;function vJr(e,t){let n=e.stopped,r=()=>(n?.()===!0&&(n=void 0),n===void 0);return _Jr.run({
+02802779 | ...e,stopped:r,sites:new Set},t).finally((()=>{n=void 0}))}var yJr=()=>_Jr.getStore()!==void 0;function bJr(){let e=_Jr.getStore();return e?.stopped()===!1?e.reason:void 0}function
+02802959 |  xJr(e){let t=_Jr.getStore();return t&&(t.policyEpoch??=e)===e&&!t.stopped()?t:void 0}function SJr(...e){return xJr(e[2])?.sites.has(e.join(" "))===!0}function CJr(e,...t){let n=xJ
+02803139 | r(t[2]);t[1]!==null&&n?.approvedBy.includes(e)&&n.sites.add(t.join(" "))}var wJr=3e4,MA=new Map,NA=new Map,PA=new Map;funct
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2802843 (window 2802243..2803446) ===
+02802243 | 36})?$/.test(e??"")}function AA(e){return e.startsWith(pJr)&&gJr(e.slice(23))}function jA(){let e=lJr();return e===""?{get:(e,t)=>t?t[e]:Yf(e),set:(e,t)=>ep(e,t)}:e===null?{get:()=
+02802423 | >void 0,set:()=>Promise.resolve()}:{get:(t,n)=>(n?n.launchPreviewSitesByOrg:Yf("launchPreviewSitesByOrg"))?.[e]?.[t],set:(t,n)=>{let r=Yf("launchPreviewSitesByOrg");return ep("laun
+02802603 | chPreviewSitesByOrg",{...r,[e]:{...r[e],[t]:n}})}}}var _Jr=new te.AsyncLocalStorage;function vJr(e,t){let n=e.stopped,r=()=>(n?.()===!0&&(n=void 0),n===void 0);return _Jr.run({...e
+02802783 | ,stopped:r,sites:new Set},t).finally((()=>{n=void 0}))}var yJr=()=>_Jr.getStore()!==void 0;function bJr(){let e=_Jr.getStore();return e?.stopped()===!1?e.reason:void 0}function xJr
+02802963 | (e){let t=_Jr.getStore();return t&&(t.policyEpoch??=e)===e&&!t.stopped()?t:void 0}function SJr(...e){return xJr(e[2])?.sites.has(e.join(" "))===!0}function CJr(e,...t){let n=xJr(t[
+02803143 | 2]);t[1]!==null&&n?.approvedBy.includes(e)&&n.sites.add(t.join(" "))}var wJr=3e4,MA=new Map,NA=new Map,PA=new Map;function TJr(e,t,n){PA.set(e,(PA.get(e)??new Map).set(t,n))}functi
+02803323 | on EJr(e,t){return PA.get(e)?.get(t)}var DJr=e=>`thread ${e}`;function OJr(e,t){PJr(e,NJr(e,DJr(t)))}var kJr=(e,t)=>FJr(e,D
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2803217 (window 2802617..2803820) ===
+02802617 | ByOrg",{...r,[e]:{...r[e],[t]:n}})}}}var _Jr=new te.AsyncLocalStorage;function vJr(e,t){let n=e.stopped,r=()=>(n?.()===!0&&(n=void 0),n===void 0);return _Jr.run({...e,stopped:r,sit
+02802797 | es:new Set},t).finally((()=>{n=void 0}))}var yJr=()=>_Jr.getStore()!==void 0;function bJr(){let e=_Jr.getStore();return e?.stopped()===!1?e.reason:void 0}function xJr(e){let t=_Jr.
+02802977 | getStore();return t&&(t.policyEpoch??=e)===e&&!t.stopped()?t:void 0}function SJr(...e){return xJr(e[2])?.sites.has(e.join(" "))===!0}function CJr(e,...t){let n=xJr(t[2]);t[1]!==nul
+02803157 | l&&n?.approvedBy.includes(e)&&n.sites.add(t.join(" "))}var wJr=3e4,MA=new Map,NA=new Map,PA=new Map;function TJr(e,t,n){PA.set(e,(PA.get(e)??new Map).set(t,n))}function EJr(e,t){re
+02803337 | turn PA.get(e)?.get(t)}var DJr=e=>`thread ${e}`;function OJr(e,t){PJr(e,NJr(e,DJr(t)))}var kJr=(e,t)=>FJr(e,DJr(t));function AJr(e,t){MA.set(e,(MA.get(e)??new Set).add(t))}function
+02803517 |  jJr(e){return MA.get(e)}function MJr(){return MA.size>0}function NJr(e,t){let n=NA.get(e)??new Map,r=n.get(t)?.token??crypto.randomUUID();return NA.set(e,n.set(t,{token:r})),r}fun
+02803697 | ction PJr(e,t){let n=[...NA.get(e)?.values()??[]].find((e=>e.token===t));return n!==void 0&&(n.pressedAt??=Date.now()),n!==
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2803365 (window 2802765..2803968) ===
+02802765 | turn _Jr.run({...e,stopped:r,sites:new Set},t).finally((()=>{n=void 0}))}var yJr=()=>_Jr.getStore()!==void 0;function bJr(){let e=_Jr.getStore();return e?.stopped()===!1?e.reason:v
+02802945 | oid 0}function xJr(e){let t=_Jr.getStore();return t&&(t.policyEpoch??=e)===e&&!t.stopped()?t:void 0}function SJr(...e){return xJr(e[2])?.sites.has(e.join(" "))===!0}function CJr(e,
+02803125 | ...t){let n=xJr(t[2]);t[1]!==null&&n?.approvedBy.includes(e)&&n.sites.add(t.join(" "))}var wJr=3e4,MA=new Map,NA=new Map,PA=new Map;function TJr(e,t,n){PA.set(e,(PA.get(e)??new Map
+02803305 | ).set(t,n))}function EJr(e,t){return PA.get(e)?.get(t)}var DJr=e=>`thread ${e}`;function OJr(e,t){PJr(e,NJr(e,DJr(t)))}var kJr=(e,t)=>FJr(e,DJr(t));function AJr(e,t){MA.set(e,(MA.g
+02803485 | et(e)??new Set).add(t))}function jJr(e){return MA.get(e)}function MJr(){return MA.size>0}function NJr(e,t){let n=NA.get(e)??new Map,r=n.get(t)?.token??crypto.randomUUID();return NA
+02803665 | .set(e,n.set(t,{token:r})),r}function PJr(e,t){let n=[...NA.get(e)?.values()??[]].find((e=>e.token===t));return n!==void 0&&(n.pressedAt??=Date.now()),n!==void 0}function FJr(e,t){
+02803845 | let n=NA.get(e),r=n?.get(t)?.pressedAt;if(r===void 0)return!1;n?.delete(t);let i=Date.now()-r;return i>=0&&i<wJr}function I
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2803429 (window 2802829..2804032) ===
+02802829 | oid 0}))}var yJr=()=>_Jr.getStore()!==void 0;function bJr(){let e=_Jr.getStore();return e?.stopped()===!1?e.reason:void 0}function xJr(e){let t=_Jr.getStore();return t&&(t.policyEp
+02803009 | och??=e)===e&&!t.stopped()?t:void 0}function SJr(...e){return xJr(e[2])?.sites.has(e.join(" "))===!0}function CJr(e,...t){let n=xJr(t[2]);t[1]!==null&&n?.approvedBy.includes(e)&&n.
+02803189 | sites.add(t.join(" "))}var wJr=3e4,MA=new Map,NA=new Map,PA=new Map;function TJr(e,t,n){PA.set(e,(PA.get(e)??new Map).set(t,n))}function EJr(e,t){return PA.get(e)?.get(t)}var DJr=e
+02803369 | =>`thread ${e}`;function OJr(e,t){PJr(e,NJr(e,DJr(t)))}var kJr=(e,t)=>FJr(e,DJr(t));function AJr(e,t){MA.set(e,(MA.get(e)??new Set).add(t))}function jJr(e){return MA.get(e)}functio
+02803549 | n MJr(){return MA.size>0}function NJr(e,t){let n=NA.get(e)??new Map,r=n.get(t)?.token??crypto.randomUUID();return NA.set(e,n.set(t,{token:r})),r}function PJr(e,t){let n=[...NA.get(
+02803729 | e)?.values()??[]].find((e=>e.token===t));return n!==void 0&&(n.pressedAt??=Date.now()),n!==void 0}function FJr(e,t){let n=NA.get(e),r=n?.get(t)?.pressedAt;if(r===void 0)return!1;n?
+02803909 | .delete(t);let i=Date.now()-r;return i>=0&&i<wJr}function IJr(e){for(let t of[...MA.values(),...NA.values(),...PA.values()]
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2804172 (window 2803572..2804775) ===
+02803572 | 0}function NJr(e,t){let n=NA.get(e)??new Map,r=n.get(t)?.token??crypto.randomUUID();return NA.set(e,n.set(t,{token:r})),r}function PJr(e,t){let n=[...NA.get(e)?.values()??[]].find(
+02803752 | (e=>e.token===t));return n!==void 0&&(n.pressedAt??=Date.now()),n!==void 0}function FJr(e,t){let n=NA.get(e),r=n?.get(t)?.pressedAt;if(r===void 0)return!1;n?.delete(t);let i=Date.n
+02803932 | ow()-r;return i>=0&&i<wJr}function IJr(e){for(let t of[...MA.values(),...NA.values(),...PA.values()])t.delete(e)}function FA(e){e===void 0?(MA.clear(),NA.clear(),PA.clear()):(MA.de
+02804112 | lete(e),NA.delete(e),PA.delete(e))}var IA="request_access",LJr={"anthropic/requiresUserInteraction":!0},RJr={name:IA,description:`Ask the person to let the browser pane use a site.
+02804292 |  Call this when a browser pane tool answers that the site isn't allowed yet, then retry that tool right away. scope "once" covers one page load (and your tools on that page); "site
+02804472 | " keeps the site allowed from now on (this and every later session, until the person removes it). High-risk sites are approved one load or action at a time; a private address (192.
+02804652 | 168.x and the like) can be kept with "site", but actions there may still ask.`,inputSchema:{type:"object",properties:{url:{
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2804217 (window 2803617..2804820) ===
+02803617 | r=n.get(t)?.token??crypto.randomUUID();return NA.set(e,n.set(t,{token:r})),r}function PJr(e,t){let n=[...NA.get(e)?.values()??[]].find((e=>e.token===t));return n!==void 0&&(n.press
+02803797 | edAt??=Date.now()),n!==void 0}function FJr(e,t){let n=NA.get(e),r=n?.get(t)?.pressedAt;if(r===void 0)return!1;n?.delete(t);let i=Date.now()-r;return i>=0&&i<wJr}function IJr(e){for
+02803977 | (let t of[...MA.values(),...NA.values(),...PA.values()])t.delete(e)}function FA(e){e===void 0?(MA.clear(),NA.clear(),PA.clear()):(MA.delete(e),NA.delete(e),PA.delete(e))}var IA="re
+02804157 | quest_access",LJr={"anthropic/requiresUserInteraction":!0},RJr={name:IA,description:`Ask the person to let the browser pane use a site. Call this when a browser pane tool answers t
+02804337 | hat the site isn't allowed yet, then retry that tool right away. scope "once" covers one page load (and your tools on that page); "site" keeps the site allowed from now on (this an
+02804517 | d every later session, until the person removes it). High-risk sites are approved one load or action at a time; a private address (192.168.x and the like) can be kept with "site", 
+02804697 | but actions there may still ask.`,inputSchema:{type:"object",properties:{url:{type:"string",description:"The page or site t
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2804905 (window 2804305..2805508) ===
+02804305 | en a browser pane tool answers that the site isn't allowed yet, then retry that tool right away. scope "once" covers one page load (and your tools on that page); "site" keeps the s
+02804485 | ite allowed from now on (this and every later session, until the person removes it). High-risk sites are approved one load or action at a time; a private address (192.168.x and the
+02804665 |  like) can be kept with "site", but actions there may still ask.`,inputSchema:{type:"object",properties:{url:{type:"string",description:"The page or site to allow."},scope:{type:"s
+02804845 | tring",enum:["once","site"]}},required:["url"]},_meta:LJr},zJr={type:"text",text:"On a high-risk or private-network site, one approval covers one whole script, so put the steps for
+02805025 |  that site in one script."},BJr=" Tell the person that their choice to keep allowing this site was not saved, so they will be asked again each time.",VJr={...RJr.inputSchema,proper
+02805205 | ties:{...RJr.inputSchema.properties,reason:{type:"string",description:"One sentence on what you will do on this site, for the person who decides. No passwords or other secrets. At 
+02805385 | most 200 characters."}}},HJr=12e4,LA=new Map;function UJr(e,t){return`${t} ${e}`}function WJr(e,t,n){let r=LA.get(e);r||(r=
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2805054 (window 2804454..2805657) ===
+02804454 |  that page); "site" keeps the site allowed from now on (this and every later session, until the person removes it). High-risk sites are approved one load or action at a time; a pri
+02804634 | vate address (192.168.x and the like) can be kept with "site", but actions there may still ask.`,inputSchema:{type:"object",properties:{url:{type:"string",description:"The page or 
+02804814 | site to allow."},scope:{type:"string",enum:["once","site"]}},required:["url"]},_meta:LJr},zJr={type:"text",text:"On a high-risk or private-network site, one approval covers one who
+02804994 | le script, so put the steps for that site in one script."},BJr=" Tell the person that their choice to keep allowing this site was not saved, so they will be asked again each time."
+02805174 | ,VJr={...RJr.inputSchema,properties:{...RJr.inputSchema.properties,reason:{type:"string",description:"One sentence on what you will do on this site, for the person who decides. No 
+02805354 | passwords or other secrets. At most 200 characters."}}},HJr=12e4,LA=new Map;function UJr(e,t){return`${t} ${e}`}function WJr(e,t,n){let r=LA.get(e);r||(r=new Map,LA.set(e,r)),r.set
+02805534 | (UJr(t,n),Date.now()+HJr)}function RA(e,t,n){let r=LA.get(e)?.get(UJr(t,n));return r!==void 0&&r>Date.now()}function GJr(e,
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2805176 (window 2804576..2805779) ===
+02804576 | isk sites are approved one load or action at a time; a private address (192.168.x and the like) can be kept with "site", but actions there may still ask.`,inputSchema:{type:"object
+02804756 | ",properties:{url:{type:"string",description:"The page or site to allow."},scope:{type:"string",enum:["once","site"]}},required:["url"]},_meta:LJr},zJr={type:"text",text:"On a high
+02804936 | -risk or private-network site, one approval covers one whole script, so put the steps for that site in one script."},BJr=" Tell the person that their choice to keep allowing this s
+02805116 | ite was not saved, so they will be asked again each time.",VJr={...RJr.inputSchema,properties:{...RJr.inputSchema.properties,reason:{type:"string",description:"One sentence on what
+02805296 |  you will do on this site, for the person who decides. No passwords or other secrets. At most 200 characters."}}},HJr=12e4,LA=new Map;function UJr(e,t){return`${t} ${e}`}function W
+02805476 | Jr(e,t,n){let r=LA.get(e);r||(r=new Map,LA.set(e,r)),r.set(UJr(t,n),Date.now()+HJr)}function RA(e,t,n){let r=LA.get(e)?.get(UJr(t,n));return r!==void 0&&r>Date.now()}function GJr(e
+02805656 | ,t,n){let r=LA.get(e),i=UJr(t,n),a=r?.get(i);return r===void 0||a===void 0?!1:(r.delete(i),a>Date.now())}var KJr=new Set;fu
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2805411 (window 2804811..2806014) ===
+02804811 | or site to allow."},scope:{type:"string",enum:["once","site"]}},required:["url"]},_meta:LJr},zJr={type:"text",text:"On a high-risk or private-network site, one approval covers one 
+02804991 | whole script, so put the steps for that site in one script."},BJr=" Tell the person that their choice to keep allowing this site was not saved, so they will be asked again each tim
+02805171 | e.",VJr={...RJr.inputSchema,properties:{...RJr.inputSchema.properties,reason:{type:"string",description:"One sentence on what you will do on this site, for the person who decides. 
+02805351 | No passwords or other secrets. At most 200 characters."}}},HJr=12e4,LA=new Map;function UJr(e,t){return`${t} ${e}`}function WJr(e,t,n){let r=LA.get(e);r||(r=new Map,LA.set(e,r)),r.
+02805531 | set(UJr(t,n),Date.now()+HJr)}function RA(e,t,n){let r=LA.get(e)?.get(UJr(t,n));return r!==void 0&&r>Date.now()}function GJr(e,t,n){let r=LA.get(e),i=UJr(t,n),a=r?.get(i);return r==
+02805711 | =void 0||a===void 0?!1:(r.delete(i),a>Date.now())}var KJr=new Set;function qJr(e,t){t?KJr.add(e):KJr.delete(e)}function JJr(e){return KJr.has(e)}function YJr(e){LA.delete(e),FA(e),
+02805891 | KJr.delete(e)}function XJr(){LA.clear(),FA()}function ZJr(e){function t(){}return new Proxy(t,{construct:(t,n)=>Reflect.con
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2805766 (window 2805166..2806369) ===
+02805166 | h time.",VJr={...RJr.inputSchema,properties:{...RJr.inputSchema.properties,reason:{type:"string",description:"One sentence on what you will do on this site, for the person who deci
+02805346 | des. No passwords or other secrets. At most 200 characters."}}},HJr=12e4,LA=new Map;function UJr(e,t){return`${t} ${e}`}function WJr(e,t,n){let r=LA.get(e);r||(r=new Map,LA.set(e,r
+02805526 | )),r.set(UJr(t,n),Date.now()+HJr)}function RA(e,t,n){let r=LA.get(e)?.get(UJr(t,n));return r!==void 0&&r>Date.now()}function GJr(e,t,n){let r=LA.get(e),i=UJr(t,n),a=r?.get(i);retur
+02805706 | n r===void 0||a===void 0?!1:(r.delete(i),a>Date.now())}var KJr=new Set;function qJr(e,t){t?KJr.add(e):KJr.delete(e)}function JJr(e){return KJr.has(e)}function YJr(e){LA.delete(e),F
+02805886 | A(e),KJr.delete(e)}function XJr(){LA.clear(),FA()}function ZJr(e){function t(){}return new Proxy(t,{construct:(t,n)=>Reflect.construct(e(),n),get:(t,n)=>Reflect.get(e(),n)})}var QJ
+02806066 | r=ZJr((()=>process.getBuiltinModule("node:dns/promises").Resolver));async function $Jr(e,t){return process.getBuiltinModule("node:dns/promises").lookup(e,t)}var zA=class{static{thi
+02806246 | s.OPEN=1}constructor(){throw Error("The Chrome bridge client needs createWebSocket, because Desktop's build leaves out the 
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2806065 (window 2805465..2806668) ===
+02805465 | }function WJr(e,t,n){let r=LA.get(e);r||(r=new Map,LA.set(e,r)),r.set(UJr(t,n),Date.now()+HJr)}function RA(e,t,n){let r=LA.get(e)?.get(UJr(t,n));return r!==void 0&&r>Date.now()}fun
+02805645 | ction GJr(e,t,n){let r=LA.get(e),i=UJr(t,n),a=r?.get(i);return r===void 0||a===void 0?!1:(r.delete(i),a>Date.now())}var KJr=new Set;function qJr(e,t){t?KJr.add(e):KJr.delete(e)}fun
+02805825 | ction JJr(e){return KJr.has(e)}function YJr(e){LA.delete(e),FA(e),KJr.delete(e)}function XJr(){LA.clear(),FA()}function ZJr(e){function t(){}return new Proxy(t,{construct:(t,n)=>Re
+02806005 | flect.construct(e(),n),get:(t,n)=>Reflect.get(e(),n)})}var QJr=ZJr((()=>process.getBuiltinModule("node:dns/promises").Resolver));async function $Jr(e,t){return process.getBuiltinMo
+02806185 | dule("node:dns/promises").lookup(e,t)}var zA=class{static{this.OPEN=1}constructor(){throw Error("The Chrome bridge client needs createWebSocket, because Desktop's build leaves out 
+02806365 | the ws client")}},eYr=[["0.0.0.0",8,"This-network (RFC 1122 \xa73.2.1.3)"],["10.0.0.0",8,"Private-Use (RFC 1918)"],["100.64.0.0",10,"Shared Address Space / CGNAT (RFC 6598)"],["127
+02806545 | .0.0.0",8,"Loopback (RFC 1122 \xa73.2.1.3)"],["168.63.129.16",32,"Azure WireServer / IMDS virtual IP (public-range, Azure-V
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2839557 (window 2838957..2840160) ===
+02838957 | d",request_access:"read",resize_window:"read",shortcuts_execute:"read",shortcuts_list:"read",tabs_close:"read",tabs_close_mcp:"read",tabs_context:"read",tabs_context_mcp:"read",tab
+02839137 | s_create:"read",tabs_create_mcp:"read",tabs_select:"read",turn_answer_start:"read",update_plan:"read",upload_image:"act"},$Zr=new Set(Object.keys(QZr));function eQr(e,t){if(!$Zr.ha
+02839317 | s(e))return"act";let n=QZr[e];return typeof n=="string"?n:n(NC(t)??{})}var uj=function(e){return e.Starting="starting",e.Running="running",e.Error="error",e.Stopped="stopped",e}(Ob
+02839497 | ject.setPrototypeOf(Object.create(null),Object.prototype)),tQr=class extends Error{constructor(e,t){super(e),this.failure=t}},nQr=class extends tQr{constructor(e,t,n,r,i,a){super(e
+02839677 | ,a),this.kind=t,this.code=n,this.exitCode=r,this.logs=i,this.name="LaunchStartupError"}},rQr=class extends nQr{constructor(e){super("The server was stopped while it was starting.",
+02839857 | "stopped"),this.by=e}},iQr=class extends Error{constructor(e){super(e),this.name="PreviewTooLargeError"}},aQr=class extends Error{constructor(e){super(e),this.name="ScriptParseErro
+02840037 | r"}},oQr=class extends Error{constructor(){super("The document the script was bound to is gone; it did not run."),this.name
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2839624 (window 2839024..2840227) ===
+02839024 | ad",shortcuts_list:"read",tabs_close:"read",tabs_close_mcp:"read",tabs_context:"read",tabs_context_mcp:"read",tabs_create:"read",tabs_create_mcp:"read",tabs_select:"read",turn_answ
+02839204 | er_start:"read",update_plan:"read",upload_image:"act"},$Zr=new Set(Object.keys(QZr));function eQr(e,t){if(!$Zr.has(e))return"act";let n=QZr[e];return typeof n=="string"?n:n(NC(t)??
+02839384 | {})}var uj=function(e){return e.Starting="starting",e.Running="running",e.Error="error",e.Stopped="stopped",e}(Object.setPrototypeOf(Object.create(null),Object.prototype)),tQr=clas
+02839564 | s extends Error{constructor(e,t){super(e),this.failure=t}},nQr=class extends tQr{constructor(e,t,n,r,i,a){super(e,a),this.kind=t,this.code=n,this.exitCode=r,this.logs=i,this.name="
+02839744 | LaunchStartupError"}},rQr=class extends nQr{constructor(e){super("The server was stopped while it was starting.","stopped"),this.by=e}},iQr=class extends Error{constructor(e){super
+02839924 | (e),this.name="PreviewTooLargeError"}},aQr=class extends Error{constructor(e){super(e),this.name="ScriptParseError"}},oQr=class extends Error{constructor(){super("The document the 
+02840104 | script was bound to is gone; it did not run."),this.name="ScriptNotRunError"}},sQr=new Set("launch_config_missing.launch_co
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2839767 (window 2839167..2840370) ===
+02839167 | p:"read",tabs_select:"read",turn_answer_start:"read",update_plan:"read",upload_image:"act"},$Zr=new Set(Object.keys(QZr));function eQr(e,t){if(!$Zr.has(e))return"act";let n=QZr[e];
+02839347 | return typeof n=="string"?n:n(NC(t)??{})}var uj=function(e){return e.Starting="starting",e.Running="running",e.Error="error",e.Stopped="stopped",e}(Object.setPrototypeOf(Object.cre
+02839527 | ate(null),Object.prototype)),tQr=class extends Error{constructor(e,t){super(e),this.failure=t}},nQr=class extends tQr{constructor(e,t,n,r,i,a){super(e,a),this.kind=t,this.code=n,th
+02839707 | is.exitCode=r,this.logs=i,this.name="LaunchStartupError"}},rQr=class extends nQr{constructor(e){super("The server was stopped while it was starting.","stopped"),this.by=e}},iQr=cla
+02839887 | ss extends Error{constructor(e){super(e),this.name="PreviewTooLargeError"}},aQr=class extends Error{constructor(e){super(e),this.name="ScriptParseError"}},oQr=class extends Error{c
+02840067 | onstructor(){super("The document the script was bound to is gone; it did not run."),this.name="ScriptNotRunError"}},sQr=new Set("launch_config_missing.launch_config_unreadable.laun
+02840247 | ch_config_invalid.launch_config_name_not_found.launch_cwd_missing.command_not_found.spawn_permission_denied.spawn_failed.se
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2839881 (window 2839281..2840484) ===
+02839281 | s(QZr));function eQr(e,t){if(!$Zr.has(e))return"act";let n=QZr[e];return typeof n=="string"?n:n(NC(t)??{})}var uj=function(e){return e.Starting="starting",e.Running="running",e.Err
+02839461 | or="error",e.Stopped="stopped",e}(Object.setPrototypeOf(Object.create(null),Object.prototype)),tQr=class extends Error{constructor(e,t){super(e),this.failure=t}},nQr=class extends 
+02839641 | tQr{constructor(e,t,n,r,i,a){super(e,a),this.kind=t,this.code=n,this.exitCode=r,this.logs=i,this.name="LaunchStartupError"}},rQr=class extends nQr{constructor(e){super("The server 
+02839821 | was stopped while it was starting.","stopped"),this.by=e}},iQr=class extends Error{constructor(e){super(e),this.name="PreviewTooLargeError"}},aQr=class extends Error{constructor(e)
+02840001 | {super(e),this.name="ScriptParseError"}},oQr=class extends Error{constructor(){super("The document the script was bound to is gone; it did not run."),this.name="ScriptNotRunError"}
+02840181 | },sQr=new Set("launch_config_missing.launch_config_unreadable.launch_config_invalid.launch_config_name_not_found.launch_cwd_missing.command_not_found.spawn_permission_denied.spawn_
+02840361 | failed.server_exited_during_startup.port_in_use.find_cache_missing.page_access_denied.user_declined.blocklist_check_failed.
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2839964 (window 2839364..2840567) ===
+02839364 | "string"?n:n(NC(t)??{})}var uj=function(e){return e.Starting="starting",e.Running="running",e.Error="error",e.Stopped="stopped",e}(Object.setPrototypeOf(Object.create(null),Object.
+02839544 | prototype)),tQr=class extends Error{constructor(e,t){super(e),this.failure=t}},nQr=class extends tQr{constructor(e,t,n,r,i,a){super(e,a),this.kind=t,this.code=n,this.exitCode=r,thi
+02839724 | s.logs=i,this.name="LaunchStartupError"}},rQr=class extends nQr{constructor(e){super("The server was stopped while it was starting.","stopped"),this.by=e}},iQr=class extends Error{
+02839904 | constructor(e){super(e),this.name="PreviewTooLargeError"}},aQr=class extends Error{constructor(e){super(e),this.name="ScriptParseError"}},oQr=class extends Error{constructor(){supe
+02840084 | r("The document the script was bound to is gone; it did not run."),this.name="ScriptNotRunError"}},sQr=new Set("launch_config_missing.launch_config_unreadable.launch_config_invalid
+02840264 | .launch_config_name_not_found.launch_cwd_missing.command_not_found.spawn_permission_denied.spawn_failed.server_exited_during_startup.port_in_use.find_cache_missing.page_access_deni
+02840444 | ed.user_declined.blocklist_check_failed.navigation_failed.js_execution_error.action_failed.unknown_exception.cdp_timeout.ca
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2840043 (window 2839443..2840646) ===
+02839443 | ng="running",e.Error="error",e.Stopped="stopped",e}(Object.setPrototypeOf(Object.create(null),Object.prototype)),tQr=class extends Error{constructor(e,t){super(e),this.failure=t}},
+02839623 | nQr=class extends tQr{constructor(e,t,n,r,i,a){super(e,a),this.kind=t,this.code=n,this.exitCode=r,this.logs=i,this.name="LaunchStartupError"}},rQr=class extends nQr{constructor(e){
+02839803 | super("The server was stopped while it was starting.","stopped"),this.by=e}},iQr=class extends Error{constructor(e){super(e),this.name="PreviewTooLargeError"}},aQr=class extends Er
+02839983 | ror{constructor(e){super(e),this.name="ScriptParseError"}},oQr=class extends Error{constructor(){super("The document the script was bound to is gone; it did not run."),this.name="S
+02840163 | criptNotRunError"}},sQr=new Set("launch_config_missing.launch_config_unreadable.launch_config_invalid.launch_config_name_not_found.launch_cwd_missing.command_not_found.spawn_permis
+02840343 | sion_denied.spawn_failed.server_exited_during_startup.port_in_use.find_cache_missing.page_access_denied.user_declined.blocklist_check_failed.navigation_failed.js_execution_error.ac
+02840523 | tion_failed.unknown_exception.cdp_timeout.capture_timeout.navigation_denied_or_failed.needs_request_access.needs_site_attes
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2840184 (window 2839584..2840787) ===
+02839584 | tructor(e,t){super(e),this.failure=t}},nQr=class extends tQr{constructor(e,t,n,r,i,a){super(e,a),this.kind=t,this.code=n,this.exitCode=r,this.logs=i,this.name="LaunchStartupError"}
+02839764 | },rQr=class extends nQr{constructor(e){super("The server was stopped while it was starting.","stopped"),this.by=e}},iQr=class extends Error{constructor(e){super(e),this.name="Previ
+02839944 | ewTooLargeError"}},aQr=class extends Error{constructor(e){super(e),this.name="ScriptParseError"}},oQr=class extends Error{constructor(){super("The document the script was bound to 
+02840124 | is gone; it did not run."),this.name="ScriptNotRunError"}},sQr=new Set("launch_config_missing.launch_config_unreadable.launch_config_invalid.launch_config_name_not_found.launch_cwd
+02840304 | _missing.command_not_found.spawn_permission_denied.spawn_failed.server_exited_during_startup.port_in_use.find_cache_missing.page_access_denied.user_declined.blocklist_check_failed.
+02840484 | navigation_failed.js_execution_error.action_failed.unknown_exception.cdp_timeout.capture_timeout.navigation_denied_or_failed.needs_request_access.needs_site_attestation.pane_not_op
+02840664 | en.no_page_in_tab.policy_check_pending.browser_disabled.session_verify_failed.input_invalid.needs_screenshot.coordinate_out
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2841078 (window 2840478..2841681) ===
+02840478 | ailed.navigation_failed.js_execution_error.action_failed.unknown_exception.cdp_timeout.capture_timeout.navigation_denied_or_failed.needs_request_access.needs_site_attestation.pane_
+02840658 | not_open.no_page_in_tab.policy_check_pending.browser_disabled.session_verify_failed.input_invalid.needs_screenshot.coordinate_out_of_bounds.ref_stale.page_loading.empty_capture.cap
+02840838 | ture_failed.batch_invalid.not_a_url.file_open_unavailable.popup_blocked.tab_gone.pane_state_reset.page_moved_during_check.not_available_here.stale_server_id.script_error.script_tim
+02841018 | eout.wait_timeout.sandbox_failed.unclassified".split(".")),cQr="site_not_named",lQr="anthropic/chromeTabMoved";function uQr(e){let t=e?.errorClass;return t==="site_not_named"?"page
+02841198 | _moved_during_check":typeof t=="string"&&sQr.has(t)?t:void 0}var dQr="The last page load in this tab failed, so there is no page to act on. Use `navigate` (pass this tabId) to retr
+02841378 | y or go elsewhere.",fQr='preset "desktop"',pQr="`navigate`",mQr="This tab shows a local file as it is (a picture or video, say), not a web page, so code can't run here. Take a scre
+02841558 | enshot to look at it, or read the file with your own tools.";function hQr(e){switch(e){case"CAPTURE_TIMEOUT":return"capture
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2841099 (window 2840499..2841702) ===
+02840499 | ed.js_execution_error.action_failed.unknown_exception.cdp_timeout.capture_timeout.navigation_denied_or_failed.needs_request_access.needs_site_attestation.pane_not_open.no_page_in_t
+02840679 | ab.policy_check_pending.browser_disabled.session_verify_failed.input_invalid.needs_screenshot.coordinate_out_of_bounds.ref_stale.page_loading.empty_capture.capture_failed.batch_inv
+02840859 | alid.not_a_url.file_open_unavailable.popup_blocked.tab_gone.pane_state_reset.page_moved_during_check.not_available_here.stale_server_id.script_error.script_timeout.wait_timeout.san
+02841039 | dbox_failed.unclassified".split(".")),cQr="site_not_named",lQr="anthropic/chromeTabMoved";function uQr(e){let t=e?.errorClass;return t==="site_not_named"?"page_moved_during_check":
+02841219 | typeof t=="string"&&sQr.has(t)?t:void 0}var dQr="The last page load in this tab failed, so there is no page to act on. Use `navigate` (pass this tabId) to retry or go elsewhere.",f
+02841399 | Qr='preset "desktop"',pQr="`navigate`",mQr="This tab shows a local file as it is (a picture or video, say), not a web page, so code can't run here. Take a screenshot to look at it,
+02841579 |  or read the file with your own tools.";function hQr(e){switch(e){case"CAPTURE_TIMEOUT":return"capture_timeout";case"EMPTY_
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2841264 (window 2840664..2841867) ===
+02840664 | en.no_page_in_tab.policy_check_pending.browser_disabled.session_verify_failed.input_invalid.needs_screenshot.coordinate_out_of_bounds.ref_stale.page_loading.empty_capture.capture_f
+02840844 | ailed.batch_invalid.not_a_url.file_open_unavailable.popup_blocked.tab_gone.pane_state_reset.page_moved_during_check.not_available_here.stale_server_id.script_error.script_timeout.w
+02841024 | ait_timeout.sandbox_failed.unclassified".split(".")),cQr="site_not_named",lQr="anthropic/chromeTabMoved";function uQr(e){let t=e?.errorClass;return t==="site_not_named"?"page_moved
+02841204 | _during_check":typeof t=="string"&&sQr.has(t)?t:void 0}var dQr="The last page load in this tab failed, so there is no page to act on. Use `navigate` (pass this tabId) to retry or g
+02841384 | o elsewhere.",fQr='preset "desktop"',pQr="`navigate`",mQr="This tab shows a local file as it is (a picture or video, say), not a web page, so code can't run here. Take a screenshot
+02841564 |  to look at it, or read the file with your own tools.";function hQr(e){switch(e){case"CAPTURE_TIMEOUT":return"capture_timeout";case"EMPTY_CAPTURE":return"empty_capture";case"NOT_VI
+02841744 | SIBLE":case"NOT_LOADED":return"capture_failed";case"TAB_GONE":return"tab_gone";case"NOT_FOUND":return"pane_not_open";case"P
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2841399 (window 2840799..2842002) ===
+02840799 | ef_stale.page_loading.empty_capture.capture_failed.batch_invalid.not_a_url.file_open_unavailable.popup_blocked.tab_gone.pane_state_reset.page_moved_during_check.not_available_here.
+02840979 | stale_server_id.script_error.script_timeout.wait_timeout.sandbox_failed.unclassified".split(".")),cQr="site_not_named",lQr="anthropic/chromeTabMoved";function uQr(e){let t=e?.error
+02841159 | Class;return t==="site_not_named"?"page_moved_during_check":typeof t=="string"&&sQr.has(t)?t:void 0}var dQr="The last page load in this tab failed, so there is no page to act on. U
+02841339 | se `navigate` (pass this tabId) to retry or go elsewhere.",fQr='preset "desktop"',pQr="`navigate`",mQr="This tab shows a local file as it is (a picture or video, say), not a web pa
+02841519 | ge, so code can't run here. Take a screenshot to look at it, or read the file with your own tools.";function hQr(e){switch(e){case"CAPTURE_TIMEOUT":return"capture_timeout";case"EMP
+02841699 | TY_CAPTURE":return"empty_capture";case"NOT_VISIBLE":case"NOT_LOADED":return"capture_failed";case"TAB_GONE":return"tab_gone";case"NOT_FOUND":return"pane_not_open";case"PAGE_CHANGED"
+02841879 | :case"PAGE_UNCONFIRMED":return"page_moved_during_check";case"PAGE_LOADING":return"page_loading";case"PAGE_LOAD_FAILED":case
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2841422 (window 2840822..2842025) ===
+02840822 | mpty_capture.capture_failed.batch_invalid.not_a_url.file_open_unavailable.popup_blocked.tab_gone.pane_state_reset.page_moved_during_check.not_available_here.stale_server_id.script_
+02841002 | error.script_timeout.wait_timeout.sandbox_failed.unclassified".split(".")),cQr="site_not_named",lQr="anthropic/chromeTabMoved";function uQr(e){let t=e?.errorClass;return t==="site_
+02841182 | not_named"?"page_moved_during_check":typeof t=="string"&&sQr.has(t)?t:void 0}var dQr="The last page load in this tab failed, so there is no page to act on. Use `navigate` (pass thi
+02841362 | s tabId) to retry or go elsewhere.",fQr='preset "desktop"',pQr="`navigate`",mQr="This tab shows a local file as it is (a picture or video, say), not a web page, so code can't run h
+02841542 | ere. Take a screenshot to look at it, or read the file with your own tools.";function hQr(e){switch(e){case"CAPTURE_TIMEOUT":return"capture_timeout";case"EMPTY_CAPTURE":return"empt
+02841722 | y_capture";case"NOT_VISIBLE":case"NOT_LOADED":return"capture_failed";case"TAB_GONE":return"tab_gone";case"NOT_FOUND":return"pane_not_open";case"PAGE_CHANGED":case"PAGE_UNCONFIRMED"
+02841902 | :return"page_moved_during_check";case"PAGE_LOADING":return"page_loading";case"PAGE_LOAD_FAILED":case"LOCAL_FILE":return"no_
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2841439 (window 2840839..2842042) ===
+02840839 | ure_failed.batch_invalid.not_a_url.file_open_unavailable.popup_blocked.tab_gone.pane_state_reset.page_moved_during_check.not_available_here.stale_server_id.script_error.script_time
+02841019 | out.wait_timeout.sandbox_failed.unclassified".split(".")),cQr="site_not_named",lQr="anthropic/chromeTabMoved";function uQr(e){let t=e?.errorClass;return t==="site_not_named"?"page_
+02841199 | moved_during_check":typeof t=="string"&&sQr.has(t)?t:void 0}var dQr="The last page load in this tab failed, so there is no page to act on. Use `navigate` (pass this tabId) to retry
+02841379 |  or go elsewhere.",fQr='preset "desktop"',pQr="`navigate`",mQr="This tab shows a local file as it is (a picture or video, say), not a web page, so code can't run here. Take a scree
+02841559 | nshot to look at it, or read the file with your own tools.";function hQr(e){switch(e){case"CAPTURE_TIMEOUT":return"capture_timeout";case"EMPTY_CAPTURE":return"empty_capture";case"N
+02841739 | OT_VISIBLE":case"NOT_LOADED":return"capture_failed";case"TAB_GONE":return"tab_gone";case"NOT_FOUND":return"pane_not_open";case"PAGE_CHANGED":case"PAGE_UNCONFIRMED":return"page_move
+02841919 | d_during_check";case"PAGE_LOADING":return"page_loading";case"PAGE_LOAD_FAILED":case"LOCAL_FILE":return"no_page_in_tab";case
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2842158 (window 2841558..2842761) ===
+02841558 | enshot to look at it, or read the file with your own tools.";function hQr(e){switch(e){case"CAPTURE_TIMEOUT":return"capture_timeout";case"EMPTY_CAPTURE":return"empty_capture";case"
+02841738 | NOT_VISIBLE":case"NOT_LOADED":return"capture_failed";case"TAB_GONE":return"tab_gone";case"NOT_FOUND":return"pane_not_open";case"PAGE_CHANGED":case"PAGE_UNCONFIRMED":return"page_mov
+02841918 | ed_during_check";case"PAGE_LOADING":return"page_loading";case"PAGE_LOAD_FAILED":case"LOCAL_FILE":return"no_page_in_tab";case"CDP_FAILED":return;default:return}}function gQr(...e){r
+02842098 | eturn["whole","boxes","none"].find((t=>e.includes(t)))}var _Qr=new Set(zZr.properties.action.enum),vQr=new Set(["not_open","hidden","not_fronted","displayed"]),yQr=new Set(["focuse
+02842278 | d","visible","minimized","hidden"]),bQr=new Set(["hardware","software","disabled","unknown"]),xQr=new Set(["surface","rest","park","park_helper","jog","cdp_unparked"]),SQr=new Set(
+02842458 | ["none","app","stopped","time_limit","memory","exited","protocol"]),CQr=["syntax","name_clash","not_initialized","undefined_name","no_tab","call_not_offered","not_a_function","empt
+02842638 | y_value","runtime_syntax","no_match","hidden","still_visible","disabled","covered","address","load","several_matches","stal
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2842198 (window 2841598..2842801) ===
+02841598 | ith your own tools.";function hQr(e){switch(e){case"CAPTURE_TIMEOUT":return"capture_timeout";case"EMPTY_CAPTURE":return"empty_capture";case"NOT_VISIBLE":case"NOT_LOADED":return"cap
+02841778 | ture_failed";case"TAB_GONE":return"tab_gone";case"NOT_FOUND":return"pane_not_open";case"PAGE_CHANGED":case"PAGE_UNCONFIRMED":return"page_moved_during_check";case"PAGE_LOADING":retu
+02841958 | rn"page_loading";case"PAGE_LOAD_FAILED":case"LOCAL_FILE":return"no_page_in_tab";case"CDP_FAILED":return;default:return}}function gQr(...e){return["whole","boxes","none"].find((t=>e
+02842138 | .includes(t)))}var _Qr=new Set(zZr.properties.action.enum),vQr=new Set(["not_open","hidden","not_fronted","displayed"]),yQr=new Set(["focused","visible","minimized","hidden"]),bQr=
+02842318 | new Set(["hardware","software","disabled","unknown"]),xQr=new Set(["surface","rest","park","park_helper","jog","cdp_unparked"]),SQr=new Set(["none","app","stopped","time_limit","me
+02842498 | mory","exited","protocol"]),CQr=["syntax","name_clash","not_initialized","undefined_name","no_tab","call_not_offered","not_a_function","empty_value","runtime_syntax","no_match","hi
+02842678 | dden","still_visible","disabled","covered","address","load","several_matches","stale_ref","page_changed","tab_limit","wrong
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2842259 (window 2841659..2842862) ===
+02841659 | IMEOUT":return"capture_timeout";case"EMPTY_CAPTURE":return"empty_capture";case"NOT_VISIBLE":case"NOT_LOADED":return"capture_failed";case"TAB_GONE":return"tab_gone";case"NOT_FOUND":
+02841839 | return"pane_not_open";case"PAGE_CHANGED":case"PAGE_UNCONFIRMED":return"page_moved_during_check";case"PAGE_LOADING":return"page_loading";case"PAGE_LOAD_FAILED":case"LOCAL_FILE":retu
+02842019 | rn"no_page_in_tab";case"CDP_FAILED":return;default:return}}function gQr(...e){return["whole","boxes","none"].find((t=>e.includes(t)))}var _Qr=new Set(zZr.properties.action.enum),vQ
+02842199 | r=new Set(["not_open","hidden","not_fronted","displayed"]),yQr=new Set(["focused","visible","minimized","hidden"]),bQr=new Set(["hardware","software","disabled","unknown"]),xQr=new
+02842379 |  Set(["surface","rest","park","park_helper","jog","cdp_unparked"]),SQr=new Set(["none","app","stopped","time_limit","memory","exited","protocol"]),CQr=["syntax","name_clash","not_i
+02842559 | nitialized","undefined_name","no_tab","call_not_offered","not_a_function","empty_value","runtime_syntax","no_match","hidden","still_visible","disabled","covered","address","load","
+02842739 | several_matches","stale_ref","page_changed","tab_limit","wrong_element","stop","card","other"],wQr=1e4;function TQr(e){retu
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2842315 (window 2841715..2842918) ===
+02841715 | rn"empty_capture";case"NOT_VISIBLE":case"NOT_LOADED":return"capture_failed";case"TAB_GONE":return"tab_gone";case"NOT_FOUND":return"pane_not_open";case"PAGE_CHANGED":case"PAGE_UNCON
+02841895 | FIRMED":return"page_moved_during_check";case"PAGE_LOADING":return"page_loading";case"PAGE_LOAD_FAILED":case"LOCAL_FILE":return"no_page_in_tab";case"CDP_FAILED":return;default:retur
+02842075 | n}}function gQr(...e){return["whole","boxes","none"].find((t=>e.includes(t)))}var _Qr=new Set(zZr.properties.action.enum),vQr=new Set(["not_open","hidden","not_fronted","displayed"
+02842255 | ]),yQr=new Set(["focused","visible","minimized","hidden"]),bQr=new Set(["hardware","software","disabled","unknown"]),xQr=new Set(["surface","rest","park","park_helper","jog","cdp_u
+02842435 | nparked"]),SQr=new Set(["none","app","stopped","time_limit","memory","exited","protocol"]),CQr=["syntax","name_clash","not_initialized","undefined_name","no_tab","call_not_offered"
+02842615 | ,"not_a_function","empty_value","runtime_syntax","no_match","hidden","still_visible","disabled","covered","address","load","several_matches","stale_ref","page_changed","tab_limit",
+02842795 | "wrong_element","stop","card","other"],wQr=1e4;function TQr(e){return typeof e=="number"&&Number.isInteger(e)&&e>=0?Math.mi
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2842373 (window 2841773..2842976) ===
+02841773 | n"capture_failed";case"TAB_GONE":return"tab_gone";case"NOT_FOUND":return"pane_not_open";case"PAGE_CHANGED":case"PAGE_UNCONFIRMED":return"page_moved_during_check";case"PAGE_LOADING"
+02841953 | :return"page_loading";case"PAGE_LOAD_FAILED":case"LOCAL_FILE":return"no_page_in_tab";case"CDP_FAILED":return;default:return}}function gQr(...e){return["whole","boxes","none"].find(
+02842133 | (t=>e.includes(t)))}var _Qr=new Set(zZr.properties.action.enum),vQr=new Set(["not_open","hidden","not_fronted","displayed"]),yQr=new Set(["focused","visible","minimized","hidden"])
+02842313 | ,bQr=new Set(["hardware","software","disabled","unknown"]),xQr=new Set(["surface","rest","park","park_helper","jog","cdp_unparked"]),SQr=new Set(["none","app","stopped","time_limit
+02842493 | ","memory","exited","protocol"]),CQr=["syntax","name_clash","not_initialized","undefined_name","no_tab","call_not_offered","not_a_function","empty_value","runtime_syntax","no_match
+02842673 | ","hidden","still_visible","disabled","covered","address","load","several_matches","stale_ref","page_changed","tab_limit","wrong_element","stop","card","other"],wQr=1e4;function TQ
+02842853 | r(e){return typeof e=="number"&&Number.isInteger(e)&&e>=0?Math.min(e,wQr):void 0}function EQr(e,t,n){let r=e==="computer"?t
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2842447 (window 2841847..2843050) ===
+02841847 | ane_not_open";case"PAGE_CHANGED":case"PAGE_UNCONFIRMED":return"page_moved_during_check";case"PAGE_LOADING":return"page_loading";case"PAGE_LOAD_FAILED":case"LOCAL_FILE":return"no_pa
+02842027 | ge_in_tab";case"CDP_FAILED":return;default:return}}function gQr(...e){return["whole","boxes","none"].find((t=>e.includes(t)))}var _Qr=new Set(zZr.properties.action.enum),vQr=new Se
+02842207 | t(["not_open","hidden","not_fronted","displayed"]),yQr=new Set(["focused","visible","minimized","hidden"]),bQr=new Set(["hardware","software","disabled","unknown"]),xQr=new Set(["s
+02842387 | urface","rest","park","park_helper","jog","cdp_unparked"]),SQr=new Set(["none","app","stopped","time_limit","memory","exited","protocol"]),CQr=["syntax","name_clash","not_initializ
+02842567 | ed","undefined_name","no_tab","call_not_offered","not_a_function","empty_value","runtime_syntax","no_match","hidden","still_visible","disabled","covered","address","load","several_
+02842747 | matches","stale_ref","page_changed","tab_limit","wrong_element","stop","card","other"],wQr=1e4;function TQr(e){return typeof e=="number"&&Number.isInteger(e)&&e>=0?Math.min(e,wQr):
+02842927 | void 0}function EQr(e,t,n){let r=e==="computer"?t.action:void 0,i=TQr(n?.stepsRun),a=TQr(n?.stepsFailed),o=n?.paneVisibilit
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2842527 (window 2841927..2843130) ===
+02841927 | _check";case"PAGE_LOADING":return"page_loading";case"PAGE_LOAD_FAILED":case"LOCAL_FILE":return"no_page_in_tab";case"CDP_FAILED":return;default:return}}function gQr(...e){return["wh
+02842107 | ole","boxes","none"].find((t=>e.includes(t)))}var _Qr=new Set(zZr.properties.action.enum),vQr=new Set(["not_open","hidden","not_fronted","displayed"]),yQr=new Set(["focused","visib
+02842287 | le","minimized","hidden"]),bQr=new Set(["hardware","software","disabled","unknown"]),xQr=new Set(["surface","rest","park","park_helper","jog","cdp_unparked"]),SQr=new Set(["none","
+02842467 | app","stopped","time_limit","memory","exited","protocol"]),CQr=["syntax","name_clash","not_initialized","undefined_name","no_tab","call_not_offered","not_a_function","empty_value",
+02842647 | "runtime_syntax","no_match","hidden","still_visible","disabled","covered","address","load","several_matches","stale_ref","page_changed","tab_limit","wrong_element","stop","card","o
+02842827 | ther"],wQr=1e4;function TQr(e){return typeof e=="number"&&Number.isInteger(e)&&e>=0?Math.min(e,wQr):void 0}function EQr(e,t,n){let r=e==="computer"?t.action:void 0,i=TQr(n?.stepsRu
+02843007 | n),a=TQr(n?.stepsFailed),o=n?.paneVisibility,s=n?.appWindowState,c=n?.gpuCompositing,l=n?.capturePath,u=n?.sensitiveMask,d=
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2842835 (window 2842235..2843438) ===
+02842235 | fronted","displayed"]),yQr=new Set(["focused","visible","minimized","hidden"]),bQr=new Set(["hardware","software","disabled","unknown"]),xQr=new Set(["surface","rest","park","park_
+02842415 | helper","jog","cdp_unparked"]),SQr=new Set(["none","app","stopped","time_limit","memory","exited","protocol"]),CQr=["syntax","name_clash","not_initialized","undefined_name","no_tab
+02842595 | ","call_not_offered","not_a_function","empty_value","runtime_syntax","no_match","hidden","still_visible","disabled","covered","address","load","several_matches","stale_ref","page_c
+02842775 | hanged","tab_limit","wrong_element","stop","card","other"],wQr=1e4;function TQr(e){return typeof e=="number"&&Number.isInteger(e)&&e>=0?Math.min(e,wQr):void 0}function EQr(e,t,n){l
+02842955 | et r=e==="computer"?t.action:void 0,i=TQr(n?.stepsRun),a=TQr(n?.stepsFailed),o=n?.paneVisibility,s=n?.appWindowState,c=n?.gpuCompositing,l=n?.capturePath,u=n?.sensitiveMask,d=n?.si
+02843135 | teCheckMs,f=n?.newSandboxAfter,p=CQr.find((e=>e===n?.failReason));return{...typeof r=="string"&&_Qr.has(r)&&{computer_action:r},...typeof o=="string"&&vQr.has(o)&&{pane_visibility:
+02843315 | o},...typeof s=="string"&&yQr.has(s)&&{app_window_state:s},...typeof c=="string"&&bQr.has(c)&&{gpu_compositing:c},...typeof
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2844936 (window 2844336..2845539) ===
+02844336 | outInputSent},...typeof f=="string"&&SQr.has(f)&&{new_sandbox_after:f},...p!==void 0&&{script_fail_reason:p}}}function DQr(e){if(e._meta){for(let t of["errorClass","capturePath","s
+02844516 | ensitiveMask","paneVisibility","appWindowState","gpuCompositing","stepsRun","stepsFailed","resultPictureAdded","siteCheckMs","siteCheckAhead","siteCheckAnsweredAhead","waitIdleCred
+02844696 | itMs","waitLoadCreditMs","waitCreditOn","waitConditionNotMet","batchWaitMs","batchScriptMs","batchLoadMs","batchEnd","timeoutInputSent","newSandboxAfter","failReason"])delete e._me
+02844876 | ta[t];Object.keys(e._meta).length===0&&delete e._meta}}var OQr=e.r({BROWSER_PREVIEW_ID_PREFIX:()=>VQr,CLOUD_METADATA_HOSTS:()=>yp,DETERMINISTIC_SPAWN_CODES:()=>d1r,FILE_TAB_CONTENT
+02845056 | _EXTENSIONS:()=>E$r,FILE_TAB_PINNED_EXTENSIONS:()=>T$r,FILE_TAB_PLUGIN_EXTENSIONS:()=>w$r,HTML_PREVIEW_ID_PREFIX:()=>fj,LAUNCH_JSON_FIELDS_HELP:()=>K$r,LAUNCH_JSON_FORMAT:()=>G$r,L
+02845236 | OCALHOST:()=>zQr,LaunchDeclinedError:()=>FQr,LaunchRefusedError:()=>dj,PAGE_CHANGED_DURING_CHECK_MSG:()=>t1r,PANE_RESET_RETRY_MSG:()=>$$r,REMOTE_SESSION_ID_PREFIX:()=>gj,SESSION_PR
+02845416 | EVIEW_ID_PREFIX:()=>pj,SITE_CHECK_DOWN_MSG:()=>e1r,STATIC_PARTITION:()=>Pj,TAB_CAP_MESSAGE:()=>W$r,UNNAMED_ENTRY:()=>J$r,ag
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2848516 (window 2847916..2849119) ===
+02847916 | ellings:()=>IO,rewriteLocalhostUrlPort:()=>U$r,sameEffectiveOrigin:()=>B$r,servedFilePath:()=>C$r,servedSessionForChatPane:()=>n$r,sessionHasLocalTurnEnd:()=>HQr,sessionIdFromPrevi
+02848096 | ewId:()=>hj,sessionPartitionName:()=>Lj,setLaunchSpawnConsentHandler:()=>LQr,sshSessionIdOfJarOwner:()=>g$r,sshSessionJarId:()=>h$r,startFailureForLog:()=>X$r,stripEmbeddedCredenti
+02848276 | als:()=>Xj,userDeclinedMessage:()=>Z$r,workspacePartitionName:()=>Rj});function kQr(e,t,n){let r=e.toLowerCase(),i=aj(),a=i.some((t=>t===e));return i.some((e=>e.toLowerCase()===r))
+02848456 | ?n()?a&&t(e)?"none":"collision":"indeterminate":"none"}var AQr=(0,d.randomBytes)(32);function jQr(e){let t=Object.entries(e??{}).sort((([e],[t])=>e<t?-1:+(e>t)));return(0,d.createH
+02848636 | mac)("sha256",AQr).update(JSON.stringify(t)).digest("hex")}function MQr(e){let t=Object.keys(e??{}).filter((e=>e!=="PORT")).map((e=>e.replace(/=.*/s,"").slice(0,4096)));return[...n
+02848816 | ew Set(t)]}function NQr(e){return{command:e.command,args:e.args,cwd:e.cwd,port:e.port,name:e.name,...e.command===void 0?{}:{envFingerprint:jQr(e.env)},...e.command===void 0&&e.url!
+02848996 | ==void 0?{url:e.url}:{},...e.command!==void 0&&e.url!==void 0?{previewUrl:e.url}:{}}}function PQr(e){let{envFingerprint:t,.
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2849256 (window 2848656..2849859) ===
+02848656 | pdate(JSON.stringify(t)).digest("hex")}function MQr(e){let t=Object.keys(e??{}).filter((e=>e!=="PORT")).map((e=>e.replace(/=.*/s,"").slice(0,4096)));return[...new Set(t)]}function 
+02848836 | NQr(e){return{command:e.command,args:e.args,cwd:e.cwd,port:e.port,name:e.name,...e.command===void 0?{}:{envFingerprint:jQr(e.env)},...e.command===void 0&&e.url!==void 0?{url:e.url}
+02849016 | :{},...e.command!==void 0&&e.url!==void 0?{previewUrl:e.url}:{}}}function PQr(e){let{envFingerprint:t,...n}=NQr(e);return(0,d.createHash)("sha256").update(JSON.stringify({...n,envF
+02849196 | ingerprint:t})).digest("hex")}var dj=class extends Error{},FQr=class extends dj{},IQr=null;function LQr(e){IQr=e}async function RQr(e,t,n,r=!1,i){if(n===void 0||IQr===null)throw ne
+02849376 | w dj(`Starting the "${$j(e.name)}" server needs the user's approval, which requires a session.`);let{envFingerprint:a,...o}=NQr(e),s=`${t}\0${PQr(e)}`,c=MQr(e.env),l={...o,...i?.po
+02849556 | rtMayReassign&&{portMayReassign:!0},...c.length>0&&{envNames:c}},u=await IQr(n,s,l,r,r&&i?.pressedRun===!0,[t,i?.runsIn??t],i?.noCard);if(!u){let t=`starting the "${$j(e.name)}" se
+02849736 | rver`;throw u===!1?new FQr(Z$r(t)):new dj(Q$r(t))}}var zQr="localhost",fj="html-preview-";function BQr(e){return D$r(e)?" T
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2849279 (window 2848679..2849882) ===
+02848679 | ).digest("hex")}function MQr(e){let t=Object.keys(e??{}).filter((e=>e!=="PORT")).map((e=>e.replace(/=.*/s,"").slice(0,4096)));return[...new Set(t)]}function NQr(e){return{command:e
+02848859 | .command,args:e.args,cwd:e.cwd,port:e.port,name:e.name,...e.command===void 0?{}:{envFingerprint:jQr(e.env)},...e.command===void 0&&e.url!==void 0?{url:e.url}:{},...e.command!==void
+02849039 |  0&&e.url!==void 0?{previewUrl:e.url}:{}}}function PQr(e){let{envFingerprint:t,...n}=NQr(e);return(0,d.createHash)("sha256").update(JSON.stringify({...n,envFingerprint:t})).digest(
+02849219 | "hex")}var dj=class extends Error{},FQr=class extends dj{},IQr=null;function LQr(e){IQr=e}async function RQr(e,t,n,r=!1,i){if(n===void 0||IQr===null)throw new dj(`Starting the "${$
+02849399 | j(e.name)}" server needs the user's approval, which requires a session.`);let{envFingerprint:a,...o}=NQr(e),s=`${t}\0${PQr(e)}`,c=MQr(e.env),l={...o,...i?.portMayReassign&&{portMay
+02849579 | Reassign:!0},...c.length>0&&{envNames:c}},u=await IQr(n,s,l,r,r&&i?.pressedRun===!0,[t,i?.runsIn??t],i?.noCard);if(!u){let t=`starting the "${$j(e.name)}" server`;throw u===!1?new 
+02849759 | FQr(Z$r(t)):new dj(Q$r(t))}}var zQr="localhost",fj="html-preview-";function BQr(e){return D$r(e)?" This preview may have no
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2849304 (window 2848704..2849907) ===
+02848704 | MQr(e){let t=Object.keys(e??{}).filter((e=>e!=="PORT")).map((e=>e.replace(/=.*/s,"").slice(0,4096)));return[...new Set(t)]}function NQr(e){return{command:e.command,args:e.args,cwd:
+02848884 | e.cwd,port:e.port,name:e.name,...e.command===void 0?{}:{envFingerprint:jQr(e.env)},...e.command===void 0&&e.url!==void 0?{url:e.url}:{},...e.command!==void 0&&e.url!==void 0?{previ
+02849064 | ewUrl:e.url}:{}}}function PQr(e){let{envFingerprint:t,...n}=NQr(e);return(0,d.createHash)("sha256").update(JSON.stringify({...n,envFingerprint:t})).digest("hex")}var dj=class exten
+02849244 | ds Error{},FQr=class extends dj{},IQr=null;function LQr(e){IQr=e}async function RQr(e,t,n,r=!1,i){if(n===void 0||IQr===null)throw new dj(`Starting the "${$j(e.name)}" server needs 
+02849424 | the user's approval, which requires a session.`);let{envFingerprint:a,...o}=NQr(e),s=`${t}\0${PQr(e)}`,c=MQr(e.env),l={...o,...i?.portMayReassign&&{portMayReassign:!0},...c.length>
+02849604 | 0&&{envNames:c}},u=await IQr(n,s,l,r,r&&i?.pressedRun===!0,[t,i?.runsIn??t],i?.noCard);if(!u){let t=`starting the "${$j(e.name)}" server`;throw u===!1?new FQr(Z$r(t)):new dj(Q$r(t)
+02849784 | )}}var zQr="localhost",fj="html-preview-";function BQr(e){return D$r(e)?" This preview may have no network access: if parts
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2849358 (window 2848758..2849961) ===
+02848758 | ).map((e=>e.replace(/=.*/s,"").slice(0,4096)));return[...new Set(t)]}function NQr(e){return{command:e.command,args:e.args,cwd:e.cwd,port:e.port,name:e.name,...e.command===void 0?{}
+02848938 | :{envFingerprint:jQr(e.env)},...e.command===void 0&&e.url!==void 0?{url:e.url}:{},...e.command!==void 0&&e.url!==void 0?{previewUrl:e.url}:{}}}function PQr(e){let{envFingerprint:t,
+02849118 | ...n}=NQr(e);return(0,d.createHash)("sha256").update(JSON.stringify({...n,envFingerprint:t})).digest("hex")}var dj=class extends Error{},FQr=class extends dj{},IQr=null;function LQ
+02849298 | r(e){IQr=e}async function RQr(e,t,n,r=!1,i){if(n===void 0||IQr===null)throw new dj(`Starting the "${$j(e.name)}" server needs the user's approval, which requires a session.`);let{e
+02849478 | nvFingerprint:a,...o}=NQr(e),s=`${t}\0${PQr(e)}`,c=MQr(e.env),l={...o,...i?.portMayReassign&&{portMayReassign:!0},...c.length>0&&{envNames:c}},u=await IQr(n,s,l,r,r&&i?.pressedRun=
+02849658 | ==!0,[t,i?.runsIn??t],i?.noCard);if(!u){let t=`starting the "${$j(e.name)}" server`;throw u===!1?new FQr(Z$r(t)):new dj(Q$r(t))}}var zQr="localhost",fj="html-preview-";function BQr
+02849838 | (e){return D$r(e)?" This preview may have no network access: if parts that it loads from the web are missing, that may be w
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2849792 (window 2849192..2850395) ===
+02849192 | envFingerprint:t})).digest("hex")}var dj=class extends Error{},FQr=class extends dj{},IQr=null;function LQr(e){IQr=e}async function RQr(e,t,n,r=!1,i){if(n===void 0||IQr===null)thro
+02849372 | w new dj(`Starting the "${$j(e.name)}" server needs the user's approval, which requires a session.`);let{envFingerprint:a,...o}=NQr(e),s=`${t}\0${PQr(e)}`,c=MQr(e.env),l={...o,...i
+02849552 | ?.portMayReassign&&{portMayReassign:!0},...c.length>0&&{envNames:c}},u=await IQr(n,s,l,r,r&&i?.pressedRun===!0,[t,i?.runsIn??t],i?.noCard);if(!u){let t=`starting the "${$j(e.name)}
+02849732 | " server`;throw u===!1?new FQr(Z$r(t)):new dj(Q$r(t))}}var zQr="localhost",fj="html-preview-";function BQr(e){return D$r(e)?" This preview may have no network access: if parts that
+02849912 |  it loads from the web are missing, that may be why, and is then no fault in the file.":""}var VQr="browser-preview-",pj="preview-";function mj(e){return`${pj}${e}`}function hj(e){
+02850092 | return e.startsWith("preview-")?e.slice(8):null}var gj="remote-";function HQr(e){return e?.startsWith(gj)!==!0}function _j(e){return`${pj}${gj}${e}`}function vj(e){let t=YA(e);retu
+02850272 | rn t===null?_j(e):xj(t)}function yj(e){return e.startsWith(`${pj}${gj}`)}var bj="chat_";function xj(e){return`${pj}${gj}${b
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2850008 (window 2849408..2850611) ===
+02849408 | }" server needs the user's approval, which requires a session.`);let{envFingerprint:a,...o}=NQr(e),s=`${t}\0${PQr(e)}`,c=MQr(e.env),l={...o,...i?.portMayReassign&&{portMayReassign:
+02849588 | !0},...c.length>0&&{envNames:c}},u=await IQr(n,s,l,r,r&&i?.pressedRun===!0,[t,i?.runsIn??t],i?.noCard);if(!u){let t=`starting the "${$j(e.name)}" server`;throw u===!1?new FQr(Z$r(t
+02849768 | )):new dj(Q$r(t))}}var zQr="localhost",fj="html-preview-";function BQr(e){return D$r(e)?" This preview may have no network access: if parts that it loads from the web are missing, 
+02849948 | that may be why, and is then no fault in the file.":""}var VQr="browser-preview-",pj="preview-";function mj(e){return`${pj}${e}`}function hj(e){return e.startsWith("preview-")?e.sl
+02850128 | ice(8):null}var gj="remote-";function HQr(e){return e?.startsWith(gj)!==!0}function _j(e){return`${pj}${gj}${e}`}function vj(e){let t=YA(e);return t===null?_j(e):xj(t)}function yj(
+02850308 | e){return e.startsWith(`${pj}${gj}`)}var bj="chat_";function xj(e){return`${pj}${gj}${bj}${e}`}function UQr(e){let t=`${gj}${bj}`;return e.startsWith(t)?KA(e.slice(t.length)):null}
+02850488 | function Sj(e){return UQr(e)!==null}var WQr="artifact_",GQr=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2850529 (window 2849929..2851132) ===
+02849929 | e web are missing, that may be why, and is then no fault in the file.":""}var VQr="browser-preview-",pj="preview-";function mj(e){return`${pj}${e}`}function hj(e){return e.startsWi
+02850109 | th("preview-")?e.slice(8):null}var gj="remote-";function HQr(e){return e?.startsWith(gj)!==!0}function _j(e){return`${pj}${gj}${e}`}function vj(e){let t=YA(e);return t===null?_j(e)
+02850289 | :xj(t)}function yj(e){return e.startsWith(`${pj}${gj}`)}var bj="chat_";function xj(e){return`${pj}${gj}${bj}${e}`}function UQr(e){let t=`${gj}${bj}`;return e.startsWith(t)?KA(e.sli
+02850469 | ce(t.length)):null}function Sj(e){return UQr(e)!==null}var WQr="artifact_",GQr=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;function Cj(e){let t=e.toLowerCase()
+02850649 | ;return GQr.test(t)?t:null}function KQr(e){return`${gj}${WQr}${e}`}function qQr(e){return`${pj}${KQr(e)}`}function wj(e){let t=`${gj}${WQr}`;return e.startsWith(t)?Cj(e.slice(t.len
+02850829 | gth)):null}function Tj(e){return wj(e)!==null}function JQr(e){let t=Se(X(e)?.hostname??"",".");return/(^|\.)(ant|antspace)\.dev$/.test(t)}function YQr(e){return null}function XQr(e
+02851009 | ){return!1}function ZQr(e){let t=hj(e);return t!==null&&XQr(t)}var QQr="gdrive_";function $Qr(e){return`${pj}${gj}${QQr}${e
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2850545 (window 2849945..2851148) ===
+02849945 | g, that may be why, and is then no fault in the file.":""}var VQr="browser-preview-",pj="preview-";function mj(e){return`${pj}${e}`}function hj(e){return e.startsWith("preview-")?e
+02850125 | .slice(8):null}var gj="remote-";function HQr(e){return e?.startsWith(gj)!==!0}function _j(e){return`${pj}${gj}${e}`}function vj(e){let t=YA(e);return t===null?_j(e):xj(t)}function 
+02850305 | yj(e){return e.startsWith(`${pj}${gj}`)}var bj="chat_";function xj(e){return`${pj}${gj}${bj}${e}`}function UQr(e){let t=`${gj}${bj}`;return e.startsWith(t)?KA(e.slice(t.length)):nu
+02850485 | ll}function Sj(e){return UQr(e)!==null}var WQr="artifact_",GQr=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;function Cj(e){let t=e.toLowerCase();return GQr.test
+02850665 | (t)?t:null}function KQr(e){return`${gj}${WQr}${e}`}function qQr(e){return`${pj}${KQr(e)}`}function wj(e){let t=`${gj}${WQr}`;return e.startsWith(t)?Cj(e.slice(t.length)):null}funct
+02850845 | ion Tj(e){return wj(e)!==null}function JQr(e){let t=Se(X(e)?.hostname??"",".");return/(^|\.)(ant|antspace)\.dev$/.test(t)}function YQr(e){return null}function XQr(e){return!1}funct
+02851025 | ion ZQr(e){let t=hj(e);return t!==null&&XQr(t)}var QQr="gdrive_";function $Qr(e){return`${pj}${gj}${QQr}${e}`}function Ej(e
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 2851077 (window 2850477..2851680) ===
+02850477 | gth)):null}function Sj(e){return UQr(e)!==null}var WQr="artifact_",GQr=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;function Cj(e){let t=e.toLowerCase();return 
+02850657 | GQr.test(t)?t:null}function KQr(e){return`${gj}${WQr}${e}`}function qQr(e){return`${pj}${KQr(e)}`}function wj(e){let t=`${gj}${WQr}`;return e.startsWith(t)?Cj(e.slice(t.length)):nu
+02850837 | ll}function Tj(e){return wj(e)!==null}function JQr(e){let t=Se(X(e)?.hostname??"",".");return/(^|\.)(ant|antspace)\.dev$/.test(t)}function YQr(e){return null}function XQr(e){return
+02851017 | !1}function ZQr(e){let t=hj(e);return t!==null&&XQr(t)}var QQr="gdrive_";function $Qr(e){return`${pj}${gj}${QQr}${e}`}function Ej(e){let t=`${gj}${QQr}`;return e.startsWith(t)&&KA(
+02851197 | e.slice(t.length))!==null}function e$r(e){let t=hj(e);return t!==null&&Ej(t)}function t$r(e){if(wj(e)!==null||Ej(e))return;if(!e.startsWith("remote-"))return e;let t=UQr(e)===null?
+02851377 | e.slice(7):Dj(e);return t!==null&&!t.startsWith(bj)&&kbt(t)?`${gj}${t}`:void 0}function n$r(e){let t=hj(e);if(t===null||!Sj(t))return;let n=Dj(t);return n!==null&&!n.startsWith(bj)
+02851557 | ?n:void 0}function Dj(e){if(!e.startsWith("remote-"))return null;let t=UQr(e);return t===null?Bj(e.slice(7)):XA(t)}function
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 8967140 (window 8966540..8967743) ===
+08966540 | ports.Jdn=aBt,exports.Jdt=hEa,exports.Jen=sTn,exports.Jet=i$a,exports.Jf=_$l,exports.Jfn=LMt,exports.Jft=Ssa,exports.Jg=dOl,exports.Jgn=jSt,exports.Jgt=OBi,exports.Jh=XMl,exports.J
+08966720 | hn=Jwt,exports.Jht=jUi,exports.Ji=eCu,exports.Jin=Ztn,exports.Jit=PYa,exports.Jj=cTc,exports.Jjt=u0r,exports.Jk=hPc,exports.Jkn=Ce,exports.Jkt=b8r,exports.Jl=gnu,exports.Jln=Pp,exp
+08966900 | orts.Jlt=SLa,exports.Jm=GUl,exports.Jmn=eOt,exports.Jmt=TZi,exports.Jn=kDu,exports.Jnn=Qhn,exports.Jnt=d1a,exports.Jo=smu,exports.Jon=u3t,exports.Jot=OHa,exports.Jp=qXl,exports.Jpn
+08967080 | =VOt,exports.Jpt=w4i,exports.Jq=Yas,exports.Jqt=iyr,exports.Jr=Qwu,exports.Jrn=Ydn,exports.Jrt=HYa,exports.Js=Mdu,exports.Jsn=$h,exports.Jst=RVa,exports.Jt=vMu,exports.Jtn=gyn,expo
+08967260 | rts.Jtt=WQa,exports.Ju=ueu,exports.Jun=vHt,exports.Jut=SMa,exports.Jv=bwl,exports.Jvn=k$e,exports.Jvt=NFi,exports.Jw=K1c,exports.Jwn=Wi,exports.Jwt=nfi,exports.Jx=uul,exports.Jxn=q
+08967440 | ze,exports.Jxt=fDi,exports.Jy=Svl,exports.Jyn=s1e,exports.Jyt=WI,exports.Jz=b4s,exports.Jzt=hIr,exports.K=FFu,exports.K$=LAo,exports.K$t=DT,exports.K0=QSo,exports.K0t=IZn,exports.K
+08967620 | 1=vOo,exports.K1t=H0n,exports.K2=ybo,exports.K2t=jYn,exports.K3=Ygo,exports.K3t=jqn,exports.K4=yvo,exports.K4t=TXn,exports.
+
+=== match 'function Ufe\\s*\\(|Qr\\s*=|Jr\\s*=|function gme\\s*\\(' at 8984435 (window 8983835..8985038) ===
+08983835 | exports.Qdn=Jzt,exports.Qdt=rwa,exports.Qen=gb,exports.Qet=$Qa,exports.Qf=r$l,exports.Qfn=bMt,exports.Qft=fB,exports.Qg=aOl,exports.Qgn=Ixt,exports.Qgt=SBi,exports.Qh=LMl,exports.Q
+08984015 | hn=Vwt,exports.Qht=MUi,exports.Qi=tCu,exports.Qin=Ytn,exports.Qit=tYa,exports.Qj=Zwc,exports.Qjt=j0r,exports.Qk=GNc,exports.Qkn=he,exports.Qkt=v8r,exports.Ql=Htu,exports.Qln=Ip,exp
+08984195 | orts.Qlt=nLa,exports.Qm=$Hl,exports.Qmn=kDt,exports.Qmt=nZi,exports.Qn=dDu,exports.Qnn=_hn,exports.Qnt=e1a,exports.Qo=Npu,exports.Qon=B4t,exports.Qot=EHa,exports.Qp=UXl,exports.Qpn
+08984375 | =qOt,exports.Qpt=Q2i,exports.Qq=vas,exports.Qqt=zvr,exports.Qr=hTu,exports.Qrn=Q_,exports.Qrt=hXa,exports.Qs=Sdu,exports.Qsn=m0t,exports.Qst=BVa,exports.Qt=eMu,exports.Qtn=Cy,expor
+08984555 | ts.Qtt=a1a,exports.Qu=neu,exports.Qun=AVt,exports.Qut=AMa,exports.Qv=wwl,exports.Qvn=g$e,exports.Qvt=JFi,exports.Qw=g$c,exports.Qwn=GSe,exports.Qwt=Odi,exports.Qx=cul,exports.Qxn=j
+08984735 | s,exports.Qxt=uI,exports.Qy=Avl,exports.Qyn=W$e,exports.Qyt=oNi,exports.Qz=i4s,exports.Qzt=kIr,exports.R=pLu,exports.R$=Gjo,exports.R$t=IT,exports.R0=BCo,exports.R0t=LZn,exports.R1
+08984915 | =FDo,exports.R1t=f2n,exports.R2=Cxo,exports.R2t=pYn,exports.R3=__o,exports.R3t=Qqn,exports.R4=kvo,exports.R4t=SXn,exports.R

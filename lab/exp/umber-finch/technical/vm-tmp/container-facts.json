@@ -1,0 +1,70 @@
+{
+  "path": "lab/unpacked/app/resources/umber-finch.bin",
+  "size": 191337,
+  "sha256": "141b6234bb2e3268fba32ae5892e7c3b7ad53dddcb2d2e624c09720002818429",
+  "chunk_count": 3,
+  "contiguous_exact_end": true,
+  "chunks": [
+    {
+      "index": 0,
+      "header_offset": 0,
+      "header_offset_hex": "0x0",
+      "length_prefix_u32_be": 53730,
+      "payload_offset": 4,
+      "payload_end": 53734,
+      "next_offset": 53734,
+      "nonce_offset": 4,
+      "nonce_hex": "48ecb95ac6445c917c5b7c2d",
+      "ciphertext_offset": 16,
+      "ciphertext_len": 53702,
+      "tag_offset": 53718,
+      "tag_hex": "763eff486542450126e0840917bea00d",
+      "aes_gcm_plaintext_len": 53702,
+      "payload_entropy_bits_per_byte": 7.9969
+    },
+    {
+      "index": 1,
+      "header_offset": 53734,
+      "header_offset_hex": "0xd1e6",
+      "length_prefix_u32_be": 62293,
+      "payload_offset": 53738,
+      "payload_end": 116031,
+      "next_offset": 116031,
+      "nonce_offset": 53738,
+      "nonce_hex": "d828a33cb4c3ce09d6c35fa9",
+      "ciphertext_offset": 53750,
+      "ciphertext_len": 62265,
+      "tag_offset": 116015,
+      "tag_hex": "f4a0d69917efa6409a5aa1f07d4f2deb",
+      "aes_gcm_plaintext_len": 62265,
+      "payload_entropy_bits_per_byte": 7.997
+    },
+    {
+      "index": 2,
+      "header_offset": 116031,
+      "header_offset_hex": "0x1c53f",
+      "length_prefix_u32_be": 75302,
+      "payload_offset": 116035,
+      "payload_end": 191337,
+      "next_offset": 191337,
+      "nonce_offset": 116035,
+      "nonce_hex": "18adb14d28965c0e727473cc",
+      "ciphertext_offset": 116047,
+      "ciphertext_len": 75274,
+      "tag_offset": 191321,
+      "tag_hex": "d77bcdfcf4697d4672114a0f4923e8d5",
+      "aes_gcm_plaintext_len": 75274,
+      "payload_entropy_bits_per_byte": 7.9979
+    }
+  ],
+  "raw_plaintext_markers": {
+    "wasm_magic_0061736d": -1,
+    "json_c_colon": -1,
+    "descriptor_c_key": -1
+  },
+  "base64url_size_checks": {
+    "grant_chars_min_131_decoded_len": 98,
+    "next_chars_1623_decoded_len": 1217,
+    "grant_chars_max_4096_decoded_len": 3072
+  }
+}

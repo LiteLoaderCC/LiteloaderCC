@@ -1,0 +1,11 @@
+######## pEn : 1 candidates
+--- pEn at 2035385 ---
+02035235 | ),n=e.is_workbench_cmek_blocked;return t!==!1||n===!1||n===void 0?t:n===!0?e.is_internal_org!==!0:null}function fEn(e){return/hipaa|fedramp/i.test(e)}async function pEn(e,t=!1){let
+02035415 |  n=P().hasOrgPolicyBackend()?await mxn(e,t):null;if(n===null||n==="unknown_org"||n==="session_ended")return{sessionLength:"unread",hipaa:"not_known",...n==="unknown_org"&&{unknownO
+02035595 | rg:!0,answered:!0},...n==="session_ended"&&{sessionEnded:!0}};let r=n.settings,i=typeof r=="object"&&r?r.account_session_duration_seconds:void 0,a="taint:hipaa_regulated",o="taint:
+02035775 | cmek",s=n.data_retention,c=s!=null&&s!=="default"||n.capabilities.some((e=>e!==a&&e!==o&&(fEn(e)||spn(e)&&!e.startsWith("taint:limit-to-service-terms-")))),l=n.capabilities.include
+02035955 | s(a)?"regulated":n.capabilities.length>0&&!c&&s==="default"?"not_regulated":"not_known",u=dEn(n);return{sessionLength:i===null||i===-1?"never_set":typeof i=="number"&&Number.isFini
+02036135 | te(i)&&i>=1?i:"unread",hipaa:l,...c&&{otherMark:!0},...(l==="not_regulated"||n.capabilities.includes(o))&&u!==!1&&{customerKey:u??"not_known"},answered:!0}}var mEn;function hEn(e){
+02036315 | return mEn?.details===fp()&&e?.length&&e.every((e=>mEn?.listed.includes(e)))?mEn.org:void 0}var gEn=I((()=>M({uuid:O(),memberships_incomplete:N(!1).optional(),memberships:j(M({orga
+02036495 | nization:M({uuid:O().regex(/^[0-9a-f-]{36}$/i),capabilities:j(O()).min(1),data_retention:N("default")})}))})));function _En(e,t){let n=gEn().safeParse(e).data,r=n?.memberships.map(
+02036675 | (e=>e.organization))??[];return n?.uuid.toLowerCase()!==PTn?.toLowerCase()||r.some((e=>e.capabilities.some(spn

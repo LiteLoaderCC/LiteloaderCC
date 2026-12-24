@@ -1,0 +1,11 @@
+######## uYs : 1 candidates
+--- uYs at 6295489 ---
+06295339 | i,a,o)=>{if(i)return;let s=n(a,o);s!==void 0&&oYs(e.id,s,r)})),e.once("destroyed",(()=>{iYs(e)}))}var cYs="X-Expected-Account",lYs="expected_account";function uYs(e){return e?{[cYs
+06295519 | ]:e}:{}}var dYs="account_mismatch",fYs=65536;async function pYs(e){if(e.status!==409||Number(e.headers.get("content-length")??0)>65536)return!1;let t;try{t=await e.json()}catch{ret
+06295699 | urn!1}let n=t?.error;if(typeof n!="object"||!n)return!1;let{type:r,details:i}=n;return r===dYs||typeof i=="object"&&!!i&&i.error_code===dYs}var mYs=15e3;async function hYs(e,t){try
+06295879 | {let n=await u.net.fetch(`${Qn()}/api/account`,{method:"GET",cache:"no-store",redirect:"error",credentials:"include",headers:{...uYs(e),...t&&{"anthropic-client-feature":t}},signal
+06296059 | :AbortSignal.timeout(mYs)}),r=e=>({unread:{status:n.status,reason:e}});if(!n.ok)return r("http");let i=await n.json().catch((()=>null));return!F(i)||typeof i.uuid!="string"?r("no-u
+06296239 | uid"):i.uuid.toLowerCase()===e.toLowerCase()?F(i.settings)?{settings:i.settings,memberships:i.memberships,membershipsIncomplete:i.memberships_incomplete,email:i.email_address}:r("n
+06296419 | o-settings"):r("other-account")}catch(e){return{unread:{code:L(e)}}}}var gYs="launchPreviewFirstOrg",_Ys=1e4,ZZ=y_(gYs,(e=>typeof e=="string"?e:void 0),"[Preview] Could not copy th
+06296599 | e browser keeper",""),QZ=()=>ZZ.read()||Yf(gYs);function vYs(){ZZ.reset();let e=QZ();if(ZZ.loadFailed()){setTimeout(vYs,_Ys).unref();return}ZZ.remember(e),e!==Yf(gYs)&&!tp()&&ep(gY
+06296779 | s,e).catch((()=>void 0))}var yYs=()=>QZ()===""&&ZZ.loadFailed(),bYs=()=>QZ()===""&&!ZZ.loadFailed()&&!tp();asy
