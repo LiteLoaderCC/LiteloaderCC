@@ -1,0 +1,8 @@
+{
+  "name": "liteloadercc-installer",
+  "private": true,
+  "scripts": {
+    "dev": "npx -y @tauri-apps/cli@2.9.1 dev",
+    "build": "npx -y @tauri-apps/cli@2.9.1 build"
+  }
+}
