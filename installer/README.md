@@ -1,8 +1,31 @@
 # LiteLoaderCC 安装器
 
-一个用于 Claude Desktop（Windows）的小型 Tauri v2 应用：通过一个开关，将 LiteLoaderCC 插件加载器部署到已安装的 Claude，或从备份恢复原版。窗口约 640×720，下方日志面板实时打印每一步。
+Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 520 × 328。Rust 按构建目标选择实现。前端调用 `get_status` 读取 `mode`、`installed`、`installPath` 和 `version` 等字段，`set_enabled({ enabled })` 只在平台支持时开放。
 
-## 界面功能
+| 系统 | mode | 功能 |
+|---|---|---|
+| Windows | `inPlace` | 保留原版安装、恢复和运行日志 |
+| macOS | `installed` | 直接查看本机 Claude 版本、安装路径及签名状态 |
+
+## 外观
+
+右上角的外观按钮可切换跟随系统、浅色和深色。首次启动时跟随系统，手动选择后自动记住。橙色图标每 6 秒轻微缩放一次，开启系统的“减少动态效果”后保持静止。
+
+## macOS
+
+安装器优先查找 `/Applications/Claude.app`，其次查找当前用户的应用程序目录。点击右上角的刷新按钮可重新检查当前安装，点击路径旁的箭头可在访达中定位。签名检查仅针对本机安装的应用包，不代表插件已启用。macOS 版不创建副本，不修改或重启 Claude，插件开关暂不可用。
+
+在 `installer/` 下使用已安装的 Rust 工具链和 Xcode 命令行工具构建。
+
+```sh
+npx -y @tauri-apps/cli@2.9.1 build --bundles app
+```
+
+产物为 `src-tauri/target/release/bundle/macos/LiteLoaderCC Installer.app`。在已安装正式版 Claude 的 Mac 上，可在 `src-tauri/` 下执行 `cargo test --locked --lib -- --include-ignored` 验证安装路径和签名状态。
+
+## Windows 安装器
+
+### 界面功能
 
 - **开关 ON**：备份原版文件并写入插件化 `app.asar`、调整 fuse 配置。
 - **开关 OFF**：从备份恢复原版 `claude.exe` 与 `app.asar`。
@@ -12,7 +35,7 @@
 
 未安装 Claude、没有管理员权限，或未注入且缺少 payload 时，开关会被禁用并显示原因。
 
-## 使用方法
+### 使用方法
 
 1. 完全退出 Claude Desktop（包括托盘图标）。
 2. 运行安装器（manifest 声明了 `requireAdministrator`，会触发 UAC）。
@@ -21,7 +44,7 @@
 
 关闭开关会恢复原版文件，需要重启 Claude 才会回到未注入状态。
 
-## 工作原理
+### 工作原理
 
 前端（`ui/`）通过 Tauri `invoke` 调用 Rust 后端；Rust 后端负责定位资源、串行调度、实时转发日志与解析状态，实际文件维护由内置的 PowerShell 辅助脚本 `src-tauri/resources/liteloadercc-installer.ps1` 执行：
 
@@ -32,7 +55,7 @@
 5. **写入 payload**：用预打包的 `app-patched.asar` 流式覆盖 `app/resources/app.asar`，并校验 SHA-256。
 6. **桌面快捷方式检查**：读取桌面 `.lnk` 的目标与 `System.AppUserModel.ID`。带 `Claude_…!Claude` 标识或指向 `claude-desktop.exe` 执行别名的快捷方式保留；直接指向 `app\claude.exe` 的快捷方式会被复制到备份目录后，用开始菜单中带 AUMID 的 `Claude.lnk` 覆盖。
 
-Rust 后端的 `tauri.conf.json` 开启了 `withGlobalTauri`，窗口声明 `requireAdministrator`，`bundle.resources` 同时打包 payload 与辅助脚本。
+共享配置启用 `withGlobalTauri`。Windows 的应用清单声明 `requireAdministrator`，`tauri.windows.conf.json` 单独指定 NSIS 及 Windows 资源。
 
 ## 目录结构
 
@@ -47,6 +70,8 @@ installer/
    ├─ Cargo.toml
    ├─ build.rs
    ├─ tauri.conf.json
+   ├─ tauri.windows.conf.json
+   ├─ tauri.macos.conf.json
    ├─ windows-manifest.xml
    ├─ capabilities/default.json
    ├─ icons/                            # 应用图标
@@ -57,7 +82,7 @@ installer/
       └─ app-patched.asar               # 构建前放入，不入库（约 149 MB）
 ```
 
-## 构建
+## Windows 构建
 
 ### 前置条件
 
