@@ -3,10 +3,13 @@
 面向 Claude Desktop（Electron）的插件加载器，思路类似 LiteLoader：在主进程入口处接管启动流程，加载插件宿主，再交还原应用入口。当前已在测试副本和原版安装目录（in-place）上跑通完整链路：
 
 - 主进程入口注入（`loader/plugin-loader.cjs`）
-- 插件宿主：内置 + 用户双目录、`plugin.json` 清单、主进程 `ctx` API、渲染层桥
+- 插件宿主：扫描插件目录、`plugin.json` 清单、主进程 `ctx` API、渲染层桥
 - 渲染层 preload 注入：`window.claudePlugins`（`ping / getPlugins / invoke / log`）
-- 示例插件：`demo-plugin`、`hello-world`
-- 内置试点插件：`devtools-plugin`（`F12` / `Ctrl+Shift+I` 切换独立 DevTools 窗口）
+- 内置插件 `devtools-plugin`（`F12` / `Ctrl+Shift+I` 切换独立 DevTools 窗口）
+- 内置插件 `login-notice`：在 Claude 登录小窗的登录按钮上方显示“LiteLoaderCC 注入成功，插件已启用”，文字可在设置页修改
+- 内置插件 `liteloader-home`：在 Claude 设置窗和左下角账号菜单里加入 LiteLoaderCC 主页，显示版本和插件列表，可逐个开关插件、打开插件目录与日志；插件可提供自己的设置页，在侧栏的 LiteLoaderCC 下展开
+
+内置插件放在 `builtin-plugins/`，编译进安装器，每次开启注入时复制到用户插件目录，不在 `app.asar` 里。增改内置插件只需重新构建安装器，不用重新打包 asar。
 
 ## 仓库结构
 
@@ -16,12 +19,11 @@ loader/
 └─ plugin-host/
    ├─ main.cjs                     插件宿主核心
    ├─ runtime-preload.cjs          渲染进程 preload 桥
-   ├─ README.md                    插件开发文档（清单、ctx API、渲染 API）
-   └─ builtin-plugins/
-      └─ devtools-plugin/          内置插件：F12 独立 DevTools
-plugins/
-├─ demo-plugin/                    示例插件：hello / echo RPC + 徽标
-└─ hello-world/                    示例插件：greet RPC + 徽标
+   └─ README.md                    插件开发文档（清单、ctx API、渲染 API）
+builtin-plugins/                   内置插件，开启注入时复制到用户插件目录
+├─ devtools-plugin/                F12 独立 DevTools
+├─ liteloader-home/                设置窗里的 LiteLoaderCC 主页
+└─ login-notice/                   登录小窗的注入成功提示
 installer/                        Tauri v2 安装器（小窗口 + 开关 + 实时日志）
 lab/                               本地实验场（忽略，不入库）
 ```
@@ -40,7 +42,7 @@ lab/                               本地实验场（忽略，不入库）
    │                               "loader/plugin-loader.cjs"
    ├─ app.asar.unpacked            8 个原生/边车文件保持 unpacked
    └─ ...
-%APPDATA%\LiteLoaderCC\plugins\    用户插件目录（CLAUDE_PLUGIN_HOME 可覆盖）
+%APPDATA%\LiteLoaderCC\plugins\    插件目录，含内置插件（CLAUDE_PLUGIN_HOME 可覆盖）
 ```
 
 - 入口垫片通过 `process.resourcesPath` 定位原 `launcher.js`，交接前拉起插件宿主。
@@ -80,7 +82,7 @@ Claude 会收集什么、发给谁、能不能关，用图说明：
 ## 状态与路线
 
 - [x] 副本上主进程注入 + 插件宿主 + 渲染桥
-- [x] 内置插件目录 + F12 独立 DevTools 插件
+- [x] 内置插件随安装器分发 + F12 独立 DevTools 插件
 - [x] 重打包 `app.asar` 并以 `OnlyLoadAppFromAsar=on` 验证生产形态
 - [x] 原始安装目录手动 in-place 改造（已验证启动、插件加载与 F12 DevTools）
 - [x] Tauri v2 一键安装器（开关启用/恢复、自动备份、权限/fuse/写入、日志面板、桌面快捷方式检查与修复）

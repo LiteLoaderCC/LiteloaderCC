@@ -19,7 +19,7 @@ Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 
 
 ## 高级选项
 
-点击窗口底部的“高级”，窗口会向下展开（macOS 由 `drawer.rs` 只改变窗口高度，网页尺寸不变，避免画面跳动），可选择、打开或恢复插件目录。设置写入 `%APPDATA%/LiteLoaderCC/settings.json`（macOS 为 `~/Library/Application Support/LiteLoaderCC/settings.json`）的 `pluginHome`，重启 Claude 后生效，不会移动已有插件。设置了 `CLAUDE_PLUGIN_HOME` 时以环境变量为准。`app-patched.asar` 需包含 `loader/plugin-home.cjs` 才会读取该设置，旧 payload 要重新生成；macOS 由安装器直接写入，无需 payload。
+点击窗口底部的“高级”，窗口会向下展开（macOS 由 `drawer.rs` 只改变窗口高度，网页尺寸不变，避免画面跳动），可选择、打开或恢复插件目录。设置写入 `%APPDATA%/LiteLoaderCC/settings.json`（macOS 为 `~/Library/Application Support/LiteLoaderCC/settings.json`）的 `pluginHome`，重启 Claude 后生效，不会移动已有插件和插件设置（`plugin-host.json`）；如果旧目录里有内置插件，会复制一份到新目录。设置了 `CLAUDE_PLUGIN_HOME` 时以环境变量为准。`app-patched.asar` 需包含 `loader/plugin-home.cjs` 才会读取该设置，旧 payload 要重新生成；macOS 由安装器直接写入，无需 payload。
 
 ### Claude 网络代理
 
@@ -62,13 +62,13 @@ Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 
 npx -y @tauri-apps/cli@2.9.1 build --bundles app
 ```
 
-加载器会编译进安装器，修改 `loader/` 后需重新构建。产物为 `src-tauri/target/release/bundle/macos/LiteLoaderCC Installer.app`。在已安装正式版 Claude 的 Mac 上，可在 `src-tauri/` 下执行 `cargo test --locked --lib -- --include-ignored` 用克隆的 Claude 验证开启和恢复。
+加载器和内置插件会编译进安装器，修改 `loader/` 或 `builtin-plugins/` 后需重新构建。产物为 `src-tauri/target/release/bundle/macos/LiteLoaderCC Installer.app`。在已安装正式版 Claude 的 Mac 上，可在 `src-tauri/` 下执行 `cargo test --locked --lib -- --include-ignored` 用克隆的 Claude 验证开启和恢复。
 
 ## Windows 安装器
 
 ### 界面功能
 
-- **开关 ON**：备份原版文件并写入插件化 `app.asar`、调整 fuse 配置。
+- **开关 ON**：备份原版文件并写入插件化 `app.asar`、调整 fuse 配置，再把内置插件复制到插件目录。
 - **开关 OFF**：从备份恢复原版 `claude.exe` 与 `app.asar`。
 - **桌面快捷方式检查**：开启注入完成后扫描用户桌面；如果 Claude 快捷方式直接指向 `app\claude.exe` 且缺少 MSIX 应用标识（双击会崩），自动备份旧快捷方式并用开始菜单的正规快捷方式替换，日志会打印检测与替换结果。
 - **状态徽章**：显示检查中、处理中、已检测到 Claude 或未检测到 Claude；是否已注入由开关表示。下方显示 Claude 的版本和安装路径。
@@ -81,7 +81,7 @@ npx -y @tauri-apps/cli@2.9.1 build --bundles app
 1. 完全退出 Claude Desktop（包括托盘图标）。
 2. 运行安装器（manifest 声明了 `requireAdministrator`，会触发 UAC）。
 3. 打开开关，等待日志提示完成。
-4. 从开始菜单或快捷方式启动 Claude，按 F12 可验证内置的 DevTools 插件。
+4. 从开始菜单或快捷方式启动 Claude，按 F12 可验证内置的 DevTools 插件。未登录时，登录按钮上方会显示注入成功的提示。
 
 关闭开关会恢复原版文件，需要重启 Claude 才会回到未注入状态。
 
@@ -96,6 +96,8 @@ npx -y @tauri-apps/cli@2.9.1 build --bundles app
 5. **写入 payload**：用预打包的 `app-patched.asar` 流式覆盖 `app/resources/app.asar`，并校验 SHA-256。
 6. **桌面快捷方式检查**：读取桌面 `.lnk` 的目标与 `System.AppUserModel.ID`。带 `Claude_…!Claude` 标识或指向 `claude-desktop.exe` 执行别名的快捷方式保留；直接指向 `app\claude.exe` 的快捷方式会被复制到备份目录后，用开始菜单中带 AUMID 的 `Claude.lnk` 覆盖。
 
+脚本成功后，由 Rust（`src/builtin_plugins.rs`，两个平台共用）把内置插件写入插件目录，覆盖旧版本，不动其他插件。复制失败只记录警告，不影响注入。
+
 共享配置启用 `withGlobalTauri`。Windows 的应用清单声明 `requireAdministrator`，`tauri.windows.conf.json` 单独指定 NSIS 及 Windows 资源。
 
 ## 目录结构
@@ -103,6 +105,7 @@ npx -y @tauri-apps/cli@2.9.1 build --bundles app
 ```text
 installer/
 ├─ README.md
+├─ package.json                         # dev / build 脚本，无依赖
 ├─ ui/                                  # 静态前端，无需打包
 │  ├─ index.html
 │  ├─ styles.css
@@ -118,6 +121,7 @@ installer/
    ├─ icons/                            # 应用图标
    ├─ src/main.rs
    ├─ src/lib.rs                        # 命令 get_status / set_enabled，日志与状态转发
+   ├─ src/builtin_plugins.rs            # 内嵌仓库的 builtin-plugins/，开启时复制到插件目录
    └─ resources/
       ├─ liteloadercc-installer.ps1     # 维护流程（入库）
       └─ app-patched.asar               # 构建前放入，不入库（约 149 MB）
@@ -140,7 +144,7 @@ installer/
 installer/src-tauri/resources/app-patched.asar
 ```
 
-它约 156 MB，包含原应用资源与 `loader/`，不应提交到 Git。payload 与目标 Claude 版本绑定，Claude 更新后需要重新生成。
+它约 156 MB，包含原应用资源与 `loader/`，不应提交到 Git。payload 与目标 Claude 版本绑定，Claude 更新或 `loader/` 改动后需要重新生成；内置插件不在其中，改动后只需重新构建安装器。已开启注入时，需关闭再开启一次才会复制新的内置插件。
 
 ### 执行构建
 
@@ -155,7 +159,9 @@ npx -y @tauri-apps/cli@2.9.1 build --no-bundle
 - `liteloadercc-installer.exe`（约 8.5 MB）
 - `resources/app-patched.asar`、`resources/liteloadercc-installer.ps1`（运行时同目录加载）
 
-需要 NSIS 安装包时去掉 `--no-bundle` 并把 `CARGO_TARGET_DIR` 指到想要的位置（例如 `lab/build/tauri-target`）。开发调试请在管理员终端运行 `npx @tauri-apps/cli@2.9.1 dev`。
+需要 NSIS 安装包时去掉 `--no-bundle` 并把 `CARGO_TARGET_DIR` 指到想要的位置（例如 `lab/build/tauri-target`）。
+
+开发调试请在管理员终端进入 `installer/`，运行 `npm run dev`。`package.json` 只封装 Tauri CLI 命令，没有依赖，不需要 `npm install`。
 
 ## 数据位置
 
@@ -163,7 +169,7 @@ npx -y @tauri-apps/cli@2.9.1 build --no-bundle
 | --- | --- |
 | 原版备份 | `%APPDATA%/LiteLoaderCC/backup/<version>/` |
 | 被替换的旧桌面快捷方式 | `%APPDATA%/LiteLoaderCC/backup/shortcuts/<时间戳>/` |
-| 用户插件 | `%APPDATA%/LiteLoaderCC/plugins/` |
+| 插件（含内置插件） | `%APPDATA%/LiteLoaderCC/plugins/` |
 | 宿主日志 | `%APPDATA%/LiteLoaderCC/plugins/plugin-host.log` |
 | 入口日志 | `%TEMP%/liteloadercc-loader.log`（或 `LITELOADERCC_LOG`） |
 
