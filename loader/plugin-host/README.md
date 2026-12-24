@@ -5,7 +5,7 @@
 ## 1. 工作流程
 
 1. `resources/app/loader/plugin-loader.cjs` 先调用 `require('./plugin-host/main.cjs').init({ pluginHome })`，再加载原 launcher（`resources/app/.vite/build/launcher.js`）。
-2. 宿主依次同步扫描内置插件目录和用户插件目录，合并后按 `id` 排序，逐个加载 `main`。此时 `app` 尚未 ready。
+2. 宿主同步扫描插件目录，按 `id` 排序，逐个加载 `main`。此时 `app` 尚未 ready。
 3. `app` 触发 `ready` 后，宿主向 `defaultSession` 注册 `runtime-preload.cjs`，然后执行各插件的 `onReady` 回调。
 4. 每次主框架加载页面时，preload 向主进程取回所有 `renderer` 脚本并依次执行。
 
@@ -14,35 +14,48 @@
 ## 2. 目录结构
 
 ```
-<exe 目录>/
-├─ plugins/                       用户插件目录（pluginHome）
-│  ├─ plugin-host.log             宿主日志
-│  ├─ demo-plugin/
-│  └─ hello-world/
-└─ resources/app/
-   └─ loader/
-      ├─ plugin-loader.cjs        应用入口（package.json main 指向这里）
-      └─ plugin-host/
-         ├─ main.cjs              主进程宿主
-         ├─ runtime-preload.cjs   渲染层桥接
-         ├─ README.md
-         └─ builtin-plugins/      内置插件目录（builtinHome），可选
-            └─ <插件目录>/
+%APPDATA%\LiteLoaderCC\plugins\    插件目录（pluginHome）
+├─ plugin-host.log                宿主日志
+├─ plugin-host.json               停用的插件和各插件的设置
+└─ <插件目录>/
+
+resources/app/loader/
+├─ plugin-loader.cjs              应用入口（package.json main 指向这里）
+└─ plugin-host/
+   ├─ main.cjs                    主进程宿主
+   ├─ runtime-preload.cjs         渲染层桥接
+   ├─ state-store.cjs             读写 plugin-host.json
+   └─ README.md
 ```
 
-### 两级插件目录
+### 插件目录
 
-| 来源 `source` | 默认位置 | 用途 | 目录不存在时 |
-| --- | --- | --- | --- |
-| `builtin` | `resources/app/loader/plugin-host/builtin-plugins/` | 内置插件，随宿主分发 | 静默跳过 |
-| `user` | `%APPDATA%\LiteLoaderCC\plugins\` | 用户自行安装的插件 | 自动创建 |
-
-- 两个目录都只扫描直接子目录，不递归查找。
-- 先扫描内置目录，再扫描用户目录。`id` 重复时先到先得，因此**同名 `id` 内置优先**：用户目录中的同名插件会被跳过，并在日志中记录 `duplicate id`。
+- 只扫描直接子目录，不递归查找。目录不存在时自动创建。
+- 按目录名顺序扫描，`id` 重复时先到先得，后面的会被跳过，并在日志中记录 `duplicate id`。
 - 判断重复只看 `plugin.json` 中的 `id`（区分大小写），与目录名无关。
-- 来源不影响加载顺序：合并后统一按 `id` 排序，内置插件不保证先于用户插件加载。
-- 两类插件的格式、API 和权限完全相同。
-- 自己的插件请放在用户目录。内置目录属于宿主，更新或重装应用时可能被覆盖。
+
+### 内置插件
+
+仓库根目录 `builtin-plugins/` 中的插件编译进安装器，每次开启注入时复制到插件目录。对宿主来说，它们与其他插件没有区别。
+
+- 复制时只覆盖内置插件自己的文件，其他插件不受影响。
+- 直接修改或删除插件目录中的内置插件，下次开启注入时会恢复。要改动请复制一份，并换用其他目录名和 `id`。
+- 新增内置插件时，在 `builtin-plugins/` 下建立与 `id` 同名的目录，再重新构建安装器；不需要重新生成 `app-patched.asar`。
+
+### 停用插件
+
+在 Claude 设置窗的 LiteLoaderCC 主页可以逐个开关插件，重启 Claude 后生效。停用的插件仍会列出，但 `main` 和 `renderer` 都不执行。提供主页的 `liteloader-home` 不能停用。
+
+结果保存在 `plugin-host.json`：
+
+```json
+{
+  "disabled": ["login-notice"],
+  "settings": { "devtools-plugin": { "f12": false } }
+}
+```
+
+文件不存在时所有插件都启用。文件损坏时按不存在处理，原内容另存为 `plugin-host.json.bad`。请在 Claude 退出后再手动修改，否则可能被覆盖。
 
 ### 单个插件目录
 
@@ -75,7 +88,7 @@
   "id": "hello-world",
   "name": "Hello World",
   "version": "1.0.0",
-  "description": "Second sample plugin: main + pure-DOM renderer",
+  "description": "Sample plugin: main + pure-DOM renderer",
   "main": "main.cjs",
   "renderer": "renderer.js"
 }
@@ -104,6 +117,8 @@ module.exports = function (ctx) {
 | `ctx.manifest` | 解析后的 `plugin.json` 对象 |
 | `ctx.dir` | 插件目录的绝对路径 |
 | `ctx.log(...args)` | 写日志，自动加 `[插件id]` 前缀 |
+| `ctx.getSettings()` | 返回本插件设置的副本，没有设置时为 `{}` |
+| `ctx.setSettings(patch)` | 按顶层键合并并保存，值为 `undefined` 的键会删除；返回合并后的设置 |
 | `ctx.onReady(fn)` | `app` ready 后执行；若已 ready 则立即执行 |
 | `ctx.on(event, cb)` | 订阅插件间共享的事件总线，返回取消订阅函数 |
 | `ctx.emit(event, ...args)` | 向总线发送事件；没有监听者时返回 `false` |
@@ -112,6 +127,7 @@ module.exports = function (ctx) {
 - `onReady` 和 `on` 的回调出错时只写日志，不会抛出。
 - 事件总线只在主进程内有效，不会转发到渲染层，也不会补发历史事件。请在入口函数中调用 `ctx.on`，不要放到 `onReady` 里，否则可能错过其他插件在 ready 阶段发送的事件。
 - 事件名在所有插件间共享，建议使用 `插件id:事件名` 格式。
+- 设置以 JSON 保存，每个插件最多 64 KB。设置页随时可能修改它，请在使用时调用 `ctx.getSettings()`，不要在启动时缓存。
 - 插件可以直接 `require('electron')`；依赖 ready 的 Electron API 请放在 `onReady` 中使用。
 
 ## 5. 渲染层脚本
@@ -123,18 +139,21 @@ module.exports = function (ctx) {
 | 方法 | 返回值 |
 | --- | --- |
 | `ping()` | `Promise<{ ok, host, version, pid, ts, plugins }>`，`plugins` 为插件数量 |
-| `getPlugins()` | `Promise<Array<{ id, name, version, description, source, builtin, loaded, rpcMethods }>>` |
+| `getPlugins()` | `Promise<Array<{ id, name, version, description, enabled, loaded, rpcMethods }>>`，`enabled` 为下次启动时是否启用 |
 | `invoke(pluginId, method, ...args)` | `Promise`，结果为对应 RPC 处理函数的返回值 |
 | `log(msg)` | 无返回值，`msg` 会转为字符串，超过 4000 字符会截断 |
 
-`getPlugins()` 中与来源有关的字段：
+以下方法只提供给渲染层插件，页面自身的脚本无法调用：
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `source` | `'builtin' \| 'user'` | 插件来自内置目录还是用户目录 |
-| `builtin` | `boolean` | 等价于 `source === 'builtin'` |
+| 方法 | 返回值 |
+| --- | --- |
+| `getSettings(pluginId)` | `Promise`，结果为该插件的设置，没有设置时为 `{}` |
+| `setSettings(pluginId, patch)` | `Promise`，规则与 `ctx.setSettings` 相同 |
+| `registerSettingsPage(pluginId, { render })` | 无返回值，为插件注册设置页，见下文 |
+| `setPluginEnabled(pluginId, enabled)` | `Promise`，启用或停用插件，重启后生效 |
+| `settingsPages` | 已注册的设置页，`Map<pluginId, { render }>` |
 
-因 `id` 重复而被跳过的插件不会出现在结果中。
+因 `id` 重复而被跳过的插件不会出现在 `getPlugins()` 的结果中。
 
 ```js
 (function () {
@@ -152,13 +171,50 @@ module.exports = function (ctx) {
 - 脚本执行时 `document.body` 可能还不存在，操作 DOM 前请先判断，并用 `DOMContentLoaded` 兜底。
 - 脚本在每次主框架加载时都会执行，包括 `claude-ui://` 主窗口和 `https://claude.ai` 页面。如只需在某个页面运行，请自行检查 `location`。
 
+### 设置页
+
+插件可以选择提供自己的设置页。注册后，Claude 设置窗左侧的 LiteLoaderCC 右边会出现展开箭头，展开后列出这些插件；主页的插件卡片上也会出现设置按钮。
+
+```js
+(() => {
+  'use strict';
+  const ID = 'hello-world';
+
+  claudePlugins.registerSettingsPage(ID, {
+    async render(container, ui) {
+      const settings = await claudePlugins.getSettings(ID);
+      container.append(ui.group('General',
+        ui.row({ title: 'Greeting', description: 'Shown at startup' },
+          ui.text({ value: settings.greeting, placeholder: 'Hello' },
+            (greeting) => claudePlugins.setSettings(ID, { greeting }))),
+        ui.row({ title: 'Loud' },
+          ui.toggle(settings.loud, (loud) => claudePlugins.setSettings(ID, { loud })))));
+    },
+  });
+})();
+```
+
+`render` 在每次打开该页时执行，可以是异步函数，也可以返回一个在离开页面时调用的清理函数。`container` 是空的 `div`，可以放入任意 DOM 元素。`ui` 提供与主页风格一致的控件，都返回 DOM 元素：
+
+| 成员 | 说明 |
+| --- | --- |
+| `ui.lang` | 界面语言：`en`、`zh-CN` 或 `zh-TW` |
+| `ui.group(title, ...rows)` | 一张卡片，`title` 为空字符串时不显示标题 |
+| `ui.row({ title, description }, control)` | 一行设置，`description` 可省略 |
+| `ui.toggle(value, onChange)` | 开关；`onChange` 失败时会拨回原位 |
+| `ui.select(options, value, onChange)` | 下拉框，`options` 为 `[值, 显示文字]` 数组 |
+| `ui.text({ value, placeholder, maxLength }, onChange)` | 文本框，停止输入约 0.4 秒后触发；`maxLength` 默认 200 |
+| `ui.button(label, onClick)` | 按钮 |
+
+`onChange` 和 `onClick` 可以返回 `Promise`，出错时页面顶部会显示错误信息。设置页由 `liteloader-home` 显示，没有该插件时注册不会有任何效果。完整示例见 `devtools-plugin` 和 `login-notice`。
+
 ## 6. IPC 通道
 
 以下为内部实现，插件应使用 `claudePlugins`，不要直接依赖通道名。
 
 | 通道 | 方式 | 用途 |
 | --- | --- | --- |
-| `claude-plugin-host:rpc` | `invoke` / `handle` | `ping`、`getPlugins`、`plugin.invoke` |
+| `claude-plugin-host:rpc` | `invoke` / `handle` | `ping`、`getPlugins`、`plugin.invoke`、`plugin.setEnabled`、`settings.get`、`settings.set` |
 | `claude-plugin-host:preload-ready` | `send` | preload 启动通知 |
 | `claude-plugin-host:preload-log` | `send` | 渲染层日志 |
 | `claude-plugin-host:get-renderer-scripts` | `sendSync` | 获取渲染层脚本 |
@@ -167,8 +223,7 @@ module.exports = function (ctx) {
 
 - 宿主日志默认位于 `<pluginHome>/plugin-host.log`，同时输出到主进程控制台，时间为 UTC。
 - 入口日志由 `plugin-loader.cjs` 写入环境变量 `LITELOADERCC_LOG` 指定的文件，默认是系统临时目录下的 `liteloadercc-loader.log`。
-- 用户插件目录默认是 `%APPDATA%\LiteLoaderCC\plugins`（安装目录不可写时也能正常读写），按以下顺序确定：环境变量 `CLAUDE_PLUGIN_HOME`、`%APPDATA%\LiteLoaderCC\settings.json` 中的 `pluginHome`（绝对路径，可在安装器的“高级”中设置）、默认目录。macOS 以 `~/Library/Application Support/LiteLoaderCC` 代替 `%APPDATA%\LiteLoaderCC`。宿主日志会随之移动。
-- 内置插件目录不受该环境变量影响，只能通过 `init({ builtinHome })` 覆盖。
+- 插件目录默认是 `%APPDATA%\LiteLoaderCC\plugins`（安装目录不可写时也能正常读写），按以下顺序确定：环境变量 `CLAUDE_PLUGIN_HOME`、`%APPDATA%\LiteLoaderCC\settings.json` 中的 `pluginHome`（绝对路径，可在安装器的“高级”中设置）、默认目录。macOS 以 `~/Library/Application Support/LiteLoaderCC` 代替 `%APPDATA%\LiteLoaderCC`。宿主日志会随之移动。
 
 ```powershell
 $env:CLAUDE_PLUGIN_HOME = 'D:\my-plugins'
@@ -180,18 +235,20 @@ $env:CLAUDE_PLUGIN_HOME = 'D:\my-plugins'
 | 修改内容 | 生效方式 |
 | --- | --- |
 | 已有的 `renderer` 脚本 | 重新加载页面 |
-| `main` 或 `plugin.json`，新增或删除插件 | 重启应用 |
+| `main` 或 `plugin.json`，新增、删除或开关插件 | 重启应用 |
 
 常见日志：
 
 | 日志 | 含义 |
 | --- | --- |
-| `boot ... pluginHome=... builtinHome=...` | 宿主启动，以及实际使用的两个插件目录 |
-| `discovered N plugin(s) (builtin=X, user=Y)` | 发现的插件总数和各来源数量，不含被跳过的插件 |
-| `plugin <id>: source=... loaded=...` | 单个插件的加载摘要 |
-| `skip <目录>: ... (source=...)` | 清单缺失、JSON 错误，或 id 非法、重复 |
-| `skip <目录>: duplicate id "<id>" already taken by builtin plugin in ...` | 用户插件与内置插件同名，已使用内置版本 |
-| `scan of <来源> root ... failed: ...` | 整个插件目录无法创建或读取，另一个目录不受影响 |
+| `boot ... pluginHome=...` | 宿主启动，以及实际使用的插件目录 |
+| `discovered N plugin(s)` | 发现的插件总数，不含被跳过的插件 |
+| `plugin <id>: ... loaded=...` | 单个插件的加载摘要 |
+| `plugin <id>: disabled` | 插件已停用，没有加载 |
+| `ignoring damaged ...plugin-host.json: ...` | 状态文件损坏，所有插件按启用处理 |
+| `skip <目录>: ...` | 清单缺失、JSON 错误，或 id 非法、重复 |
+| `skip <目录>: duplicate id "<id>" already taken by ...` | `id` 重复，已使用先扫描到的插件 |
+| `stage "plugins" failed: ...` | 插件目录无法创建或读取，没有加载任何插件 |
 | `plugin <id> failed to load: ...` | `main` 加载或执行失败 |
 | `renderer script of <id> skipped: ...` | 渲染层脚本无法读取 |
 | `renderer plugin failed: <id> ...` | 渲染层脚本同步执行时抛出异常 |
@@ -204,7 +261,6 @@ $env:CLAUDE_PLUGIN_HOME = 'D:\my-plugins'
 - 插件主进程代码没有沙箱，拥有完整的 Node.js 和 Electron 权限。只安装可信插件。
 - `claudePlugins` 也暴露给页面主世界，且宿主不校验调用来源。因此 `claude.ai` 等页面自身的脚本也能调用任意插件的 RPC。处理函数必须校验参数，不要提供执行命令、读写任意文件之类的通用能力。
 - 渲染层日志内容由页面提供，不应视为可信数据。
-- `source` / `builtin` 只表示插件所在目录，不代表经过签名或完整性校验。
 
 **注入范围**
 
@@ -216,11 +272,10 @@ $env:CLAUDE_PLUGIN_HOME = 'D:\my-plugins'
 
 - 渲染层脚本通过间接 `eval` 在 preload 的隔离世界执行，无法直接访问页面的 JS 变量。若窗口关闭了 `contextIsolation`，则没有这层隔离。
 - 隔离世界与页面共享 DOM，插件元素可能受页面样式影响，也可能被页面读取、修改或移除。
-- 所有渲染层插件共享同一个隔离世界，彼此没有隔离。
+- 所有渲染层插件共享同一个隔离世界，彼此没有隔离，也能读写彼此的设置。不要在设置中保存密钥。
 
 **功能**
 
-- 没有热重载、卸载、启用/禁用开关、依赖声明和插件配置 API。
-- 用户插件不能覆盖同名的内置插件；如需替换，只能移除内置插件或改用其他 `id`。
+- 没有热重载、卸载和依赖声明。
 - 主进程不能通过 `ctx` 主动向渲染层推送消息。
 - 日志文件不会自动轮转。

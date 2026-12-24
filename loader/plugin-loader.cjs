@@ -56,13 +56,13 @@ try {
   log('electron require failed: ' + e.message);
 }
 
-// Boot the plugin host (built-in + user plugin discovery, main-process plugin
-// API, IPC registration, and renderer preload registration for sessions).
+// Boot the plugin host (plugin discovery, main-process plugin API,
+// IPC registration, and renderer preload registration for sessions).
 let pluginHost = null;
 try {
   pluginHost = require('./plugin-host/main.cjs').init({
     // The installed app directory under WindowsApps is read-only for normal use,
-    // so user plugins (and the host log) live outside it.
+    // so plugins (and the host log) live outside it.
     pluginHome: require('./plugin-home.cjs').resolvePluginHome(process.env, log),
   });
   global.__CLAUDE_PLUGIN_HOST__ = pluginHost;

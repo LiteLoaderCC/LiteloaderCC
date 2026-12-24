@@ -18,12 +18,12 @@ function isDevTools(wc) {
   return wc.getType() === 'remote' || String(wc.getURL() || '').startsWith('devtools://');
 }
 
-/** Return the shortcut name, or null when the input is not ours. */
+/** Return the setting and name of the shortcut, or null when the input is not ours. */
 function matchShortcut(input) {
   if (input.type !== 'keyDown' || input.isAutoRepeat) return null;
-  if (input.key === 'F12' || input.code === 'F12') return 'F12';
+  if (input.key === 'F12' || input.code === 'F12') return { key: 'f12', name: 'F12' };
   if ((input.control || input.meta) && input.shift && String(input.key).toLowerCase() === 'i') {
-    return input.meta ? 'Cmd+Shift+I' : 'Ctrl+Shift+I';
+    return { key: 'ctrlShiftI', name: input.meta ? 'Cmd+Shift+I' : 'Ctrl+Shift+I' };
   }
   return null;
 }
@@ -70,10 +70,11 @@ module.exports = function (ctx) {
     try {
       if (!wc || wc.isDestroyed() || attached.has(wc) || isDevTools(wc)) return;
       wc.on('before-input-event', (event, input) => {
-        const reason = matchShortcut(input);
-        if (!reason) return;
+        const shortcut = matchShortcut(input);
+        // Shortcuts are on unless turned off on the settings page (renderer.js).
+        if (!shortcut || ctx.getSettings()[shortcut.key] === false) return;
         event.preventDefault();
-        toggle(wc, reason);
+        toggle(wc, shortcut.name);
       });
       attached.add(wc);
       ctx.log('watching wc=' + wc.id + ' type=' + wc.getType() + ' url=' + shortUrl(wc.getURL()));
@@ -90,7 +91,7 @@ module.exports = function (ctx) {
     } catch (e) {
       ctx.log('enumerate existing webContents failed: ' + errMessage(e));
     }
-    ctx.log('devtools-plugin ready: press F12 for a detached console');
+    ctx.log('devtools-plugin ready: watching for its shortcuts');
   });
 
   ctx.rpc.handle('toggle-focused', () => {

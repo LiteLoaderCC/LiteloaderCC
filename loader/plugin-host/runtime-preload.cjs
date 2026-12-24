@@ -45,9 +45,22 @@ function main() {
   };
 
   // Isolated world: used by renderer plugins evaluated below.
-  globalThis.claudePlugins = api;
+  const settingsPages = new Map(); // plugin id -> { render }
+  globalThis.claudePlugins = {
+    ...api,
+    getSettings: (pluginId) => ipcRenderer.invoke(RPC, 'settings.get', { pluginId }),
+    setSettings: (pluginId, patch) => ipcRenderer.invoke(RPC, 'settings.set', { pluginId, patch }),
+    setPluginEnabled: (pluginId, enabled) =>
+      ipcRenderer.invoke(RPC, 'plugin.setEnabled', { pluginId, enabled }),
+    settingsPages,
+    registerSettingsPage: (pluginId, page) => {
+      if (typeof page?.render !== 'function') throw new TypeError('page.render must be a function');
+      settingsPages.set(String(pluginId), page);
+    },
+  };
 
-  // Main world. Throws when contextIsolation is off, so keep the failure local.
+  // Main world: the page's own scripts get the basic API only.
+  // Throws when contextIsolation is off, so keep the failure local.
   try {
     contextBridge.exposeInMainWorld('claudePlugins', api);
   } catch (e) {

@@ -3,7 +3,7 @@
  * claude-plugin-host: main-process core.
  *
  * Usage (must run before the original launcher):
- *   const host = require('./plugin-host/main.cjs').init({ pluginHome, builtinHome, logFile });
+ *   const host = require('./plugin-host/main.cjs').init({ pluginHome, logFile });
  *
  * init() is synchronous and never throws: a broken plugin or host stage is
  * logged, and the original application still starts.
@@ -12,11 +12,14 @@ const fs = require('fs');
 const path = require('path');
 const util = require('util');
 const { EventEmitter } = require('events');
+const { StateStore } = require('./state-store.cjs');
 
 const HOST_NAME = 'claude-plugin-host';
 const HOST_VERSION = '0.1.0';
 const PRELOAD_ID = 'claude-plugin-host-runtime';
 const PRELOAD_FILE = path.join(__dirname, 'runtime-preload.cjs');
+// Holds the page with the switches: disabling it would leave no way back.
+const HOME_PLUGIN_ID = 'liteloader-home';
 const PLUGIN_ID_RE = /^[a-z0-9._-]+$/i;
 const MAX_REMOTE_LOG = 4000;
 const MAX_PRELOAD_LOG = 800;
@@ -102,12 +105,11 @@ class PluginHost {
     this.version = HOST_VERSION;
     this.pluginHome = path.resolve(
       options.pluginHome || path.join(path.dirname(process.execPath), 'plugins'));
-    this.builtinHome = path.resolve(
-      options.builtinHome || path.join(__dirname, 'builtin-plugins'));
     this.logFile = path.resolve(
       options.logFile || path.join(this.pluginHome, 'plugin-host.log'));
     this.log = createLogger(this.logFile);
 
+    this.state = new StateStore(path.join(this.pluginHome, 'plugin-host.json'), this.log);
     this.plugins = new Map(); // id -> record
     this.events = new EventEmitter(); // bus shared by all plugins
     this.events.setMaxListeners(0);
@@ -141,8 +143,7 @@ class PluginHost {
 
   start() {
     this.log(`boot host=${HOST_VERSION} electron=${process.versions.electron || 'n/a'} ` +
-      `node=${process.versions.node} pid=${process.pid} pluginHome=${this.pluginHome} ` +
-      `builtinHome=${this.builtinHome}`);
+      `node=${process.versions.node} pid=${process.pid} pluginHome=${this.pluginHome}`);
     this.stage('electron', () => { this.electron = require('electron'); });
     this.stage('ipc', () => this.registerIpc());
     this.stage('lifecycle', () => this.registerLifecycle());
@@ -200,35 +201,16 @@ class PluginHost {
   // ------------------------------------------------------------- plugins
 
   /**
-   * Scan the builtin root, then the user root (direct subdirectories only).
-   * Return records with valid, unique ids, sorted by id. The first occurrence
-   * of an id wins, so builtin plugins take precedence over user plugins.
+   * Scan the direct subdirectories of the plugin directory. Return records with
+   * valid, unique ids, sorted by id. The first occurrence of an id wins.
    */
   discover() {
+    fs.mkdirSync(this.pluginHome, { recursive: true });
     const found = new Map();
-    const roots = [
-      { root: this.builtinHome, source: 'builtin' },
-      { root: this.pluginHome, source: 'user' },
-    ];
-    for (const { root, source } of roots) {
-      // A broken root must not prevent the other one from being scanned.
-      try {
-        if (source === 'user') fs.mkdirSync(root, { recursive: true });
-        else if (!fs.existsSync(root)) continue; // builtin plugins are optional
-        this.scanRoot(root, source, found);
-      } catch (e) {
-        this.log(`scan of ${source} root ${root} failed: ${errMessage(e)}`);
-      }
-    }
-    return [...found.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
-  }
-
-  /** Add the valid plugins of one root to found; existing ids are kept. */
-  scanRoot(root, source, found) {
-    for (const name of fs.readdirSync(root).sort()) {
-      const dir = path.join(root, name);
+    for (const name of fs.readdirSync(this.pluginHome).sort()) {
+      const dir = path.join(this.pluginHome, name);
       const manifestFile = path.join(dir, 'plugin.json');
-      const skip = (reason) => this.log(`skip ${name}: ${reason} (source=${source})`);
+      const skip = (reason) => this.log(`skip ${name}: ${reason}`);
       try {
         if (!fs.statSync(dir).isDirectory()) continue; // follows junctions
         if (!fs.existsSync(manifestFile)) {
@@ -240,29 +222,33 @@ class PluginHost {
         if (typeof id !== 'string' || !PLUGIN_ID_RE.test(id)) {
           skip('missing or invalid id');
         } else if (found.has(id)) {
-          const owner = found.get(id);
-          skip(`duplicate id "${id}" already taken by ${owner.source} plugin in ${owner.dir}`);
+          skip(`duplicate id "${id}" already taken by ${found.get(id).dir}`);
         } else {
-          found.set(id, { id, manifest, dir, source });
+          found.set(id, { id, manifest, dir });
         }
       } catch (e) {
         skip(errMessage(e));
       }
     }
+    return [...found.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
   }
 
   loadPlugins() {
     const found = this.discover();
-    const builtin = found.filter((p) => p.source === 'builtin').length;
-    this.log(`discovered ${found.length} plugin(s) ` +
-      `(builtin=${builtin}, user=${found.length - builtin})`);
+    this.log(`discovered ${found.length} plugin(s)`);
+    this.state.load();
     for (const item of found) {
-      const record = { ...item, loaded: false, error: null, rpc: new Map() };
+      // Fixed until the next start; the state has what the user chose since.
+      const skipped = this.state.isDisabled(item.id);
+      const record = { ...item, skipped, loaded: false, error: null, rpc: new Map() };
       this.plugins.set(record.id, record);
+      if (skipped) {
+        this.log(`plugin ${record.id}: disabled`);
+        continue;
+      }
       this.loadPlugin(record);
       const m = record.manifest;
-      this.log(`plugin ${record.id}: source=${record.source} ` +
-        `name=${m.name || record.id} version=${m.version || '0.0.0'} ` +
+      this.log(`plugin ${record.id}: name=${m.name || record.id} version=${m.version || '0.0.0'} ` +
         `main=${m.main || '-'} renderer=${m.renderer || '-'} loaded=${record.loaded} ` +
         `rpc=[${[...record.rpc.keys()].join(', ')}]`);
     }
@@ -307,6 +293,8 @@ class PluginHost {
       manifest: record.manifest,
       dir: record.dir,
       log: (...args) => this.log(`[${id}]`, ...args),
+      getSettings: () => this.state.getSettings(id),
+      setSettings: (patch) => this.state.setSettings(id, patch),
       onReady: (fn) => {
         requireFn(fn, 'onReady callback');
         const label = `plugin ${id} onReady`;
@@ -344,17 +332,31 @@ class PluginHost {
       name: p.manifest.name || p.id,
       version: p.manifest.version || '0.0.0',
       description: p.manifest.description || '',
-      source: p.source,
-      builtin: p.source === 'builtin',
+      enabled: !this.state.isDisabled(p.id),
       loaded: p.loaded,
       rpcMethods: [...p.rpc.keys()],
     }));
   }
 
+  /** Takes effect on the next start. */
+  setPluginEnabled(id, enabled) {
+    this.requirePlugin(id);
+    if (typeof enabled !== 'boolean') throw new TypeError('enabled must be a boolean');
+    if (id === HOME_PLUGIN_ID && !enabled) throw new Error(`${id} cannot be disabled`);
+    this.state.setDisabled(id, !enabled);
+    this.log(`plugin ${id}: ${enabled ? 'enabled' : 'disabled'} for the next start`);
+  }
+
+  requirePlugin(id) {
+    const record = this.plugins.get(id);
+    if (!record) throw new Error(`plugin not found: ${remoteText(id)}`);
+    return record;
+  }
+
   getRendererScripts() {
     const scripts = [];
     for (const p of this.plugins.values()) {
-      if (!p.manifest.renderer) continue;
+      if (p.skipped || !p.manifest.renderer) continue;
       try {
         const file = resolveInside(p.dir, p.manifest.renderer);
         scripts.push({ pluginId: p.id, code: fs.readFileSync(file, 'utf8') });
@@ -423,6 +425,13 @@ class PluginHost {
         return this.getPlugins();
       case 'plugin.invoke':
         return this.invokePlugin(payload);
+      // The preload offers these to renderer plugins only, not to the page.
+      case 'plugin.setEnabled':
+        return this.setPluginEnabled(payload?.pluginId, payload?.enabled);
+      case 'settings.get':
+        return this.state.getSettings(this.requirePlugin(payload?.pluginId).id);
+      case 'settings.set':
+        return this.state.setSettings(this.requirePlugin(payload?.pluginId).id, payload.patch);
       default:
         throw new Error(`Unknown plugin-host method: ${remoteText(method)}`);
     }
