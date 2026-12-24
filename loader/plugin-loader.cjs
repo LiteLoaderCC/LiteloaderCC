@@ -17,13 +17,6 @@ const ENTRY_CANDIDATES = [
   path.resolve(__dirname, '..', '.vite', 'build', 'launcher.js'),
 ];
 const ORIGINAL_ENTRY = ENTRY_CANDIDATES.find((p) => fs.existsSync(p)) || ENTRY_CANDIDATES[0];
-// The installed app directory under WindowsApps is read-only for normal use,
-// so user plugins (and the host log) live in the user's roaming profile.
-const DEFAULT_PLUGIN_HOME = path.join(
-  process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'),
-  'LiteLoaderCC',
-  'plugins',
-);
 const LOG = process.env.LITELOADERCC_LOG || path.join(os.tmpdir(), 'liteloadercc-loader.log');
 const t0 = Date.now();
 
@@ -41,6 +34,13 @@ try {
   const electron = require('electron');
   const { app } = electron;
   log('electron module loaded: app=' + app.getName() + ' version=' + app.getVersion() + ' userData=' + app.getPath('userData'));
+  try {
+    require('./launch-options.cjs').applyLaunchOptions(electron, log);
+  } catch (e) {
+    // Opening the original data in "separate" mode would be worse than not starting.
+    log('launch options failed: ' + (e && e.stack || e));
+    app.exit(1);
+  }
   app.on('ready', () => {
     log('main-ready fired; uptimeMs=' + (Date.now() - t0));
   });
@@ -53,7 +53,9 @@ try {
 let pluginHost = null;
 try {
   pluginHost = require('./plugin-host/main.cjs').init({
-    pluginHome: process.env.CLAUDE_PLUGIN_HOME || DEFAULT_PLUGIN_HOME,
+    // The installed app directory under WindowsApps is read-only for normal use,
+    // so user plugins (and the host log) live outside it.
+    pluginHome: require('./plugin-home.cjs').resolvePluginHome(process.env, log),
   });
   global.__CLAUDE_PLUGIN_HOST__ = pluginHost;
   log('plugin host initialized: version=' + (pluginHost && pluginHost.version) + ' pluginHome=' + (pluginHost && pluginHost.pluginHome));

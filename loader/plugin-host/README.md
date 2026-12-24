@@ -167,7 +167,7 @@ module.exports = function (ctx) {
 
 - 宿主日志默认位于 `<pluginHome>/plugin-host.log`，同时输出到主进程控制台，时间为 UTC。
 - 入口日志由 `plugin-loader.cjs` 写入环境变量 `LITELOADERCC_LOG` 指定的文件，默认是系统临时目录下的 `liteloadercc-loader.log`。
-- 用户插件目录默认是 `%APPDATA%\LiteLoaderCC\plugins`（安装目录不可写时也能正常读写），可用环境变量 `CLAUDE_PLUGIN_HOME` 覆盖。宿主日志会随之移动。
+- 用户插件目录默认是 `%APPDATA%\LiteLoaderCC\plugins`（安装目录不可写时也能正常读写），按以下顺序确定：环境变量 `CLAUDE_PLUGIN_HOME`、`%APPDATA%\LiteLoaderCC\settings.json` 中的 `pluginHome`（绝对路径，可在安装器的“高级”中设置）、默认目录。macOS 以 `~/Library/Application Support/LiteLoaderCC` 代替 `%APPDATA%\LiteLoaderCC`。宿主日志会随之移动。
 - 内置插件目录不受该环境变量影响，只能通过 `init({ builtinHome })` 覆盖。
 
 ```powershell
