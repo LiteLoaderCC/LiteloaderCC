@@ -1,8 +1,0 @@
-{
-  "id": "hello-world",
-  "name": "Hello World",
-  "version": "1.0.0",
-  "description": "Second sample plugin: main + pure-DOM renderer",
-  "main": "main.cjs",
-  "renderer": "renderer.js"
-}
