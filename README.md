@@ -68,6 +68,15 @@ module.exports = function (ctx) {
 
 渲染层脚本通过 `window.claudePlugins.invoke('plugin-id', 'method', ...args)` 调用主进程 RPC。
 
+## 隐私图解
+
+Claude 会收集什么、发给谁、能不能关，用图说明：
+
+- [桌面端](docs/desktop-privacy-guide.md)
+- [安卓版](android/PRIVACY-GUIDE.md)
+
+代码证据见 [`docs/`](docs/) 和 [`android/`](android/) 里的完整分析。
+
 ## 状态与路线
 
 - [x] 副本上主进程注入 + 插件宿主 + 渲染桥

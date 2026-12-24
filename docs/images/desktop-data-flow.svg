@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 586" width="1000" height="586" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,&#x27;PingFang SC&#x27;,&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans CJK SC&#x27;,&#x27;Noto Sans SC&#x27;,sans-serif">
+<title id="t">桌面端会自动发送什么</title><desc id="d">桌面端五条自动上报通道的内容、去向和能否关闭</desc>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7a6f64"/></marker><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9643f"/></marker><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3f7d5a"/></marker><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3d6c9c"/></marker></defs>
+<rect width="1000" height="586" rx="20" fill="#fbf7f0"/>
+<text x="40" y="52" font-size="26" fill="#2f2a25" font-weight="700" text-anchor="start">桌面端会自动发送什么</text>
+<g transform="translate(48 250.0)" fill="none" stroke="#2f2a25" stroke-width="3" stroke-linejoin="round"><rect x="12" y="0" width="86" height="56" rx="7" fill="#ffffff"/><path d="M0 64h110l-7 11H7z" fill="#fbe6dc"/><path d="M55 14v28M41 28h28M45 18l20 20M65 18L45 38" stroke="#d9643f" stroke-linecap="round"/></g>
+<text x="103" y="356.0" font-size="17" fill="#2f2a25" font-weight="700" text-anchor="middle">你的电脑</text>
+<path d="M178 310.0H196M196 128V480" stroke="#7a6f64" stroke-width="2.5" fill="none"/>
+<path d="M196 128L226 128" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="232" y="90" width="400" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="250" y="121" font-size="17" fill="#2f2a25" font-weight="700" text-anchor="start">使用统计</text>
+<text x="250" y="147" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">账号、安装 ID、CPU、内存、系统版本</text>
+<path d="M632 128L668 128" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="674" y="90" width="286" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="692" y="118" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">Anthropic</text>
+<rect x="692" y="130" width="66" height="28" rx="14" fill="#e2f0e7"/>
+<text x="725.0" y="149.5" font-size="14" fill="#3f7d5a" font-weight="600" text-anchor="middle">可以关</text>
+<path d="M196 216L226 216" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="232" y="178" width="400" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="250" y="209" font-size="17" fill="#2f2a25" font-weight="700" text-anchor="start">网页性能</text>
+<text x="250" y="235" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">加载速度、错误；不录屏</text>
+<path d="M632 216L668 216" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="674" y="178" width="286" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="692" y="206" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">Anthropic，备用 Datadog</text>
+<rect x="692" y="218" width="66" height="28" rx="14" fill="#e2f0e7"/>
+<text x="725.0" y="237.5" font-size="14" fill="#3f7d5a" font-weight="600" text-anchor="middle">可以关</text>
+<path d="M196 304L226 304" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="232" y="266" width="400" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="250" y="297" font-size="17" fill="#2f2a25" font-weight="700" text-anchor="start">匿名故障记录</text>
+<text x="250" y="323" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">固定几类故障，不带账号</text>
+<path d="M632 304L668 304" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="674" y="266" width="286" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="692" y="294" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">Anthropic</text>
+<rect x="692" y="306" width="94" height="28" rx="14" fill="#fbe6dc"/>
+<text x="739.0" y="325.5" font-size="14" fill="#d9643f" font-weight="600" text-anchor="middle">没找到开关</text>
+<path d="M196 392L226 392" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="232" y="354" width="400" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="250" y="385" font-size="17" fill="#2f2a25" font-weight="700" text-anchor="start">错误与崩溃报告</text>
+<text x="250" y="411" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">错误、时区、分辨率，可能带内存快照</text>
+<path d="M632 392L668 392" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="674" y="354" width="286" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="692" y="382" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">Anthropic</text>
+<rect x="692" y="394" width="94" height="28" rx="14" fill="#fbe6dc"/>
+<text x="739.0" y="413.5" font-size="14" fill="#d9643f" font-weight="600" text-anchor="middle">没找到开关</text>
+<path d="M196 480L226 480" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="232" y="442" width="400" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="250" y="473" font-size="17" fill="#2f2a25" font-weight="700" text-anchor="start">设备检查</text>
+<text x="250" y="499" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">设备概况、代理情况、硬件证明</text>
+<path d="M632 480L668 480" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="674" y="442" width="286" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="692" y="470" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">Anthropic</text>
+<rect x="692" y="482" width="122" height="28" rx="14" fill="#fbe6dc"/>
+<text x="753.0" y="501.5" font-size="14" fill="#d9643f" font-weight="600" text-anchor="middle">没找到个人开关</text>
+<text x="40" y="568" font-size="14" fill="#7a6f64" font-weight="400" text-anchor="start">账号登录模式。“可以关”指 claude.ai 隐私设置里的统计选项。</text>
+</svg>

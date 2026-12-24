@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,&#x27;PingFang SC&#x27;,&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans CJK SC&#x27;,&#x27;Noto Sans SC&#x27;,sans-serif">
+<title id="t">它们会不会查你的网络？</title><desc id="d">桌面端、CLI、安卓三端对 WebRTC 泄漏、DNS 泄漏、代理、VPN 和地区的检测情况对比</desc>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7a6f64"/></marker><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9643f"/></marker><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3f7d5a"/></marker><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3d6c9c"/></marker></defs>
+<rect width="1000" height="540" rx="20" fill="#fbf7f0"/>
+<text x="40" y="52" font-size="26" fill="#2f2a25" font-weight="700" text-anchor="start">它们会不会查你的网络？</text>
+<text x="358.0" y="104" font-size="18" fill="#2f2a25" font-weight="700" text-anchor="middle">桌面端</text>
+<text x="604.0" y="104" font-size="18" fill="#2f2a25" font-weight="700" text-anchor="middle">CLI</text>
+<text x="846.0" y="104" font-size="18" fill="#2f2a25" font-weight="700" text-anchor="middle">安卓</text>
+<rect x="40" y="122" width="920" height="54" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="62" y="155.0" font-size="17" fill="#2f2a25" font-weight="600" text-anchor="start">WebRTC 泄漏</text>
+<rect x="318.0" y="135.0" width="80" height="28" rx="14" fill="#e2f0e7"/>
+<text x="358.0" y="154.5" font-size="14" fill="#3f7d5a" font-weight="600" text-anchor="middle">没有发现</text>
+<rect x="564.0" y="135.0" width="80" height="28" rx="14" fill="#e2f0e7"/>
+<text x="604.0" y="154.5" font-size="14" fill="#3f7d5a" font-weight="600" text-anchor="middle">没有发现</text>
+<rect x="806.0" y="135.0" width="80" height="28" rx="14" fill="#e2f0e7"/>
+<text x="846.0" y="154.5" font-size="14" fill="#3f7d5a" font-weight="600" text-anchor="middle">没有发现</text>
+<rect x="40" y="184" width="920" height="54" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="62" y="217.0" font-size="17" fill="#2f2a25" font-weight="600" text-anchor="start">DNS 泄漏</text>
+<rect x="318.0" y="197.0" width="80" height="28" rx="14" fill="#e2f0e7"/>
+<text x="358.0" y="216.5" font-size="14" fill="#3f7d5a" font-weight="600" text-anchor="middle">没有发现</text>
+<rect x="564.0" y="197.0" width="80" height="28" rx="14" fill="#e2f0e7"/>
+<text x="604.0" y="216.5" font-size="14" fill="#3f7d5a" font-weight="600" text-anchor="middle">没有发现</text>
+<rect x="806.0" y="197.0" width="80" height="28" rx="14" fill="#e2f0e7"/>
+<text x="846.0" y="216.5" font-size="14" fill="#3f7d5a" font-weight="600" text-anchor="middle">没有发现</text>
+<rect x="40" y="246" width="920" height="74" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="62" y="289.0" font-size="17" fill="#2f2a25" font-weight="600" text-anchor="start">代理</text>
+<rect x="325.0" y="256" width="66" height="28" rx="14" fill="#fbefcf"/>
+<text x="358.0" y="275.5" font-size="14" fill="#9a6b12" font-weight="600" text-anchor="middle">会记录</text>
+<text x="358.0" y="305" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="middle">只记“有没有走代理”</text>
+<rect x="571.0" y="256" width="66" height="28" rx="14" fill="#fbefcf"/>
+<text x="604.0" y="275.5" font-size="14" fill="#9a6b12" font-weight="600" text-anchor="middle">会记录</text>
+<text x="604.0" y="305" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="middle">请求报错时记“有没有设”</text>
+<rect x="806.0" y="256" width="80" height="28" rx="14" fill="#fbefcf"/>
+<text x="846.0" y="275.5" font-size="14" fill="#9a6b12" font-weight="600" text-anchor="middle">可能上报</text>
+<text x="846.0" y="305" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="middle">设备检查，只报“有没有”</text>
+<rect x="40" y="328" width="920" height="74" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="62" y="371.0" font-size="17" fill="#2f2a25" font-weight="600" text-anchor="start">VPN</text>
+<rect x="318.0" y="338" width="80" height="28" rx="14" fill="#fbefcf"/>
+<text x="358.0" y="357.5" font-size="14" fill="#9a6b12" font-weight="600" text-anchor="middle">少数情况</text>
+<text x="358.0" y="387" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="middle">Cowork 虚拟机启动失败时</text>
+<rect x="564.0" y="351.0" width="80" height="28" rx="14" fill="#e2f0e7"/>
+<text x="604.0" y="370.5" font-size="14" fill="#3f7d5a" font-weight="600" text-anchor="middle">没有发现</text>
+<rect x="806.0" y="338" width="80" height="28" rx="14" fill="#fbefcf"/>
+<text x="846.0" y="357.5" font-size="14" fill="#9a6b12" font-weight="600" text-anchor="middle">可能上报</text>
+<text x="846.0" y="387" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="middle">设备检查，只报“开没开”</text>
+<rect x="40" y="410" width="920" height="74" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="62" y="453.0" font-size="17" fill="#2f2a25" font-weight="600" text-anchor="start">所在地区</text>
+<rect x="311.0" y="420" width="94" height="28" rx="14" fill="#e3edf7"/>
+<text x="358.0" y="439.5" font-size="14" fill="#3d6c9c" font-weight="600" text-anchor="middle">服务端判定</text>
+<text x="358.0" y="469" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="middle">客户端只显示结果</text>
+<rect x="557.0" y="420" width="94" height="28" rx="14" fill="#e3edf7"/>
+<text x="604.0" y="439.5" font-size="14" fill="#3d6c9c" font-weight="600" text-anchor="middle">服务端判定</text>
+<text x="604.0" y="469" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="middle">客户端只显示结果</text>
+<rect x="799.0" y="420" width="94" height="28" rx="14" fill="#e3edf7"/>
+<text x="846.0" y="439.5" font-size="14" fill="#3d6c9c" font-weight="600" text-anchor="middle">服务端判定</text>
+<text x="846.0" y="469" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="middle">客户端只显示结果</text>
+<text x="40" y="518" font-size="14" fill="#7a6f64" font-weight="400" text-anchor="start">静态阅读代码得出，没有抓包。服务端始终能看到连接的出口 IP。</text>
+</svg>

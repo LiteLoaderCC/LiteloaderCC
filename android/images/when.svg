@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" width="1000" height="440" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,&#x27;PingFang SC&#x27;,&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans CJK SC&#x27;,&#x27;Noto Sans SC&#x27;,sans-serif">
+<title id="t">哪些会发，哪些要你同意，哪些没有</title><desc id="d">按自动发送、授权后发送、没有收集三类整理安卓版数据</desc>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7a6f64"/></marker><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9643f"/></marker><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3f7d5a"/></marker><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3d6c9c"/></marker></defs>
+<rect width="1000" height="440" rx="20" fill="#fbf7f0"/>
+<text x="40" y="52" font-size="26" fill="#2f2a25" font-weight="700" text-anchor="start">哪些会发，哪些要你同意，哪些没有</text>
+<rect x="40" y="84" width="294" height="302" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<path d="M40 98a14 14 0 0 1 14-14h266a14 14 0 0 1 14 14v52h-294z" fill="#fbe6dc"/>
+<text x="60" y="113" font-size="19" fill="#d9643f" font-weight="700" text-anchor="start">自动发送</text>
+<text x="60" y="137" font-size="13.5" fill="#d9643f" font-weight="400" text-anchor="start">不需要系统授权</text>
+<circle cx="65" cy="177" r="4.5" fill="#d9643f"/>
+<text x="80" y="182" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">Android ID</text>
+<text x="80" y="203" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="start">原值发给 Sift</text>
+<circle cx="65" cy="231" r="4.5" fill="#d9643f"/>
+<text x="80" y="236" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">SIM 国家和运营商</text>
+<text x="80" y="257" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="start">发给 Sift</text>
+<circle cx="65" cy="285" r="4.5" fill="#d9643f"/>
+<text x="80" y="290" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">网卡 IP、电量</text>
+<text x="80" y="311" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="start">发给 Sift</text>
+<circle cx="65" cy="339" r="4.5" fill="#d9643f"/>
+<text x="80" y="344" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">系统改动迹象</text>
+<text x="80" y="365" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="start">只上报，没看到拦截使用</text>
+<rect x="353" y="84" width="294" height="302" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<path d="M353 98a14 14 0 0 1 14-14h266a14 14 0 0 1 14 14v52h-294z" fill="#fbefcf"/>
+<text x="373" y="113" font-size="19" fill="#9a6b12" font-weight="700" text-anchor="start">你同意后才发送</text>
+<text x="373" y="137" font-size="13.5" fill="#9a6b12" font-weight="400" text-anchor="start">随对话发给 Claude</text>
+<circle cx="378" cy="177" r="4.5" fill="#9a6b12"/>
+<text x="393" y="182" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">日历</text>
+<text x="393" y="203" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="start">含参会人姓名和邮箱</text>
+<circle cx="378" cy="231" r="4.5" fill="#9a6b12"/>
+<text x="393" y="236" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">位置</text>
+<text x="393" y="257" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="start">默认每次询问</text>
+<circle cx="378" cy="285" r="4.5" fill="#9a6b12"/>
+<text x="393" y="290" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">健康数据</text>
+<text x="393" y="311" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="start">默认从不</text>
+<circle cx="378" cy="339" r="4.5" fill="#9a6b12"/>
+<text x="393" y="344" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">照片和麦克风</text>
+<text x="393" y="365" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="start">你选中或开始说话时</text>
+<rect x="666" y="84" width="294" height="302" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<path d="M666 98a14 14 0 0 1 14-14h266a14 14 0 0 1 14 14v52h-294z" fill="#e2f0e7"/>
+<text x="686" y="113" font-size="19" fill="#3f7d5a" font-weight="700" text-anchor="start">没有收集</text>
+<text x="686" y="137" font-size="13.5" fill="#3f7d5a" font-weight="400" text-anchor="start">没有权限或字段为空</text>
+<circle cx="691" cy="177" r="4.5" fill="#3f7d5a"/>
+<text x="706" y="182" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">已装应用列表</text>
+<text x="706" y="203" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="start">字段恒为空</text>
+<circle cx="691" cy="231" r="4.5" fill="#3f7d5a"/>
+<text x="706" y="236" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">通讯录</text>
+<text x="706" y="257" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="start">只读你挑中的那个邮箱</text>
+<circle cx="691" cy="285" r="4.5" fill="#3f7d5a"/>
+<text x="706" y="290" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">短信、其他应用的通知</text>
+<text x="706" y="311" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="start">没有申请权限</text>
+<circle cx="691" cy="339" r="4.5" fill="#3f7d5a"/>
+<text x="706" y="344" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">广告 ID</text>
+<text x="706" y="365" font-size="13.5" fill="#7a6f64" font-weight="400" text-anchor="start">没有读取</text>
+<text x="40" y="420" font-size="14" fill="#7a6f64" font-weight="400" text-anchor="start">聊天正文没有发现进入统计或错误报告；点踩或举报时会发送整段对话。</text>
+</svg>

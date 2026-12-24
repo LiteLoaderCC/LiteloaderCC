@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 586" width="1000" height="586" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,&#x27;PingFang SC&#x27;,&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans CJK SC&#x27;,&#x27;Noto Sans SC&#x27;,sans-serif">
+<title id="t">安卓版会自动发送什么</title><desc id="d">安卓版五条自动上报通道的内容、去向和默认状态</desc>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7a6f64"/></marker><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9643f"/></marker><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3f7d5a"/></marker><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3d6c9c"/></marker></defs>
+<rect width="1000" height="586" rx="20" fill="#fbf7f0"/>
+<text x="40" y="52" font-size="26" fill="#2f2a25" font-weight="700" text-anchor="start">安卓版会自动发送什么</text>
+<g transform="translate(75 234.0)" fill="none" stroke="#2f2a25" stroke-width="3" stroke-linejoin="round"><rect width="56" height="98" rx="11" fill="#ffffff"/><path d="M22 88h12" stroke-linecap="round"/><path d="M28 28v28M14 42h28M18 32l20 20M38 32L18 52" stroke="#d9643f" stroke-linecap="round"/></g>
+<text x="103" y="362.0" font-size="17" fill="#2f2a25" font-weight="700" text-anchor="middle">你的手机</text>
+<path d="M178 310.0H196M196 128V480" stroke="#7a6f64" stroke-width="2.5" fill="none"/>
+<path d="M196 128L226 128" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="232" y="90" width="400" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="250" y="121" font-size="17" fill="#2f2a25" font-weight="700" text-anchor="start">反欺诈事件</text>
+<text x="250" y="147" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">Android ID、SIM 国家、网卡 IP、电量</text>
+<path d="M632 128L668 128" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="674" y="90" width="286" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="692" y="118" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">Sift（第三方）</text>
+<rect x="692" y="130" width="122" height="28" rx="14" fill="#fbe6dc"/>
+<text x="753.0" y="149.5" font-size="14" fill="#d9643f" font-weight="600" text-anchor="middle">没找到个人开关</text>
+<path d="M196 216L226 216" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="232" y="178" width="400" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="250" y="209" font-size="17" fill="#2f2a25" font-weight="700" text-anchor="start">设备检查</text>
+<text x="250" y="235" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">VPN、代理、系统改动、硬件证明</text>
+<path d="M632 216L668 216" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="674" y="178" width="286" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="692" y="206" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">Anthropic</text>
+<rect x="692" y="218" width="164" height="28" rx="14" fill="#fbefcf"/>
+<text x="774.0" y="237.5" font-size="14" fill="#9a6b12" font-weight="600" text-anchor="middle">默认关，由服务端打开</text>
+<path d="M196 304L226 304" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="232" y="266" width="400" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="250" y="297" font-size="17" fill="#2f2a25" font-weight="700" text-anchor="start">使用统计</text>
+<text x="250" y="323" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">账号、机型、语言；消息只记长度</text>
+<path d="M632 304L668 304" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="674" y="266" width="286" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="692" y="294" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">Anthropic</text>
+<rect x="692" y="306" width="122" height="28" rx="14" fill="#fbe6dc"/>
+<text x="753.0" y="325.5" font-size="14" fill="#d9643f" font-weight="600" text-anchor="middle">没找到个人开关</text>
+<path d="M196 392L226 392" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="232" y="354" width="400" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="250" y="385" font-size="17" fill="#2f2a25" font-weight="700" text-anchor="start">错误报告</text>
+<text x="250" y="411" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">错误、机型、网络类型；不截图</text>
+<path d="M632 392L668 392" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="674" y="354" width="286" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="692" y="382" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">Sentry（第三方）</text>
+<rect x="692" y="394" width="122" height="28" rx="14" fill="#fbe6dc"/>
+<text x="753.0" y="413.5" font-size="14" fill="#d9643f" font-weight="600" text-anchor="middle">没找到个人开关</text>
+<path d="M196 480L226 480" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="232" y="442" width="400" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="250" y="473" font-size="17" fill="#2f2a25" font-weight="700" text-anchor="start">性能监控</text>
+<text x="250" y="499" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">页面、机型、时区、电量、运营商</text>
+<path d="M632 480L668 480" stroke="#7a6f64" stroke-width="2.5" fill="none" marker-end="url(#a0)"/>
+<rect x="674" y="442" width="286" height="76" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
+<text x="692" y="470" font-size="16" fill="#2f2a25" font-weight="600" text-anchor="start">Datadog（第三方）</text>
+<rect x="692" y="482" width="164" height="28" rx="14" fill="#fbefcf"/>
+<text x="774.0" y="501.5" font-size="14" fill="#9a6b12" font-weight="600" text-anchor="middle">默认关，由服务端打开</text>
+<text x="40" y="568" font-size="14" fill="#7a6f64" font-weight="400" text-anchor="start">“默认”是安装包里的内置值，服务端实际有没有打开看不到。组织管理员可以关闭其中大部分。</text>
+</svg>

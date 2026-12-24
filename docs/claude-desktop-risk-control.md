@@ -2,6 +2,8 @@
 
 > 说明：本文是对 macOS 上已安装的 Claude Desktop（Electron 应用）做静态逆向的整理，与 `docs/claude-code-risk-control.md`（Claude Code CLI 2.1.308，Bun standalone）互为姊妹篇。证据索引格式 `提取文件@字符偏移`（基于下述 REA 提取产物，跨版本会漂移）。
 
+> **想看简单版**：[桌面端隐私图解](desktop-privacy-guide.md)，配图说明收集什么、发给谁、能不能关。
+
 > **2026-12-24 复核**：初稿有多处错误，本版对照代码改正，并新增 §0.1「上传了你的什么」。分析用的 `app.asar` 与官方原版 SHA-256 一致。
 
 ## 0. 分析对象与方法
@@ -123,8 +125,8 @@
 - 内容：base64 编码的 UUIDv4 文本（写入时 base64(`uuid`)，mode `0o600`，独占创建 `wx`）
 - 读取校验：base64 解码后必须匹配 `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`；还要求是普通文件且 `nlink===1`，否则删除后重建
 - 失败兜底：`lstat`/读写失败 → `Tzt=false`（`Ezt()` 返回 false），回退随机 UUID；极端失败返回全零 UUID `00000000-0000-0000-0000-000000000000` 且不发送
-- 使用：`rp()` 提供该 UUID；`anthropic-device-id: HUe(rp())`（`HUe()` 仅清洗 ASCII 可打印字符并 trim），用于匿名拉取功能开关、更新检查（URL 参数 `device_id`）和设备检查；同一 ID 还作为 `install_id` 进每条遥测、作为 Sentry 的 `user.id`
-- 注意：OAuth 授权请求的 `anthropic-device-id` **不是** `ant-did`，而是取自 claude.ai 的同名 cookie（`index.chunk-gi3tjcrw.js@1896860`、`@1945956`）
+- 使用：`rp()` 提供该 UUID；`anthropic-device-id: HUe(rp())`（`HUe()` 仅清洗 ASCII 可打印字符并 trim），用于匿名拉取功能开关和更新检查（URL 参数 `device_id`）；同一 ID 还作为 `install_id` 进每条遥测、作为 Sentry 的 `user.id`
+- 注意：OAuth 授权和设备检查请求的 `anthropic-device-id` **不是** `ant-did`，而是取自 claude.ai 的同名 cookie（`index.chunk-gi3tjcrw.js@1896860`、`@1945956`）
 
 ### 2.2 客户端指纹请求头
 
