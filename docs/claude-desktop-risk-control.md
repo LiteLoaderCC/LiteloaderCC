@@ -5,6 +5,8 @@
 > **想看简单版**：[桌面端隐私图解](desktop-privacy-guide.md)，配图说明收集什么、发给谁、能不能关。
 
 > **2026-12-24 复核**：初稿有多处错误，本版对照代码改正，并新增 §0.1「上传了你的什么」。分析用的 `app.asar` 与官方原版 SHA-256 一致。
+>
+> **2026-12-25 补记（Windows 19.39161.4 设备检查）**：§0.1 的“设备检查”增加 Windows 解包件复核（见该节末尾），其余章节仍为 macOS 19.39161.7；两版未逐字比对。
 
 ## 0. 分析对象与方法
 
@@ -47,7 +49,7 @@
 | Sentry 错误 → `claude.ai/api/landfill/desktop/v1` | 错误文字与堆栈（清洗后）、安装 ID、**时区与区域设置**、分辨率、开机时间、CPU/GPU。不含主机名 | 没找到界面开关，也没看到它参考统计选择 | `index.pre.js@623382`、`@186802`、`@267508` |
 | 崩溃内存转储 | 进程内存快照，**内容不做脱敏**，可能含当时内存里的文字 | 同上。先过合规判断：HIPAA/ZDR 组织、未登录等不附带 | `index.pre.js@582714` |
 | Datadog RUM（网页） | 性能与错误；录屏采样为 0，不自动记点击 | 能：统计选择或浏览器 GPC | `ion-dist` 的 `index-DHSpQ2zy.js@512238` |
-| 设备检查（反欺诈） | 见下文 | 没找到个人开关 | `index.chunk-1gy0z3z9.js` |
+| 设备检查（反欺诈；仅 1p，远程 gate 默认关） | 见下文 | 没找到个人开关 | macOS：`index.chunk-1gy0z3z9.js`；Windows：`index.chunk-nor0q2vm.js` |
 
 统计选择的默认值看 IP 所在国家：欧盟、英国、加拿大、巴西、印度、瑞士、韩国等默认关，**美国、台湾等不在名单里的地区默认开**（`ion-dist` 的 `shared-160-lT6iMCu4.js@16162`；远程页面是否相同未验证）。
 
@@ -60,7 +62,16 @@
 - **发到哪**：`POST claude.ai/api/organizations/{org}/device_check_token`。
 - **收集哪几类**：硬件与显示器概况、系统语言与时区、运行和电源状态、应用安装与调试状态、系统代理解析结果、几秒内键盘鼠标事件的**次数**（没读按键内容、坐标或文字）、硬件密钥签名和系统设备证明。实际发哪些由服务端点名。
 - **没看到收集**：聊天内容、文件名、已装软件、Wi-Fi 名、MAC 地址、硬件序列号。加密部分没有解开，不能断言“只有这些”。
-- **影响**：失败只记本地日志，不弹窗、不拦截使用。服务端如何使用看不到。
+- **影响**：正常失败只记本地日志（或静默），不弹窗、不拦截使用；意外异常到外层兜底时可能写 error 并进 Sentry。服务端如何使用看不到。
+
+> **Windows 19.39161.4 复核（2026-12-25）**
+>
+> 以下只在 Windows 解包件（`lab/unpacked/app`）上核对，未与 macOS 19.39161.7 逐字比对；其余章节仍为 macOS。包装层为 `.vite/build/index.chunk-nor0q2vm.js`（9,444 B，SHA-256 `77640181…`），入口在 `.vite/build/index.chunk-e1eazldm.js@~8735792`（`Uku`），worker 为 `.vite/build/heavy-work-worker/heavyWorkWorker.js`，载荷 `resources/umber-finch.bin`（191,337 B，SHA-256 `141b6234…`）。
+>
+> - **触发更窄**：仅 1p，3p 不发；gate `4002574122` 无配置时返回 false（本机 2026-12-23 UTC 的 1p 缓存为默认关，当时 1p 已/正在登出，不能代表其他账号或现在）。除约 30 秒的启动/登录路径外，OAuth `grant` 路径约 45 秒触发；`launch` 每账号约 24 小时一次，`sign_in`/`grant` 不受该节流。POST 前还会 GET `/api/account` 和各 membership 组织，要求**全部** membership `hipaa === "not_regulated"` 且无 `customerKey`。
+> - **数据分流**：外层字段分两类：直接进最终 `r` 的 facts（设备/固件/显示/本地化/运行电源/安装渠道/提权等），以及只交给本地加密 worker 的 given（含 DevTools 三态、非默认 userData、TLS 非公共根标记、`--startup`/版本/构建年龄/启动耗时；grant 时还含代理整段解析、userData 完整路径、5 秒键鼠计数、本地随机值、Node/Electron 版本等），可能影响 worker 输出。`d39` 硬件密钥签名单独走 `k`。一次检查通常至少两个 POST，特殊分支最多四个；URL 路径带组织 UUID，头带 `X-Expected-Account`，有 cookie 时带 `anthropic-device-id`。
+> - **加密核心仍未解开**：`umber-finch.bin` 是 3 个互斥 AES-256-GCM 候选块，key 为服务端 grant 前 32 字节；明文为 JSON 描述 + wasm，运行在自定义受限 wasm VM。VM 没有直接 Node/文件/网络入口，但有 `agree/pad/random/wrap/ask` 外部接口：`wrap` 可把数据用服务器公钥封装外带，原生 `ask` 的实现未查清。**内层 program 未取得，不能断言它只处理外层字段，也不能断言它是否/如何校验签名或内部反调试。**
+> - **本地留存**：只看到每账号 `launch` 节流表（账号 UUID 的哈希 + 时间戳）与 safeStorage 加密的随机值；grant、challenge、响应、`n` 不落盘。字段级清单、偏移、协议细节和离线解锁器见 [Windows 设备检查复核](../lab/reports/umber-finch-re/README.md)（公开正文不展开）。
 
 ### 主机名、电脑名、硬件 UUID
 
@@ -377,7 +388,7 @@
 - 本次 REA 提取时，`node_modules/@ant/claude-native/claude-native-binding.node` 的解包文件摘要与 ASAR 索引声明不一致（`record-and-continue` 才成功提取）；这说明打包后原生文件被签名/后处理过，原因没有确认
 - 更新/更新包另有校验：错误分类 `squirrel_checksum`、`desktop_download_checksum_mismatch`（含 `cc_`/`vm_` 前缀与 resumed 状态）、代码签名 `SQRLCodeSignatureErrorDomain` / `own_signature`。这些是更新失败时的**错误分类名**，不是应用在检查自己（`index.chunk-gi3tjcrw.js@2036212`、`~2037000`）
 - JS 里没找到应用检查自己是否被改过、或上报改动的代码；原生模块的签名函数没有全部追完
-- 也没找到虚拟机检测；调试状态用于拒绝自动填充密码，设备检查也会读
+- 也没找到虚拟机检测；调试状态用于拒绝自动填充密码，设备检查把 DevTools/inspector 三态交给加密组件（Windows 19.39161.4 复核）
 
 ### 7.2 IPC 发送方校验与渲染隔离
 
@@ -457,7 +468,7 @@
 | 更新/校验和错误分类 | `index.chunk-gi3tjcrw.js@2036212`、`@~2037000` |
 | IPC 发送方校验 | `index.chunk-gi3tjcrw.js@6213300`、`@2037289` |
 | 权限/下载/导航守卫 | `index.chunk-gi3tjcrw.js@3044856`、`@6153000`、`@2274280`、`@3164025` |
-| 设备检查 | `index.chunk-1gy0z3z9.js` |
+| 设备检查 | macOS：`index.chunk-1gy0z3z9.js`；Windows：`index.chunk-nor0q2vm.js`、`.vite/build/heavy-work-worker/heavyWorkWorker.js`；复核见 `lab/reports/umber-finch-re/` |
 | `machine_id` / 校时 | `index.chunk-gi3tjcrw.js@5991240`、`@6005391` |
 | 启动代理状态 | `index.chunk-gi3tjcrw.js@1831255`、`@1821494` |
 | OAuth 设备 ID 来源 | `index.chunk-gi3tjcrw.js@1896860`、`@1945956` |
