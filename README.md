@@ -24,7 +24,6 @@ plugins/
 └─ hello-world/                    示例插件：greet RPC + 徽标
 installer/                        Tauri v2 安装器（小窗口 + 开关 + 实时日志）
 lab/                               本地实验场（忽略，不入库）
-legacy/mini-loader/                早期原型（仅存档）
 ```
 
 ## 部署形态
