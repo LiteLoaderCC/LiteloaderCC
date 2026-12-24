@@ -8,5 +8,7 @@ fn main() {
     }
     // The macOS build embeds the loader (src/bundle.rs).
     println!("cargo:rerun-if-changed=../../loader");
+    // Embedded on every platform (src/builtin_plugins.rs).
+    println!("cargo:rerun-if-changed=../../builtin-plugins");
     tauri_build::try_build(attributes).expect("failed to run tauri-build");
 }

@@ -1,5 +1,8 @@
 //! User plugin directory. Keep the rules in sync with `loader/plugin-home.cjs`.
-use super::settings::{self, data_root, env_path, load};
+use super::{
+    builtin_plugins,
+    settings::{self, data_root, env_path, load},
+};
 use serde::Serialize;
 use std::{
     fs,
@@ -14,7 +17,7 @@ const KEY: &str = "pluginHome";
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct PluginHome {
-    path: PathBuf,
+    pub(super) path: PathBuf,
     /// `env`, `custom` or `default`.
     source: &'static str,
     /// Why the saved settings were ignored, if they were.
@@ -44,8 +47,19 @@ fn save(root: &Path, path: Option<&Path>) -> Result<(), String> {
     settings::save(root, KEY, value)
 }
 
-fn current(app: &AppHandle) -> Result<PluginHome, String> {
+pub(super) fn current(app: &AppHandle) -> Result<PluginHome, String> {
     Ok(resolve(&data_root(app)?, env_path("CLAUDE_PLUGIN_HOME")))
+}
+
+/// Switches the directory. The shipped plugins follow if the old one has them,
+/// because they are otherwise only copied when the injection is enabled.
+fn change(app: &AppHandle, path: Option<&Path>) -> Result<PluginHome, String> {
+    let had_builtin = builtin_plugins::present(&current(app)?.path);
+    save(&data_root(app)?, path)?;
+    if had_builtin {
+        builtin_plugins::install(app);
+    }
+    current(app)
 }
 
 #[tauri::command]
@@ -72,14 +86,12 @@ pub(super) async fn choose_plugin_home(
     if path.join("plugin.json").is_file() {
         return Err("选中的是单个插件，请选择它的上一级目录".into());
     }
-    save(&data_root(&app)?, Some(&path))?;
-    current(&app).map(Some)
+    change(&app, Some(&path)).map(Some)
 }
 
 #[tauri::command]
 pub(super) async fn reset_plugin_home(app: AppHandle) -> Result<PluginHome, String> {
-    save(&data_root(&app)?, None)?;
-    current(&app)
+    change(&app, None)
 }
 
 #[tauri::command]

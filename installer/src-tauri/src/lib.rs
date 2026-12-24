@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter};
 
+mod builtin_plugins;
 #[cfg(target_os = "macos")]
 mod bundle;
 #[cfg(target_os = "macos")]
@@ -91,7 +92,11 @@ struct Response {
 async fn dispatch(app: AppHandle, action: Action) -> Result<Response, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = HELPER_LOCK.lock().unwrap_or_else(|p| p.into_inner());
-        platform::run(&app, action).map(|status| Response {
+        let status = platform::run(&app, action)?;
+        if matches!(action, Action::Enable(_)) && status.enabled {
+            builtin_plugins::install(&app);
+        }
+        Ok(Response {
             mode: platform::MODE,
             status,
         })

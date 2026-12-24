@@ -161,6 +161,8 @@ const i18n = (() => {
     ["已保存的插件目录无效，使用默认目录", "已儲存的外掛資料夾無效，使用預設資料夾", "The saved plugin folder is invalid. Using the default"],
     ["目录名包含无法保存的字符", "資料夾名稱包含無法儲存的字元", "The folder name contains unsupported characters"],
     ["选中的是单个插件，请选择它的上一级目录", "選取的是單一外掛，請選擇它的上一層資料夾", "That is a single plugin. Choose the folder that contains it"],
+    ["内置插件已复制到插件目录", "內建外掛已複製到外掛資料夾", "Built-in plugins copied to the plugin folder"],
+    ["无法复制内置插件，{0}", "無法複製內建外掛，{0}", "Cannot copy the built-in plugins: {0}"],
     ["无法创建插件目录，{0}", "無法建立外掛資料夾，{0}", "Cannot create the plugin folder: {0}"],
     ["无法打开插件目录，{0}", "無法打開外掛資料夾，{0}", "Cannot open the plugin folder: {0}"],
     ["代理地址无效，可以填写端口，例如 2080", "代理位址無效，可以填寫連接埠，例如 2080", "Invalid proxy address. A port such as 2080 is enough"],
