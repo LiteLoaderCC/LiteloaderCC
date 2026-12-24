@@ -11,11 +11,11 @@
     "windows": [
       {
         "label": "main",
-        "title": "LiteLoaderCC 注入器",
-        "width": 640,
-        "height": 720,
-        "minWidth": 560,
-        "minHeight": 600,
+        "title": "LiteLoaderCC",
+        "width": 520,
+        "height": 328,
+        "minWidth": 420,
+        "minHeight": 292,
         "resizable": true,
         "center": true
       }

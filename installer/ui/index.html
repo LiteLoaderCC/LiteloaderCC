@@ -1,48 +1,59 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>LiteLoaderCC</title>
+  <meta name="color-scheme" content="light dark">
+  <script src="./appearance.js"></script>
   <link rel="stylesheet" href="./styles.css">
-  <script src="./main.js" defer></script>
+  <script defer src="./main.js"></script>
 </head>
 <body>
-  <main class="app">
-    <header class="header">
-      <h1>LiteLoaderCC</h1>
-      <p>Claude Desktop 注入器</p>
+  <main>
+    <header>
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 3 19 37M6 10 34 30M3 21 37 19M10 34 29 6M12 5 27 35M4 28 36 12"/>
+      </svg>
+      <div class="details">
+        <div class="identity"><h1>Claude Desktop</h1><span id="info-version"></span></div>
+        <div class="path-row">
+          <span id="info-path">正在查找应用…</span>
+          <button class="icon" id="reveal" title="在访达中显示 Claude" aria-label="在访达中显示 Claude" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v14h14M10 14 20 4M11 4h9v9"/></svg>
+          </button>
+        </div>
+      </div>
+      <span id="status-badge" role="status" data-state="checking">检查中</span>
+      <button class="icon" id="refresh" title="重新检查" aria-label="重新检查" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.8 6M20 4v6h-6"/></svg>
+      </button>
+      <button class="icon appearance" id="appearance" popovertarget="themes" aria-label="外观">
+        <svg data-mode="system" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M12 17v4M8 21h8"/></svg>
+        <svg data-mode="light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+        <svg data-mode="dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9.2 9.2 0 0 1 9.8 3.2a9.1 9.1 0 1 0 11 11Z"/></svg>
+      </button>
+      <div id="themes" popover role="group" aria-label="选择外观">
+        <button value="system">跟随系统</button>
+        <button value="light">浅色</button>
+        <button value="dark">深色</button>
+      </div>
     </header>
-
-    <section class="card" aria-label="注入状态">
-      <div id="status-badge" class="badge" data-state="checking" role="status">检测中</div>
-
-      <dl class="info">
-        <dt>版本</dt>
-        <dd id="info-version">-</dd>
-        <dt>安装路径</dt>
-        <dd id="info-path">-</dd>
-      </dl>
-
-      <label class="switch-row" for="inject-toggle">
-        <span id="toggle-label">正在检测...</span>
-        <span class="switch">
-          <input type="checkbox" id="inject-toggle" role="switch"
-                 aria-labelledby="toggle-label" aria-describedby="toggle-reason toggle-hint" disabled>
-          <span class="slider" aria-hidden="true"></span>
-        </span>
-      </label>
-
-      <p id="toggle-reason" class="reason" hidden></p>
-      <p id="toggle-hint" class="hint">
-        开启后自动备份原版并注入插件加载器；关闭会从备份恢复原版。修改后需重启 Claude（请从开始菜单/快捷方式启动）。
-      </p>
-    </section>
-
-    <section class="card log-card" aria-labelledby="log-title">
+    <label class="setting" for="inject-toggle">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 5h5a2 2 0 1 1 4 0h5a1 1 0 0 1 1 1v5a2 2 0 1 1 0 4v5a1 1 0 0 1-1 1h-4a3 3 0 0 0-6 0H4a1 1 0 0 1-1-1v-4a3 3 0 0 0 0-6V6a1 1 0 0 1 1-1Z"/>
+      </svg>
+      <span class="details">
+        <strong id="toggle-label">插件加载</strong>
+        <span id="toggle-hint">正在检查安装状态…</span>
+      </span>
+      <input id="inject-toggle" type="checkbox" role="switch" aria-labelledby="toggle-label" aria-describedby="toggle-hint" disabled>
+    </label>
+    <section aria-labelledby="log-title">
       <div class="log-header">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6M12 18h8"/></svg>
         <h2 id="log-title">运行日志</h2>
-        <button type="button" id="clear-log">清空</button>
+        <button id="clear-log">清空</button>
       </div>
       <div id="log-panel" role="log" aria-live="polite" aria-labelledby="log-title" tabindex="0"></div>
     </section>
