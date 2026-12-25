@@ -3,11 +3,12 @@
 - 日期：2026-12-25
 - 对象：Claude Desktop Windows `19.39161.4`（`lab/unpacked/app`，与 `lab/runtime/claude/resources/app` 同 SHA-256）
 - 加密载荷：`resources/umber-finch.bin`，191,337 B，SHA-256 `141b6234bb2e3268fba32ae5892e7c3b7ad53dddcb2d2e624c09720002818429`
-- 结论状态：**外层的触发条件、采集类别、协议轮廓和加密/VM 加载器已逆向；内层加密程序未取得明文。**
+- 第一阶段结论状态：**外层的触发条件、采集类别、协议轮廓和加密/VM 加载器已逆向；当时内层加密程序未取得明文。**
+- 后续进展：2026-12-25 晚已在 Windows `20.3155.1` 上完成真实 1p 抓包，解开内层 wasm 并离线跑通；最新结论见 [设备检查全流程报告](../../../docs/device-check-umber-finch-conclusions.md)。下文保留 19.39161.4 静态阶段记录。
 
 > 这是一份面向隐私透明度与安全审计的报告。逐项字段、代码偏移、协议校验、容器/VM ABI 和 native 细节放在 `lab/exp/umber-finch/technical/`；本文只保留读者理解“收集什么、何时、发到哪、能否关”所需的事实。不提供绕过、伪造、重放或规避反欺诈的操作步骤。
 
-> 更简短的人类可读结论：[设备检查逆向结论](../../../docs/device-check-umber-finch-conclusions.md)
+> 人类可读的完整过程：[设备检查全流程报告](../../../docs/device-check-umber-finch-conclusions.md)
 
 ## 一句话结论
 

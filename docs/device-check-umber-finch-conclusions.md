@@ -1,107 +1,285 @@
-# Claude 桌面端“设备检查”逆向结论
+# Claude 桌面端设备检查 `umber-finch` 全流程分析报告
 
 > 整理日期：2026-12-25  
-> 对象：Claude Desktop **Windows 19.39161.4**（`lab/unpacked/app`），并与 **macOS 19.39161.7** 对比  
-> 一句话：**外层采集和加密/VM 加载器已查清；加密核心仍未解开，本机也没有抓到解密所需的服务器 grant。**
+> 范围：Windows 桌面端 `19.39161.4` 静态分析；Windows `20.3155.1` 本机实抓、解密和离线运行；部分对照 macOS `19.39161.7` 的旧结论。
+> 说明：报告只记录机制、数据类别和隐私影响，不包含真实账号/组织标识、grant 值、本机机器标识或可直接用于绕过检查的操作配方。
 
-## 先说结论
+## 0. 一页结论
 
-1. 代码里的设备检查叫 **`umber-finch`**。程序内嵌的说明自称用于区分真实账号和虚假、被盗账号；这是反欺诈用途的**程序自述**，服务端实际怎么用客户端看不到。
-2. 它不是“每次登录都会发”的普通遥测：**只在 1p 账号登录模式运行，3p 一定不发**；还要远程开关 `4002574122` 打开、账号/组织满足多项合规条件。没有找到个人开关。
-3. 外层会采集的范围比“硬件概况”大，包括硬件、显示、语言时区、电源/锁屏、安装渠道、DevTools 状态、管理员权限、TLS 证书异常、硬件密钥证明、5 秒键鼠计数等。
-4. 加密程序 `resources/umber-finch.bin` 是一个 **AES-256-GCM 加密的 3 候选块文件**；key 来自服务器随第一次响应下发的 `grant`。没有 grant 就解不开。明文是一段运行在自定义 wasm 虚拟机里的反欺诈程序，不是可以直接读的 JS 源码。
-5. **本机没有可用 grant**：当前跑的是 3p；唯一 1p 账号在 12-24 被服务端 403 拒绝后登出；本机缓存的 1p 远程配置里开关是默认关（登出前后的快照，只说明当时没拿到开启值）。现有证据显示本机没有真正走到发送；没有抓包，也没有解密出内层程序。
+1. 代码里的设备检查叫 **`umber-finch`**，只在 **1p 账号登录模式**下运行；3p 不触发，而且受远程开关 `4002574122`、账号/组织合规条件等限制，没有找到个人开关。
+2. 外层包装会按服务端点名，采集硬件、显示、固件、语言时区、电源/锁屏、安装与调试状态、TLS 根异常、硬件密钥证明、5 秒键鼠计数等；部分字段直接上报，部分交给本地加密组件处理。
+3. 加密文件 `resources/umber-finch.bin` 每个版本固定，里面是多个**互斥 AES-256-GCM 候选块**；key 来自服务器第一次响应里的 `grant` 前 32 字节，不是本地写死的 key。
+4. 2026-12-25 晚在 Windows `20.3155.1` 上完成了有效的 1p 抓包：`network-inspector` 从主进程 `net.fetch` 抓到了 `device_check_token` 的 200 响应，取得了 `grant`。
+5. 用这个 `grant` 解开了 `20.3155.1` 的 4 个候选块中的第 1 块，得到 descriptor + wasm，并在离线 harness 中加载新版原生 addon 运行成功：输出 8291 字节，内层实际执行了 **153 次原生查询**，最终生成 136 个字段的报告 JSON。
+6. 内层**不是只加工外层字段**：它通过原生 `ask` 查询调试器/虚拟机特征、Defender/Secure Boot/TPM/BitLocker、许可与开发者模式、MachineGuid 等机器标识、显卡/磁盘/固件、hosts 文件改写、网络/代理/远程访问状态、会话与用户环境等。
+7. `grant` key **不是“每个版本唯一”**：同一个 `20.3155.1` 抓到的 key 也能解开 `19.39161.4` 旧文件的候选块 1；两版明文长度和 wasm 不同，descriptor 相同。key 更像按 cohort/账号/轮换批次下发，而不是版本专属常量。
+8. 仍然未知的部分包括：136 个报告字段与 153 个查询的逐项对应、输出尾部 16 字节校验值的算法、服务端如何使用/保存结果、key 的轮换范围和跨账号规则，以及 macOS 上是否完全同机制。
 
-## 它什么时候运行
+---
 
-- **只在 1p**：第三方推理（3p）不触发。
-- **要先有远程开关**：功能门 `4002574122` 为开。本机 2026-12-23（UTC）的 1p 缓存里是默认关（当时 1p 已/正在登出），这只代表本机当时快照。
-- **账号和组织资格**：当前账号和组织匹配；所有 membership 组织都没有合规标记（HIPAA、FERPA、零数据保留等）、数据保留是默认值，且没有使用客户自己管理的密钥（只在 macOS 版核对到这一层，见[组织标记](claude-desktop-risk-control.md#55-组织标记taint)）；不在合规受限/托管受限模式；生效配置没有关闭 essential telemetry。
-- **时间**：启动、登录或切换账号后约 30 秒尝试一次；OAuth 授权成功或续期后约 45 秒还可能再尝试一次。只有“启动”这一类每账号约 24 小时最多一次。
-- **请求**：先发第一次请求领任务，再发最终请求交结果；特殊情况下最多再加两次中间请求。发请求前还会读取账号和组织信息核对资格。
+## 1. 调查过程总览
 
-> 正常失败不弹窗、不拦截使用；多数情况静默，包装自身抛异常时才写一行本地日志。若意外异常跑到外层兜底，可能进入 Sentry 错误上报。
+| 阶段 | 时间 | 做了什么 | 结果 |
+|---|---|---|---|
+| 一、静态逆向 | 12-25 凌晨 | 拆 Windows `19.39161.4` 的 wrapper / worker / `umber-finch.bin`；并行核对字段、容器、VM 和本机状态 | 外层触发、数据项、协议轮廓和加载器查清；无 grant，内层未解 |
+| 二、尝试本机捕获 | 12-25 凌晨 | 查 1p profile、cookie、VSS 卷影、pagefile | 唯一 1p 账号被 403 后登出；没有 grant；3p 不触发 |
+| 三、准备抓包 | 12-25 下午至晚 | 审查并安装 `network-inspector` 插件；确认 `net.fetch → net.request` 捕获链路 | 插件可记录主进程 `net.fetch` 的请求和响应正文 |
+| 四、有效抓包 | 12-25 21:59（本地） | 在 1p 登录后抓 `device_check_token` | 取得 200 响应、894 字符 `g`，随后 `a:2` 提交 204 |
+| 五、解密新版 | 12-25 22:xx | 从 `20.3155.1` 的 `app.asar` 抽出新版载荷；用 `g` 前 32 字节解密 | 4 块中第 1 块认证成功，得到 61,712 字节 wasm |
+| 六、离线运行 | 12-25 22:xx | 按新版 worker 重建 host，加载新版 `claude-native-binding.node` 执行 wasm | 153 次 `ask`、全部成功；输出 8291 字节；内存中提取到 136 字段明文报告 |
+| 七、密钥对照 | 12-25 22:xx | 用同一个 `grant` 尝试旧版 `19.39161.4` 载荷 | 旧版候选块 1 也解开；证明不是一版一钥 |
 
-## 它会看什么
+### 1.1 各阶段产物
 
-> 下表按 Windows 版整理，macOS 的差异见[两个平台的差异](#两个平台的差异)。
+- 第一阶段技术报告：`lab/exp/umber-finch/technical/`（wrapper、容器/VM、旧版捕获评估、审阅笔记）
+- 公开摘要：`docs/desktop-privacy-guide.md`、`docs/claude-desktop-risk-control.md`
+- 本地私有分析目录（不随仓库公开）：`lab/exp/umber-finch/new-20.3155.1/`
+  - `unlocked/`：解密后的 container、descriptor、`program.wasm`、`program.wat`
+  - `trace-real/report.json`：离线运行得到的明文报告（含本机标识）
+  - `trace-real/trace.json`、`asks.txt`、`crypto.json`
+  - `harness.mjs`、`ANALYSIS.md`
 
-服务端在第一次响应里点名本次要哪些项；没点名的客户端不采集。外层实现了约 38 个字段，按类别：
+---
 
-| 类别 | 内容 |
+## 2. 设备检查在哪里、何时运行
+
+### 2.1 调用链
+
+Windows `19.39161.4` 的调用链：
+
+```text
+账号登录态变化
+  → afterSignInReport（Uku）
+  → 30 秒定时器 / OAuth 后约 45 秒
+  → 远程 gate 4002574122
+  → 懒加载 index.chunk-nor0q2vm.js
+  → sendUmberFinch
+  → POST /api/organizations/{org}/device_check_token
+  → heavy-work-worker: Yse/Xse/Yde 解密并执行 umber-finch.bin
+```
+
+`20.3155.1` 的 wrapper 文件名变为 `index.chunk-e7pacadj.js`，主 bundle 为 `index.chunk-5xh687h2.js`，但发送位置、端点、字段名和 `net.fetch` 方式未变；硬件密钥 tag 变成 `umber-finch-p384`。
+
+### 2.2 触发条件
+
+- **部署模式必须是 `1p`**；3p 在 `MOn().type === "1p"` 处就不发送。
+- 远程 gate `4002574122` 必须开；本机 2026-12-23 的登出状态缓存中为默认关。
+- 当前账号、组织与发起时一致；当前组织在 memberships 中。
+- 所有 membership 组织都必须没有合规标记、数据保留为默认值、没有 customerKey；不在合规受限/托管受限模式；生效配置没有关闭 essential telemetry。
+- 普通 `launch` 每账号约 24 小时最多一次；`sign_in` / `grant` 路径不受该节流限制。
+- 发请求前还会读取 `/api/account` 和各 membership 组织信息核对资格。
+
+---
+
+## 3. 外层包装做了什么
+
+服务端在第一次响应里用 `v` 列表点名本次要采集的 dNN 字段；客户端只实现白名单，没点名的字段不采集。Windows 版实现约 38 个字段，分成三类去向：
+
+1. **直接 facts**：进入最终 `a:2` 请求的 `sync.r` JSON。
+   - 系统版本与构建号、CPU 架构/核数、内存、GPU、显示器参数、BIOS 厂商/型号、主目录磁盘总容量、语言/地区/时区、开机时长、电池、空闲分档、锁屏、远程会话、安装渠道、管理员令牌、代理等。
+2. **交给加密 worker 的 given**：随 `app.given` 传入，可能影响最终 `n`，不一定是直接上报。
+   - 是否关闭 GPU 硬件加速、DevTools/inspector 三态、非默认 userData、安全存储后端、TLS 非公共根证书标记、`--startup`、版本/构建年龄/启动耗时、5 秒键鼠计数、grant 时求值的代理字符串、userData 完整路径、本地随机值、Node/Electron 版本等。
+3. **单独证明**：`d39` 硬件密钥证明（公钥 + 签名）放进 `sync.k`；`d129` 本地随机值经安全存储加密后落盘。
+
+外层还有本地持久化：
+
+- `umber-finch` 节流表：`sha256(accountUuid)` → 上次非 grant 发送时间；
+- `umber-finch-3`：safeStorage 加密的 16 字节 d129 随机值；
+- grant、challenge、响应、worker 返回的 `n` 不落盘。
+
+---
+
+## 4. 本轮真实抓包
+
+### 4.1 为什么之前抓不到
+
+- 旧 1p 账号在 12-24 被服务端 403 后 involuntary logout，cookie 已无 `sessionKey`；3p 不触发；缓存 gate 为默认关；本地未发现旧 grant 或明文。
+- 1p 重新登录后，务必先让 `network-inspector` 随 Claude 启动并打开记录；`net.fetch` 在 Electron 45 中最终经过 `net.request`，插件对 `net.request` 的包装可以拿到底层请求和响应正文。
+
+### 4.2 捕获到的内容
+
+2026-12-25 21:59:53（Asia/Shanghai）：
+
+- `source: net`，`POST /api/organizations/{org}/device_check_token`；
+- HTTP `200`，`application/json`，响应 1,136 字节；
+- JSON 包含：
+  - `c`：64 字符 challenge；
+  - `v`：26 个检查项；
+  - `u`：`[1]`；
+  - `g`：894 个 base64url 字符（解码 670 字节）。
+- 21:59:55 的最终 `a:2` 提交返回 HTTP 204，其中：
+  - `r`：20 个 facts 字段；
+  - `n`：worker 输出（base64url 11,055 字符 → 8,291 字节）；
+  - `k`：含 `d39` 硬件密钥证明；
+  - `e`：空错误数组。
+
+> 注：响应里的 `g` 是 grant；页面的 `browser_report` 接口也走 `/device_check_token`，但属于浏览器侧另一套报告，不是 worker 用的 grant。
+
+---
+
+## 5. 解密 20.3155.1 的 `umber-finch.bin`
+
+### 5.1 容器
+
+`20.3155.1` 的 `resources/umber-finch.bin` 为 **255,597 字节**，由 **4 个互斥候选块**组成；每块是：
+
+```text
+u32_be(L) | nonce[12] | ciphertext[L-28] | tag[16]
+```
+
+用抓到的 `grant[0:32]` 作为 AES-256-GCM key 依次试：
+
+- 只有候选块索引 1 通过认证；
+- 明文 62,530 字节；
+- 前 4 字节为 descriptor 长度 `814`；
+- 之后为 descriptor JSON（1,200 字节），剩余为 wasm（61,712 字节）。
+
+旧 `19.39161.4` 为 191,337 字节、3 个候选块；索引 1 明文 62,265 字节、wasm 61,447 字节；descriptor 与新版相同（SHA-256 一致）。
+
+### 5.2 解密后的结构
+
+- descriptor：`kind: wasm`、`c`（宿主 tag/action 码表）、`n`（导入/导出名表）。
+- 新版 descriptor 仍包含 `hostAct`、`receive`、`enter`、`attempt`、`unpack`、`memory` 等接口；比旧版多了一些动作码（但本次执行未使用全部）。
+- 加载器在 wasm 实例化后调用 `unpack`，再 `enter(I,0)` 取得入口函数，用 6 个参数调用：
+
+```text
+grant[98:] 的 4 字节十六进制组数组、
+challenge、
+grant[32] marker、
+grant[33:98] P-256 公钥、
+env{agree,pad,random,wrap}、
+app{system,pid,given,versions,notice,ask}
+```
+
+---
+
+## 6. 离线运行内层程序
+
+### 6.1 方法
+
+按新版 worker 的 host bridge 重建离线 harness；加载 `20.3155.1` 的 `claude-native-binding.node`，提供真实的：
+
+- `umberFinchAsk(grantKey, e, t)` 原生查询；
+- `prime256v1` ECDH（`agree`）；
+- `crypto.randomBytes`（`random`）；
+- `aes-256-ctr`（`pad`）。
+
+不联网、不修改真实 profile、不发送任何报告。
+
+### 6.2 运行结果
+
+- `ask`：153 次，全部成功返回；
+- `env.agree`：1 次（server 公钥 65 字节 → 返回 97 字节临时公钥+共享密钥）；
+- `env.random`：2 次（32 字节、16 字节）；
+- `env.pad`：1 次（32 字节 key、16 字节 IV、8192 字节 keystream）；
+- `env.wrap`：未调用；
+- 结果长度：8,291 字节，与真实抓包中的 `n` 长度一致；
+- VM 内存中提取到明文报告 JSON：3,755 字符，136 个 `v` 字段，`e: []`；类型为 32 个 bool、30 个 int、47 个字符串、27 个列表（`trace-real/report.json`，本地私有）。
+
+### 6.3 输出布局
+
+```text
+2 字节头（04 01）
+65 字节临时 P-256 公钥
+16 字节随机 IV
+16 字节未知校验/标签
+8192 字节 AES-256-CTR 密文
+--------------------------------
+合计 8291 字节
+```
+
+- ECDH 共享密钥作为 AES-CTR key；IV 为随机 16 字节；
+- 8192 字节明文缓冲区承载报告 JSON 和填充；
+- 另一次 `random(32)` 没有出现在输出中，用途还未确定；
+- 16 字节“未知校验/标签”的算法还未确定；
+- 服务端使用自己的私钥与临时公钥解密，客户端无法解开最终密文。
+
+---
+
+## 7. 内层程序实际做了什么
+
+`program.wasm` 通过 `app.ask` 调用原生 addon，在 Windows 上执行了 153 次查询。按类别归纳：
+
+| 类别 | 主要内容 |
 |---|---|
-| 硬件与系统 | OS 版本与构建号、CPU 架构/型号/核数、内存、GPU 厂商/设备 ID 与驱动、最多 8 个显示器参数、BIOS 厂商/型号、安装渠道、主目录所在磁盘总容量 |
-| 语言与时区 | 系统 locale、国家码、首选语言（最多 4）、时区 |
-| 运行与电源 | 开机时长、是否电池供电、空闲时长分档、是否锁屏、是否远程桌面会话 |
-| 调试与安全环境 | DevTools 是否允许/打开、Node inspector 是否连接、userData 是否非默认、keyring 后端、是否管理员权限、是否见过给 Anthropic 域名的非公共根证书 |
-| 应用与启动 | 应用版本、构建年龄、`--startup`、主 bundle 启动耗时、PID、userData 路径、代理解析结果 |
-| 行为 | 拿到 grant 且被点名时，主窗口 5 秒内的键鼠事件**次数**（不读键值、坐标或文字） |
-| 证明与密钥 | 被要求时用系统硬件密钥对摘要签名并发送公钥/签名；被点名时生成 16 字节本地随机值并用系统安全存储加密保存 |
+| 调试/分析环境 | `CheckRemoteDebuggerPresent`、`NtQueryInformationProcess` 的调试相关查询、`NtQuerySystemInformation` 多类系统信息 |
+| 虚拟机/沙箱 | VMware、VirtualBox、QEMU、Parallels、Xen、AWS、GCE、Azure 相关服务键/注册表/固件特征；hypervisor 标记；ACPI/SMBIOS 固件表 |
+| 安全与合规状态 | Secure Boot、Windows Defender 服务/实时/篡改/签名状态、WSC 安全提供者、BitLocker、TPM（`Tbsi_GetDeviceInfo`）、代码完整性策略、Windows 激活/许可、KMS、开发者模式、Windows Insider、第三方安全服务、管理员/组令牌 |
+| 机器标识与硬件 | MachineGuid、SQM MachineId、CPU 型号/修订、GPU 驱动、磁盘/存储型号、主板/BIOS 信息、固件表、显示器/音频设备、硬件配置文件 GUID、安装日期、产品 ID、开机 ID、处理器拓扑 |
+| 网络/代理/远程访问 | hosts 文件是否改写了 Anthropic/Claude/Cloudflare/Sentry/Datadog/Statsig/Stripe 等域名；网络接口/IP/TCP 表；网络参数/DNS；RDP 与 sshd 服务；域/AAD 加入信息；NTP 配置；代理/隧道进程名（如 clash、sing-box）与执行环境 |
+| 会话/用户/上下文 | WTS 会话类型、用户/管理员名、环境变量、传入的 userData 路径、代理字符串、DevTools 状态、GPU 加速、TLS 根异常、d129 本地随机值、Node/Electron 版本 |
+| 密码学/输出 | 临时 P-256 ECDH、随机 IV、AES-CTR 报告加密、硬件密钥证明（d39）由外层单独处理 |
 
-**数据去向不一样**：
+### 7.1 需要修正的旧判断
 
-- 一部分常规字段直接进入最终提交内容。
-- 另一部分（DevTools 状态、TLS 根异常、非默认 userData、`--startup`、版本/构建年龄/启动耗时；以及 grant 时的键鼠计数、代理解析、userData 完整路径、本地随机值、Node/Electron 版本等）只交给本地加密 worker，可能影响它返回的结果。**既不能说它们一定直接上传，也不能说它们一定不上传。**
-- 硬件密钥公钥/签名单独作为证明发送；`grant` 模式还会带最多 16 个 membership id 的域分离哈希。
+- **旧判断**：“VM 没有直接 Node/文件/网络入口，所以可能只处理外层给的字段。”
+  **新结论**：VM 自身没有直接 Node 入口，但通过原生 `ask` 能读大量系统 API/注册表/固件/网络/进程状态；最终报告中的 136 个字段远多于外层 facts + given 的字段。
+- **旧判断**：“没有找到应用签名校验，所以可能不查签名。”
+  **新结论**：现已解开并执行内层，仍然没有在这次 Windows 执行路径中看到显式的应用 Authenticode/签名校验调用；但不能排除原生 `ask` 的某个单字母命令或未走到的分支另有检查。因此对 LiteLoaderCC 是否会被识别仍应回答“不能确定”。
+- **旧判断**：“加密代码每个版本固定，可能每版一把 key。”
+  **新结论**：文件内容按版本固定，但 key 并不按版本唯一；同一个 20.3155.1 抓到的 grant 也能解 19.39161.4 的候选块 1。文件内有多个候选块，key 决定解哪一块；key 可能按 cohort/账号/轮换批次分发。
 
-## 加密部分是什么
+---
 
-- `umber-finch.bin`（191,337 字节）由 **3 个互斥候选块**组成，每块是 AES-256-GCM 密文。解密 key 是服务器 `grant` 解码后的前 32 字节；程序依次尝试，第一个认证成功的块就是明文。
-- 没有本地 key、没有 KDF、没有默认 key；`grant` 只存在内存里，不落盘。因此无 grant 时不存在可行的离线解密路径。
-- 解密后的内容是 `描述 JSON + wasm`，运行在自定义 wasm 宿主 VM 中；不是把 JS 解密后 `eval`。
-- VM 直接可见的全局只有少量 JS 内建，没有 `process`、`require`、文件系统或 `fetch` 等入口，wasm 导入也只有内存桥接。但它能读外层给的字段、服务器 challenge、Node/Electron 版本，并调用本地密码学辅助、`wrap`（把数据用服务器公钥封装后随返回值外带）以及原生 `ask`。
-- **`ask` 的原生实现还没查清**；不能把加密程序当成纯计算，也不能断言它只处理了外层给的字段。
-- 免责声明：代码内嵌一段反欺诈说明，称详细写这些检查会成为欺诈规避指南。本项目的公开文档只记录隐私事实，不提供伪造设备、绕过 gate/服务端校验或规避检测的操作方法；逐项字段、协议校验、容器和 VM 内部细节单独放在技术附录。
+## 8. 密钥与版本的关系
 
-## 两个平台的差异
+2026-12-25 对照结果：
 
-2026-12-25 用 macOS 19.39161.7 的程序文件逐项对比。触发条件、接口地址、先点名再提交的流程都相同，加密程序的加载代码除变量名外也相同。
-
-| 项目 | Windows 19.39161.4 | macOS 19.39161.7 |
+| 项目 | 19.39161.4 | 20.3155.1 |
 |---|---|---|
-| `umber-finch.bin` | SHA-256 `141b6234…` | 同一个文件，SHA-256 相同 |
-| `d223` | 名单里有，没有采集代码 | 苹果 DeviceCheck 令牌，拿到 grant 且被点名时交给加密程序 |
-| `umber-finch-2` 存储 | 建了但没用到 | 保存 App Attest 的密钥编号、证明和时间；满 30 天后再用到时换新密钥 |
-| 高保障步骤 | 原生多轮挑战，最多两次中间请求 | App Attest 证明，经加密程序处理后随最终请求发送，没有中间请求 |
-| 硬件公钥摘要 | 没看到单独上报 | 走 App Attest 时，最终数据里另带硬件公钥的 SHA-256 |
-| 程序里的 `system` 值 | 4 | 3 |
-| BIOS 厂商/型号 | 有 | 没有 |
-| 安装情况 | MSIX / Squirrel | 是否在“应用程序”文件夹、是否被系统临时隔离运行 |
-| 自动启动 | `--startup` 参数 | 是否登录时自动打开 |
-| 权限 | 是否管理员 | 是否 root |
-| 远程会话 | 是否远程桌面 | 当前会话是否不在本机屏幕上 |
-| 按下次数的分组统计（`d177`） | 只算鼠标按下 | 鼠标和键盘按下都算，仍不读键值 |
+| 载荷大小 | 191,337 B | 255,597 B |
+| 候选块数 | 3 | 4 |
+| 本次 grant 解出的块 | 索引 1 | 索引 1 |
+| 明文长度 | 62,265 B | 62,530 B |
+| wasm 长度 | 61,447 B | 61,712 B |
+| descriptor SHA-256 | 相同 | 相同 |
 
-由此能补上的结论：
+结论：
 
-- **`d223` 和 `umber-finch-2` 不是谜团**：它们是给 macOS 用的，Windows 上只留了空位。
-- **`system` 多半是平台编号**：这是根据两版取值不同作的推断。
-- **三个候选块可能按平台区分**：两个平台带同一个文件，这个猜测比以前更合理，但加载代码里没有平台判断，仍然没有证据。
+- `umber-finch.bin` 文件每个版本固定；相同版本的不同安装副本内容一致。
+- key 来自运行时 `grant` 前 32 字节，不写入文件、不落盘。
+- 一个 key 可以跨版本复用（至少这两个版本之间），所以不是“每版本唯一一把 key”。
+- 一个 key 只解开一个候选块；其余块使用不同 key。候选块可能对应用户 cohort、灰度批次、轮换密钥或平台区分；目前无法确定。
+- 需要同一账号在不同时间再抓一次 `grant` 比较前 32 字节，才能判断同一 cohort 是否固定、是否按时间轮换、是否按账号变化。
 
-## 对 LiteLoaderCC 用户意味着什么
+---
 
-**不能确定会不会被识别。** 已确认检查会看调试状态、安装渠道、数据目录是否非默认、安全存储/提权等环境信号；注入后的应用签名发生变化是事实，但**现有外层代码里没有找到设备检查校验应用签名的逻辑**。加密程序内部是否另做签名/完整性校验，因为未解密而未知。macOS 还会用 App Attest，它由苹果系统出具应用证明；重新签名后结果会怎样没有实测。
+## 9. 对隐私与现有文档的影响
 
-## 哪些还不知道
+1. **设备检查的报告面比之前公开描述更大**。外层约 38 个字段只是起点；内层 136 个字段还覆盖了安全软件状态、虚拟机迹象、系统许可/TPM/安全启动、机器标识、网络/代理/远程访问、hosts 改写、用户会话等。
+2. **哪些数据会最终出现在服务端报告中，仍未完全逐项对应**，但可以确认内层通过原生 `ask` 实际查询了上述类别；这比“只采硬件概况”更广。
+3. **从已执行的 153 个显式查询看，没有看到读取聊天正文或键鼠内容的调用**：键鼠只在外层按次数统计；hosts 文件只查了指定域名列表；已解析的注册表/文件查询有明确路径。但部分单字母原生命令的语义尚未逐一查清，不能据此断言所有分支都不读取其他内容。
+4. **本机验证证明了抓包可行性**：`network-inspector` 的 `net` 来源可捕获主进程 `net.fetch` 的 `device_check_token` 响应正文；页面侧 `browser_report` 是另一条路径。
+5. **隐私文档需要更新**：将“加密程序未解开”“没有实际抓包”“不能断言读取额外状态”等旧表述改为本报告结论；具体公开版本只写类别，不写本机标识或绕过配方。
 
-- 加密程序内部的具体检查项、阈值、是否访问额外系统状态、是否内部反调试。
-- 原生 `ask` / `umberFinchStep` 到底能做什么、是否访问硬件或网络。
-- 3 个候选块分别对应什么（平台？批次？不同 grant？目前未知）。两个平台的文件完全相同。
-- 服务端实际给哪些账号开开关、点名哪些项、收到后怎么用、保存多久。
-- 本机没有实际抓包；请求/响应结构来自静态代码。没有在有效 1p 登录上观察过实际发送。
-- 其他版本是否相同：只对比了 Windows 19.39161.4 和 macOS 19.39161.7。
-- 本机有没有跑过，日志证明不了：发送成功不写日志。没有找到节流记录文件，说明启动和登录两条路径很可能没有走到发送，但 OAuth 那条路径不写这个文件。
-- 1p 账号 403 的原因：日志只有 `permission_error`，不能归因到设备检查或注入器。
+---
 
-## 证据与产物
+## 10. 尚未解决
 
-- [设备检查隐私图解](desktop-privacy-guide.md)（已按本次结论更新）
-- [完整技术分析](claude-desktop-risk-control.md)（已增加 Windows 19.39161.4 复核）
-- [设备检查逆向摘要](../lab/reports/umber-finch-re/README.md)
-- 技术附录：`lab/exp/umber-finch/technical/`，包括包装层逐项字段、协议、容器/VM、本机捕获评估和文档审阅记录。
+- 136 个 8 位 hex 报告字段与 153 个 `ask` 查询/处理结果的完整映射；
+- 输出尾部 16 字节的算法、`random(32)` 的具体用途；
+- key 的 cohort/账号/时间轮换规则；
+- 服务端实际如何使用这些结果、保存多久、是否影响风控；
+- 其他版本、macOS / Linux 分支的实际执行路径（macOS/Linux 查询字符串已在内存中出现，但本次只跑了 Windows 分支）；
+- 旧版 19.39161.4 与新版 20.3155.1 的 wasm 差异对应的行为变化；
+- 真实客户端中 `given` 各字段与 harness 近似值的差异对报告内容的影响。
 
-## 如果要继续
+---
 
-需要一份**合法**的 `device_check_token` 响应里的 `g`（grant），或已登录且开关开启的 1p 环境。只需 grant 解码后的前 32 字节就能离线解开容器；有了完整 `grant`/`challenge`/`next` 才能复现入口并观察程序怎样调用 `ask`/`wrap`。
+## 11. 证据与复现位置
 
-请不要把 grant、cookie、账号/组织标识贴到公开 issue 或提交里。
+- 公开隐私图解：[desktop-privacy-guide.md](desktop-privacy-guide.md)
+- 完整静态技术分析：[claude-desktop-risk-control.md](claude-desktop-risk-control.md)
+- 旧版阶段摘要：[lab/reports/umber-finch-re/README.md](../lab/reports/umber-finch-re/README.md)
+- 容器/VM 静态技术附录：[lab/exp/umber-finch/technical/](../lab/exp/umber-finch/technical/)
+- 本地私有材料（**不入库**）：`lab/exp/umber-finch/new-20.3155.1/`
+  - `unlocked/descriptor.json`、`unlocked/program.wasm`、`unlocked/program.wat`
+  - `harness.mjs`、`trace-real/trace.json`、`trace-real/asks.txt`、`trace-real/report.json`
+  - `ANALYSIS.md`
+- 原始抓包日志（**不入库**）：`%APPDATA%\LiteLoaderCC\plugins\network-inspector\logs\2026-12-25.jsonl`，约 39 MB，含全部网络流量，分析完后应清理或移到安全位置。
+
+### 安全边界
+
+- 不公开 grant、cookie、账号/组织 UUID、本机报告 JSON、机器标识。
+- 不提供伪造设备、绕过 gate/服务端校验、重放 grant、规避反欺诈或反调试的操作方法。
+- 本报告只用于隐私透明度与安全审计；对 LiteLoaderCC 是否被识别，结论仍是“不能确定”。

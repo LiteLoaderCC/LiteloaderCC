@@ -6,7 +6,7 @@
 
 > **2026-12-24 复核**：初稿有多处错误，本版对照代码改正，并新增 §0.1「上传了你的什么」。分析用的 `app.asar` 与官方原版 SHA-256 一致。
 >
-> **2026-12-25 补记（Windows 19.39161.4 设备检查）**：§0.1 的“设备检查”增加 Windows 解包件复核（见该节末尾），其余章节仍为 macOS 19.39161.7。同日又对比了两版的设备检查，差异见该节的“macOS 与 Windows 对比”。
+> **2026-12-25 补记（Windows 设备检查）**：§0.1 的“设备检查”增加 Windows 19.39161.4 解包件复核和 macOS 对比；同日晚在 Windows 20.3155.1 上完成 1p 抓包、解密内层程序与离线执行，见该节末尾。其余章节仍为 macOS 19.39161.7。
 
 ## 0. 分析对象与方法
 
@@ -70,7 +70,7 @@
 >
 > - **触发更窄**：仅 1p，3p 不发；gate `4002574122` 无配置时返回 false（本机 2026-12-23 UTC 的 1p 缓存为默认关，当时 1p 已/正在登出，不能代表其他账号或现在）。除约 30 秒的启动/登录路径外，OAuth `grant` 路径约 45 秒触发；`launch` 每账号约 24 小时一次，`sign_in`/`grant` 不受该节流。POST 前还会 GET `/api/account` 和各 membership 组织，要求**全部** membership `hipaa === "not_regulated"` 且无 `customerKey`。在 macOS 版里，这个 `not_regulated` 比字面意思严格，有其他合规标记或数据保留不是默认值也不算，见 [§5.5](#55-组织标记taint)。
 > - **数据分流**：外层字段分两类：直接进最终 `r` 的 facts（设备/固件/显示/本地化/运行电源/安装渠道/提权等），以及只交给本地加密 worker 的 given（含 DevTools 三态、非默认 userData、TLS 非公共根标记、`--startup`/版本/构建年龄/启动耗时；grant 时还含代理整段解析、userData 完整路径、5 秒键鼠计数、本地随机值、Node/Electron 版本等），可能影响 worker 输出。`d39` 硬件密钥签名单独走 `k`。一次检查通常至少两个 POST，特殊分支最多四个；URL 路径带组织 UUID，头带 `X-Expected-Account`，有 cookie 时带 `anthropic-device-id`。
-> - **加密核心仍未解开**：`umber-finch.bin` 是 3 个互斥 AES-256-GCM 候选块，key 为服务端 grant 前 32 字节；明文为 JSON 描述 + wasm，运行在自定义受限 wasm VM。VM 没有直接 Node/文件/网络入口，但有 `agree/pad/random/wrap/ask` 外部接口：`wrap` 可把数据用服务器公钥封装外带，原生 `ask` 的实现未查清。**内层 program 未取得，不能断言它只处理外层字段，也不能断言它是否/如何校验签名或内部反调试。**
+> - **加密核心（当时未解开）**：`umber-finch.bin` 是 3 个互斥 AES-256-GCM 候选块，key 为服务端 grant 前 32 字节；明文为 JSON 描述 + wasm，运行在自定义受限 wasm VM。VM 没有直接 Node/文件/网络入口，但有 `agree/pad/random/wrap/ask` 外部接口。**该静态阶段未取得内层 program；同日晚已用 20.3155.1 实抓后解开，见下一段。**
 > - **本地留存**：只看到每账号 `launch` 节流表（账号 UUID 的哈希 + 时间戳）与 safeStorage 加密的随机值；grant、challenge、响应、`n` 不落盘。字段级清单、偏移、协议细节和离线解锁器见 [Windows 设备检查复核](../lab/reports/umber-finch-re/README.md)（公开正文不展开）。
 
 > **macOS 与 Windows 对比（2026-12-25）**
@@ -83,6 +83,19 @@
 > - **本地留存**：macOS 的 `umber-finch-2` 保存 App Attest 密钥编号、证明和时间，满 30 天后再用到时重建；Windows 创建了这个存储但没有使用。
 > - **字段差异**：macOS 没有 BIOS 项（`d45`/`d46`）；`d29` 是应用所在位置，`d40` 是是否 root，`d68` 来自会话是否在本机屏幕，`d222` 是是否登录时自动打开；`d177` 同时计入键盘和鼠标按下，Windows 只计鼠标按下。
 > - **推断**：传给 worker 的 `system` 在 macOS 为 3、Windows 为 4，多半是平台编号。
+
+> **Windows 20.3155.1 实抓与解密（2026-12-25 晚）**
+>
+> 当日本机 1p 重新登录后，用 `network-inspector` 捕获到主进程 `net.fetch` 发出的 `device_check_token`：第一次响应 HTTP 200，包含 challenge、26 个检查项、`u=[1]` 和 `g`（894 个 base64url 字符）；最终提交 HTTP 204。`g` 解码 670 字节，前 32 字节作 AES-256-GCM key。
+>
+> - **解开新版载荷**：`20.3155.1` 的 `umber-finch.bin` 为 255,597 字节、4 个候选块；索引 1 通过认证，明文 62,530 字节（descriptor 814 + JSON 1,200 + wasm 61,712）。
+> - **离线跑通内层**：按新版 worker 的 host bridge 重建 harness，加载 20.3155.1 的原生 addon 执行 wasm；没有直接联网。本次执行 153 次原生 `ask` 查询，全部成功；最终输出 8,291 字节，与真实抓包的 `n` 长度一致，并在 VM 内存中提取到 136 个字段的报告 JSON（32 bool / 30 int / 47 字符串 / 27 列表，`e: []`）。
+> - **内层实际行为**：原生查询覆盖调试器/虚拟机迹象、Defender/Secure Boot/TPM/BitLocker、Windows 激活/开发者模式、MachineGuid 等机器标识、CPU/GPU/磁盘/固件、hosts 文件改写、网络/代理/RDP/SSH/域加入、`clash`/`sing-box` 等代理进程名、会话/用户/环境变量等。这把结论从“外层字段清点”扩展为“外层 + 原生系统探测 + 加密报告”。
+> - **输出封装**：2 字节头 + 65 字节临时 P-256 公钥 + 16 字节 IV + 16 字节未知校验/标签 + 8192 字节 AES-256-CTR 密文；ECDH 共享密钥作加密 key，服务端私钥才能解。
+> - **密钥与版本**：同一个 `grant` 的 key 也能解开 `19.39161.4` 旧文件的候选块 1（明文 62,265 B、wasm 61,447 B，descriptor 相同）；所以不是“一版一钥”。文件按版本固定、内部放多个候选块，key 由服务端下发并决定解哪一块；它是否按账号/分组固定、多久轮换仍未知。
+> - **仍未完全对应**：136 个 8 位 hex 字段与 153 个查询的逐项映射、尾部 16 字节算法、`random(32)` 用途、服务端使用/留存，以及 macOS/Linux 分支未实际执行。
+>
+> 完整过程、阶段产物和边界见 [设备检查全流程报告](device-check-umber-finch-conclusions.md)；本机原始抓包、grant、明文报告和 trace 均未入库。
 
 ### 主机名、电脑名、硬件 UUID
 
@@ -514,7 +527,7 @@
 | 更新/校验和错误分类 | `index.chunk-gi3tjcrw.js@2036212`、`@~2037000` |
 | IPC 发送方校验 | `index.chunk-gi3tjcrw.js@6213300`、`@2037289` |
 | 权限/下载/导航守卫 | `index.chunk-gi3tjcrw.js@3044856`、`@6153000`、`@2274280`、`@3164025` |
-| 设备检查 | macOS：`index.chunk-1gy0z3z9.js`；Windows：`index.chunk-nor0q2vm.js`、`.vite/build/heavy-work-worker/heavyWorkWorker.js`；复核见 `lab/reports/umber-finch-re/` |
+| 设备检查 | macOS 19.39161.7：`index.chunk-1gy0z3z9.js`；Windows 19.39161.4：`index.chunk-nor0q2vm.js`；Windows 20.3155.1：`index.chunk-e7pacadj.js`；全流程见 `docs/device-check-umber-finch-conclusions.md`，旧版静态复核见 `lab/reports/umber-finch-re/` |
 | `machine_id` / 校时 | `index.chunk-gi3tjcrw.js@5991240`、`@6005391` |
 | 启动代理状态 | `index.chunk-gi3tjcrw.js@1831255`、`@1821494` |
 | OAuth 设备 ID 来源 | `index.chunk-gi3tjcrw.js@1896860`、`@1945956` |
