@@ -11,6 +11,8 @@
 
 内置插件放在 `builtin-plugins/`，编译进安装器，每次开启注入时复制到用户插件目录，不在 `app.asar` 里。增改内置插件只需重新构建安装器，不用重新打包 asar。
 
+其他插件收录在 [LiteLoaderCC/plugin-list](https://github.com/LiteLoaderCC/plugin-list)，欢迎提交自己的插件。例如 [`network-inspector`](https://github.com/LiteLoaderCC/LiteloaderCC-network-inspector) 可以记录 Claude 发起的网络请求。
+
 ## 仓库结构
 
 ```

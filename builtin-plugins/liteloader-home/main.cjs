@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 const { app, shell } = require('electron');
 
-const REPOSITORY = 'https://github.com/WJZ-P/LiteloaderCC';
+const REPOSITORY = 'https://github.com/LiteLoaderCC/LiteloaderCC';
 
 /** Replace the home directory with "~". */
 function displayPath(file) {
