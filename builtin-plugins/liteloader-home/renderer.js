@@ -704,16 +704,23 @@ void main() {
     return start;
   })();
 
-  let snow = null; // while the home page is shown
+  // Running animations of the home page by name, while it is shown.
+  const snows = new Map();
 
-  /** The banner's canvas; the banner is just as usable without it. */
-  function snowCanvas() {
+  /** The canvas behind a part of the page, which is just as usable without it. */
+  function snowCanvas(name, options) {
     try {
-      snow ||= startSnow();
+      if (!snows.has(name)) snows.set(name, startSnow(options));
     } catch (e) {
-      console.warn('[liteloader-home] banner animation failed', e);
+      console.warn('[liteloader-home] background animation failed', e);
+      snows.set(name, null);
     }
-    return snow?.canvas;
+    return snows.get(name)?.canvas;
+  }
+
+  function stopSnow() {
+    for (const snow of snows.values()) snow?.destroy();
+    snows.clear();
   }
 
   // ----------------------------------------------------------------- page
@@ -890,6 +897,7 @@ void main() {
     const off = count((p) => p.skipped);
     const failed = info.plugins.length - loaded - off;
     return el('section', { class: 'llcc-plugins' },
+      snowCanvas('plugins', { flakes: 32, size: 0.42 }),
       box('plugins-head',
         box('tile llcc-brand', icon('puzzle')),
         box('body', el('h3', {}, t.plugins), box('hint', t.pluginsHint)),
@@ -914,7 +922,7 @@ void main() {
     }
     const focused = content.contains(document.activeElement) && document.activeElement.dataset.key;
     content.replaceChildren(
-      box('card llcc-hero', snowCanvas(),
+      box('card llcc-hero', snowCanvas('hero'),
         box('logo', icon('plug', 28)),
         box('body',
           box('title', el('h2', {}, TITLE), span('version', `v${info.version}`)),
@@ -962,8 +970,7 @@ void main() {
   function leave() {
     if (!view) return;
     view = null;
-    snow?.destroy();
-    snow = null;
+    stopSnow();
     const done = cleanup;
     cleanup = null;
     try {
@@ -1112,6 +1119,12 @@ void main() {
     dialog.toggleAttribute(OPEN_ATTR, panel.isConnected);
   }
 
+  // The fine grain of frosted glass.
+  const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">'
+    + '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>'
+    + '<feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  .24 .24 0 0 -.18"/></filter>'
+    + '<rect width="160" height="160" filter="url(#n)"/></svg>')}")`;
+
   // Unlayered rules, so they win over Claude's layered utility classes.
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`
@@ -1128,6 +1141,8 @@ void main() {
       container: llcc / inline-size;
       display: flex; flex-direction: column; gap: 28px;
       font-size: 14px; line-height: 20px; color: var(--cds-text-primary);
+      /* Claude sets the weight as a font axis, which would win over font-weight. */
+      font-weight: 360; font-variation-settings: "GRAD" var(--cds-font-grad, 0);
     }
     .llcc-page :is(h2, h3) { margin: 0; font-weight: 600; }
     .llcc-page button { font: inherit; color: inherit; text-align: start; cursor: pointer; }
@@ -1135,8 +1150,9 @@ void main() {
 
     .llcc-card {
       display: flex; min-width: 0; padding: 14px;
-      border: 1px solid var(--cds-border-line); border-radius: 12px;
-      background: var(--cds-alpha-1);
+      border: 1px solid var(--cds-border-line); border-radius: 14px;
+      background: linear-gradient(rgb(255 255 255 / .05), transparent 70%), var(--cds-alpha-1);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / .05);
     }
     .llcc-body { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
     .llcc-muted, .llcc-path, .llcc-hint, .llcc-stat-label, .llcc-version { color: var(--cds-text-secondary); }
@@ -1152,7 +1168,7 @@ void main() {
       position: relative; isolation: isolate; overflow: hidden;
       align-items: center; gap: 16px; padding: 20px;
     }
-    .llcc-hero canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+    :is(.llcc-hero, .llcc-plugins) > canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
     .llcc-hero .llcc-button {
       background: color-mix(in srgb, var(--cds-surface-2) 55%, transparent);
       box-shadow: inset 0 0 0 1px var(--cds-border-line); backdrop-filter: blur(12px);
@@ -1201,18 +1217,37 @@ void main() {
     .llcc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
     .llcc-plugins {
-      display: flex; flex-direction: column; gap: 8px; padding: 16px;
+      position: relative; isolation: isolate; overflow: hidden;
+      display: flex; flex-direction: column; gap: 10px; padding: 18px;
       border: 1px solid color-mix(in srgb, var(--cds-fill-brand-hover) 35%, transparent);
-      border-radius: 16px;
+      border-radius: 20px;
       background: color-mix(in srgb, var(--cds-fill-brand-hover) 6%, transparent);
     }
     .llcc-plugins-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 8px; }
-    .llcc-plugins-head h3 { font-size: 16px; line-height: 22px; }
+    .llcc-plugins-head h3 { font-size: 18px; line-height: 24px; }
     .llcc-plugins-head .llcc-body { flex-basis: 200px; gap: 0; }
     .llcc-brand { color: #fff; background: var(--cds-fill-brand); }
     .llcc-hint { font-size: 12px; line-height: 18px; }
     .llcc-counts { display: flex; flex-wrap: wrap; gap: 6px; }
-    .llcc-plugin { align-items: center; gap: 12px; background: var(--cds-surface-2); }
+    .llcc-counts .llcc-status { background: color-mix(in srgb, currentColor 14%, var(--cds-surface-2)); }
+    .llcc-plugin {
+      align-items: center; gap: 14px; padding: 16px; background: var(--cds-surface-2);
+      transition: border-color .15s;
+    }
+    .llcc-plugin .llcc-name { font-size: 16px; line-height: 22px; font-weight: 600; }
+    .llcc-plugin .llcc-tile { width: 40px; height: 40px; border-radius: 12px; background: var(--cds-alpha-2); }
+    /* Frosted glass over the marks, unless the system asks for solid cards. */
+    @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+      .llcc-plugins > canvas ~ .llcc-plugin {
+        border-color: rgb(255 255 255 / .1);
+        background: ${GRAIN} 0 0 / 80px, color-mix(in srgb, var(--cds-surface-2) 64%, transparent);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 6px 20px rgb(0 0 0 / .12);
+        backdrop-filter: blur(6px) saturate(1.4);
+      }
+      .llcc-plugins > canvas ~ .llcc-plugin:hover {
+        border-color: color-mix(in srgb, var(--cds-fill-brand-hover) 55%, transparent);
+      }
+    }
     .llcc-disabled > :not(.llcc-actions) { opacity: .6; }
     .llcc-plugin-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
     .llcc-actions { display: flex; flex: none; align-items: center; gap: 10px; }
@@ -1231,7 +1266,7 @@ void main() {
       content: ""; display: block; width: 16px; height: 16px; border-radius: 50%;
       background: #fff; box-shadow: var(--cds-shadow-sm); transition: transform .15s;
     }
-    .llcc-switch[aria-checked="true"] { background: var(--cds-fill-accent); }
+    .llcc-switch[aria-checked="true"] { background: var(--cds-fill-brand-hover); }
     .llcc-switch[aria-checked="true"]::before { transform: translateX(16px); }
 
     .llcc-page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
@@ -1269,6 +1304,7 @@ void main() {
     .llcc-chevron[aria-expanded="true"] svg { transform: rotate(90deg); }
     #liteloadercc-plugin-pages { margin-inline-start: 18px; }
 
+    .llcc-file .llcc-name { font-weight: 600; }
     .llcc-file { align-items: center; gap: 12px; width: 100%; }
     .llcc-file:hover { border-color: var(--cds-border-strong); background: var(--cds-fill-ghost-hover); }
     .llcc-file > svg { color: var(--cds-text-secondary); }
