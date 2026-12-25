@@ -93,6 +93,24 @@ module.exports = function (ctx) {
       rawRules: settings.rawRules,
     };
   }
+  // Anti-block is the single master switch for desktop + CLI. If it is on
+  // without an explicit profile yet, create a fixed random profile once so
+  // enabling the switch actually masks desktop fields as well as CLI reports.
+  if (settings.enabled && Object.keys(settings.rules).length === 0) {
+    const generated = catalog.generateRandomProfileRules();
+    try {
+      const saved = ctx.setSettings({
+        enabled: true,
+        antiBlock: true,
+        rules: generated,
+        rawRules: settings.rawRules,
+      });
+      settings = normalizeSettings(saved && typeof saved === 'object' ? saved : { ...settings, rules: generated });
+    } catch (err) {
+      settings = normalizeSettings({ ...settings, rules: generated });
+      log('auto profile failed:', err && err.message ? err.message : err);
+    }
+  }
   // Put runtime files beside the plugin directory (pluginHome), not inside the
   // shipped plugin folder, so an installer build never packages them.
   let configPath = path.join(path.dirname(ctx.dir), 'anti-check-runtime.json');
@@ -546,7 +564,9 @@ module.exports = function (ctx) {
   ctx.rpc.handle('setFlag', (name, value) => {
     if (!['enabled', 'antiBlock'].includes(name)) throw new Error('unknown flag: ' + name);
     const on = value === true;
-    return save({ ...settings, enabled: on, antiBlock: on });
+    const next = { ...settings, enabled: on, antiBlock: on };
+    if (on && Object.keys(settings.rules).length === 0) next.rules = catalog.generateRandomProfileRules();
+    return save(next);
   });
   ctx.rpc.handle('setRule', (id, rule) => {
     if (typeof id !== 'string' || !catalog.BY_ID.has(id)) throw new Error('unknown item: ' + id);
@@ -581,7 +601,7 @@ module.exports = function (ctx) {
       rules: catalog.generateRandomProfileRules(),
     });
   });
-  ctx.rpc.handle('resetAll', () => save(defaultSettings()));
+  ctx.rpc.handle('resetAll', () => save({ ...defaultSettings(), enabled: false, antiBlock: false }));
   ctx.rpc.handle('setRawRules', (list) => {
     return save({ ...settings, rawRules: catalog.normalizeRawRules(list) });
   });
