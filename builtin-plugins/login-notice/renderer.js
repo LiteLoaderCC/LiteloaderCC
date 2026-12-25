@@ -1,17 +1,20 @@
-// Shows "LiteLoaderCC is active" above the sign-in button of Claude's login page.
+// Shows "LiteLoaderCC is active" above the sign-in button of Claude's login page,
+// and lets glass Claude marks snow behind the page.
 // Runs in the preload's isolated world on every main-frame load, before the
-// page has a body. The DOM belongs to the page's React tree, so this only ever
-// adds one element of its own and never moves or edits existing ones.
+// page has a body. The DOM belongs to the page, so this only ever adds two
+// elements of its own and never moves or edits existing ones.
 (() => {
   'use strict';
 
   const PLUGIN_ID = 'login-notice';
   const NOTICE_ID = 'liteloadercc-login-notice';
+  const SNOW_ID = 'liteloadercc-login-snow';
   // Without a recognizable button, wait this long before using the page bottom.
   const FALLBACK_DELAY = 2000;
   const MAX_LENGTH = 80;
   const MIN_BUTTON_WIDTH = 180;
   const MIN_BUTTON_HEIGHT = 30;
+  const MAX_ROW_EXTRA = 80; // height of a row of buttons beyond that of one
 
   // The bundled page (third-party mode) or the claude.ai one, not any website.
   if (location.origin !== 'https://claude.ai'
@@ -74,27 +77,82 @@
     + 'font-size:13px;line-height:20px;color:inherit;pointer-events:none;';
   const FIXED_STYLE = 'position:fixed;left:0;right:0;bottom:16px;z-index:10;';
 
+  // The page keeps the screens of its other steps around, hidden.
+  const isShown = (node) => node.checkVisibility({ visibilityProperty: true });
+
   function isSignInButton(button) {
     const { width, height } = button.getBoundingClientRect();
-    return width >= MIN_BUTTON_WIDTH && height >= MIN_BUTTON_HEIGHT;
+    return width >= MIN_BUTTON_WIDTH && height >= MIN_BUTTON_HEIGHT && isShown(button);
   }
 
   /** The element to insert the notice before, or null. */
   function findAnchor() {
-    let anchor = document.querySelector('[data-testid="login-with-google"]')
+    const button = [...document.querySelectorAll('[data-testid="login-with-google"]')].find(isShown)
       || [...document.querySelectorAll('main button')].find(isSignInButton)
       || [...document.querySelectorAll('button')].find(isSignInButton);
-    if (!anchor) return null;
-    // Buttons side by side: go above the whole row instead of joining it.
-    for (;;) {
-      const parent = anchor.parentElement;
-      if (!parent || parent === document.body) return anchor;
-      const { display, flexDirection } = getComputedStyle(parent);
-      const isRow = display.endsWith('grid')
-        || (display.endsWith('flex') && flexDirection.startsWith('row'));
-      if (!isRow) return anchor;
-      anchor = parent;
+    if (!button) return null;
+    // Go above the button's own wrappers, and above the whole row or grid when
+    // there are buttons side by side, instead of joining them.
+    const limit = button.getBoundingClientRect().height + MAX_ROW_EXTRA;
+    let anchor = button;
+    for (let node = button.parentElement; node && node !== document.body; node = node.parentElement) {
+      if (node.getBoundingClientRect().height > limit) break;
+      const { display, flexDirection } = getComputedStyle(node);
+      if (display === 'contents' || display.endsWith('grid')
+        || (display.endsWith('flex') && flexDirection.startsWith('row'))) anchor = node;
     }
+    return anchor;
+  }
+
+  // ---------------------------------------------------------- background
+
+  // The fine grain of frosted glass.
+  const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">'
+    + '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>'
+    + '<feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  .3 .3 0 0 -.23"/></filter>'
+    + '<rect width="160" height="160" filter="url(#n)"/></svg>')}")`;
+
+  // The page paints plain colours on the body and on each of its screens.
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(`
+    #${SNOW_ID} { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    body:has(> #${SNOW_ID}), body:has(> #${SNOW_ID}) main { background: none !important; }
+    /* Text right on the background stays readable when a mark passes behind it. */
+    body:has(> #${SNOW_ID}) main { text-shadow: 0 0 3px var(--si-page), 0 0 8px var(--si-page), 0 0 14px var(--si-page); }
+    body:has(> #${SNOW_ID}) :is(.si-card, .si-app-card, .si-desk-api-card, .si-desk-start) { text-shadow: none; }
+    /* Its cards become frosted glass, unless the system asks for solid ones. */
+    @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+      body:has(> #${SNOW_ID}) :is(.si-card, .si-desk-api-card) {
+        background: ${GRAIN} 0 0 / 80px, color-mix(in srgb, var(--si-surface, Canvas) 38%, transparent) !important;
+        backdrop-filter: blur(4px) saturate(1.6);
+        border-color: rgb(255 255 255 / .12);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 16px 48px rgb(0 0 0 / .22);
+      }
+    }
+  `);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+
+  let snow = null;
+  let snowFailed = false;
+
+  function placeSnow() {
+    if (snow?.canvas.isConnected || snowFailed) return;
+    removeSnow();
+    try {
+      // From the liteloader-home plugin; without it the page keeps its colour.
+      snow = globalThis.liteloaderSnow?.({ flakes: 44, size: 0.34, calm: 'centre' });
+    } catch (e) {
+      claudePlugins.log(`login background failed: ${e.message}`);
+    }
+    snowFailed = !snow;
+    if (!snow) return;
+    snow.canvas.id = SNOW_ID;
+    document.body.append(snow.canvas);
+  }
+
+  function removeSnow() {
+    snow?.destroy();
+    snow = null;
   }
 
   let notice = null;
@@ -108,6 +166,7 @@
     frame = 0;
     // Leave the markup alone until the page has loaded and React has taken over.
     if (!settings || !onLoginPage() || document.readyState !== 'complete') return;
+    placeSnow();
 
     const anchor = findAnchor();
     if (!anchor && !fallbackDue) {
@@ -142,12 +201,14 @@
     frame ||= requestAnimationFrame(place);
   }
 
-  // React re-renders and swaps the form, so keep watching while on the page.
+  // The page swaps its form and shows other screens, so keep watching while on it.
   const observer = new MutationObserver(schedule);
 
   function update() {
     if (onLoginPage()) {
-      observer.observe(document, { childList: true, subtree: true });
+      observer.observe(document, {
+        childList: true, subtree: true, attributeFilter: ['class', 'hidden', 'inert'],
+      });
       schedule();
       return;
     }
@@ -156,6 +217,8 @@
     fallbackTimer = 0;
     fallbackDue = false;
     notice?.remove();
+    removeSnow();
+    snowFailed = false;
   }
 
   claudePlugins.getSettings(PLUGIN_ID).catch((e) => {

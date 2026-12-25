@@ -1,7 +1,7 @@
 {
   "id": "login-notice",
   "name": "Login notice",
-  "version": "1.1.0",
-  "description": "Show a line above the sign-in button of Claude's login window when LiteLoaderCC is active",
+  "version": "1.2.0",
+  "description": "Show a line above the sign-in button of Claude's login window when LiteLoaderCC is active, with glass Claude marks snowing behind the page",
   "renderer": "renderer.js"
 }

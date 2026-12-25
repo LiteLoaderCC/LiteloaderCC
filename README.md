@@ -6,7 +6,7 @@
 - 插件宿主：扫描插件目录、`plugin.json` 清单、主进程 `ctx` API、渲染层桥
 - 渲染层 preload 注入：`window.claudePlugins`（`ping / getPlugins / invoke / log`）
 - 内置插件 `devtools-plugin`（`F12` / `Ctrl+Shift+I` 切换独立 DevTools 窗口）
-- 内置插件 `login-notice`：在 Claude 登录小窗的登录按钮上方显示“LiteLoaderCC 注入成功，插件已启用”，文字可在设置页修改
+- 内置插件 `login-notice`：在 Claude 登录小窗的登录按钮上方显示“LiteLoaderCC 注入成功，插件已启用”，文字可在设置页修改；背景换成飘落的玻璃 Claude 标，登录框为磨砂玻璃
 - 内置插件 `liteloader-home`：在 Claude 设置窗和左下角账号菜单里加入 LiteLoaderCC 主页，显示版本和插件列表，可逐个开关插件、打开插件目录与日志；插件可提供自己的设置页，在侧栏的 LiteLoaderCC 下展开
 
 内置插件放在 `builtin-plugins/`，编译进安装器，每次开启注入时复制到用户插件目录，不在 `app.asar` 里。增改内置插件只需重新构建安装器，不用重新打包 asar。

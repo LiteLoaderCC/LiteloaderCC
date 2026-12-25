@@ -187,6 +187,535 @@
     return node;
   }
 
+  // -------------------------------------------------------------- banner
+
+  // Glass Claude marks falling like snow, in plain WebGL 2. Each layer of flakes
+  // refracts what has been drawn behind it. Other built-in plugins share it, as
+  // renderer plugins all run in the same isolated world: login-notice uses it
+  // behind the login page.
+  const startSnow = globalThis.liteloaderSnow = (() => {
+    const COMMON = `#version 300 es
+precision highp float;
+uniform float uTime, uAspect, uDark, uAct;
+uniform vec2 uRes, uPtr;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
+}
+float fbm(vec2 p) {
+  float a = .5, s = 0.;
+  for (int i = 0; i < 4; i++) { s += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= .5; }
+  return s;
+}
+// Linear light; CLAY is Claude's orange.
+const vec3 EMBER = vec3(.26, .035, .010), CLAY = vec3(.70, .165, .065), PEACH = vec3(1., .40, .16), CREAM = vec3(1., .82, .62);
+`;
+
+    const QUAD = `#version 300 es
+void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }`;
+
+    const BACKDROP = `${COMMON}
+uniform float uSeed;
+out vec4 o;
+void main() {
+  vec2 p = (gl_FragCoord.xy / uRes * 2. - 1.) * vec2(uAspect, 1.);
+  float f = fbm(p * vec2(.16, .30) + uSeed + vec2(uTime * .03, -uTime * .02));
+  float glow = smoothstep(.30, .85, f);
+  float low = smoothstep(1.3, -1.6, p.y);
+  vec3 dark = vec3(.0072, .0054, .0047) + vec3(.030, .0125, .0078) * glow + vec3(.010, .0040, .0026) * low;
+  vec3 light = vec3(.94, .89, .84) - vec3(.03, .12, .16) * (glow * .9 + low * .25);
+  o = vec4(max(mix(light, dark, uDark), 0.), 1);
+}`;
+
+    // Softens the flakes far behind before nearer ones are drawn.
+    const SOFTEN = `${COMMON}
+uniform sampler2D uScene;
+uniform float uLod;
+out vec4 o;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes, e = exp2(uLod) * .5 / uRes;
+  vec3 c = vec3(0);
+  for (int i = 0; i < 4; i++) c += textureLod(uScene, uv + e * vec2(i & 1, i >> 1) * 2. - e, uLod).rgb;
+  o = vec4(c * .25, 1);
+}`;
+
+    const FLAKE_VS = `#version 300 es
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNormal;
+uniform mat3 uRot;
+uniform vec3 uPos;
+uniform vec2 uCam;
+uniform float uAspect, uScale;
+out vec3 vP, vN;
+const float D = 6., NEAR = 1., FAR = 16.;
+void main() {
+  vP = uRot * (aPos * uScale) + uPos;
+  vN = uRot * aNormal;
+  float w = D - vP.z;
+  vec2 q = vP.xy + uCam * (vP.z + 1.);
+  gl_Position = vec4(q.x * D / uAspect, q.y * D, (w * (FAR + NEAR) - 2. * FAR * NEAR) / (FAR - NEAR), w);
+}`;
+
+    const FLAKE_FS = `${COMMON}
+uniform sampler2D uScene;
+uniform vec3 uTint, uAxis;
+uniform vec2 uCam;
+uniform float uScale, uFade;
+in vec3 vP, vN;
+out vec4 o;
+
+// A small photo studio. soft: 0 crisp lights, 1 only a sheen.
+vec3 studio(vec3 d, float soft) {
+  vec3 c = mix(EMBER * .10, CLAY * .16, smoothstep(-.6, 1., d.y));
+  vec3 key = normalize(vec3(-.35 + uPtr.x / uAspect * .25, .75, .62));
+  float k = max(dot(d, key), 0.);
+  c += mix(PEACH, CREAM, .5) * (2.6 * pow(k, 38.) + .5 * pow(k, 7.));
+  float s = d.x * .85 + d.y * .55, front = smoothstep(-.3, .3, d.z);
+  c += mix(CREAM * 2.4, PEACH * .5, soft) * smoothstep(mix(.10, .34, soft), .02, abs(s - .52)) * front;
+  c += PEACH * mix(1.8, .4, soft) * smoothstep(mix(.18, .4, soft), .02, abs(s + .58)) * front;
+  return c;
+}
+
+void main() {
+  vec3 V = normalize(vec3(-uCam, 6.) - vP);
+  vec3 N = normalize(vN), key = normalize(vec3(-.45, .72, .53));
+  float face = smoothstep(.72, .98, abs(dot(N, uAxis))), edge = 1. - face;
+  float ndv = clamp(dot(N, V), 0., 1.);
+  float fres = .045 + .955 * pow(1. - ndv, 4.5);
+  float lamp = dot(N, key) * .5 + .5;
+  vec2 uv = gl_FragCoord.xy / uRes;
+
+  // What is behind, bent and split by colour, tinted by the way through.
+  vec3 T = refract(-V, N, 1. / 1.5);
+  vec2 bend = (T.xy + V.xy) * vec2(1. / uAspect, 1.) * uScale * 1.1;
+  vec3 through = vec3(
+    textureLod(uScene, uv + bend * .90, 0.).r,
+    textureLod(uScene, uv + bend, 0.).g,
+    textureLod(uScene, uv + bend * 1.11, 0.).b);
+  float path = .16 / max(abs(dot(T, uAxis)), .3);
+  vec3 dye = uTint / uTint.r;
+  vec3 c = through * pow(dye, vec3(.12 + path * 1.1 + edge * .35)) * mix(.97, 1.455, uDark);
+  // Light held in the glass: faint on the faces, strong along the edges.
+  c += uDark * uTint * (.045 + .17 * pow(lamp, 3.));
+  c += uDark * mix(uTint, dye * mix(uTint.r, 1., .35), .4) * edge * (.16 + 1.15 * pow(lamp, 3.));
+  c += studio(reflect(T, uAxis), face) * dye * mix(.02, .09, uDark);
+  c += studio(reflect(-V, N), face * .75) * fres * mix(.35, 1.5, uDark);
+  c = mix(c, mix(uTint, c, .45) * mix(1.15, .85, edge), (1. - uDark) * edge * .8);
+  o = vec4(mix(textureLod(uScene, uv, 0.).rgb, clamp(c, 0., 1.15), uFade), 1);
+}`;
+
+    const FINAL = `${COMMON}
+uniform sampler2D uScene;
+uniform float uIn, uText;
+out vec4 o;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec3 c = textureLod(uScene, uv, 0.).rgb;
+  vec3 bloom = vec3(0);
+  for (int i = 2; i < 7; i++) bloom += max(textureLod(uScene, uv, float(i)).rgb - .30, 0.);
+  c += bloom * .10 * uDark;
+  vec3 film = c * 1.35;
+  film = film * (2.51 * film + .03) / (film * (2.43 * film + .59) + .14);
+  c = pow(clamp(mix(c, film, uDark), 0., 1.), vec3(1. / 2.2));
+  // Keep the part with text calm: up to uText pixels from the start, or the centre.
+  vec3 plain = mix(vec3(.972, .945, .918), vec3(.118, .100, .092), uDark);
+  float calm = uText > 0. ? mix(.07, 1., smoothstep(1., 2.05, gl_FragCoord.x / uText))
+    : mix(.32, 1., smoothstep(.25, 1.05, length((uv - .5) * vec2(2., 2.2))));
+  c = mix(plain, c, calm * uIn);
+  o = vec4(c + (hash(gl_FragCoord.xy + fract(uTime)) - .5) / 180., 1);
+}`;
+
+    // Outline of the Claude mark on its 248 grid.
+    const MARK = '52.4,162.9 98.8,136.9 98.8,133.3 17.0,130.0 11.4,128.8 6.2,121.9 6.7,118.4 11.4,115.3 99.5,121.9 '
+      + '97.8,118.4 49.5,86.2 29.4,71.8 25.8,67.3 24.3,57.4 30.7,50.3 41.5,51.5 97.0,93.6 63.3,30.7 60.6,17.4 '
+      + '67.8,7.5 71.9,6.2 81.7,7.5 85.8,11.0 101.7,46.8 121.5,85.5 124.8,96.1 132.9,23.5 136.6,14.5 '
+      + '144.0,9.6 149.7,12.3 154.4,19.1 142.0,89.3 146.4,86.8 172.3,53.7 193.2,32.5 203.3,32.5 210.7,43.7 '
+      + '207.4,55.1 197.0,68.3 175.9,96.2 168.2,109.6 232.0,98.7 240.1,102.5 241.0,106.4 237.9,114.3 '
+      + '161.7,131.9 177.4,133.9 229.4,136.5 237.2,141.6 241.8,147.9 241.0,152.7 229.1,158.7 162.6,142.8 '
+      + '215.8,195.0 217.1,200.7 213.9,205.2 210.6,204.7 160.4,165.1 187.8,207.8 188.9,218.4 187.3,221.8 '
+      + '181.3,224.0 174.8,222.8 147.3,182.5 136.1,163.3 128.1,235.4 125.0,239.1 117.9,241.8 111.9,237.3 '
+      + '108.7,230.0 123.1,156.2 86.3,204.7 69.4,222.8 65.3,224.4 58.3,220.8 58.9,214.3 109.6,149.5 '
+      + '46.7,188.5 35.6,189.9 30.8,185.4 31.4,178.1 ';
+
+    /** Triangulate a simple counter-clockwise polygon by clipping ears. */
+    function triangulate(poly) {
+      const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      const left = poly.map((_, i) => i), out = [];
+      while (left.length > 3) {
+        const n = left.length;
+        const i = left.findIndex((_, k) => {
+          const [a, b, c] = [left[(k + n - 1) % n], left[k], left[(k + 1) % n]].map((j) => poly[j]);
+          return cross(a, b, c) > 0 && !left.some((j) => {
+            const p = poly[j];
+            return p !== a && p !== b && p !== c && cross(a, b, p) >= 0 && cross(b, c, p) >= 0 && cross(c, a, p) >= 0;
+          });
+        });
+        if (i < 0) break; // not a simple polygon
+        out.push([left[(i + n - 1) % n], left[i], left[(i + 1) % n]]);
+        left.splice(i, 1);
+      }
+      out.push(left);
+      return out;
+    }
+
+    /** The mark, extruded with rounded edges, radius 1: [x, y, z, nx, ny, nz] per vertex. */
+    function markMesh() {
+      const depth = 0.17, bevel = 0.034, steps = 4;
+      let poly = MARK.trim().split(' ').map((p) => p.split(',').map(Number)).map(([x, y]) => [(x - 124) / 118, (124 - y) / 118]);
+      const area = poly.reduce((s, [x, y], i) => { const [u, v] = poly[(i + 1) % poly.length]; return s + x * v - u * y; }, 0);
+      if (area < 0) poly.reverse();
+      const n = poly.length;
+      const normals = poly.map(([x, y], i) => {
+        const [u, v] = poly[(i + 1) % n], l = Math.hypot(u - x, v - y);
+        return [(v - y) / l, (x - u) / l];
+      });
+      const miters = normals.map((b, i) => {
+        const a = normals[(i + n - 1) % n], k = Math.max(1 + a[0] * b[0] + a[1] * b[1], 0.55);
+        return [(a[0] + b[0]) / k, (a[1] + b[1]) / k];
+      });
+      // Rings from the front face, round the edge, to the back face.
+      const rings = [];
+      for (const side of [1, -1]) for (let s = 0; s <= steps; s++) {
+        const a = (side > 0 ? s : steps - s) / steps * Math.PI / 2; // 0 at the face
+        rings.push({
+          points: poly.map(([x, y], i) => {
+            const inset = bevel * (1 - Math.sin(a));
+            return [x - miters[i][0] * inset, y - miters[i][1] * inset, side * (depth / 2 - bevel * (1 - Math.cos(a)))];
+          }),
+          out: Math.sin(a), up: side * Math.cos(a),
+        });
+      }
+      const data = [], put = (p, x, y, z) => data.push(...p, x, y, z);
+      const front = rings[0].points, back = rings[rings.length - 1].points;
+      for (const [a, b, c] of triangulate(front)) {
+        for (const i of [a, b, c]) put(front[i], 0, 0, 1);
+        for (const i of [a, c, b]) put(back[i], 0, 0, -1);
+      }
+      for (let r = 0; r + 1 < rings.length; r++) for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n, [A, B] = [rings[r], rings[r + 1]], [x, y] = normals[i];
+        for (const [ring, k] of [[A, i], [B, i], [B, j], [A, i], [B, j], [A, j]])
+          put(ring.points[k], x * ring.out, y * ring.out, ring.up);
+      }
+      return new Float32Array(data);
+    }
+
+    const random = (seed) => () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+
+    // Column-major 3x3 rotation about a unit axis.
+    function rotation([x, y, z], a) {
+      const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l;
+      const c = Math.cos(a), s = Math.sin(a), t = 1 - c;
+      return [t * x * x + c, t * x * y + s * z, t * x * z - s * y,
+        t * x * y - s * z, t * y * y + c, t * y * z + s * x,
+        t * x * z + s * y, t * y * z - s * x, t * z * z + c];
+    }
+    function multiply(a, b) {
+      const o = new Array(9);
+      for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++)
+        o[c * 3 + r] = a[r] * b[c * 3] + a[3 + r] * b[c * 3 + 1] + a[6 + r] * b[c * 3 + 2];
+      return o;
+    }
+
+    const DEPTH = 6; // camera distance; the canvas is 2 units high at z = 0
+    const mix = (a, b, t) => a + (b - a) * t;
+
+    /** Claude's orange #d97757 (linear light), up to a pale apricot and down to a burnt clay. */
+    function tint(t) {
+      const [a, b, k] = t < 0.5
+        ? [[0.82, 0.31, 0.18], [0.694, 0.184, 0.095], t * 2]
+        : [[0.694, 0.184, 0.095], [0.42, 0.075, 0.030], t * 2 - 1];
+      return a.map((v, i) => mix(v, b[i], k));
+    }
+
+    const modulo = (a, b) => ((a % b) + b) % b;
+
+    function snowfall(r, aspect, { flakes, size, calm }) {
+      const ox = r(), oy = r();
+      return Array.from({ length: flakes }, (_, i) => {
+        const z = mix(-5, 1.6, ((i + r()) / flakes) ** 0.85), reach = (DEPTH - z) / DEPTH;
+        const scale = mix(0.17, 0.74, r() ** 2) * size, limit = reach + scale * 1.3;
+        // Evenly scattered, never in rows; denser away from a title at the start.
+        const across = (i * 0.6180 + ox) % 1;
+        const x = (calm === 'start' ? mix(-0.5, 1.06, across ** 0.8) : mix(-1.06, 1.06, across)) * aspect * reach, y = ((i * 0.7549 + oy) % 1) * limit * 2;
+        const speed = mix(0.085, 0.19, r()) * mix(0.85, 1.25, scale / size / 0.6) * size, sway = mix(0.08, 0.24, r()) * size, rate = mix(0.22, 0.45, r());
+        const lean = r() * 7, tilt = mix(0.35, 1.0, r()), nod = mix(0.2, 0.42, r()), spin = mix(0.06, 0.26, r()) * (r() < 0.5 ? -1 : 1);
+        const phase = r() * 7, turn = r() * 7;
+        return {
+          scale, tint: tint(r()),
+          // lift is how far the pointer has pushed it up.
+          lap: (t, lift) => Math.floor((y + t * speed - lift) / (limit * 2)),
+          at: (t, lift) => ({
+            pos: [x + Math.sin(t * rate + phase) * sway + Math.sin(t * rate * 2.3 + turn) * sway * 0.3, limit - modulo(y + t * speed - lift, limit * 2), z],
+            rot: multiply(
+              rotation([Math.cos(lean + t * 0.05), Math.sin(lean + t * 0.05), 0], Math.sin(t * nod + phase) * tilt),
+              rotation([0, 0, 1], turn + t * spin)),
+          }),
+        };
+      });
+    }
+
+    const TEXT_END = 235; // of the title at the start, in CSS pixels
+    // What the pointer has done to a flake: offset, velocity, rotation and spin.
+    const REST = { x: 0, vx: 0, vy: 0, turn: [1, 0, 0, 0, 1, 0, 0, 0, 1], spin: [0, 0, 0] };
+
+    function isDark() {
+      const mode = document.documentElement.dataset.mode;
+      return mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+
+    /**
+     * Start the animation on a new canvas; null without WebGL 2. Random every time.
+     * size scales the flakes to the canvas's height. calm is the part that stays
+     * dim for the text on it: 'start' or 'centre'.
+     */
+    function start({ flakes: count = 34, size = 1, calm = 'start' } = {}) {
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('aria-hidden', 'true');
+      const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
+      if (!gl) return null;
+      const seed = Math.random() * 2 ** 31;
+      const hdr = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
+      const FORMAT = hdr ? gl.RGBA16F : gl.RGBA8;
+
+      function program(vs, fs) {
+        const p = gl.createProgram();
+        for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s);
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+        }
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+        const u = {};
+        for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+          const name = gl.getActiveUniform(p, i).name.replace('[0]', '');
+          u[name] = gl.getUniformLocation(p, name);
+        }
+        return { p, u };
+      }
+
+      const back = program(QUAD, BACKDROP), soften = program(QUAD, SOFTEN), flake = program(FLAKE_VS, FLAKE_FS), final = program(QUAD, FINAL);
+      const empty = gl.createVertexArray(), vao = gl.createVertexArray();
+      const texture = gl.createTexture(), resolveFb = gl.createFramebuffer(), drawFb = gl.createFramebuffer();
+      const colour = gl.createRenderbuffer(), depth = gl.createRenderbuffer();
+      const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES));
+
+      const mesh = markMesh();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW);
+      for (const i of [0, 1]) {
+        gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12);
+      }
+
+      let width = 0, height = 0, aspect = 1, flakes = [], clock = 0, age = 0, last = 0, dark = null;
+      const pointer = { x: 0, y: 0, tx: 0, ty: 0 }; // for the camera, -1 to 1
+      const hand = { x: 0, y: 0, dx: 0, dy: 0, known: false }; // where it is and how far it moved, in units
+
+      function build() {
+        flakes = snowfall(random(seed | 0), aspect, { flakes: count, size, calm })
+          .map((item) => ({ ...item, ...REST, y: 0, seen: item.lap(clock, 0) }));
+      }
+
+      function resize() {
+        const ratio = Math.min(devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.round(canvas.clientWidth * ratio)), h = Math.max(1, Math.round(canvas.clientHeight * ratio));
+        if (w === width && h === height) return;
+        canvas.width = width = w; canvas.height = height = h;
+        aspect = w / h;
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, FORMAT, w, h, 0, gl.RGBA, hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, resolveFb);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, drawFb);
+        for (const [buffer, format, point] of [[colour, FORMAT, gl.COLOR_ATTACHMENT0], [depth, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]]) {
+          gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
+          gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, format, w, h);
+          gl.framebufferRenderbuffer(gl.FRAMEBUFFER, point, gl.RENDERBUFFER, buffer);
+        }
+        build();
+      }
+
+      function use({ p, u }) {
+        gl.useProgram(p);
+        gl.uniform1f(u.uTime, clock); gl.uniform1f(u.uAspect, aspect); gl.uniform1f(u.uDark, dark ? 1 : 0);
+        gl.uniform2f(u.uRes, width, height); gl.uniform2f(u.uPtr, pointer.x * aspect, pointer.y);
+        return u;
+      }
+
+      function fill() {
+        gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+        gl.bindVertexArray(empty);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+
+      /** Copy what is drawn so far into the texture the next layer refracts. */
+      function resolve() {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, drawFb);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, resolveFb);
+        gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, drawFb);
+      }
+
+      /**
+       * Where a flake is now. A moving pointer stirs the air: flakes near it take on
+       * a little of its motion and spin, coast to a stop and fall on from there.
+       */
+      function place(item, step) {
+        const { pos, rot } = item.at(clock, item.y), reach = (DEPTH - pos[2]) / DEPTH;
+        const lap = item.lap(clock, item.y);
+        if (lap !== item.seen) Object.assign(item, REST, { seen: lap }); // out of sight, past an edge
+
+        const dx = pos[0] + item.x - hand.x * reach, dy = pos[1] - hand.y * reach, radius = 1.1 * size;
+        const near = Math.exp(-(dx * dx + dy * dy) / (radius * radius));
+        if (near > 0.01 && (hand.dx || hand.dy)) {
+          item.vx += hand.dx * near * 0.13;
+          item.vy += hand.dy * near * 0.13;
+          item.spin = [
+            item.spin[0] - hand.dy * near * 0.22 / size,
+            item.spin[1] + hand.dx * near * 0.22 / size,
+            item.spin[2] + (dx * hand.dy - dy * hand.dx) / radius * near * 0.25 / size,
+          ];
+        }
+        item.x += item.vx * step;
+        item.y += item.vy * step;
+        const drag = Math.exp(-step * 1.8), rate = Math.hypot(...item.spin);
+        item.vx *= drag;
+        item.vy *= drag;
+        if (rate > 0.002) {
+          item.turn = multiply(rotation(item.spin, rate * step), item.turn);
+          item.spin = item.spin.map((v) => v * Math.exp(-step * 1.3));
+        }
+        return { item, pos: [pos[0] + item.x, pos[1], pos[2]], rot: multiply(item.turn, rot) };
+      }
+
+      function draw(now) {
+        resize();
+        const step = Math.min(0.1, Math.max(0, (now - (last || now)) / 1000));
+        last = now; age += step; clock += step;
+        dark = isDark();
+        const ease = 1 - Math.exp(-step * 9);
+        pointer.x += (pointer.tx - pointer.x) * ease;
+        pointer.y += (pointer.ty - pointer.y) * ease;
+
+        gl.viewport(0, 0, width, height);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, drawFb);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        let u = use(back);
+        gl.uniform1f(u.uSeed, seed % 97);
+        fill();
+        resolve();
+
+        const placed = flakes.map((item) => place(item, step)).sort((a, b) => a.pos[2] - b.pos[2]);
+        const groups = 5, each = Math.ceil(placed.length / groups);
+        hand.dx = hand.dy = 0;
+        for (let g = 0; g < groups; g++) {
+          if (g === 1 || g === 2) {
+            gl.uniform1f(use(soften).uLod, g === 1 ? 1.2 : 0.6);
+            fill();
+          }
+          gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+          gl.bindVertexArray(vao);
+          u = use(flake);
+          gl.uniform2f(u.uCam, -pointer.x * 0.055, -pointer.y * 0.04);
+          for (const { item, pos, rot } of placed.slice(g * each, (g + 1) * each)) {
+            gl.uniformMatrix3fv(u.uRot, false, rot);
+            gl.uniform3fv(u.uPos, pos); gl.uniform3fv(u.uAxis, rot.slice(6)); gl.uniform3fv(u.uTint, item.tint);
+            gl.uniform1f(u.uScale, item.scale);
+            gl.uniform1f(u.uFade, mix(0.35, 1, Math.min(1, (pos[2] + 5) / 4)));
+            gl.drawArrays(gl.TRIANGLES, 0, mesh.length / 6);
+          }
+          resolve();
+        }
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        u = use(final);
+        gl.uniform1f(u.uIn, Math.min(1, age / 0.7)); gl.uniform1f(u.uText, calm === 'start' ? TEXT_END * width / canvas.clientWidth : 0);
+        fill();
+      }
+
+      const clamp = (v) => Math.max(-1, Math.min(1, v));
+      const onMove = (e) => {
+        const b = canvas.getBoundingClientRect();
+        if (!b.height) return;
+        const unit = b.height / 2, x = (e.clientX - b.left - b.width / 2) / unit, y = (b.top + unit - e.clientY) / unit;
+        // The camera follows the pointer across the whole window.
+        pointer.tx = clamp(x * unit / (b.width / 2));
+        pointer.ty = clamp(y * unit / (innerHeight / 2));
+        if (hand.known) {
+          const limit = 1.5 * size; // per frame, for when the pointer jumps
+          hand.dx = Math.max(-limit, Math.min(limit, hand.dx + x - hand.x));
+          hand.dy = Math.max(-limit, Math.min(limit, hand.dy + y - hand.y));
+        }
+        Object.assign(hand, { x, y, known: true });
+      };
+      const onLeave = () => { hand.known = false; };
+      addEventListener('pointermove', onMove);
+      document.documentElement.addEventListener('pointerleave', onLeave);
+
+      // Draw only while the canvas is on screen, and just once with reduced motion.
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+      let frame = 0, visible = false;
+      const loop = (now) => {
+        frame = visible ? requestAnimationFrame(loop) : 0;
+        if (!canvas.clientWidth) return;
+        if (still.matches) {
+          if (age && dark === isDark() && canvas.clientWidth === shownWidth) return;
+          age = 1;
+        }
+        shownWidth = canvas.clientWidth;
+        draw(now);
+      };
+      let shownWidth = 0;
+      const observer = new IntersectionObserver((entries) => {
+        visible = entries[entries.length - 1].isIntersecting;
+        last = 0;
+        if (visible) frame ||= requestAnimationFrame(loop);
+      });
+      observer.observe(canvas);
+
+      function destroy() {
+        visible = false;
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+        removeEventListener('pointermove', onMove);
+        document.documentElement.removeEventListener('pointerleave', onLeave);
+        canvas.remove();
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+      }
+      canvas.addEventListener('webglcontextlost', destroy, { once: true });
+
+      return { canvas, destroy };
+    }
+
+    return start;
+  })();
+
+  let snow = null; // while the home page is shown
+
+  /** The banner's canvas; the banner is just as usable without it. */
+  function snowCanvas() {
+    try {
+      snow ||= startSnow();
+    } catch (e) {
+      console.warn('[liteloader-home] banner animation failed', e);
+    }
+    return snow?.canvas;
+  }
+
   // ----------------------------------------------------------------- page
 
   // The id of the plugin whose page is shown (ours is the home page), or null.
@@ -385,7 +914,7 @@
     }
     const focused = content.contains(document.activeElement) && document.activeElement.dataset.key;
     content.replaceChildren(
-      box('card llcc-hero',
+      box('card llcc-hero', snowCanvas(),
         box('logo', icon('plug', 28)),
         box('body',
           box('title', el('h2', {}, TITLE), span('version', `v${info.version}`)),
@@ -433,6 +962,8 @@
   function leave() {
     if (!view) return;
     view = null;
+    snow?.destroy();
+    snow = null;
     const done = cleanup;
     cleanup = null;
     try {
@@ -618,11 +1149,15 @@
     }
 
     .llcc-hero {
+      position: relative; isolation: isolate; overflow: hidden;
       align-items: center; gap: 16px; padding: 20px;
-      background: linear-gradient(120deg,
-        color-mix(in srgb, var(--cds-fill-brand-hover) 22%, transparent),
-        color-mix(in srgb, var(--cds-fill-brand-hover) 4%, transparent) 70%);
     }
+    .llcc-hero canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+    .llcc-hero .llcc-button {
+      background: color-mix(in srgb, var(--cds-surface-2) 55%, transparent);
+      box-shadow: inset 0 0 0 1px var(--cds-border-line); backdrop-filter: blur(12px);
+    }
+    .llcc-hero .llcc-button:hover { background: color-mix(in srgb, var(--cds-surface-2) 85%, transparent); }
     .llcc-logo {
       display: grid; flex: none; place-items: center; width: 52px; height: 52px;
       border-radius: 14px; color: #fff; box-shadow: var(--cds-shadow-sm);
