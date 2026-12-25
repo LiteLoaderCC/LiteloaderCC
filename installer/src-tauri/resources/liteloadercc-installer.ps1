@@ -13,15 +13,12 @@ try {
 
 $script:Sentinel = 'dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX'
 $script:Status = [ordered]@{
-  enabled          = $false
   installed        = $false
   installPath      = $null
   version          = $null
   backupReady      = $false
-  payloadReady     = $false
   elevated         = $false
   installedSha256  = $null
-  payloadSha256    = $null
 }
 
 function Write-Log([string]$Level, [string]$Message) {
@@ -78,9 +75,6 @@ function Update-Status([object]$Info) {
   $script:Status.installPath = $Info.AppDir
   $script:Status.version = $Info.Version
   $script:Status.installedSha256 = Get-Sha256 $Info.Asar
-  $script:Status.payloadReady = Test-Path -LiteralPath $PayloadFile -PathType Leaf
-  $script:Status.payloadSha256 = if ($script:Status.payloadReady) { Get-Sha256 $PayloadFile } else { $null }
-  $script:Status.enabled = [bool]($script:Status.payloadSha256 -and $script:Status.installedSha256 -and ($script:Status.installedSha256 -eq $script:Status.payloadSha256))
 }
 
 function Get-BackupPaths([object]$Info) {
@@ -95,6 +89,21 @@ function Get-BackupPaths([object]$Info) {
   }
 }
 
+# Renamed only when complete, so an interrupted copy never counts as a backup.
+function Backup-File([string]$Source, [string]$Dest) {
+  $partial = $Dest + '.partial'
+  [System.IO.File]::Copy($Source, $partial, $true)
+  if ((Get-Sha256 $partial) -ne (Get-Sha256 $Source)) { throw ("备份文件与原版不一致: {0}" -f $Dest) }
+  Move-Item -LiteralPath $partial -Destination $Dest -Force
+}
+
+function Assert-ClaudeClosed([object]$Info) {
+  $running = Get-Process -Name claude -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -and $_.Path.StartsWith($Info.AppDir + '\', [System.StringComparison]::OrdinalIgnoreCase) }
+  if ($running) { throw ("{0} 正在运行，请完全退出后再试" -f 'Claude') }
+}
+
+# Overwrites the contents of an existing file, which keeps its permissions.
 function Copy-Stream([string]$Source, [string]$Dest) {
   $in = [System.IO.File]::Open($Source, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Read)
   try {
@@ -255,38 +264,23 @@ function Invoke-Enable([object]$Info) {
 
   Write-Log 'step' ("定位到 Claude {0}" -f $Info.Version)
   Write-Log 'info' ("安装目录: {0}" -f $Info.AppDir)
-  Write-Log 'step' ("校验 payload: {0}" -f (Split-Path -Leaf $PayloadFile))
-  if (-not (Test-Path -LiteralPath $PayloadFile -PathType Leaf)) { throw ("找不到 payload 文件: {0}" -f $PayloadFile) }
   $payloadHash = Get-Sha256 $PayloadFile
-  Write-Log 'info' ("payload SHA-256: {0}…" -f $payloadHash.Substring(0, 16))
+  if (-not $payloadHash) { throw ("找不到生成的 app.asar: {0}" -f $PayloadFile) }
+  Assert-ClaudeClosed $Info
 
-  $installedHashBefore = Get-Sha256 $Info.Asar
   $backupExists = (Test-Path -LiteralPath $backup.Exe -PathType Leaf) -and (Test-Path -LiteralPath $backup.Asar -PathType Leaf)
 
   if (-not $backupExists) {
-    if ($installedHashBefore -ne $payloadHash) {
-      Write-Log 'step' '首次运行：备份原版 claude.exe 与 app.asar'
-      New-Item -ItemType Directory -Force -Path $backup.Dir | Out-Null
-      Copy-Stream $Info.Exe $backup.Exe
-      Copy-Stream $Info.Asar $backup.Asar
-      Write-Log 'ok' ("原版备份完成: {0}" -f $backup.Dir)
-      $backupExists = $true
-    } else {
-      Write-Log 'warn' ("当前已是注入状态但缺少原始备份（{0}），跳过备份，之后无法通过开关关闭恢复" -f $backup.Dir)
-    }
+    Write-Log 'step' '首次运行：备份原版 claude.exe 与 app.asar'
+    New-Item -ItemType Directory -Force -Path $backup.Dir | Out-Null
+    Backup-File $Info.Exe $backup.Exe
+    Backup-File $Info.Asar $backup.Asar
+    Write-Log 'ok' ("原版备份完成: {0}" -f $backup.Dir)
   } else {
     Write-Log 'info' ("已存在原版备份: {0}" -f $backup.Dir)
   }
 
-  $script:Status.backupReady = $backupExists
-  if ($installedHashBefore -eq $payloadHash) {
-    $script:Status.enabled = $true
-    $script:Status.installedSha256 = $installedHashBefore
-    $script:Status.payloadSha256 = $payloadHash
-    Write-Log 'ok' '当前已是注入状态，跳过重复写入'
-    try { Repair-DesktopShortcuts $Info } catch { Write-Log 'warn' ("检查桌面快捷方式失败: {0}" -f $_.Exception.Message) }
-    return
-  }
+  $script:Status.backupReady = $true
 
   Write-Log 'step' '调整应用文件权限（取所有权并授予 Administrators 完全控制）'
   Grant-AdminWrite $Info.Exe
@@ -295,18 +289,15 @@ function Invoke-Enable([object]$Info) {
   Write-Log 'step' '更新 claude.exe 的 Electron fuse 配置'
   Invoke-ConfigureStoredFlag $Info.Exe
 
-  Write-Log 'step' '写入插件化 app.asar payload'
+  Write-Log 'step' '写入带加载器的 app.asar'
   Copy-Stream $PayloadFile $Info.Asar
   $sizeMb = [math]::Round((Get-Item -LiteralPath $Info.Asar).Length / 1MB, 1)
   Write-Log 'info' ("已写入 {0} MB" -f $sizeMb)
 
   Write-Log 'step' '校验写入结果'
   $installedHashAfter = Get-Sha256 $Info.Asar
-  if ($installedHashAfter -ne $payloadHash) { throw '写入后的 app.asar 哈希与 payload 不一致' }
+  if ($installedHashAfter -ne $payloadHash) { throw '写入后的 app.asar 校验失败' }
   $script:Status.installedSha256 = $installedHashAfter
-  $script:Status.payloadSha256 = $payloadHash
-  $script:Status.enabled = $true
-  $script:Status.backupReady = $backupExists
   Write-Log 'ok' ("SHA-256 匹配: {0}…" -f $installedHashAfter.Substring(0, 16))
   try { Repair-DesktopShortcuts $Info } catch { Write-Log 'warn' ("检查桌面快捷方式失败: {0}" -f $_.Exception.Message) }
   Write-Log 'ok' '注入完成，请重启 Claude 后生效（请通过开始菜单或正常快捷方式启动）'
@@ -317,6 +308,7 @@ function Invoke-Disable([object]$Info) {
   if (-not ((Test-Path -LiteralPath $backup.Exe -PathType Leaf) -and (Test-Path -LiteralPath $backup.Asar -PathType Leaf))) {
     throw ("缺少原始备份，无法恢复: {0}" -f $backup.Dir)
   }
+  Assert-ClaudeClosed $Info
   Write-Log 'step' ("定位到 Claude {0}" -f $Info.Version)
   Write-Log 'info' ("使用原版备份: {0}" -f $backup.Dir)
   $backupAsarHash = Get-Sha256 $backup.Asar
@@ -325,9 +317,7 @@ function Invoke-Disable([object]$Info) {
   $currentExeHash = Get-Sha256 $Info.Exe
 
   if (($currentAsarHash -eq $backupAsarHash) -and ($currentExeHash -eq $backupExeHash)) {
-    $script:Status.enabled = $false
     $script:Status.installedSha256 = $currentAsarHash
-    $script:Status.payloadSha256 = Get-Sha256 $PayloadFile
     $script:Status.backupReady = $true
     Write-Log 'ok' '当前已是原版状态，无需恢复'
     return
@@ -348,9 +338,7 @@ function Invoke-Disable([object]$Info) {
   Write-Log 'step' '校验恢复结果'
   if ((Get-Sha256 $Info.Exe) -ne $backupExeHash) { throw '恢复后的 claude.exe 哈希与备份不一致' }
   if ((Get-Sha256 $Info.Asar) -ne $backupAsarHash) { throw '恢复后的 app.asar 哈希与备份不一致' }
-  $script:Status.enabled = $false
   $script:Status.installedSha256 = $backupAsarHash
-  $script:Status.payloadSha256 = if ($PayloadFile -and (Test-Path -LiteralPath $PayloadFile)) { Get-Sha256 $PayloadFile } else { $null }
   $script:Status.backupReady = $true
   Write-Log 'ok' '已恢复原版文件，请重启 Claude 后生效'
 }
@@ -366,11 +354,7 @@ try {
 
   if ($Action -eq 'status') {
     if ($script:Status.elevated) { Write-Log 'info' '管理员权限: OK' } else { Write-Log 'warn' '当前不是管理员权限，启用/关闭开关会失败' }
-    if ($info) {
-      Write-Log 'info' ("检测到 Claude {0}，当前状态: {1}" -f $info.Version, $(if ($script:Status.enabled) { '已注入' } else { '未注入' }))
-    } else {
-      Write-Log 'warn' '未检测到已安装的 Claude（Get-AppxPackage -Name Claude）'
-    }
+    if (-not $info) { Write-Log 'warn' '未检测到已安装的 Claude（Get-AppxPackage -Name Claude）' }
     Save-Status
     exit 0
   }

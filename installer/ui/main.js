@@ -114,7 +114,7 @@
     path.title = s.pluginApp || s.installPath || "";
     version.textContent = s.version || "";
     reveal.hidden = s.mode !== "bundle" || !s.installPath;
-    badge.title = [s.installedSha256, s.payloadSha256].filter(Boolean).join("\n");
+    badge.title = s.installedSha256 || "";
     i18n.set($("proxy-hint"), s.enabled ? "重启 Claude 后生效，留空则不使用。" : "注入后生效，留空则不使用。");
     if (!s.installed) {
       show("error", "未检测到 Claude", "请先安装 Claude Desktop，再重新检查。");
@@ -123,8 +123,8 @@
     } else if (s.mode === "inPlace") {
       if (!s.elevated) {
         show("ok", DETECTED, "请以管理员身份运行安装器。");
-      } else if (!s.enabled && !s.payloadReady) {
-        show("ok", DETECTED, "缺少安装资源 app-patched.asar。");
+      } else if (s.loaderOutdated) {
+        show("ok", DETECTED, "加载器有新版本，请关闭后重新开启。", true);
       } else {
         show("ok", DETECTED, s.enabled
           ? (s.backupReady ? "关闭时将从备份恢复原版。" : "未找到原版备份，恢复可能失败。")

@@ -1,4 +1,4 @@
-use super::{emit_log, Action, Status};
+use super::{asar, emit_log, Action, Status};
 use std::{
     fs,
     io::{self, BufRead, BufReader, Read},
@@ -18,20 +18,19 @@ pub(super) const MODE: &str = "inPlace";
 #[serde(rename_all = "camelCase")]
 pub(super) struct Details {
     pub backup_ready: bool,
-    pub payload_ready: bool,
     pub elevated: bool,
     pub installed_sha256: Option<String>,
-    pub payload_sha256: Option<String>,
+    /// This installer has a different loader than the modified app.
+    #[serde(default)]
+    pub loader_outdated: bool,
 }
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const SCRIPT_NAME: &str = "liteloadercc-installer.ps1";
-const PAYLOAD_NAME: &str = "app-patched.asar";
 const SCRIPT_ENV: &str = "LITELOADERCC_SCRIPT";
-const PAYLOAD_ENV: &str = "LITELOADERCC_PAYLOAD";
 const DEV_RESOURCES: &str = "W:/data/GithubProjects/LiteloaderCC/installer/src-tauri/resources";
 
-/// Removes the status file on every exit path.
+/// Removes the file on every exit path.
 struct TempFile(PathBuf);
 
 impl Drop for TempFile {
@@ -83,15 +82,14 @@ fn locate(app: &AppHandle, env_name: &str, file_name: &str) -> Option<PathBuf> {
         .map(strip_verbatim)
 }
 
-fn status_file_path() -> PathBuf {
+fn temp_path(extension: &str) -> PathBuf {
     let millis = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|elapsed| elapsed.as_millis())
         .unwrap_or_default();
     std::env::temp_dir().join(format!(
-        "liteloadercc-installer-{}-{}.json",
-        process::id(),
-        millis
+        "liteloadercc-installer-{}-{millis}.{extension}",
+        process::id()
     ))
 }
 
@@ -142,21 +140,68 @@ fn read_status(path: &Path) -> Result<Status, String> {
     serde_json::from_slice(json).map_err(|error| format!("解析状态文件失败: {error}"))
 }
 
-pub(super) fn run(app: &AppHandle, action: Action) -> Result<Status, String> {
-    let action = match action {
-        Action::Status => "status",
-        Action::Enable(_) => "enable",
-        Action::Disable => "disable",
+/// Reads from the installed archive whether plugins are enabled.
+fn inspect(status: &mut Status) -> io::Result<()> {
+    status.enabled = false;
+    let Some(archive) = installed_archive(status) else {
+        return Ok(());
     };
+    if let asar::State::Modified { current } = asar::state(&archive)? {
+        status.enabled = true;
+        status.details.loader_outdated = !current;
+    }
+    Ok(())
+}
 
+fn installed_archive(status: &Status) -> Option<PathBuf> {
+    status.install_path.as_ref().map(|path| Path::new(path).join("resources").join("app.asar"))
+}
+
+pub(super) fn run(app: &AppHandle, action: Action) -> Result<Status, String> {
+    let mut status = match action {
+        Action::Status => run_script(app, "status", None)?,
+        Action::Enable(_) => enable(app)?,
+        Action::Disable => run_script(app, "disable", None)?,
+    };
+    let result = inspect(&mut status);
+    if let Err(error) = result {
+        emit_log(app, "warn", &format!("无法读取 app.asar，{error}"));
+    } else if let (Action::Status, Some(version)) = (action, &status.version) {
+        let state = if status.enabled { "已注入" } else { "未注入" };
+        emit_log(app, "info", &format!("检测到 Claude {version}，当前状态: {state}"));
+    }
+    Ok(status)
+}
+
+fn enable(app: &AppHandle) -> Result<Status, String> {
+    let status = run_script(app, "status", None)?;
+    // Without an installation, the script reports the reason.
+    let Some(source) = installed_archive(&status) else {
+        return run_script(app, "enable", None);
+    };
+    emit_log(app, "step", "正在用已安装的 Claude 生成 app.asar");
+    let payload = TempFile(temp_path("asar"));
+    let result = asar::state(&source).and_then(|state| match state {
+        asar::State::Original => asar::build(&source, &payload.0).map(|_| true),
+        asar::State::Modified { .. } => Ok(false),
+    });
+    match result {
+        Ok(true) => run_script(app, "enable", Some(&payload.0)),
+        Ok(false) => Ok(status),
+        Err(error) => Err(report_error(app, format!("无法生成 app.asar，{error}"))),
+    }
+}
+
+/// `payload` is the archive to install, for the action `enable`.
+fn run_script(app: &AppHandle, action: &str, payload: Option<&Path>) -> Result<Status, String> {
     let script = locate(app, SCRIPT_ENV, SCRIPT_NAME)
         .ok_or_else(|| report_error(app, format!("未找到安装辅助脚本: {SCRIPT_NAME}")))?;
-    let payload = locate(app, PAYLOAD_ENV, PAYLOAD_NAME).unwrap_or_default();
 
-    let status_file = TempFile(status_file_path());
+    let status_file = TempFile(temp_path("json"));
     let _ = fs::remove_file(&status_file.0);
 
-    let mut child = Command::new("powershell.exe")
+    let mut command = Command::new("powershell.exe");
+    command
         .args([
             "-NoProfile",
             "-NonInteractive",
@@ -166,10 +211,12 @@ pub(super) fn run(app: &AppHandle, action: Action) -> Result<Status, String> {
         .arg("-File")
         .arg(&script)
         .args(["-Action", action])
-        .arg("-PayloadFile")
-        .arg(&payload)
         .arg("-StatusFile")
-        .arg(&status_file.0)
+        .arg(&status_file.0);
+    if let Some(payload) = payload {
+        command.arg("-PayloadFile").arg(payload);
+    }
+    let mut child = command
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

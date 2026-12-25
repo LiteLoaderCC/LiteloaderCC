@@ -19,7 +19,6 @@
       "nsis"
     ],
     "resources": [
-      "resources/app-patched.asar",
       "resources/liteloadercc-installer.ps1"
     ]
   }

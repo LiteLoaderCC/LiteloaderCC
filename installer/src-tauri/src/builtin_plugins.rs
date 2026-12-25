@@ -1,5 +1,5 @@
 //! Plugins shipped with the installer. They live in the plugin directory like any
-//! other plugin, so changing one does not require a new `app-patched.asar`.
+//! other plugin and are not part of the modified Claude.
 use super::{emit_log, plugin_home};
 use include_dir::{include_dir, Dir};
 use std::{fs, io, path::Path};

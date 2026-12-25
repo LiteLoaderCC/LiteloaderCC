@@ -2,6 +2,8 @@ use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter};
 
+#[cfg(target_os = "windows")]
+mod asar;
 mod builtin_plugins;
 #[cfg(target_os = "macos")]
 mod bundle;
@@ -60,6 +62,7 @@ static HELPER_LOCK: Mutex<()> = Mutex::new(());
 pub struct Status {
     #[serde(flatten)]
     details: platform::Details,
+    #[serde(default)]
     pub enabled: bool,
     pub installed: bool,
     pub install_path: Option<String>,

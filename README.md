@@ -9,7 +9,7 @@
 - 内置插件 `login-notice`：在 Claude 登录小窗的登录按钮上方显示“LiteLoaderCC 注入成功，插件已启用”，文字可在设置页修改；背景换成飘落的玻璃 Claude 标，登录框为磨砂玻璃
 - 内置插件 `liteloader-home`：在 Claude 设置窗和左下角账号菜单里加入 LiteLoaderCC 主页，显示版本和插件列表，可逐个开关插件、打开插件目录与日志；插件可提供自己的设置页，在侧栏的 LiteLoaderCC 下展开
 
-内置插件放在 `builtin-plugins/`，编译进安装器，每次开启注入时复制到用户插件目录，不在 `app.asar` 里。增改内置插件只需重新构建安装器，不用重新打包 asar。
+内置插件放在 `builtin-plugins/`，编译进安装器，每次开启注入时复制到用户插件目录，不在 `app.asar` 里。加载器也编译进安装器，开启时用本机的 Claude 现场生成 `app.asar`。改动后都只需重新构建安装器，Claude 更新后重新开启一次注入即可。
 
 其他插件收录在 [LiteLoaderCC/plugin-list](https://github.com/LiteLoaderCC/plugin-list)，欢迎提交自己的插件。例如 [`network-inspector`](https://github.com/LiteLoaderCC/LiteloaderCC-network-inspector) 可以记录 Claude 发起的网络请求。
 
@@ -55,7 +55,7 @@ lab/                               本地实验场（忽略，不入库）
 
 ## macOS
 
-安装器从本机的 Claude 直接生成带加载器的应用包，不需要 `app-patched.asar`。实现见 `installer/src-tauri/src/bundle.rs`：把 `loader/` 放到 `Resources/loader`，原地改写 `app.asar` 中 `package.json` 的 `main`（长度不变），关闭 `EnableEmbeddedAsarIntegrityValidation`，再做 ad-hoc 签名。启动模式见 [installer/README.md](installer/README.md#macos)。
+安装器从本机的 Claude 直接生成带加载器的应用包，实现见 `installer/src-tauri/src/bundle.rs`：把 `loader/` 放到 `Resources/loader`，原地改写 `app.asar` 中 `package.json` 的 `main`（长度不变），关闭 `EnableEmbeddedAsarIntegrityValidation`，再做 ad-hoc 签名。启动模式见 [installer/README.md](installer/README.md#macos)。
 
 ## 插件开发
 
