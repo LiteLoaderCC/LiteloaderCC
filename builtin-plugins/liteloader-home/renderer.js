@@ -794,6 +794,13 @@ void main() {
     return node;
   }
 
+  // Escape closes an open drop-down only, not Claude's dialog around it as well.
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && document.activeElement?.closest('select.llcc-field:open')) {
+      event.stopImmediatePropagation();
+    }
+  }, true);
+
   /** A drop-down; options are [value, label] pairs of strings. */
   function select(options, value, onChange) {
     const node = el('select', { class: 'llcc-field' },
@@ -1286,6 +1293,50 @@ void main() {
     }
     select.llcc-field { width: auto; }
     .llcc-field option { background: var(--cds-surface-2); }
+    /* The list of a drop-down, drawn like Claude's menus instead of the system's. */
+    @supports (appearance: base-select) {
+      select.llcc-field, select.llcc-field::picker(select) { appearance: base-select; }
+      select.llcc-field {
+        display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+        transition: background-color .15s, border-color .15s;
+      }
+      select.llcc-field:is(:hover, :open) { border-color: var(--cds-border-strong); }
+      select.llcc-field::picker-icon {
+        content: ""; flex: none; width: 6px; height: 6px; margin: -3px 2px 0 auto;
+        border: solid var(--cds-text-secondary); border-width: 0 1.5px 1.5px 0;
+        transform: rotate(45deg); transition: transform .15s;
+      }
+      select.llcc-field:open::picker-icon { transform: translateY(3px) rotate(225deg); }
+      select.llcc-field::picker(select) {
+        margin: 4px 0; padding: 4px; scrollbar-width: thin;
+        border: 1px solid var(--cds-border-line); border-radius: 12px;
+        background: var(--cds-surface-2); color: var(--cds-text-primary);
+        box-shadow: 0 8px 24px rgb(0 0 0 / .16), 0 2px 6px rgb(0 0 0 / .08);
+        opacity: 0; transform: translateY(-4px);
+        transition: opacity .12s, transform .12s, overlay .12s allow-discrete, display .12s allow-discrete;
+      }
+      select.llcc-field:open::picker(select) { opacity: 1; transform: none; }
+      @starting-style {
+        select.llcc-field:open::picker(select) { opacity: 0; transform: translateY(-4px); }
+      }
+      .llcc-field option {
+        display: flex; align-items: center; gap: 16px; min-height: 32px; padding: 0 8px;
+        border-radius: 8px; background: none; cursor: pointer;
+        outline: 1px solid transparent; outline-offset: -1px; /* visible in high contrast */
+      }
+      /* One highlight at a time: the pointer wins over the keyboard. */
+      .llcc-field option:hover, .llcc-field:not(:has(option:hover)) option:focus-visible {
+        background: var(--cds-fill-ghost-hover);
+      }
+      .llcc-field option:checked { font-weight: 500; }
+      .llcc-field option::checkmark {
+        content: ""; order: 1; flex: none; width: 5px; height: 9px; margin: -3px 3px 0 auto;
+        border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        select.llcc-field, select.llcc-field::picker-icon, select.llcc-field::picker(select) { transition: none; }
+      }
+    }
     .llcc-field::placeholder { color: var(--cds-text-secondary); }
     .llcc-field:focus-visible { outline: 2px solid var(--cds-fill-accent); outline-offset: -1px; }
 

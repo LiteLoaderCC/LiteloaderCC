@@ -1,8 +1,9 @@
 {
   "id": "liteloader-home",
   "name": "LiteLoaderCC home",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Add a LiteLoaderCC page with versions, plugin switches and plugin settings to Claude's settings and account menu",
+  "author": "WJZ_P",
   "icon": "icon.svg",
   "main": "main.cjs",
   "renderer": "renderer.js"
