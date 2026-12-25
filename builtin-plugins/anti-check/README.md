@@ -5,7 +5,7 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 1. **外层 facts**：`sync.r` JSON 里的 `d1..d68` 字段（请求发出前修改）。
 2. **内层原生查询**：heavy-work worker 里 wasm 调用的 `umberFinchAsk(key, query, arg)` 返回值。
 3. 可选过滤第一次响应列表 `v` 中的额外上下文项和硬件证明请求。
-4. 自动捕获 `device_check_token` 响应里的 grant，用前 32 字节密钥尝试解密当前 Claude 的 `resources/umber-finch.bin`，并在面板展示密钥和解密状态。
+4. 先用内置的已知可解密密钥（前 32 字节）尝试解密当前 Claude 的 `resources/umber-finch.bin`；若当前版本解密失败，自动等待并捕获 `device_check_token` 响应里的 grant，取前 32 字节持久化后再次尝试。面板展示密钥来源、密钥和解密状态。
 5. 记录每次原样放行的外层 facts / 原生查询值，让设置页在“原样”模式下也能看到最近一次真实值。
 
 没有匹配规则时直接放行；不改 `device_check_token` 之外的请求。
@@ -23,9 +23,9 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 - **启用 mock**：总开关。
 - **过滤第一次响应中的额外上下文项**：从第一次响应 `v` 列表中过滤 `d10`、`d25`、`d28`、`d31`、`d129`、`d130`、`d176`、`d177`，使后续请求不再采集它们。
 - **过滤硬件证明请求**：从第一次响应 `v` 中过滤 `d39`。
-- **推荐配置**：应用一套相互搭配的普通桌面环境，并把 CPU、内存、BIOS、系统版本和 GUID 等身份字段固定下来（GUID 只在点击时生成一次），同时打开“过滤上下文项”和“过滤硬件证明请求”，避免每次检查随机变化导致异常。**全部随机**仍保留给需要逐次随机的场景。
-- **面板头部状态**：显示解密状态（已解密 / 等待密钥 / 密钥不匹配 / 未找到载荷）、Claude 版本与载荷信息、三个 hook 状态、外层改写/响应过滤计数，以及自动捕获到的 32 字节密钥（HEX + base64url，可复制）。未获取密钥时，`net.fetch` hook 会继续等待下一次 `device_check_token` 响应中的 `g`，捕获后自动持久化到插件目录旁的 `anti-check-key.json` 并立即尝试解密。
-- **全部随机**：给目录内所有字段和原生查询设置 `random`（同时把“启用 mock”打开），每次检查时重新生成；外层只覆盖 `sync.r` 中已经存在的字段，不会新增服务端没点名的键。**全部恢复原样**清空规则。
+- **生成随机配置**：从多套相互搭配的普通桌面环境中随机生成一套（CPU/内存/主板/BIOS/GPU/Windows 版本构建号相互配套），把 GUID、安装时间、BootId 等身份字段固定下来，同时打开“过滤上下文项”和“过滤硬件证明请求”。生成后每次检查不会变化；再次点击会换一套。不再保留“全部随机”按钮，因为逐次随机身份本身不合理。
+- **面板头部状态**：显示解密状态（完整载荷已解密 / 等待密钥 / 密钥不匹配 / 未找到载荷）、Claude 版本与载荷信息、三个 hook 状态（用 ✓ / ✕ / … 图标表示，不再显示“已安装”文字）、外层改写/响应过滤计数，以及 32 字节密钥（HEX + base64url，可复制）。加密文件含多个互斥候选块，只需解密一个块就已还原完整载荷；面板会显示“命中候选块 2/4”，其余不是待解密数据。
+- **默认值取向**：生成随机配置时，对隐蔽不利的项取 false/干净值（远程调试器、Wine、VM 特征、Defender 被动/关闭、hosts 改写等为 false/空），安全项取正常值；单项“随机”的安全相关默认值也改为 false/正常。TCP 监听端口类代理检测（`GetExtendedTcpTable`）不在内置字段中，可用高级原始规则覆盖。
 - 每个可 mock 字段都有三种模式：
   - **原样**：不覆盖，走原值。
   - **随机**：每次请求/原生查询生成一个新值。
@@ -41,7 +41,7 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 
 ### 设置页 UI
 
-设置页用 `ui.group / ui.row / ui.select / ui.text / ui.toggle / ui.button` 构建，和 `liteloader-home` 风格一致。每行右侧是模式选择框 + 手动值输入框；当模式为“随机”时输入框禁用并提示“每次随机生成”。
+设置页用 `ui.group / ui.row / ui.select / ui.text / ui.toggle / ui.button` 构建，和 `liteloader-home` 风格一致；section 标题字号 16px、加粗。每行右侧是模式选择框 + 值输入框；当模式为“随机”时输入框只读并提示“每次随机生成”。
 
 ## 可 mock 的字段
 
@@ -76,8 +76,7 @@ await claudePlugins.invoke('anti-check', 'setRules', {
 await claudePlugins.invoke('anti-check', 'setRawRules', [
   { match: 'f|kernel32|IsProcessorFeaturePresent|21|0|', encoding: 'hex', value: '00000000000000000000000000000000' },
 ]);
-await claudePlugins.invoke('anti-check', 'randomizeAll');
-await claudePlugins.invoke('anti-check', 'applyRecommended');
+await claudePlugins.invoke('anti-check', 'generateRandomProfile');
 await claudePlugins.invoke('anti-check', 'resetAll');
 await claudePlugins.invoke('anti-check', 'refreshCrypto');
 await claudePlugins.invoke('anti-check', 'copyKey');
@@ -95,7 +94,7 @@ await claudePlugins.invoke('anti-check', 'getStatus');
 
 设置保存在 `<pluginHome>/plugin-host.json` 的 `settings['anti-check']`；主进程另外把 worker 需要的部分写到 `<pluginHome>/anti-check-runtime.json`（插件目录之外，避免被 `include_dir!("builtin-plugins")` 打进安装器）。运行时的其他文件：
 
-- `anti-check-key.json`：捕获到的 32 字节密钥（HEX/base64url、捕获时间、来源）。
+- `anti-check-key.json`：捕获到的 32 字节密钥（HEX/base64url、捕获时间、来源）；只保存捕获结果，内置已知密钥写在 `main.cjs` 的 `BUILTIN_KEY_HEX` 中。
 - `anti-check-runtime.json.observed-facts.json`：外层原始 facts 的最近值。
 - `anti-check-runtime.json.observed-inner.json`：worker 中通过原样放行的原生查询最近值。
 - `anti-check-runtime.json.status.json`：worker 原生补丁状态。
@@ -118,7 +117,7 @@ await claudePlugins.invoke('anti-check', 'getStatus');
 - `inner.remoteDebugger` 的 16 字节缓冲布局是按 `CheckRemoteDebuggerPresent` 当前返回结构构造的；若实际检查逻辑变化，可用原始查询覆盖调整。
 - 过滤 `d39` 只是不在第一次响应里请求硬件证明；不会修改已经生成的硬件密钥或签名。
 - 修改 `sync.r` 不会重算客户端的其它字段；如果服务端交叉校验外层 facts 与内层报告，仍可能看出差异。
-- “全部随机”的各字段彼此独立生成，不保证交叉一致（例如 CPU 架构/型号、Windows 版本/构建号、BIOS 厂商/产品名可能不配套）；需要自然结果时请用少量“手动”值或预设值。
+- 单项“随机”仍可能让不同字段不配套；需要自然结果时使用“生成随机配置”或少量“手动”值。
 - `net.fetch` hook 只解析 `init.body` 为字符串或 Buffer 的请求；若未来客户端改用 `Request`/流式正文，会直接放行。
 - 安装器重新构建后需要在插件目录里重新复制本插件并重启 Claude；`worker-hook` 需要在 Claude 启动时由主进程注入，不能对已经运行的 Claude 热加载。
 - 当前已在真实 Electron 主进程验证两个 hook 的安装，并在 Node 里验证了 `worker-hook` 对原生 addon 的补丁；尚未在 20.3155.1 的真实 1p 登录流程里端到端跑过一次完整检查。首次使用后看设置页的“worker 原生补丁”状态或 `plugin-host.log`。

@@ -12,18 +12,18 @@
       hideContextHint: 'Removes d10, d25, d28, d31, d129, d130, d176 and d177 from the first response list (v)',
       hideAttestation: 'Filter the hardware attestation request',
       hideAttestationHint: 'Removes d39 from the first response list (v)',
-      recommended: 'Recommended profile',
-      recommendedHint: 'Applies a coherent ordinary-desktop profile, fixes identities once, and enables the two filters. CPU, memory, BIOS and OS values no longer change on every check.',
-      randomAll: 'Randomize all',
+      randomConfig: 'Generate random profile',
+      randomConfigHint: 'Generates a coherent ordinary-desktop profile and stores it as fixed values, and enables the two filters. Clicking again generates another profile; values do not change between checks.',
       resetAll: 'Reset to passthrough',
       refresh: 'Refresh status',
       cardDecrypt: 'Decryption',
-      stateOk: 'Decrypted',
+      stateOk: 'Full payload decrypted',
       stateWaiting: 'Waiting for key',
       stateMismatch: 'Key does not match',
       statePayloadError: 'Payload not found',
       stateUnknown: 'Checking',
-      okDetail: 'chunk {chunk}/{count} · wasm {wasm}',
+      okDetail: 'wasm {wasm} · matched candidate chunk {chunk}/{count}',
+      chunkNote: 'Candidate chunks are mutually exclusive; decrypting one chunk already restores the complete payload. The other chunks are not data waiting to be decrypted.',
       waitingDetail: 'Waiting for a device_check_token grant',
       mismatchDetail: 'No chunk authenticated; waiting for a new grant',
       cardVersion: 'Claude version',
@@ -41,10 +41,13 @@
       unconfirmed: 'not seen yet',
       countFacts: 'outer patched {n}',
       countFiltered: 'responses filtered {n}',
-      keyLabel: 'Key used for decryption',
-      keyEmpty: 'Not captured yet — waiting for the grant in a device_check_token response.',
+      keyLabel: 'Umber Finch encryption module key',
+      keyDesc: '32-byte AES-256-GCM key for decrypting the umber-finch.bin payload built into Claude device checks (the first 32 bytes of a device_check_token grant). It is used only locally.',
+      keyEmpty: 'No working key yet — the built-in key did not match this payload; waiting for a new grant in a device_check_token response.',
+      keySourceBuiltin: 'built-in known key',
+      keySourceCaptured: 'from device_check_token grant',
       keyCaptured: 'captured {time}',
-      keyNote: 'Stored only in the local plugin folder (anti-check-key.json). Do not share it.',
+      keyNote: 'Saved locally in anti-check-key.json. Do not share it.',
       copyKey: 'Copy key',
       pass: 'Passthrough',
       random: 'Random',
@@ -66,18 +69,18 @@
       hideContextHint: '从第一次响应列表 v 中移除 d10、d25、d28、d31、d129、d130、d176、d177',
       hideAttestation: '过滤硬件证明请求',
       hideAttestationHint: '从第一次响应列表 v 中移除 d39',
-      recommended: '推荐配置',
-      recommendedHint: '应用一套相互搭配的普通桌面环境，把身份字段固定下来，并打开两个过滤开关。CPU、内存、BIOS、系统版本等不再每次随机变化。',
-      randomAll: '全部随机',
+      randomConfig: '生成随机配置',
+      randomConfigHint: '随机生成一套相互搭配的普通桌面环境并固定下来，同时打开两个过滤开关。再次点击会换一套；生成后每次检查不会变化。',
       resetAll: '全部恢复原样',
       refresh: '刷新状态',
       cardDecrypt: '解密状态',
-      stateOk: '已解密',
+      stateOk: '完整载荷已解密',
       stateWaiting: '等待密钥',
       stateMismatch: '密钥不匹配',
       statePayloadError: '未找到加密载荷',
       stateUnknown: '检测中',
-      okDetail: '块 {chunk}/{count} · wasm {wasm}',
+      okDetail: 'wasm {wasm} · 命中候选块 {chunk}/{count}',
+      chunkNote: '候选块是互斥的，只需解密一个块就已经还原完整载荷；其余块不是等待解密的数据。',
       waitingDetail: '等待 device_check_token 响应下发 grant',
       mismatchDetail: '没有块能通过认证，等待新的 grant',
       cardVersion: 'Claude 版本',
@@ -95,10 +98,13 @@
       unconfirmed: '尚未观察到',
       countFacts: '外层改写 {n} 次',
       countFiltered: '响应过滤 {n} 次',
-      keyLabel: '对应密钥',
-      keyEmpty: '尚未获取 —— 等待 device_check_token 响应中的 grant 自动捕获。',
+      keyLabel: 'Umber Finch 加密模块密钥',
+      keyDesc: '用于解密 Claude 设备检查内置的 umber-finch.bin 载荷的 32 字节 AES-256-GCM 密钥（device_check_token grant 的前 32 字节）。仅在本机使用，不会发送给其他插件。',
+      keyEmpty: '尚无可用密钥 —— 内置已知密钥无法解密当前载荷，正在等待 device_check_token 下发新的 grant。',
+      keySourceBuiltin: '内置已知密钥',
+      keySourceCaptured: '来自 device_check_token grant',
       keyCaptured: '捕获于 {time}',
-      keyNote: '仅保存在本机插件目录（anti-check-key.json），不要分享。',
+      keyNote: '仅保存在本机插件目录的 anti-check-key.json，不要分享。',
       copyKey: '复制密钥',
       pass: '原样',
       random: '随机',
@@ -120,18 +126,18 @@
       hideContextHint: '從第一次回應列表 v 中移除 d10、d25、d28、d31、d129、d130、d176、d177',
       hideAttestation: '過濾硬體證明請求',
       hideAttestationHint: '從第一次回應列表 v 中移除 d39',
-      recommended: '推薦設定',
-      recommendedHint: '套用一套相互搭配的普通桌面環境，固定身份欄位，並開啟兩個過濾開關。CPU、記憶體、BIOS、系統版本等不再每次隨機變化。',
-      randomAll: '全部隨機',
+      randomConfig: '產生隨機設定',
+      randomConfigHint: '隨機產生一套相互搭配的普通桌面環境並固定下來，同時開啟兩個過濾開關。再次點擊會換一套；產生後每次檢查不會變化。',
       resetAll: '全部恢復原樣',
       refresh: '重新整理狀態',
       cardDecrypt: '解密狀態',
-      stateOk: '已解密',
+      stateOk: '完整載荷已解密',
       stateWaiting: '等待金鑰',
       stateMismatch: '金鑰不匹配',
       statePayloadError: '找不到加密載荷',
       stateUnknown: '檢測中',
-      okDetail: '區塊 {chunk}/{count} · wasm {wasm}',
+      okDetail: 'wasm {wasm} · 命中候選區塊 {chunk}/{count}',
+      chunkNote: '候選區塊是互斥的，只需解密一個區塊就已經還原完整載荷；其餘區塊不是等待解密的資料。',
       waitingDetail: '等待 device_check_token 回應下發 grant',
       mismatchDetail: '沒有區塊能通過認證，等待新的 grant',
       cardVersion: 'Claude 版本',
@@ -149,10 +155,13 @@
       unconfirmed: '尚未觀察到',
       countFacts: '外層改寫 {n} 次',
       countFiltered: '回應過濾 {n} 次',
-      keyLabel: '對應金鑰',
-      keyEmpty: '尚未取得 —— 等待 device_check_token 回應中的 grant 自動捕獲。',
+      keyLabel: 'Umber Finch 加密模組金鑰',
+      keyDesc: '用於解密 Claude 裝置檢查內建 umber-finch.bin 載荷的 32 位元組 AES-256-GCM 金鑰（device_check_token grant 的前 32 位元組）。僅在本機使用，不會傳送給其他外掛。',
+      keyEmpty: '尚無可用金鑰 —— 內建已知金鑰無法解密目前載荷，正在等待 device_check_token 下發新的 grant。',
+      keySourceBuiltin: '內建已知金鑰',
+      keySourceCaptured: '來自 device_check_token grant',
       keyCaptured: '捕獲於 {time}',
-      keyNote: '僅保存在本機外掛目錄（anti-check-key.json），不要分享。',
+      keyNote: '僅保存在本機外掛目錄的 anti-check-key.json，不要分享。',
       copyKey: '複製金鑰',
       pass: '原樣',
       random: '隨機',
@@ -212,9 +221,6 @@
         return;
       }
 
-      const dot = (color) => HTML('span', {
-        style: 'display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:' + color + ';box-shadow:0 0 0 3px ' + color + '22;',
-      });
       const card = (label, valueNode, detailNode) => HTML('div', {
         class: 'llcc-card',
         style: 'flex-direction:column;gap:5px;padding:11px 13px;min-width:0;',
@@ -222,19 +228,32 @@
         HTML('span', { class: 'llcc-muted', style: 'font-size:11px;line-height:16px;', text: label }),
         valueNode,
         detailNode || null);
-      const chip = (color, label, value) => HTML('span', {
-        style: 'display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.12);font-size:12px;line-height:18px;white-space:nowrap;',
-      }, dot(color), HTML('span', { text: label }), HTML('span', { class: 'llcc-muted', text: value }));
+      const statusIcon = (ok) => {
+        const color = ok === true ? '#3fb950' : ok === false ? '#f85149' : '#8b949e';
+        const glyph = ok === true ? '✓' : ok === false ? '✕' : '…';
+        return HTML('span', {
+          style: 'display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;flex:none;border-radius:50%;background:' + color + '1f;color:' + color + ';font-size:12px;font-weight:700;line-height:1;',
+          text: glyph,
+        });
+      };
+      const hookChip = (label, ok, stateLabel) => HTML('span', {
+        title: label + ': ' + stateLabel,
+        style: 'display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:2px 9px 2px 5px;border-radius:999px;background:rgba(127,127,127,.12);font-size:12px;line-height:18px;white-space:nowrap;',
+      }, statusIcon(ok), HTML('span', { text: label }));
+      const plainPill = (label) => HTML('span', {
+        style: 'display:inline-flex;align-items:center;min-height:24px;padding:2px 9px;border-radius:999px;background:rgba(127,127,127,.12);font-size:12px;line-height:18px;white-space:nowrap;color:var(--cds-text-secondary);',
+        text: label,
+      });
 
       function header() {
         const c = state.crypto || {};
         const stats = state.stats || {};
         let statusLabel = text.stateUnknown;
-        let statusColor = '#8b949e';
+        let statusOk = null;
         let statusDetail = '';
         if (c.state === 'ok') {
           statusLabel = text.stateOk;
-          statusColor = '#3fb950';
+          statusOk = true;
           statusDetail = fmt(text.okDetail, {
             chunk: (Number(c.chunkIndex) + 1) || '?',
             count: c.chunkCount || '?',
@@ -242,15 +261,15 @@
           });
         } else if (c.state === 'waiting-key') {
           statusLabel = text.stateWaiting;
-          statusColor = '#d29922';
+          statusOk = null;
           statusDetail = text.waitingDetail;
         } else if (c.state === 'key-mismatch') {
           statusLabel = text.stateMismatch;
-          statusColor = '#f85149';
+          statusOk = false;
           statusDetail = text.mismatchDetail;
         } else if (c.state === 'payload-error') {
           statusLabel = text.statePayloadError;
-          statusColor = '#f85149';
+          statusOk = false;
           statusDetail = c.error || '';
         } else if (c.state === 'unknown') {
           statusLabel = text.stateUnknown;
@@ -258,7 +277,7 @@
         }
         const decryptCard = card(text.cardDecrypt,
           HTML('div', { style: 'display:flex;align-items:center;gap:7px;min-width:0;' },
-            dot(statusColor),
+            statusIcon(statusOk),
             HTML('strong', { style: 'font-size:14px;font-weight:600;', text: statusLabel })),
           HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:17px;', text: statusDetail || '—' }));
 
@@ -270,19 +289,18 @@
           HTML('strong', { style: 'font-size:14px;font-weight:600;', text: versionValue }),
           HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:17px;overflow-wrap:anywhere;', text: versionDetail || '—' }));
 
-        const hookColor = (ok) => ok === true ? '#3fb950' : ok === false ? '#f85149' : '#8b949e';
+        const nativePatch = stats.workerPatch === true ? true : stats.workerPatch === false ? false : null;
         const hooksCard = card(text.cardHooks,
-          HTML('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;' },
-            chip(hookColor(stats.netHook), text.hookNet, stats.netHook ? text.installed : text.missing),
-            chip(hookColor(stats.forkHook), text.hookFork, stats.forkHook ? text.installed : text.missing),
-            chip(hookColor(stats.workerPatch === true ? true : stats.workerPatch === false ? false : null),
-              text.hookNative,
-              stats.workerPatch === true ? text.patched : stats.workerPatch === false ? text.failed : text.unconfirmed)));
+          HTML('div', { style: 'display:flex;flex-wrap:wrap;gap:6px 10px;' },
+            hookChip(text.hookNet, stats.netHook === true, stats.netHook ? text.installed : text.missing),
+            hookChip(text.hookFork, stats.forkHook === true, stats.forkHook ? text.installed : text.missing),
+            hookChip(text.hookNative, nativePatch,
+              nativePatch === true ? text.patched : nativePatch === false ? text.failed : text.unconfirmed)));
 
         const countsCard = card(text.cardCounts,
           HTML('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;' },
-            chip('#8b949e', fmt(text.countFacts, { n: stats.factPatches || 0 }), ''),
-            chip('#8b949e', fmt(text.countFiltered, { n: stats.filteredResponses || 0 }), '')));
+            plainPill(fmt(text.countFacts, { n: stats.factPatches || 0 })),
+            plainPill(fmt(text.countFiltered, { n: stats.filteredResponses || 0 }))));
 
         const keyHex = c.keyHex || null;
         const keyBase64 = c.keyBase64 || null;
@@ -294,18 +312,23 @@
             HTML('div', { text: 'HEX  ' + keyHex }),
             keyBase64 ? HTML('div', { class: 'llcc-muted', text: 'B64  ' + keyBase64 }) : null);
           const captured = c.keyCapturedAt ? fmt(text.keyCaptured, { time: new Date(c.keyCapturedAt).toLocaleString() }) : '';
+          const sourceLabel = c.keySource === 'builtin' ? text.keySourceBuiltin : text.keySourceCaptured;
           keyBody = HTML('div', { style: 'display:flex;flex-direction:column;gap:6px;min-width:0;' },
             HTML('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;' },
-              HTML('span', { class: 'llcc-name', style: 'font-size:13px;', text: text.keyLabel }),
+              HTML('div', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;' },
+                HTML('span', { class: 'llcc-name', style: 'font-size:13px;', text: text.keyLabel }),
+                plainPill(sourceLabel)),
               HTML('div', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;' },
                 captured ? HTML('span', { class: 'llcc-muted', style: 'font-size:12px;', text: captured }) : null,
                 ui.button(text.copyKey, async () => {
                   await claudePlugins.invoke(PLUGIN_ID, 'copyKey');
                 }))),
+            HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:18px;', text: text.keyDesc }),
             keyLines);
         } else {
           keyBody = HTML('div', { style: 'display:flex;flex-direction:column;gap:4px;min-width:0;' },
             HTML('span', { class: 'llcc-name', style: 'font-size:13px;', text: text.keyLabel }),
+            HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:18px;', text: text.keyDesc }),
             HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:18px;', text: text.keyEmpty }));
         }
         const keyCard = HTML('div', { class: 'llcc-card', style: 'flex-direction:column;gap:6px;padding:11px 13px;min-width:0;' },
@@ -314,12 +337,8 @@
 
         const actions = HTML('div', { style: 'display:flex;flex-direction:column;gap:6px;padding-top:2px;' },
           HTML('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;' },
-            ui.button(text.recommended, async () => {
-              state = await claudePlugins.invoke(PLUGIN_ID, 'applyRecommended');
-              draw();
-            }),
-            ui.button(text.randomAll, async () => {
-              state = await claudePlugins.invoke(PLUGIN_ID, 'randomizeAll');
+            ui.button(text.randomConfig, async () => {
+              state = await claudePlugins.invoke(PLUGIN_ID, 'generateRandomProfile');
               draw();
             }),
             ui.button(text.resetAll, async () => {
@@ -330,11 +349,14 @@
               state = await claudePlugins.invoke(PLUGIN_ID, 'refreshCrypto');
               draw();
             })),
-          HTML('span', { class: 'llcc-muted', style: 'font-size:11px;line-height:16px;', text: text.recommendedHint }));
+          HTML('span', { class: 'llcc-muted', style: 'font-size:11px;line-height:16px;', text: text.randomConfigHint }));
 
         return HTML('div', { style: 'display:flex;flex-direction:column;gap:10px;' },
           HTML('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;' },
             decryptCard, versionCard, hooksCard, countsCard),
+          c.state === 'ok'
+            ? HTML('span', { class: 'llcc-muted', style: 'font-size:11px;line-height:16px;padding:0 2px;', text: text.chunkNote })
+            : null,
           keyCard,
           actions);
       }
@@ -400,15 +422,30 @@
           return ui.row({ title: localize(item.title), description: localize(item.description) }, control);
         };
 
+        const styleGroup = (node) => {
+          try {
+            const head = node.querySelector && node.querySelector('.llcc-section-head');
+            if (head) head.style.marginBottom = '12px';
+            const heading = node.querySelector && node.querySelector('.llcc-section-head h3');
+            if (heading) {
+              heading.style.fontSize = '16px';
+              heading.style.lineHeight = '22px';
+              heading.style.fontWeight = '700';
+              heading.style.letterSpacing = '.01em';
+            }
+          } catch {}
+          return node;
+        };
+
         const addGroup = (id) => {
           const group = catalog.groups.find((g) => g.id === id);
           if (!group) return;
           const items = catalog.items.filter((item) => item.group === id);
           if (!items.length) return;
-          add(ui.group(localize(group.title), ...items.map(itemRow)));
+          add(styleGroup(ui.group(localize(group.title), ...items.map(itemRow))));
         };
 
-        add(ui.group(text.settingsTitle,
+        add(styleGroup(ui.group(text.settingsTitle,
           ui.row({ title: text.enable, description: text.enableHint },
             ui.toggle(state.enabled, async (on) => {
               state = await claudePlugins.invoke(PLUGIN_ID, 'setFlag', 'enabled', on);
@@ -420,7 +457,7 @@
           ui.row({ title: text.hideAttestation, description: text.hideAttestationHint },
             ui.toggle(state.hideAttestation, async (on) => {
               state = await claudePlugins.invoke(PLUGIN_ID, 'setFlag', 'hideAttestation', on);
-            }))));
+            })))));
 
         for (const group of catalog.groups) addGroup(group.id);
 
@@ -443,7 +480,7 @@
             state = await claudePlugins.invoke(PLUGIN_ID, 'setRawRules', parsed);
             draw();
           })));
-        add(ui.group(text.advanced, ui.row({ title: text.rawTitle, description: text.rawHint }, rawControl)));
+        add(styleGroup(ui.group(text.advanced, ui.row({ title: text.rawTitle, description: text.rawHint }, rawControl))));
 
         container.replaceChildren(next);
       }

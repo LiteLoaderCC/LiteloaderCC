@@ -78,7 +78,7 @@ const ITEMS = [
     title: { zh: 'ARM64 转译运行', en: 'Running under ARM64 translation' },
     description: { zh: '外层 d4', en: 'Outer d4' },
     placeholder: 'false',
-    random: () => Math.random() < 0.2,
+    random: () => false,
   },
   {
     id: 'fact.d5', layer: 'outer', group: 'outer', field: 'd5', kind: 'string',
@@ -134,14 +134,14 @@ const ITEMS = [
     title: { zh: '使用电池供电', en: 'On battery power' },
     description: { zh: '外层 d22', en: 'Outer d22' },
     placeholder: 'false',
-    random: () => Math.random() < 0.3,
+    random: () => false,
   },
   {
     id: 'fact.d24', layer: 'outer', group: 'outer', field: 'd24', kind: 'bool',
     title: { zh: '屏幕已锁定', en: 'Screen locked' },
     description: { zh: '外层 d24', en: 'Outer d24' },
     placeholder: 'false',
-    random: () => Math.random() < 0.2,
+    random: () => false,
   },
   {
     id: 'fact.d29', layer: 'outer', group: 'outer', field: 'd29', kind: 'string',
@@ -155,7 +155,7 @@ const ITEMS = [
     title: { zh: '管理员权限', en: 'Elevated token' },
     description: { zh: '外层 d40', en: 'Outer d40' },
     placeholder: 'false',
-    random: () => bool(),
+    random: () => false,
   },
   {
     id: 'fact.d45', layer: 'outer', group: 'outer', field: 'd45', kind: 'string',
@@ -183,7 +183,7 @@ const ITEMS = [
     title: { zh: '远程桌面会话', en: 'Remote desktop session' },
     description: { zh: '外层 d68', en: 'Outer d68' },
     placeholder: 'false',
-    random: () => Math.random() < 0.15,
+    random: () => false,
   },
 
   // --------------------------------------------------------- inner: identity / OS
@@ -230,7 +230,7 @@ const ITEMS = [
     title: { zh: '安装类型', en: 'Installation type' },
     description: { zh: '原生查询 InstallationType（Client / Server）', en: 'Native query: InstallationType' },
     placeholder: 'Client',
-    random: () => pick(['Client', 'Client', 'Server']),
+    random: () => 'Client',
   },
   {
     id: 'inner.editionId', layer: 'inner', group: 'inner.machine', kind: 'string',
@@ -340,7 +340,7 @@ const ITEMS = [
     title: { zh: 'Secure Boot 已启用', en: 'Secure Boot enabled' },
     description: { zh: '原生查询 UEFISecureBootEnabled（DWORD）', en: 'Native query: UEFISecureBootEnabled' },
     placeholder: 'true',
-    random: () => Math.random() < 0.8,
+    random: () => true,
   },
   {
     id: 'inner.defenderRunning', layer: 'inner', group: 'inner.security', kind: 'bool',
@@ -349,7 +349,7 @@ const ITEMS = [
     title: { zh: 'Defender 服务运行', en: 'Defender service running' },
     description: { zh: '原生查询 IsServiceRunning', en: 'Native query: IsServiceRunning' },
     placeholder: 'true',
-    random: () => Math.random() < 0.8,
+    random: () => true,
   },
   {
     id: 'inner.defenderPassive', layer: 'inner', group: 'inner.security', kind: 'bool',
@@ -358,7 +358,7 @@ const ITEMS = [
     title: { zh: 'Defender PassiveMode', en: 'Defender PassiveMode' },
     description: { zh: '原生查询 PassiveMode', en: 'Native query: PassiveMode' },
     placeholder: 'false',
-    random: () => Math.random() < 0.2,
+    random: () => false,
   },
   {
     id: 'inner.defenderRealtimeDisabled', layer: 'inner', group: 'inner.security', kind: 'bool',
@@ -367,7 +367,7 @@ const ITEMS = [
     title: { zh: 'Defender 实时保护被禁用', en: 'Defender real-time protection disabled' },
     description: { zh: '原生查询 DisableRealtimeMonitoring（false 为正常启用）', en: 'Native query: DisableRealtimeMonitoring (false is normal)' },
     placeholder: 'false',
-    random: () => Math.random() < 0.2,
+    random: () => false,
   },
   {
     id: 'inner.defenderTamper', layer: 'inner', group: 'inner.security', kind: 'int',
@@ -376,7 +376,7 @@ const ITEMS = [
     title: { zh: 'Defender 篡改防护', en: 'Defender tamper protection' },
     description: { zh: '原生查询 TamperProtection（DWORD）', en: 'Native query: TamperProtection' },
     placeholder: '1',
-    random: () => pick([1, 1, 1, 5]),
+    random: () => 1,
   },
   {
     id: 'inner.winDefendStart', layer: 'inner', group: 'inner.security', kind: 'int',
@@ -385,7 +385,7 @@ const ITEMS = [
     title: { zh: 'WinDefend 启动类型', en: 'WinDefend start type' },
     description: { zh: '原生查询 WinDefend Start（2 自动 / 3 手动 / 4 禁用）', en: 'Native query: WinDefend Start (2 auto / 3 demand / 4 disabled)' },
     placeholder: '2',
-    random: () => pick([2, 2, 3, 4]),
+    random: () => 2,
   },
   {
     id: 'inner.bitlockerBootStatus', layer: 'inner', group: 'inner.security', kind: 'int',
@@ -394,7 +394,7 @@ const ITEMS = [
     title: { zh: 'BitLocker BootStatus', en: 'BitLocker BootStatus' },
     description: { zh: '原生查询 BitLocker BootStatus（DWORD）', en: 'Native query: BitLocker BootStatus' },
     placeholder: '0',
-    random: () => pick([0, 0, 1, 3]),
+    random: () => 0,
   },
   {
     id: 'inner.rdpDeny', layer: 'inner', group: 'inner.security', kind: 'bool',
@@ -403,7 +403,7 @@ const ITEMS = [
     title: { zh: '禁用远程桌面连接', en: 'RDP connections denied' },
     description: { zh: '原生查询 fDenyTSConnections', en: 'Native query: fDenyTSConnections' },
     placeholder: 'true',
-    random: () => Math.random() < 0.6,
+    random: () => true,
   },
   {
     id: 'inner.ciPolicy', layer: 'inner', group: 'inner.security', kind: 'int',
@@ -412,7 +412,7 @@ const ITEMS = [
     title: { zh: '代码完整性策略状态', en: 'Code integrity policy state' },
     description: { zh: '原生查询 VerifiedAndReputablePolicyState', en: 'Native query: VerifiedAndReputablePolicyState' },
     placeholder: '0',
-    random: () => pick([0, 0, 1, 2]),
+    random: () => 0,
   },
 
   // --------------------------------------------------------------------- inner: VM
@@ -640,43 +640,102 @@ function applyFacts(facts, rules) {
   return changed;
 }
 
-// A coherent, stable "ordinary Windows desktop" profile. GUIDs/timestamps are
-// generated once when the preset is applied and then stored as fixed values.
-function recommendedRules() {
+const RANDOM_PROFILES = [
+  {
+    osVersion: '10.0.26200',
+    buildLab: '26200.1.amd64fre.ge_release.250101-1200',
+    ubr: 2800,
+    cpu: 'AMD Ryzen 7 9800X3D 8-Core Processor',
+    cores: 16,
+    memoryMB: 32768,
+    gpu: ['10de:2c05'],
+    gpuDriver: '32.0.16.2101',
+    biosVendor: 'Micro-Star International Co., Ltd.',
+    biosProduct: 'MS-7E61',
+    edition: 'Professional',
+  },
+  {
+    osVersion: '10.0.26100',
+    buildLab: '26100.1.amd64fre.ge_release.240331-1435',
+    ubr: 1742,
+    cpu: 'Intel(R) Core(TM) i7-14700K',
+    cores: 28,
+    memoryMB: 32768,
+    gpu: ['10de:2684'],
+    gpuDriver: '32.0.15.7628',
+    biosVendor: 'ASUSTeK COMPUTER INC.',
+    biosProduct: 'ROG STRIX Z790-A GAMING WIFI',
+    edition: 'Professional',
+  },
+  {
+    osVersion: '10.0.26200',
+    buildLab: '26200.1.amd64fre.ge_release.250101-1200',
+    ubr: 2800,
+    cpu: 'AMD Ryzen 9 7950X 16-Core Processor',
+    cores: 32,
+    memoryMB: 65536,
+    gpu: ['1002:744c'],
+    gpuDriver: '31.0.240.2001',
+    biosVendor: 'Gigabyte Technology Co., Ltd.',
+    biosProduct: 'X670E AORUS MASTER',
+    edition: 'Professional',
+  },
+  {
+    osVersion: '10.0.26100',
+    buildLab: '26100.1.amd64fre.ge_release.240331-1435',
+    ubr: 3915,
+    cpu: 'Intel(R) Core(TM) Ultra 9 285K',
+    cores: 24,
+    memoryMB: 65536,
+    gpu: ['10de:2c05'],
+    gpuDriver: '32.0.16.2101',
+    biosVendor: 'ASRock',
+    biosProduct: 'Z890 Taichi',
+    edition: 'Professional',
+  },
+];
+
+// A coherent, stable "ordinary Windows desktop" profile. Values are picked
+// once when the user clicks generate-random-config and then stored as fixed
+// values; they do not change on every check.
+function generateRandomProfileRules() {
+  const profile = pick(RANDOM_PROFILES);
+  const buildNumber = profile.buildLab.split('.')[0];
+  const buildString = `${profile.buildLab}+${profile.ubr}`;
   const values = {
-    'fact.d1': '10.0.26200',
-    'fact.d2': '26200.1.amd64fre.ge_release.250101-1200+2800',
+    'fact.d1': profile.osVersion,
+    'fact.d2': buildString,
     'fact.d3': 'x64',
     'fact.d4': false,
-    'fact.d5': 'AMD Ryzen 7 9800X3D 8-Core Processor',
-    'fact.d6': 16,
-    'fact.d7': 32768,
-    'fact.d8': ['10de:2c05'],
-    'fact.d9': '32.0.16.2101',
+    'fact.d5': profile.cpu,
+    'fact.d6': profile.cores,
+    'fact.d7': profile.memoryMB,
+    'fact.d8': profile.gpu.slice(),
+    'fact.d9': profile.gpuDriver,
     'fact.d12': 24,
-    'fact.d13': 137,
+    'fact.d13': int(15, 2880),
     'fact.d22': false,
     'fact.d24': false,
     'fact.d29': 'msix',
     'fact.d40': false,
-    'fact.d45': 'MS-7E61',
-    'fact.d46': 'Micro-Star International Co., Ltd.',
-    'fact.d59': 1024,
+    'fact.d45': profile.biosProduct,
+    'fact.d46': profile.biosVendor,
+    'fact.d59': pick([512, 1024, 2048, 4096]),
     'fact.d68': false,
     'inner.machineGuid': uuid(),
     'inner.sqmMachineId': `{${upperUuid()}}`,
     'inner.productId': `00330-${int(10000, 99999)}-${int(10000, 99999)}-AA${pad2(int(0, 999))}`,
     'inner.hwProfileGuid': `{${uuid()}}`,
     'inner.installationType': 'Client',
-    'inner.editionId': 'Professional',
-    'inner.buildLab': '26200.1.amd64fre.ge_release.250101-1200',
-    'inner.buildNumber': '26200',
-    'inner.ubr': 2800,
+    'inner.editionId': profile.edition,
+    'inner.buildLab': profile.buildLab,
+    'inner.buildNumber': buildNumber,
+    'inner.ubr': profile.ubr,
     'inner.osMajor': 10,
     'inner.osMinor': 0,
     'inner.installDate': int(1735689600, 1767225600),
     'inner.bootId': int(100000, 999999),
-    'inner.ntpServer': 'time.windows.com,0x9',
+    'inner.ntpServer': pick(['time.windows.com,0x9', 'pool.ntp.org,0x9', 'ntp.aliyun.com,0x9']),
     'inner.w32TimeType': 'NTP',
     'inner.startOptions': ' NOEXECUTE=OPTIN  HYPERVISORLAUNCHTYPE=AUTO',
     'inner.secureBoot': true,
@@ -701,6 +760,8 @@ function recommendedRules() {
   return rules;
 }
 
+const recommendedRules = generateRandomProfileRules;
+
 function rawTemplate() {
   return [
     { match: registry('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion', 'InstallationType'), encoding: 'utf16le', value: '' },
@@ -714,5 +775,5 @@ module.exports = {
   ITEMS, GROUPS, BY_ID, VM_QUERIES,
   normalizeRule, normalizeRawRules, parseValue, valueToText, randomValue,
   resolveItemValue, findInnerItem, valueFromAsk, encodeRawRule, matchesRawRule, publicCatalog, applyFacts,
-  recommendedRules, rawTemplate,
+  generateRandomProfileRules, recommendedRules, rawTemplate,
 };

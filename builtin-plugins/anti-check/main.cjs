@@ -12,6 +12,11 @@ const outer = require('./outer.cjs');
 const decrypt = require('./decrypt.cjs');
 
 const PLUGIN_ID = 'anti-check';
+// Known-working 32-byte umber-finch payload key (first 32 bytes of a captured
+// device_check_token grant). Used first so a fresh install can decrypt a
+// supported payload before waiting for a new grant. When a future app version
+// changes the payload key, refreshCrypto() fails over to a captured grant.
+const BUILTIN_KEY_HEX = '89908c13caebf57114fc8ce7b4462821854f10c2a8d5213b2037b73d28920a62';
 
 function defaultSettings() {
   return { enabled: true, hideContext: false, hideAttestation: false, rules: {}, rawRules: [] };
@@ -109,7 +114,16 @@ module.exports = function (ctx) {
   const keyPath = path.join(path.dirname(configPath), 'anti-check-key.json');
 
   let keyInfo = null;
+  let activeKeyInfo = null;
   let cryptoState = { state: 'waiting-key', checkedAt: Date.now() };
+  const builtinKeyInfo = /^[0-9a-f]{64}$/i.test(BUILTIN_KEY_HEX)
+    ? {
+      keyHex: BUILTIN_KEY_HEX.toLowerCase(),
+      keyBase64: Buffer.from(BUILTIN_KEY_HEX, 'hex').toString('base64url'),
+      capturedAt: null,
+      source: 'builtin',
+    }
+    : null;
   try {
     const stored = readJson(keyPath);
     if (stored && typeof stored.keyHex === 'string' && /^[0-9a-f]{64}$/i.test(stored.keyHex)) {
@@ -123,8 +137,8 @@ module.exports = function (ctx) {
     }
   } catch {}
 
-  function keyBuffer() {
-    return keyInfo ? Buffer.from(keyInfo.keyHex, 'hex') : null;
+  function keyBuffer(info) {
+    return info ? Buffer.from(info.keyHex, 'hex') : null;
   }
 
   function payloadCandidates() {
@@ -163,6 +177,7 @@ module.exports = function (ctx) {
     } catch {}
     const found = findPayload();
     if (!found) {
+      activeKeyInfo = keyInfo || builtinKeyInfo;
       cryptoState = { state: 'payload-error', error: 'umber-finch.bin not found', appVersion, checkedAt: Date.now() };
       return cryptoState;
     }
@@ -173,17 +188,33 @@ module.exports = function (ctx) {
       payloadSha256: nodeCrypto.createHash('sha256').update(found.buffer).digest('hex'),
       checkedAt: Date.now(),
     };
-    const key = keyBuffer();
-    if (!keyInfo || !key) {
+    const candidates = [];
+    if (builtinKeyInfo) candidates.push(builtinKeyInfo);
+    if (keyInfo && (!builtinKeyInfo || keyInfo.keyHex !== builtinKeyInfo.keyHex)) candidates.push(keyInfo);
+    if (!candidates.length) {
+      activeKeyInfo = null;
       cryptoState = { ...common, state: 'waiting-key' };
       return cryptoState;
     }
-    const result = decrypt.decryptPayload(found.buffer, key);
-    const sum = decrypt.summary(result);
+    let firstFailure = null;
+    for (const candidate of candidates) {
+      const result = decrypt.decryptPayload(found.buffer, keyBuffer(candidate));
+      if (result.ok) {
+        activeKeyInfo = candidate;
+        cryptoState = {
+          ...decrypt.summary(result),
+          ...common,
+          state: 'ok',
+        };
+        return cryptoState;
+      }
+      if (!firstFailure) firstFailure = result;
+    }
+    activeKeyInfo = keyInfo || builtinKeyInfo;
     cryptoState = {
-      ...sum,
+      ...decrypt.summary(firstFailure),
       ...common,
-      state: result.ok ? 'ok' : (result.chunkCount ? 'key-mismatch' : 'payload-error'),
+      state: firstFailure && firstFailure.chunkCount ? 'key-mismatch' : 'payload-error',
     };
     return cryptoState;
   }
@@ -259,11 +290,13 @@ module.exports = function (ctx) {
   function viewState() {
     let workerStatus = null;
     try { workerStatus = JSON.parse(fs.readFileSync(configPath + '.status.json', 'utf8')); } catch {}
+    const shownKey = activeKeyInfo || keyInfo || builtinKeyInfo;
     const crypto = {
       ...cryptoState,
-      keyHex: keyInfo ? keyInfo.keyHex : null,
-      keyBase64: keyInfo ? keyInfo.keyBase64 : null,
-      keyCapturedAt: keyInfo ? keyInfo.capturedAt : null,
+      keyHex: shownKey ? shownKey.keyHex : null,
+      keyBase64: shownKey ? shownKey.keyBase64 : null,
+      keyCapturedAt: shownKey ? shownKey.capturedAt : null,
+      keySource: shownKey ? shownKey.source : null,
     };
     return {
       enabled: settings.enabled,
@@ -399,7 +432,7 @@ module.exports = function (ctx) {
   refreshCrypto();
   log('crypto state=' + cryptoState.state +
     (cryptoState.chunkIndex !== undefined ? ' chunk=' + (cryptoState.chunkIndex + 1) + '/' + cryptoState.chunkCount : '') +
-    ' key=' + (keyInfo ? 'present' : 'none'));
+    ' key=' + (activeKeyInfo || keyInfo || builtinKeyInfo ? 'present' : 'none'));
 
   // --------------------------------------------------------------- RPC / settings
   ctx.rpc.handle('getCatalog', () => catalog.publicCatalog());
@@ -425,10 +458,14 @@ module.exports = function (ctx) {
     }
     return save({ ...settings, rules });
   });
-  ctx.rpc.handle('randomizeAll', () => {
-    const rules = {};
-    for (const item of catalog.ITEMS) rules[item.id] = { mode: 'random', value: '' };
-    return save({ ...settings, enabled: true, rules });
+  ctx.rpc.handle('generateRandomProfile', () => {
+    return save({
+      ...settings,
+      enabled: true,
+      hideContext: true,
+      hideAttestation: true,
+      rules: catalog.generateRandomProfileRules(),
+    });
   });
   ctx.rpc.handle('applyRecommended', () => {
     return save({
@@ -436,7 +473,7 @@ module.exports = function (ctx) {
       enabled: true,
       hideContext: true,
       hideAttestation: true,
-      rules: catalog.recommendedRules(),
+      rules: catalog.generateRandomProfileRules(),
     });
   });
   ctx.rpc.handle('resetAll', () => save(defaultSettings()));
@@ -449,8 +486,9 @@ module.exports = function (ctx) {
     return viewState();
   });
   ctx.rpc.handle('copyKey', () => {
-    if (!keyInfo) throw new Error('no key captured yet');
-    electron.clipboard.writeText(keyInfo.keyHex);
+    const shownKey = activeKeyInfo || keyInfo || builtinKeyInfo;
+    if (!shownKey) throw new Error('no key available');
+    electron.clipboard.writeText(shownKey.keyHex);
     return { ok: true };
   });
 
