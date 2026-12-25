@@ -25,6 +25,10 @@ const MAX_REMOTE_LOG = 4000;
 const MAX_PRELOAD_LOG = 800;
 const MAX_HREF_LOG = 200;
 
+// Claude's own pages: the website, the bundled app and the bundled windows. Any
+// other page, such as a site in the built-in browser, gets no plugins or RPC.
+const TRUSTED_ORIGINS = new Set(['https://claude.ai', 'app://localhost', 'claude-ui://bundle']);
+
 const CHANNEL = {
   rpc: 'claude-plugin-host:rpc',
   preloadReady: 'claude-plugin-host:preload-ready',
@@ -73,6 +77,25 @@ function shortText(value, max) {
 
 function senderId(event) {
   return event && event.sender ? event.sender.id : '?';
+}
+
+/** The origin of the page that sent a message, or a description if unknown. */
+function senderOrigin(event) {
+  try {
+    const { protocol, host } = new URL(event.senderFrame.url);
+    return `${protocol}//${host}`; // URL.origin is "null" for custom schemes
+  } catch {
+    return '<unknown>'; // the frame is gone, or has no valid address
+  }
+}
+
+/** Whether a message comes from the main frame of one of Claude's own pages. */
+function isTrusted(event) {
+  try {
+    return event.senderFrame.parent === null && TRUSTED_ORIGINS.has(senderOrigin(event));
+  } catch {
+    return false;
+  }
 }
 
 function createLogger(logFile) {
@@ -372,7 +395,12 @@ class PluginHost {
   registerIpc() {
     const { ipcMain } = this.electron;
 
+    // The sender is checked first and synchronously: a frame can navigate later.
     ipcMain.handle(CHANNEL.rpc, async (event, method, payload) => {
+      if (!isTrusted(event)) {
+        this.log(`rpc refused: sender=${senderId(event)} origin=${shortText(senderOrigin(event), MAX_HREF_LOG)}`);
+        throw new Error('Plugin RPC is not available to this page');
+      }
       const started = Date.now();
       const target = method === 'plugin.invoke' && payload
         ? ` ${remoteText(payload.pluginId)}.${remoteText(payload.method)}` : '';
@@ -388,21 +416,22 @@ class PluginHost {
     });
 
     ipcMain.on(CHANNEL.preloadReady, (event, info) => {
-      // Subframes (captcha, embeds) are ignored: they would flood the log.
-      if (!info || info.isMainFrame !== true) return;
+      if (!isTrusted(event) || !info) return;
       this.log(`preload ready: sender=${senderId(event)} ` +
-        `isMainFrame=true href=${shortText(info.href, MAX_HREF_LOG)}`);
+        `href=${shortText(info.href, MAX_HREF_LOG)}`);
     });
 
     ipcMain.on(CHANNEL.preloadLog, (event, msg) => {
+      if (!isTrusted(event)) return;
       this.log(`preload log: sender=${senderId(event)} ${shortText(msg, MAX_PRELOAD_LOG)}`);
     });
 
     ipcMain.on(CHANNEL.rendererScripts, (event) => {
       // sendSync blocks the renderer, so returnValue must always be assigned.
-      let scripts = [];
+      // null tells the preload that this page gets no plugins.
+      let scripts = null;
       try {
-        scripts = this.getRendererScripts();
+        if (isTrusted(event)) scripts = this.getRendererScripts();
       } catch (e) {
         this.log(`get-renderer-scripts failed: ${errText(e)}`);
       }
@@ -425,7 +454,6 @@ class PluginHost {
         return this.getPlugins();
       case 'plugin.invoke':
         return this.invokePlugin(payload);
-      // The preload offers these to renderer plugins only, not to the page.
       case 'plugin.setEnabled':
         return this.setPluginEnabled(payload?.pluginId, payload?.enabled);
       case 'settings.get':

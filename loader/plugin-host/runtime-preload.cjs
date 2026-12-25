@@ -2,7 +2,7 @@
 // Runs as a preload script; must never throw into Electron.
 'use strict';
 
-const { contextBridge, ipcRenderer } = require('electron');
+const { ipcRenderer } = require('electron');
 
 const RPC = 'claude-plugin-host:rpc';
 const LOG_CHANNEL = 'claude-plugin-host:preload-log';
@@ -31,10 +31,12 @@ function main() {
   // Subframes get no API, no scripts and send no messages.
   if (!isMainFrame) return;
 
-  ipcRenderer.send('claude-plugin-host:preload-ready', {
-    href: String(location.href),
-    isMainFrame,
-  });
+  // The host decides by address which pages get plugins. The others stop here;
+  // it would refuse their messages anyway.
+  const scripts = ipcRenderer.sendSync('claude-plugin-host:get-renderer-scripts');
+  if (!Array.isArray(scripts)) return;
+
+  ipcRenderer.send('claude-plugin-host:preload-ready', { href: String(location.href) });
 
   const api = {
     ping: () => ipcRenderer.invoke(RPC, 'ping', null),
@@ -44,7 +46,8 @@ function main() {
     log: (msg) => ipcRenderer.send(LOG_CHANNEL, String(msg)),
   };
 
-  // Isolated world: used by renderer plugins evaluated below.
+  // Isolated world only, for the renderer plugins evaluated below: the page's own
+  // scripts cannot reach it.
   const settingsPages = new Map(); // plugin id -> { render }
   globalThis.claudePlugins = {
     ...api,
@@ -59,19 +62,6 @@ function main() {
     },
   };
 
-  // Main world: the page's own scripts get the basic API only.
-  // Throws when contextIsolation is off, so keep the failure local.
-  try {
-    contextBridge.exposeInMainWorld('claudePlugins', api);
-  } catch (e) {
-    reportError('exposeInMainWorld: ', e);
-  }
-
-  const scripts = ipcRenderer.sendSync('claude-plugin-host:get-renderer-scripts');
-  if (!Array.isArray(scripts)) {
-    reportError('get-renderer-scripts: ', 'expected an array, got ' + typeof scripts);
-    return;
-  }
   for (const { pluginId, code } of scripts) {
     try {
       // Indirect eval: runs in the isolated world's global scope.

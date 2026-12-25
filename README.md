@@ -4,7 +4,7 @@
 
 - 主进程入口注入（`loader/plugin-loader.cjs`）
 - 插件宿主：扫描插件目录、`plugin.json` 清单、主进程 `ctx` API、渲染层桥
-- 渲染层 preload 注入：`window.claudePlugins`（`ping / getPlugins / invoke / log`）
+- 渲染层 preload 注入：插件脚本在隔离世界里使用 `claudePlugins`（`ping / getPlugins / invoke / log` 等），只对 Claude 自己的页面开放
 - 内置插件 `devtools-plugin`（`F12` / `Ctrl+Shift+I` 切换独立 DevTools 窗口）
 - 内置插件 `login-notice`：在 Claude 登录小窗的登录按钮上方显示“LiteLoaderCC 注入成功，插件已启用”，文字可在设置页修改；背景换成飘落的玻璃 Claude 标，登录框为磨砂玻璃
 - 内置插件 `liteloader-home`：在 Claude 设置窗和左下角账号菜单里加入 LiteLoaderCC 主页，显示版本和插件列表，可逐个开关插件、打开插件目录与日志；插件可提供自己的设置页，在侧栏的 LiteLoaderCC 下展开
@@ -68,7 +68,7 @@ module.exports = function (ctx) {
 };
 ```
 
-渲染层脚本通过 `window.claudePlugins.invoke('plugin-id', 'method', ...args)` 调用主进程 RPC。
+渲染层脚本通过 `claudePlugins.invoke('plugin-id', 'method', ...args)` 调用主进程 RPC。
 
 ## 隐私图解
 

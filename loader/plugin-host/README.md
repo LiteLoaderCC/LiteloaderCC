@@ -7,7 +7,7 @@
 1. `resources/app/loader/plugin-loader.cjs` 先调用 `require('./plugin-host/main.cjs').init({ pluginHome })`，再加载原 launcher（`resources/app/.vite/build/launcher.js`）。
 2. 宿主同步扫描插件目录，按 `id` 排序，逐个加载 `main`。此时 `app` 尚未 ready。
 3. `app` 触发 `ready` 后，宿主向 `defaultSession` 注册 `runtime-preload.cjs`，然后执行各插件的 `onReady` 回调。
-4. 每次主框架加载页面时，preload 向主进程取回所有 `renderer` 脚本并依次执行。
+4. 每次 Claude 自己的页面加载时，preload 向主进程取回所有 `renderer` 脚本并依次执行。其他网页不会得到脚本和接口，见“已知限制”。
 
 单个插件出错只会写入日志，不会阻止其他插件或原应用启动。
 
@@ -134,7 +134,9 @@ module.exports = function (ctx) {
 
 `renderer` 是普通浏览器脚本，没有 `require`，也不支持顶层 `import` / `export`。请用 IIFE 包裹，避免与其他插件的全局变量冲突。
 
-### window.claudePlugins API
+### claudePlugins API
+
+`globalThis.claudePlugins` 只存在于渲染层插件所在的隔离世界，页面自身的脚本访问不到。在 DevTools 控制台里使用时，要先把左上角的执行上下文从 `top` 切换到 Electron 的隔离环境。
 
 | 方法 | 返回值 |
 | --- | --- |
@@ -142,11 +144,6 @@ module.exports = function (ctx) {
 | `getPlugins()` | `Promise<Array<{ id, name, version, description, enabled, loaded, rpcMethods }>>`，`enabled` 为下次启动时是否启用 |
 | `invoke(pluginId, method, ...args)` | `Promise`，结果为对应 RPC 处理函数的返回值 |
 | `log(msg)` | 无返回值，`msg` 会转为字符串，超过 4000 字符会截断 |
-
-以下方法只提供给渲染层插件，页面自身的脚本无法调用：
-
-| 方法 | 返回值 |
-| --- | --- |
 | `getSettings(pluginId)` | `Promise`，结果为该插件的设置，没有设置时为 `{}` |
 | `setSettings(pluginId, patch)` | `Promise`，规则与 `ctx.setSettings` 相同 |
 | `registerSettingsPage(pluginId, { render })` | 无返回值，为插件注册设置页，见下文 |
@@ -169,7 +166,7 @@ module.exports = function (ctx) {
 
 - RPC 参数和返回值必须能被结构化克隆，不能传递函数或 DOM 节点。
 - 脚本执行时 `document.body` 可能还不存在，操作 DOM 前请先判断，并用 `DOMContentLoaded` 兜底。
-- 脚本在每次主框架加载时都会执行，包括 `claude-ui://` 主窗口和 `https://claude.ai` 页面。如只需在某个页面运行，请自行检查 `location`。
+- 脚本只在 Claude 自己页面的主框架里执行：`https://claude.ai`、第三方模式的 `app://localhost`，以及自带窗口 `claude-ui://bundle`。如只需在某个页面运行，请自行检查 `location`。
 
 ### 设置页
 
@@ -253,19 +250,21 @@ $env:CLAUDE_PLUGIN_HOME = 'D:\my-plugins'
 | `renderer script of <id> skipped: ...` | 渲染层脚本无法读取 |
 | `renderer plugin failed: <id> ...` | 渲染层脚本同步执行时抛出异常 |
 | `rpc ... failed ...` | RPC 调用失败，附错误堆栈 |
+| `rpc refused: ...` | 拒绝了不属于 Claude 的页面发来的调用 |
 
 ## 8. 已知限制
 
 **安全**
 
 - 插件主进程代码没有沙箱，拥有完整的 Node.js 和 Electron 权限。只安装可信插件。
-- `claudePlugins` 也暴露给页面主世界，且宿主不校验调用来源。因此 `claude.ai` 等页面自身的脚本也能调用任意插件的 RPC。处理函数必须校验参数，不要提供执行命令、读写任意文件之类的通用能力。
+- 宿主按发送方主框架的网址校验每次调用，只接受 `https://claude.ai`、`app://localhost` 和 `claude-ui://bundle`。内置浏览器里的网页等其他来源拿不到脚本和接口，直接调用 RPC 也会被拒绝。
+- 处理函数仍应校验参数，不要提供执行命令、读写任意文件之类的通用能力：所有渲染层插件都能调用彼此的 RPC。
 - 渲染层日志内容由页面提供，不应视为可信数据。
 
 **注入范围**
 
 - preload 只注册到 `defaultSession` 以及宿主启动后新建的 session。
-- preload 会在子框架中运行，但渲染层插件脚本和主世界 API 只在主框架提供。
+- preload 会在子框架中运行，但渲染层插件脚本和 `claudePlugins` 只在主框架提供。
 - 单页应用的路由切换不会重新执行脚本；若页面重绘移除了插件元素，需自行用 `MutationObserver` 等方式恢复。
 
 **执行环境**
