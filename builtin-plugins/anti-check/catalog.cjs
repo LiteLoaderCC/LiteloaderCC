@@ -530,12 +530,15 @@ function normalizeRawRules(list) {
     const match = String(raw.match ?? '').slice(0, 400);
     if (!match) continue;
     const value = String(raw.value ?? '');
+    const encoding = encodings.has(raw.encoding) ? raw.encoding : 'utf8';
+    // Empty non-null entries are format examples, not active overrides.
+    if (encoding !== 'null' && value === '') continue;
     const bytes = Buffer.byteLength(match) + Buffer.byteLength(value) + 40;
     if (total + bytes > 48 * 1024) break;
     total += bytes;
     out.push({
       match,
-      encoding: encodings.has(raw.encoding) ? raw.encoding : 'utf8',
+      encoding,
       value,
     });
   }
@@ -558,6 +561,41 @@ function resolveItemValue(item, rule, query) {
     case 'dword': return dword(value);
     case 'dword-bool': return dword(value ? 1 : 0);
     default: return Buffer.from(String(value), 'utf8');
+  }
+}
+function findInnerItem(e, t) {
+  for (const item of ITEMS) {
+    if (item.layer !== 'inner') continue;
+    if (typeof item.matches === 'function') {
+      if (item.matches(e, t)) return item;
+    } else if (e === item.query) {
+      return item;
+    }
+  }
+  return null;
+}
+function valueFromAsk(item, result) {
+  if (!item) return undefined;
+  if (item.id === 'inner.vmPresence') return result ? 'true' : 'false';
+  if (item.id === 'inner.remoteDebugger') {
+    return Buffer.isBuffer(result) && result.length >= 8 && result.readUInt32LE(4) !== 0 ? 'true' : 'false';
+  }
+  if (item.id === 'inner.wine') return Buffer.isBuffer(result) && result.length >= 1 && result[0] !== 0 ? 'true' : 'false';
+  if (result === null || result === undefined) return item.kind === 'bool' ? 'false' : '';
+  try {
+    if (item.id === 'inner.hostsOverride') return Buffer.from(result).toString('utf8');
+    if (item.encoding === 'utf16z') {
+      return Buffer.from(result).toString('utf16le').replace(/\0+$/, '');
+    }
+    if (item.encoding === 'dword') {
+      return Buffer.isBuffer(result) && result.length >= 4 ? String(result.readUInt32LE(0)) : '0';
+    }
+    if (item.encoding === 'dword-bool') {
+      return Buffer.isBuffer(result) && result.length >= 4 && result.readUInt32LE(0) !== 0 ? 'true' : 'false';
+    }
+    return Buffer.from(result).toString('utf8').replace(/\0+$/, '');
+  } catch {
+    return '';
   }
 }
 function encodeRawRule(rule) {
@@ -585,6 +623,7 @@ function publicCatalog() {
       title: item.title, description: item.description, placeholder: item.placeholder ?? '',
       query: item.query ?? (item.layer === 'inner' && item.id === 'inner.vmPresence' ? '多个 v| 服务键' : undefined),
     })),
+    rawTemplate: rawTemplate(),
   };
 }
 function applyFacts(facts, rules) {
@@ -601,8 +640,79 @@ function applyFacts(facts, rules) {
   return changed;
 }
 
+// A coherent, stable "ordinary Windows desktop" profile. GUIDs/timestamps are
+// generated once when the preset is applied and then stored as fixed values.
+function recommendedRules() {
+  const values = {
+    'fact.d1': '10.0.26200',
+    'fact.d2': '26200.1.amd64fre.ge_release.250101-1200+2800',
+    'fact.d3': 'x64',
+    'fact.d4': false,
+    'fact.d5': 'AMD Ryzen 7 9800X3D 8-Core Processor',
+    'fact.d6': 16,
+    'fact.d7': 32768,
+    'fact.d8': ['10de:2c05'],
+    'fact.d9': '32.0.16.2101',
+    'fact.d12': 24,
+    'fact.d13': 137,
+    'fact.d22': false,
+    'fact.d24': false,
+    'fact.d29': 'msix',
+    'fact.d40': false,
+    'fact.d45': 'MS-7E61',
+    'fact.d46': 'Micro-Star International Co., Ltd.',
+    'fact.d59': 1024,
+    'fact.d68': false,
+    'inner.machineGuid': uuid(),
+    'inner.sqmMachineId': `{${upperUuid()}}`,
+    'inner.productId': `00330-${int(10000, 99999)}-${int(10000, 99999)}-AA${pad2(int(0, 999))}`,
+    'inner.hwProfileGuid': `{${uuid()}}`,
+    'inner.installationType': 'Client',
+    'inner.editionId': 'Professional',
+    'inner.buildLab': '26200.1.amd64fre.ge_release.250101-1200',
+    'inner.buildNumber': '26200',
+    'inner.ubr': 2800,
+    'inner.osMajor': 10,
+    'inner.osMinor': 0,
+    'inner.installDate': int(1735689600, 1767225600),
+    'inner.bootId': int(100000, 999999),
+    'inner.ntpServer': 'time.windows.com,0x9',
+    'inner.w32TimeType': 'NTP',
+    'inner.startOptions': ' NOEXECUTE=OPTIN  HYPERVISORLAUNCHTYPE=AUTO',
+    'inner.secureBoot': true,
+    'inner.defenderRunning': true,
+    'inner.defenderPassive': false,
+    'inner.defenderRealtimeDisabled': false,
+    'inner.defenderTamper': 1,
+    'inner.winDefendStart': 2,
+    'inner.bitlockerBootStatus': 0,
+    'inner.rdpDeny': true,
+    'inner.ciPolicy': 0,
+    'inner.vmPresence': false,
+    'inner.remoteDebugger': false,
+    'inner.wine': false,
+    'inner.hostsOverride': '',
+  };
+  const rules = {};
+  for (const item of ITEMS) {
+    if (!Object.prototype.hasOwnProperty.call(values, item.id)) continue;
+    rules[item.id] = { mode: 'fixed', value: valueToText(item, values[item.id]) };
+  }
+  return rules;
+}
+
+function rawTemplate() {
+  return [
+    { match: registry('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion', 'InstallationType'), encoding: 'utf16le', value: '' },
+    { match: registry('SYSTEM\\CurrentControlSet\\Control\\SecureBoot\\State', 'UEFISecureBootEnabled'), encoding: 'hex', value: '' },
+    { match: 'h|kernel32|CheckRemoteDebuggerPresent|g,b0|4', encoding: 'hex', value: '' },
+    { match: 'K|SystemRoot/System32/drivers/etc/hosts|claude.ai,api.anthropic.com', encoding: 'utf8', value: '' },
+  ];
+}
+
 module.exports = {
   ITEMS, GROUPS, BY_ID, VM_QUERIES,
   normalizeRule, normalizeRawRules, parseValue, valueToText, randomValue,
-  resolveItemValue, encodeRawRule, matchesRawRule, publicCatalog, applyFacts,
+  resolveItemValue, findInnerItem, valueFromAsk, encodeRawRule, matchesRawRule, publicCatalog, applyFacts,
+  recommendedRules, rawTemplate,
 };

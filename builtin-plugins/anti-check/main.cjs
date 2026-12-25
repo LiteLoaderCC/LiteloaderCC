@@ -5,9 +5,11 @@
 //   2. utilityProcess.fork, wrapping heavyWorkWorker so its native ask function is mocked.
 const fs = require('node:fs');
 const path = require('node:path');
+const nodeCrypto = require('node:crypto');
 const electron = require('electron');
 const catalog = require('./catalog.cjs');
 const outer = require('./outer.cjs');
+const decrypt = require('./decrypt.cjs');
 
 const PLUGIN_ID = 'anti-check';
 
@@ -34,9 +36,13 @@ function normalizeSettings(value) {
   };
 }
 
-function writeAtomic(file, text) {
+function readJson(file) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
+}
+
+function writeAtomic(file, text, mode) {
   const temp = file + '.' + process.pid + '.tmp';
-  fs.writeFileSync(temp, text, 'utf8');
+  fs.writeFileSync(temp, text, mode ? { encoding: 'utf8', mode } : 'utf8');
   fs.renameSync(temp, file);
 }
 
@@ -98,6 +104,144 @@ module.exports = function (ctx) {
     }
   }
 
+  const observedFactsPath = configPath + '.observed-facts.json';
+  const observedInnerPath = configPath + '.observed-inner.json';
+  const keyPath = path.join(path.dirname(configPath), 'anti-check-key.json');
+
+  let keyInfo = null;
+  let cryptoState = { state: 'waiting-key', checkedAt: Date.now() };
+  try {
+    const stored = readJson(keyPath);
+    if (stored && typeof stored.keyHex === 'string' && /^[0-9a-f]{64}$/i.test(stored.keyHex)) {
+      const key = Buffer.from(stored.keyHex, 'hex');
+      keyInfo = {
+        keyHex: key.toString('hex'),
+        keyBase64: key.toString('base64url'),
+        capturedAt: Number.isFinite(stored.capturedAt) ? stored.capturedAt : null,
+        source: stored.source || 'stored',
+      };
+    }
+  } catch {}
+
+  function keyBuffer() {
+    return keyInfo ? Buffer.from(keyInfo.keyHex, 'hex') : null;
+  }
+
+  function payloadCandidates() {
+    const out = [];
+    const add = (p) => { if (p) out.push(p); };
+    let appPath = '';
+    try {
+      appPath = electron.app && typeof electron.app.getAppPath === 'function' ? electron.app.getAppPath() : '';
+    } catch {}
+    if (appPath) add(path.join(appPath, 'resources', 'umber-finch.bin'));
+    try {
+      const resources = process.resourcesPath;
+      if (resources) {
+        add(path.join(resources, 'umber-finch.bin'));
+        add(path.join(resources, 'app', 'resources', 'umber-finch.bin'));
+        add(path.join(resources, 'app.asar', 'resources', 'umber-finch.bin'));
+      }
+    } catch {}
+    return [...new Set(out)];
+  }
+
+  function findPayload() {
+    for (const candidate of payloadCandidates()) {
+      try {
+        const buffer = fs.readFileSync(candidate);
+        if (buffer.length > 8) return { path: candidate, buffer };
+      } catch {}
+    }
+    return null;
+  }
+
+  function refreshCrypto() {
+    let appVersion = '';
+    try {
+      appVersion = electron.app && typeof electron.app.getVersion === 'function' ? electron.app.getVersion() : '';
+    } catch {}
+    const found = findPayload();
+    if (!found) {
+      cryptoState = { state: 'payload-error', error: 'umber-finch.bin not found', appVersion, checkedAt: Date.now() };
+      return cryptoState;
+    }
+    const common = {
+      appVersion,
+      payloadPath: found.path,
+      payloadSize: found.buffer.length,
+      payloadSha256: nodeCrypto.createHash('sha256').update(found.buffer).digest('hex'),
+      checkedAt: Date.now(),
+    };
+    const key = keyBuffer();
+    if (!keyInfo || !key) {
+      cryptoState = { ...common, state: 'waiting-key' };
+      return cryptoState;
+    }
+    const result = decrypt.decryptPayload(found.buffer, key);
+    const sum = decrypt.summary(result);
+    cryptoState = {
+      ...sum,
+      ...common,
+      state: result.ok ? 'ok' : (result.chunkCount ? 'key-mismatch' : 'payload-error'),
+    };
+    return cryptoState;
+  }
+
+  function captureGrant(grant) {
+    try {
+      if (typeof grant !== 'string' || grant.length < 131) return;
+      const raw = Buffer.from(grant, 'base64url');
+      if (raw.length < 98) return;
+      const key = raw.subarray(0, 32);
+      keyInfo = {
+        keyHex: key.toString('hex'),
+        keyBase64: key.toString('base64url'),
+        capturedAt: Date.now(),
+        source: 'device_check_token',
+      };
+      try {
+        writeAtomic(keyPath, JSON.stringify(keyInfo, null, 2), 0o600);
+      } catch (err) {
+        log('cannot persist key:', err && err.message ? err.message : err);
+      }
+      refreshCrypto();
+      log('grant captured; decrypt state=' + cryptoState.state +
+        (cryptoState.chunkIndex !== undefined ? ' chunk=' + (cryptoState.chunkIndex + 1) + '/' + cryptoState.chunkCount : ''));
+      if (typeof ctx.emit === 'function') ctx.emit('grant-captured', { state: cryptoState.state });
+    } catch (err) {
+      log('grant capture failed:', err && err.message ? err.message : err);
+    }
+  }
+
+  function recordObservedFacts(facts) {
+    try {
+      if (!facts || typeof facts !== 'object' || Array.isArray(facts)) return;
+      const updates = {};
+      for (const item of catalog.ITEMS) {
+        if (item.layer !== 'outer') continue;
+        if (!Object.prototype.hasOwnProperty.call(facts, item.field)) continue;
+        updates[item.id] = { value: catalog.valueToText(item, facts[item.field]), at: Date.now() };
+      }
+      if (!Object.keys(updates).length) return;
+      const existing = readJson(observedFactsPath) || {};
+      writeAtomic(observedFactsPath, JSON.stringify({ ...existing, ...updates }));
+    } catch {}
+  }
+
+  function observedState() {
+    const flatten = (file) => {
+      const data = readJson(file) || {};
+      const out = {};
+      for (const [id, entry] of Object.entries(data)) {
+        if (entry && typeof entry === 'object' && 'value' in entry) out[id] = String(entry.value);
+        else if (entry !== undefined && entry !== null) out[id] = String(entry);
+      }
+      return out;
+    };
+    return { facts: flatten(observedFactsPath), inner: flatten(observedInnerPath) };
+  }
+
   function save(next) {
     const normalized = normalizeSettings(next);
     const saved = ctx.setSettings({
@@ -115,12 +259,20 @@ module.exports = function (ctx) {
   function viewState() {
     let workerStatus = null;
     try { workerStatus = JSON.parse(fs.readFileSync(configPath + '.status.json', 'utf8')); } catch {}
+    const crypto = {
+      ...cryptoState,
+      keyHex: keyInfo ? keyInfo.keyHex : null,
+      keyBase64: keyInfo ? keyInfo.keyBase64 : null,
+      keyCapturedAt: keyInfo ? keyInfo.capturedAt : null,
+    };
     return {
       enabled: settings.enabled,
       hideContext: settings.hideContext,
       hideAttestation: settings.hideAttestation,
       rules: settings.rules,
       rawRules: settings.rawRules,
+      crypto,
+      observed: observedState(),
       stats: {
         factPatches: stats.factPatches,
         filteredResponses: stats.filteredResponses,
@@ -143,7 +295,7 @@ module.exports = function (ctx) {
       if (net.fetch.__antiCheckWrapped) { stats.netHook = true; return; }
       const originalFetch = net.fetch;
       const wrapped = async function antiCheckFetch(input, init) {
-        if (!settings.enabled || !outer.isDeviceCheckUrl(input)) {
+        if (!outer.isDeviceCheckUrl(input)) {
           return originalFetch.apply(this, arguments);
         }
         let nextInit = init;
@@ -151,6 +303,10 @@ module.exports = function (ctx) {
         const text = outer.requestBodyText(init);
         if (text) {
           try { parsed = JSON.parse(text); } catch { parsed = null; }
+          const syncR = parsed && parsed.sync && typeof parsed.sync.r === 'string' ? parsed.sync.r : null;
+          if (syncR) {
+            try { recordObservedFacts(JSON.parse(syncR)); } catch {}
+          }
           const patched = outer.patchRequestBody(text, settings);
           if (patched.changed) {
             parsed = JSON.parse(patched.text);
@@ -160,18 +316,20 @@ module.exports = function (ctx) {
           }
         }
         const response = await originalFetch.call(this, input, nextInit);
+        let responseData = null;
+        try { responseData = await response.clone().json(); } catch {}
+        if (responseData && typeof responseData.g === 'string') captureGrant(responseData.g);
         const sync = parsed && parsed.sync && typeof parsed.sync === 'object' ? parsed.sync : null;
-        if (sync && sync.a === 1 && (settings.hideContext || settings.hideAttestation)) {
+        if (settings.enabled && responseData && sync && sync.a === 1 && (settings.hideContext || settings.hideAttestation)) {
           try {
-            const data = await response.clone().json();
-            if (outer.filterResponseData(data, settings)) {
+            if (outer.filterResponseData(responseData, settings)) {
               const headers = new Headers(response.headers);
               headers.delete('content-length');
               headers.delete('content-encoding');
               headers.delete('transfer-encoding');
               stats.filteredResponses++;
               stats.lastFilterAt = Date.now();
-              return new Response(JSON.stringify(data), {
+              return new Response(JSON.stringify(responseData), {
                 status: response.status,
                 statusText: response.statusText,
                 headers,
@@ -238,6 +396,10 @@ module.exports = function (ctx) {
 
   installNetHook();
   installForkHook();
+  refreshCrypto();
+  log('crypto state=' + cryptoState.state +
+    (cryptoState.chunkIndex !== undefined ? ' chunk=' + (cryptoState.chunkIndex + 1) + '/' + cryptoState.chunkCount : '') +
+    ' key=' + (keyInfo ? 'present' : 'none'));
 
   // --------------------------------------------------------------- RPC / settings
   ctx.rpc.handle('getCatalog', () => catalog.publicCatalog());
@@ -268,12 +430,34 @@ module.exports = function (ctx) {
     for (const item of catalog.ITEMS) rules[item.id] = { mode: 'random', value: '' };
     return save({ ...settings, enabled: true, rules });
   });
+  ctx.rpc.handle('applyRecommended', () => {
+    return save({
+      ...settings,
+      enabled: true,
+      hideContext: true,
+      hideAttestation: true,
+      rules: catalog.recommendedRules(),
+    });
+  });
   ctx.rpc.handle('resetAll', () => save(defaultSettings()));
   ctx.rpc.handle('setRawRules', (list) => {
     return save({ ...settings, rawRules: catalog.normalizeRawRules(list) });
   });
   ctx.rpc.handle('getStatus', () => viewState());
+  ctx.rpc.handle('refreshCrypto', () => {
+    refreshCrypto();
+    return viewState();
+  });
+  ctx.rpc.handle('copyKey', () => {
+    if (!keyInfo) throw new Error('no key captured yet');
+    electron.clipboard.writeText(keyInfo.keyHex);
+    return { ok: true };
+  });
 
-  ctx.onReady(() => ctx.log('anti-check ready; rules=' + Object.keys(settings.rules).length +
-    ' raw=' + settings.rawRules.length + ' netHook=' + stats.netHook + ' forkHook=' + stats.forkHook));
+  ctx.onReady(() => {
+    refreshCrypto();
+    ctx.log('anti-check ready; rules=' + Object.keys(settings.rules).length +
+      ' raw=' + settings.rawRules.length + ' netHook=' + stats.netHook +
+      ' forkHook=' + stats.forkHook + ' decrypt=' + cryptoState.state);
+  });
 };
