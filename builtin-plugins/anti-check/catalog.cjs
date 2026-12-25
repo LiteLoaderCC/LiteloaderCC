@@ -1,0 +1,608 @@
+'use strict';
+// Mock catalog shared by the main process, the worker hook and the settings UI.
+// A rule is { mode: 'pass' | 'random' | 'fixed', value: string }.
+// - outer items are edited in the device_check_token request's `sync.r` JSON;
+// - inner items override matching `umberFinchAsk` queries in the heavy-work worker.
+const crypto = require('node:crypto');
+
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const int = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+const bool = () => Math.random() < 0.5;
+const pad2 = (n) => String(n).padStart(2, '0');
+const uuid = () => crypto.randomUUID();
+const upperUuid = () => uuid().toUpperCase();
+const utf16z = (s) => Buffer.from(String(s).endsWith('\0') ? String(s) : String(s) + '\0', 'utf16le');
+const dword = (n) => { const b = Buffer.alloc(4); b.writeUInt32LE(Number(n) >>> 0, 0); return b; };
+const registry = (key, name) => `v|${key}|${name}`;
+
+const OS_VERSIONS = ['10.0.26100', '10.0.26200', '10.0.22631', '10.0.19045'];
+const BUILDS = [
+  '26100.1.amd64fre.ge_release.240331-1435+1742',
+  '26200.1.amd64fre.ge_release.250101-1200+2800',
+  '22631.1.amd64fre.ni_release.220506-1250+4160',
+  '19045.1.amd64fre.vb_release.191206-1406+6200',
+];
+const CPU_MODELS = [
+  'AMD Ryzen 7 9800X3D 8-Core Processor',
+  'AMD Ryzen 9 7950X 16-Core Processor',
+  'Intel(R) Core(TM) i7-14700K',
+  'Intel(R) Core(TM) Ultra 9 285K',
+  'Intel(R) Core(TM) i5-14600K',
+];
+const GPU_SETS = [
+  ['10de:2684'], ['10de:2c05'], ['1002:744c'], ['1002:13c0'],
+  ['10de:2684', '1002:13c0'], ['10de:2c05', '1414:8c'],
+];
+const GPU_DRIVERS = ['32.0.16.2101', '31.0.15.5222', '32.0.15.7628', '31.0.240.2001'];
+const BIOS_VENDORS = ['Micro-Star International Co., Ltd.', 'Gigabyte Technology Co., Ltd.', 'ASUSTeK COMPUTER INC.', 'ASRock', 'Dell Inc.', 'Lenovo'];
+const BIOS_PRODUCTS = ['MS-7E61', 'X670E AORUS MASTER', 'B760M MORTAR', 'ROG STRIX Z790-A GAMING WIFI', '0P0F', '21H1'];
+const BUILD_NUMBERS = ['26100', '26200', '22631', '19045'];
+const EDITIONS = ['Professional', 'Home', 'Core', 'Enterprise', 'Education'];
+const START_OPTIONS = [
+  ' NOEXECUTE=OPTIN  HYPERVISORLAUNCHTYPE=AUTO  FVEBOOT=2666496  NOVGA',
+  ' NOEXECUTE=OPTIN  HYPERVISORLAUNCHTYPE=AUTO',
+  ' NOEXECUTE=OPTIN  NOVGA',
+];
+
+const VM_QUERIES = new Set([
+  'k|SOFTWARE\\Microsoft\\Virtual Machine\\Guest\\Parameters',
+  ...['VMTools', 'vm3dmp', 'VBoxGuest', 'QEMU-GA', 'viostor', 'netkvm', 'prl_tg', 'prl_fs', 'xenbus', 'xenevtchn', 'AWSNVMe', 'ena', 'GCEAgent', 'WindowsAzureGuestAgent']
+    .map((name) => `k|SYSTEM\\CurrentControlSet\\Services\\${name}`),
+]);
+
+const ITEMS = [
+  // ---------------------------------------------------------------- outer facts
+  {
+    id: 'fact.d1', layer: 'outer', group: 'outer', field: 'd1', kind: 'string',
+    title: { zh: '系统版本', en: 'OS version' },
+    description: { zh: '外层 d1，例如 10.0.26100', en: 'Outer d1, e.g. 10.0.26100' },
+    placeholder: '10.0.26100',
+    random: () => pick(OS_VERSIONS),
+  },
+  {
+    id: 'fact.d2', layer: 'outer', group: 'outer', field: 'd2', kind: 'string',
+    title: { zh: '系统构建字符串', en: 'OS build string' },
+    description: { zh: '外层 d2，BuildLabEx + UBR', en: 'Outer d2, BuildLabEx + UBR' },
+    placeholder: BUILDS[0],
+    random: () => pick(BUILDS),
+  },
+  {
+    id: 'fact.d3', layer: 'outer', group: 'outer', field: 'd3', kind: 'string',
+    title: { zh: 'CPU 架构', en: 'CPU architecture' },
+    description: { zh: '外层 d3：x64 或 arm64', en: 'Outer d3: x64 or arm64' },
+    placeholder: 'x64',
+    random: () => pick(['x64', 'arm64']),
+  },
+  {
+    id: 'fact.d4', layer: 'outer', group: 'outer', field: 'd4', kind: 'bool',
+    title: { zh: 'ARM64 转译运行', en: 'Running under ARM64 translation' },
+    description: { zh: '外层 d4', en: 'Outer d4' },
+    placeholder: 'false',
+    random: () => Math.random() < 0.2,
+  },
+  {
+    id: 'fact.d5', layer: 'outer', group: 'outer', field: 'd5', kind: 'string',
+    title: { zh: 'CPU 型号', en: 'CPU model' },
+    description: { zh: '外层 d5，非 ARM 转译时上报', en: 'Outer d5, sent when not translated' },
+    placeholder: CPU_MODELS[0],
+    random: () => pick(CPU_MODELS),
+  },
+  {
+    id: 'fact.d6', layer: 'outer', group: 'outer', field: 'd6', kind: 'int',
+    title: { zh: 'CPU 核心数', en: 'CPU core count' },
+    description: { zh: '外层 d6，超过 32 会被省略', en: 'Outer d6, omitted above 32' },
+    placeholder: '16',
+    random: () => int(4, 32),
+  },
+  {
+    id: 'fact.d7', layer: 'outer', group: 'outer', field: 'd7', kind: 'int',
+    title: { zh: '内存（MB）', en: 'Memory (MB)' },
+    description: { zh: '外层 d7', en: 'Outer d7' },
+    placeholder: '32768',
+    random: () => int(8, 128) * 1024,
+  },
+  {
+    id: 'fact.d8', layer: 'outer', group: 'outer', field: 'd8', kind: 'list',
+    title: { zh: 'GPU vendor:device ID', en: 'GPU vendor:device IDs' },
+    description: { zh: '外层 d8，多个用逗号分隔', en: 'Outer d8, comma separated' },
+    placeholder: '10de:2684, 1002:13c0',
+    random: () => pick(GPU_SETS).slice(),
+  },
+  {
+    id: 'fact.d9', layer: 'outer', group: 'outer', field: 'd9', kind: 'string',
+    title: { zh: 'GPU 驱动版本', en: 'GPU driver version' },
+    description: { zh: '外层 d9', en: 'Outer d9' },
+    placeholder: GPU_DRIVERS[0],
+    random: () => pick(GPU_DRIVERS),
+  },
+  {
+    id: 'fact.d12', layer: 'outer', group: 'outer', field: 'd12', kind: 'int',
+    title: { zh: '主屏色深', en: 'Primary display color depth' },
+    description: { zh: '外层 d12', en: 'Outer d12' },
+    placeholder: '24',
+    random: () => pick([24, 30, 32]),
+  },
+  {
+    id: 'fact.d13', layer: 'outer', group: 'outer', field: 'd13', kind: 'int',
+    title: { zh: '开机时长（分钟）', en: 'Uptime (minutes)' },
+    description: { zh: '外层 d13', en: 'Outer d13' },
+    placeholder: '120',
+    random: () => int(1, 10080),
+  },
+  {
+    id: 'fact.d22', layer: 'outer', group: 'outer', field: 'd22', kind: 'bool',
+    title: { zh: '使用电池供电', en: 'On battery power' },
+    description: { zh: '外层 d22', en: 'Outer d22' },
+    placeholder: 'false',
+    random: () => Math.random() < 0.3,
+  },
+  {
+    id: 'fact.d24', layer: 'outer', group: 'outer', field: 'd24', kind: 'bool',
+    title: { zh: '屏幕已锁定', en: 'Screen locked' },
+    description: { zh: '外层 d24', en: 'Outer d24' },
+    placeholder: 'false',
+    random: () => Math.random() < 0.2,
+  },
+  {
+    id: 'fact.d29', layer: 'outer', group: 'outer', field: 'd29', kind: 'string',
+    title: { zh: '安装渠道', en: 'Installer channel' },
+    description: { zh: '外层 d29：msix 或 squirrel', en: 'Outer d29: msix or squirrel' },
+    placeholder: 'msix',
+    random: () => pick(['msix', 'squirrel']),
+  },
+  {
+    id: 'fact.d40', layer: 'outer', group: 'outer', field: 'd40', kind: 'bool',
+    title: { zh: '管理员权限', en: 'Elevated token' },
+    description: { zh: '外层 d40', en: 'Outer d40' },
+    placeholder: 'false',
+    random: () => bool(),
+  },
+  {
+    id: 'fact.d45', layer: 'outer', group: 'outer', field: 'd45', kind: 'string',
+    title: { zh: 'BIOS 产品名', en: 'BIOS product name' },
+    description: { zh: '外层 d45（SystemProductName）', en: 'Outer d45 (SystemProductName)' },
+    placeholder: BIOS_PRODUCTS[0],
+    random: () => pick(BIOS_PRODUCTS),
+  },
+  {
+    id: 'fact.d46', layer: 'outer', group: 'outer', field: 'd46', kind: 'string',
+    title: { zh: 'BIOS 厂商', en: 'BIOS manufacturer' },
+    description: { zh: '外层 d46（SystemManufacturer）', en: 'Outer d46 (SystemManufacturer)' },
+    placeholder: BIOS_VENDORS[0],
+    random: () => pick(BIOS_VENDORS),
+  },
+  {
+    id: 'fact.d59', layer: 'outer', group: 'outer', field: 'd59', kind: 'int',
+    title: { zh: '主目录卷容量（GB）', en: 'Home volume capacity (GB)' },
+    description: { zh: '外层 d59', en: 'Outer d59' },
+    placeholder: '1024',
+    random: () => pick([256, 512, 1024, 2048, 4096]),
+  },
+  {
+    id: 'fact.d68', layer: 'outer', group: 'outer', field: 'd68', kind: 'bool',
+    title: { zh: '远程桌面会话', en: 'Remote desktop session' },
+    description: { zh: '外层 d68', en: 'Outer d68' },
+    placeholder: 'false',
+    random: () => Math.random() < 0.15,
+  },
+
+  // --------------------------------------------------------- inner: identity / OS
+  {
+    id: 'inner.machineGuid', layer: 'inner', group: 'inner.machine', kind: 'string',
+    query: registry('SOFTWARE\\Microsoft\\Cryptography', 'MachineGuid'),
+    encoding: 'utf16z',
+    title: { zh: 'MachineGuid', en: 'MachineGuid' },
+    description: { zh: '原生查询 v|SOFTWARE\\Microsoft\\Cryptography|MachineGuid', en: 'Native query: MachineGuid' },
+    placeholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
+    random: () => uuid(),
+  },
+  {
+    id: 'inner.sqmMachineId', layer: 'inner', group: 'inner.machine', kind: 'string',
+    query: registry('SOFTWARE\\Microsoft\\SQMClient', 'MachineId'),
+    encoding: 'utf16z',
+    title: { zh: 'SQM MachineId', en: 'SQM MachineId' },
+    description: { zh: '原生查询 v|SOFTWARE\\Microsoft\\SQMClient|MachineId', en: 'Native query: SQM MachineId' },
+    placeholder: '{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}',
+    random: () => `{${upperUuid()}}`,
+  },
+  {
+    id: 'inner.productId', layer: 'inner', group: 'inner.machine', kind: 'string',
+    query: registry('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion', 'ProductId'),
+    encoding: 'utf16z',
+    title: { zh: 'Windows ProductId', en: 'Windows ProductId' },
+    description: { zh: '原生查询 ProductId', en: 'Native query: ProductId' },
+    placeholder: '00330-80000-00000-AA123',
+    random: () => `00330-${int(10000, 99999)}-${int(10000, 99999)}-AA${pad2(int(0, 999))}`,
+  },
+  {
+    id: 'inner.hwProfileGuid', layer: 'inner', group: 'inner.machine', kind: 'string',
+    query: registry('SYSTEM\\CurrentControlSet\\Control\\IDConfigDB\\Hardware Profiles\\0001', 'HwProfileGuid'),
+    encoding: 'utf16z',
+    title: { zh: '硬件配置文件 GUID', en: 'Hardware profile GUID' },
+    description: { zh: '原生查询 HwProfileGuid', en: 'Native query: HwProfileGuid' },
+    placeholder: '{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}',
+    random: () => `{${uuid()}}`,
+  },
+  {
+    id: 'inner.installationType', layer: 'inner', group: 'inner.machine', kind: 'string',
+    query: registry('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion', 'InstallationType'),
+    encoding: 'utf16z',
+    title: { zh: '安装类型', en: 'Installation type' },
+    description: { zh: '原生查询 InstallationType（Client / Server）', en: 'Native query: InstallationType' },
+    placeholder: 'Client',
+    random: () => pick(['Client', 'Client', 'Server']),
+  },
+  {
+    id: 'inner.editionId', layer: 'inner', group: 'inner.machine', kind: 'string',
+    query: registry('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion', 'EditionID'),
+    encoding: 'utf16z',
+    title: { zh: 'Windows 版本（EditionID）', en: 'Windows edition (EditionID)' },
+    description: { zh: '原生查询 EditionID', en: 'Native query: EditionID' },
+    placeholder: 'Professional',
+    random: () => pick(EDITIONS),
+  },
+  {
+    id: 'inner.buildLab', layer: 'inner', group: 'inner.machine', kind: 'string',
+    query: registry('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion', 'BuildLabEx'),
+    encoding: 'utf16z',
+    title: { zh: 'BuildLabEx', en: 'BuildLabEx' },
+    description: { zh: '原生查询 BuildLabEx', en: 'Native query: BuildLabEx' },
+    placeholder: BUILDS[0],
+    random: () => pick(BUILDS),
+  },
+  {
+    id: 'inner.buildNumber', layer: 'inner', group: 'inner.machine', kind: 'string',
+    query: registry('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion', 'CurrentBuildNumber'),
+    encoding: 'utf16z',
+    title: { zh: '系统构建号', en: 'OS build number' },
+    description: { zh: '原生查询 CurrentBuildNumber', en: 'Native query: CurrentBuildNumber' },
+    placeholder: '26100',
+    random: () => pick(BUILD_NUMBERS),
+  },
+  {
+    id: 'inner.ubr', layer: 'inner', group: 'inner.machine', kind: 'int',
+    query: registry('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion', 'UBR'),
+    encoding: 'dword',
+    title: { zh: '系统 UBR', en: 'OS UBR' },
+    description: { zh: '原生查询 UBR（DWORD）', en: 'Native query: UBR (DWORD)' },
+    placeholder: '1742',
+    random: () => int(1, 9999),
+  },
+  {
+    id: 'inner.osMajor', layer: 'inner', group: 'inner.machine', kind: 'int',
+    query: registry('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion', 'CurrentMajorVersionNumber'),
+    encoding: 'dword',
+    title: { zh: '主版本号', en: 'Major version' },
+    description: { zh: '原生查询 CurrentMajorVersionNumber', en: 'Native query: CurrentMajorVersionNumber' },
+    placeholder: '10',
+    random: () => 10,
+  },
+  {
+    id: 'inner.osMinor', layer: 'inner', group: 'inner.machine', kind: 'int',
+    query: registry('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion', 'CurrentMinorVersionNumber'),
+    encoding: 'dword',
+    title: { zh: '次版本号', en: 'Minor version' },
+    description: { zh: '原生查询 CurrentMinorVersionNumber', en: 'Native query: CurrentMinorVersionNumber' },
+    placeholder: '0',
+    random: () => 0,
+  },
+  {
+    id: 'inner.installDate', layer: 'inner', group: 'inner.machine', kind: 'int',
+    query: registry('SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion', 'InstallDate'),
+    encoding: 'dword',
+    title: { zh: '安装时间（Unix 秒）', en: 'Install date (Unix seconds)' },
+    description: { zh: '原生查询 InstallDate（DWORD）', en: 'Native query: InstallDate (DWORD)' },
+    placeholder: '1760000000',
+    random: () => int(1710000000, 1780000000),
+  },
+  {
+    id: 'inner.bootId', layer: 'inner', group: 'inner.machine', kind: 'int',
+    query: registry('SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters', 'BootId'),
+    encoding: 'dword',
+    title: { zh: '启动 ID', en: 'Boot ID' },
+    description: { zh: '原生查询 BootId', en: 'Native query: BootId' },
+    placeholder: '129',
+    random: () => int(1, 999999),
+  },
+  {
+    id: 'inner.ntpServer', layer: 'inner', group: 'inner.machine', kind: 'string',
+    query: registry('SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters', 'NtpServer'),
+    encoding: 'utf16z',
+    title: { zh: 'NTP 服务器', en: 'NTP server' },
+    description: { zh: '原生查询 NtpServer', en: 'Native query: NtpServer' },
+    placeholder: 'time.windows.com,0x9',
+    random: () => pick(['time.windows.com,0x9', 'pool.ntp.org,0x9', 'ntp.aliyun.com,0x9']),
+  },
+  {
+    id: 'inner.w32TimeType', layer: 'inner', group: 'inner.machine', kind: 'string',
+    query: registry('SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters', 'Type'),
+    encoding: 'utf16z',
+    title: { zh: '时间同步类型', en: 'W32Time type' },
+    description: { zh: '原生查询 W32Time Type', en: 'Native query: W32Time Type' },
+    placeholder: 'NTP',
+    random: () => pick(['NTP', 'NT5DS', 'NoSync']),
+  },
+  {
+    id: 'inner.startOptions', layer: 'inner', group: 'inner.machine', kind: 'string',
+    query: registry('SYSTEM\\CurrentControlSet\\Control', 'SystemStartOptions'),
+    encoding: 'utf16z',
+    title: { zh: '系统启动参数', en: 'System start options' },
+    description: { zh: '原生查询 SystemStartOptions；包含 TESTSIGNING 时可能被视为异常', en: 'Native query: SystemStartOptions; TESTSIGNING may be flagged' },
+    placeholder: START_OPTIONS[0],
+    random: () => pick(START_OPTIONS),
+  },
+
+  // ---------------------------------------------------------------- inner: security
+  {
+    id: 'inner.secureBoot', layer: 'inner', group: 'inner.security', kind: 'bool',
+    query: registry('SYSTEM\\CurrentControlSet\\Control\\SecureBoot\\State', 'UEFISecureBootEnabled'),
+    encoding: 'dword-bool',
+    title: { zh: 'Secure Boot 已启用', en: 'Secure Boot enabled' },
+    description: { zh: '原生查询 UEFISecureBootEnabled（DWORD）', en: 'Native query: UEFISecureBootEnabled' },
+    placeholder: 'true',
+    random: () => Math.random() < 0.8,
+  },
+  {
+    id: 'inner.defenderRunning', layer: 'inner', group: 'inner.security', kind: 'bool',
+    query: registry('SOFTWARE\\Microsoft\\Windows Defender', 'IsServiceRunning'),
+    encoding: 'dword-bool',
+    title: { zh: 'Defender 服务运行', en: 'Defender service running' },
+    description: { zh: '原生查询 IsServiceRunning', en: 'Native query: IsServiceRunning' },
+    placeholder: 'true',
+    random: () => Math.random() < 0.8,
+  },
+  {
+    id: 'inner.defenderPassive', layer: 'inner', group: 'inner.security', kind: 'bool',
+    query: registry('SOFTWARE\\Microsoft\\Windows Defender', 'PassiveMode'),
+    encoding: 'dword-bool',
+    title: { zh: 'Defender PassiveMode', en: 'Defender PassiveMode' },
+    description: { zh: '原生查询 PassiveMode', en: 'Native query: PassiveMode' },
+    placeholder: 'false',
+    random: () => Math.random() < 0.2,
+  },
+  {
+    id: 'inner.defenderRealtimeDisabled', layer: 'inner', group: 'inner.security', kind: 'bool',
+    query: registry('SOFTWARE\\Microsoft\\Windows Defender\\Real-Time Protection', 'DisableRealtimeMonitoring'),
+    encoding: 'dword-bool',
+    title: { zh: 'Defender 实时保护被禁用', en: 'Defender real-time protection disabled' },
+    description: { zh: '原生查询 DisableRealtimeMonitoring（false 为正常启用）', en: 'Native query: DisableRealtimeMonitoring (false is normal)' },
+    placeholder: 'false',
+    random: () => Math.random() < 0.2,
+  },
+  {
+    id: 'inner.defenderTamper', layer: 'inner', group: 'inner.security', kind: 'int',
+    query: registry('SOFTWARE\\Microsoft\\Windows Defender\\Features', 'TamperProtection'),
+    encoding: 'dword',
+    title: { zh: 'Defender 篡改防护', en: 'Defender tamper protection' },
+    description: { zh: '原生查询 TamperProtection（DWORD）', en: 'Native query: TamperProtection' },
+    placeholder: '1',
+    random: () => pick([1, 1, 1, 5]),
+  },
+  {
+    id: 'inner.winDefendStart', layer: 'inner', group: 'inner.security', kind: 'int',
+    query: registry('SYSTEM\\CurrentControlSet\\Services\\WinDefend', 'Start'),
+    encoding: 'dword',
+    title: { zh: 'WinDefend 启动类型', en: 'WinDefend start type' },
+    description: { zh: '原生查询 WinDefend Start（2 自动 / 3 手动 / 4 禁用）', en: 'Native query: WinDefend Start (2 auto / 3 demand / 4 disabled)' },
+    placeholder: '2',
+    random: () => pick([2, 2, 3, 4]),
+  },
+  {
+    id: 'inner.bitlockerBootStatus', layer: 'inner', group: 'inner.security', kind: 'int',
+    query: registry('SYSTEM\\CurrentControlSet\\Control\\BitlockerStatus', 'BootStatus'),
+    encoding: 'dword',
+    title: { zh: 'BitLocker BootStatus', en: 'BitLocker BootStatus' },
+    description: { zh: '原生查询 BitLocker BootStatus（DWORD）', en: 'Native query: BitLocker BootStatus' },
+    placeholder: '0',
+    random: () => pick([0, 0, 1, 3]),
+  },
+  {
+    id: 'inner.rdpDeny', layer: 'inner', group: 'inner.security', kind: 'bool',
+    query: registry('SYSTEM\\CurrentControlSet\\Control\\Terminal Server', 'fDenyTSConnections'),
+    encoding: 'dword-bool',
+    title: { zh: '禁用远程桌面连接', en: 'RDP connections denied' },
+    description: { zh: '原生查询 fDenyTSConnections', en: 'Native query: fDenyTSConnections' },
+    placeholder: 'true',
+    random: () => Math.random() < 0.6,
+  },
+  {
+    id: 'inner.ciPolicy', layer: 'inner', group: 'inner.security', kind: 'int',
+    query: registry('SYSTEM\\CurrentControlSet\\Control\\CI\\Policy', 'VerifiedAndReputablePolicyState'),
+    encoding: 'dword',
+    title: { zh: '代码完整性策略状态', en: 'Code integrity policy state' },
+    description: { zh: '原生查询 VerifiedAndReputablePolicyState', en: 'Native query: VerifiedAndReputablePolicyState' },
+    placeholder: '0',
+    random: () => pick([0, 0, 1, 2]),
+  },
+
+  // --------------------------------------------------------------------- inner: VM
+  {
+    id: 'inner.vmPresence', layer: 'inner', group: 'inner.vm', kind: 'bool',
+    title: { zh: '虚拟机服务/来宾特征存在', en: 'VM services / guest features present' },
+    description: {
+      zh: '覆盖 VMware/VirtualBox/QEMU/Parallels/Xen/AWS/GCE/Azure 的服务键与 Guest\\Parameters 查询；关闭时这些查询返回不存在（null）',
+      en: 'Overrides the VMware/VirtualBox/QEMU/Parallels/Xen/AWS/GCE/Azure service keys and Guest\\Parameters. Off makes those queries return null.',
+    },
+    placeholder: 'false',
+    random: () => false,
+    matches: (e) => VM_QUERIES.has(e),
+    encode: (value, query) => {
+      if (!value) return null;
+      const text = query && query.includes('Guest\\Parameters')
+        ? 'PhysicalHostName\nPhysicalHostNameFullyQualified\nVirtualMachineName\n'
+        : 'Parameters\nSecurity\nTriggerInfo\n';
+      return Buffer.from(text, 'utf8');
+    },
+  },
+
+  // ------------------------------------------------------------------ inner: debug
+  {
+    id: 'inner.remoteDebugger', layer: 'inner', group: 'inner.debug', kind: 'bool',
+    title: { zh: '存在远程调试器', en: 'Remote debugger present' },
+    description: { zh: '覆盖 CheckRemoteDebuggerPresent（当前进程 PID）', en: 'Overrides CheckRemoteDebuggerPresent for the current PID' },
+    placeholder: 'false',
+    random: () => false,
+    matches: (e) => e === 'h|kernel32|CheckRemoteDebuggerPresent|g,b0|4',
+    encode: (value) => {
+      const b = Buffer.alloc(16);
+      b.writeUInt32LE(1, 0); // API succeeded
+      b.writeUInt32LE(value ? 1 : 0, 4); // pbDebuggerPresent
+      return b;
+    },
+  },
+  {
+    id: 'inner.wine', layer: 'inner', group: 'inner.debug', kind: 'bool',
+    title: { zh: 'Wine 环境', en: 'Wine environment' },
+    description: { zh: '覆盖 ntdll!wine_get_version 是否存在', en: 'Overrides whether ntdll!wine_get_version exists' },
+    placeholder: 'false',
+    random: () => false,
+    matches: (e) => e === 'e|ntdll|wine_get_version',
+    encode: (value) => Buffer.from([value ? 1 : 0]),
+  },
+
+  // ----------------------------------------------------------------- inner: network
+  {
+    id: 'inner.hostsOverride', layer: 'inner', group: 'inner.network', kind: 'string',
+    title: { zh: 'hosts 中命中的改写行', en: 'Matching hosts-file override lines' },
+    description: {
+      zh: '覆盖 hosts 文件里 Claude/Anthropic 等域名的匹配文本；留空表示没有改写',
+      en: 'Overrides the matching hosts lines for Claude/Anthropic domains. Empty means no overrides.',
+    },
+    placeholder: '',
+    random: () => '',
+    matches: (e) => e.startsWith('K|SystemRoot/System32/drivers/etc/hosts|'),
+    encode: (value) => Buffer.from(String(value ?? ''), 'utf8'),
+  },
+];
+
+const BY_ID = new Map(ITEMS.map((item) => [item.id, item]));
+const GROUPS = [
+  { id: 'outer', title: { zh: '外层上报字段（设备检查请求）', en: 'Outer report fields (device-check request)' },
+    description: { zh: '修改最终提交里 sync.r 的 JSON 字段；随机模式每次发送时重新生成。', en: 'Edits fields in sync.r JSON. Random mode generates a new value per request.' } },
+  { id: 'inner.machine', title: { zh: '内层查询：机器标识与系统', en: 'Inner queries: identity and OS' },
+    description: { zh: '覆盖 heavy-work worker 中原生 ask 的注册表返回值（字符串/UTF-16 或 DWORD）。', en: 'Overrides native registry values returned by ask in the heavy-work worker.' } },
+  { id: 'inner.security', title: { zh: '内层查询：安全状态', en: 'Inner queries: security state' },
+    description: { zh: 'Secure Boot、Defender、BitLocker、RDP 等安全相关 DWORD 值。', en: 'Security-related DWORDs such as Secure Boot, Defender, BitLocker and RDP.' } },
+  { id: 'inner.vm', title: { zh: '内层查询：虚拟机特征', en: 'Inner queries: VM indicators' },
+    description: { zh: '对虚拟机相关服务键/来宾键做存在性覆盖。', en: 'Overrides existence checks for VM service/guest registry keys.' } },
+  { id: 'inner.debug', title: { zh: '内层查询：调试与兼容层', en: 'Inner queries: debug and compatibility' },
+    description: { zh: '远程调试器检查与 Wine 检测。', en: 'Remote debugger and Wine checks.' } },
+  { id: 'inner.network', title: { zh: '内层查询：hosts 改写', en: 'Inner queries: hosts overrides' },
+    description: { zh: '只覆盖 hosts 文件里与 Anthropic/Claude 等域名匹配的行。', en: 'Overrides matching hosts-file lines for Anthropic/Claude domains.' } },
+];
+
+function parseBool(text, fallback = false) {
+  if (typeof text === 'boolean') return text;
+  const s = String(text ?? '').trim().toLowerCase();
+  if (['1', 'true', 'yes', 'on', 'enabled'].includes(s)) return true;
+  if (['0', 'false', 'no', 'off', 'disabled'].includes(s)) return false;
+  return fallback;
+}
+function parseValue(item, text) {
+  if (item.kind === 'bool') return parseBool(text, false);
+  if (item.kind === 'int') {
+    const n = Number.parseInt(String(text ?? '').trim(), 10);
+    return Number.isFinite(n) ? n : 0;
+  }
+  if (item.kind === 'list') {
+    return String(text ?? '').split(/[,\s]+/).map((s) => s.trim()).filter(Boolean);
+  }
+  return String(text ?? '');
+}
+function valueToText(item, value) {
+  if (item.kind === 'list') return Array.isArray(value) ? value.join(', ') : String(value ?? '');
+  if (item.kind === 'bool') return value ? 'true' : 'false';
+  return value === undefined || value === null ? '' : String(value);
+}
+function normalizeRule(rule) {
+  if (!rule || typeof rule !== 'object') return { mode: 'pass', value: '' };
+  const mode = ['pass', 'random', 'fixed'].includes(rule.mode) ? rule.mode : 'pass';
+  return { mode, value: rule.value === undefined || rule.value === null ? '' : String(rule.value).slice(0, 8000) };
+}
+function normalizeRawRules(list) {
+  if (!Array.isArray(list)) return [];
+  const encodings = new Set(['hex', 'base64', 'utf8', 'utf16le', 'null']);
+  const out = [];
+  let total = 0;
+  for (const raw of list) {
+    if (out.length >= 50) break;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+    const match = String(raw.match ?? '').slice(0, 400);
+    if (!match) continue;
+    const value = String(raw.value ?? '');
+    const bytes = Buffer.byteLength(match) + Buffer.byteLength(value) + 40;
+    if (total + bytes > 48 * 1024) break;
+    total += bytes;
+    out.push({
+      match,
+      encoding: encodings.has(raw.encoding) ? raw.encoding : 'utf8',
+      value,
+    });
+  }
+  return out;
+}
+function randomValue(item) {
+  try { return typeof item.random === 'function' ? item.random() : ''; } catch { return ''; }
+}
+function resolveItemValue(item, rule, query) {
+  if (item.layer === 'outer') {
+    if (!rule || rule.mode === 'pass') return undefined;
+    if (rule.mode === 'random') return randomValue(item);
+    return parseValue(item, rule.value);
+  }
+  if (!rule || rule.mode === 'pass') return undefined;
+  const value = rule.mode === 'random' ? randomValue(item) : parseValue(item, rule.value);
+  if (typeof item.encode === 'function') return item.encode(value, query);
+  switch (item.encoding) {
+    case 'utf16z': return utf16z(value);
+    case 'dword': return dword(value);
+    case 'dword-bool': return dword(value ? 1 : 0);
+    default: return Buffer.from(String(value), 'utf8');
+  }
+}
+function encodeRawRule(rule) {
+  if (!rule || rule.encoding === 'null') return null;
+  const value = String(rule.value ?? '');
+  if (rule.encoding === 'hex') {
+    const hex = value.replace(/\s+/g, '');
+    if (!hex || hex.length % 2 || /[^0-9a-f]/i.test(hex)) throw new Error('invalid hex');
+    return Buffer.from(hex, 'hex');
+  }
+  if (rule.encoding === 'base64') return Buffer.from(value.replace(/\s+/g, ''), 'base64');
+  if (rule.encoding === 'utf16le') return utf16z(value);
+  return Buffer.from(value, 'utf8');
+}
+function matchesRawRule(rule, e) {
+  const match = String(rule.match || '');
+  if (!match) return false;
+  return match.endsWith('*') ? e.startsWith(match.slice(0, -1)) : e === match;
+}
+function publicCatalog() {
+  return {
+    groups: GROUPS,
+    items: ITEMS.map((item) => ({
+      id: item.id, layer: item.layer, group: item.group, kind: item.kind,
+      title: item.title, description: item.description, placeholder: item.placeholder ?? '',
+      query: item.query ?? (item.layer === 'inner' && item.id === 'inner.vmPresence' ? '多个 v| 服务键' : undefined),
+    })),
+  };
+}
+function applyFacts(facts, rules) {
+  let changed = false;
+  for (const item of ITEMS) {
+    if (item.layer !== 'outer') continue;
+    const rule = normalizeRule(rules?.[item.id]);
+    if (rule.mode === 'pass') continue;
+    // Only override fields the server actually requested; never add extra keys.
+    if (!Object.prototype.hasOwnProperty.call(facts, item.field)) continue;
+    const value = resolveItemValue(item, rule);
+    if (value !== undefined) { facts[item.field] = value; changed = true; }
+  }
+  return changed;
+}
+
+module.exports = {
+  ITEMS, GROUPS, BY_ID, VM_QUERIES,
+  normalizeRule, normalizeRawRules, parseValue, valueToText, randomValue,
+  resolveItemValue, encodeRawRule, matchesRawRule, publicCatalog, applyFacts,
+};

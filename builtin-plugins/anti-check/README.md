@@ -1,0 +1,110 @@
+# anti-check
+
+LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `umber-finch`）的两类返回值：
+
+1. **外层 facts**：`sync.r` JSON 里的 `d1..d68` 字段（请求发出前修改）。
+2. **内层原生查询**：heavy-work worker 里 wasm 调用的 `umberFinchAsk(key, query, arg)` 返回值。
+3. 可选过滤第一次响应列表 `v` 中的额外上下文项和硬件证明请求。
+
+没有匹配规则时直接放行；不改 `device_check_token` 之外的请求。
+
+## 安装与生效
+
+插件在 `builtin-plugins/anti-check/`，构建安装器时会自动打包。手动使用时把整个目录复制到插件目录（Windows 默认 `%APPDATA%\LiteLoaderCC\plugins\anti-check`），然后**重启 Claude**。
+
+- `net.fetch` hook 和 `worker hook` 都在插件主进程加载时安装。
+- 之后在 Claude 设置窗的 **LiteLoaderCC → anti-check** 里改设置即时生效，不用再重启。
+- worker 每次 `umberFinchAsk` 都会检查插件目录旁的 `anti-check-runtime.json` 的修改时间（mtime），只有变化时才重读（主进程在设置变更后原子重写）。插件目录不可写时回退到 `%APPDATA%`/userData 下的同名文件。worker 还会把原生补丁结果写到旁边的 `anti-check-runtime.json.status.json`（设置页状态里显示为“worker 原生补丁”）。
+
+## 设置页
+
+- **启用 mock**：总开关。
+- **过滤第一次响应中的额外上下文项**：从第一次响应 `v` 列表中过滤 `d10`、`d25`、`d28`、`d31`、`d129`、`d130`、`d176`、`d177`，使后续请求不再采集它们。
+- **过滤硬件证明请求**：从第一次响应 `v` 中过滤 `d39`。
+- **全部随机**：给目录内所有字段和原生查询设置 `random`（同时把“启用 mock”打开），每次检查时重新生成；外层只覆盖 `sync.r` 中已经存在的字段，不会新增服务端没点名的键。**全部恢复原样**清空规则。
+- 每个可 mock 字段都有三种模式：
+  - **原样**：不覆盖，走原值。
+  - **随机**：每次请求/原生查询生成一个新值。
+  - **手动**：使用输入框中的值。
+- **高级 → 原始查询覆盖（JSON）**：数组，每项 `{ "match": "...", "encoding": "hex|base64|utf8|utf16le|null", "value": "..." }`。
+  - `match` 可以写完整 `ask` 查询，也可以写以 `*` 结尾的前缀。
+  - 原始规则优先于内置字段。
+  - `encoding: "null"` 返回 `null`（用于模拟 `k|...` 查询发现注册表键不存在）；`utf16le` 会自动补 NUL 结尾。
+  - 其余没有列在设置页里的原生查询，可以通过这里覆盖。
+  - 限制为最多 50 条、正文合计约 48 KB；条目必须是对象。
+
+### 设置页 UI
+
+设置页用 `ui.group / ui.row / ui.select / ui.text / ui.toggle / ui.button` 构建，和 `liteloader-home` 风格一致。每行右侧是模式选择框 + 手动值输入框；当模式为“随机”时输入框禁用并提示“每次随机生成”。
+
+## 可 mock 的字段
+
+### 外层 facts
+
+`d1` 系统版本、`d2` 构建字符串、`d3` 架构、`d4` ARM 转译、`d5` CPU 型号、`d6` 核心数、`d7` 内存 MB、`d8` GPU 列表（逗号分隔）、`d9` GPU 驱动、`d12` 色深、`d13` 开机分钟、`d22` 电池供电、`d24` 锁屏、`d29` 安装渠道、`d40` 管理员、`d45` BIOS 产品名、`d46` BIOS 厂商、`d59` 主目录卷 GB、`d68` 远程会话。
+
+### 内层原生查询
+
+- **机器标识/系统**：`MachineGuid`、`SQMClient\MachineId`、`ProductId`、`HwProfileGuid`、`InstallationType`、`EditionID`、`BuildLabEx`、`CurrentBuildNumber`、`UBR`、主/次版本号、`InstallDate`、`BootId`、`NtpServer`、W32Time `Type`、`SystemStartOptions`。
+- **安全状态**：Secure Boot、Defender 服务运行/PassiveMode/DisableRealtimeMonitoring/TamperProtection、WinDefend Start、BitLocker BootStatus、RDP `fDenyTSConnections`、代码完整性策略。
+- **虚拟机特征**：VMware/VirtualBox/QEMU/Parallels/Xen/AWS/GCE/Azure 的服务键与 `SOFTWARE\Microsoft\Virtual Machine\Guest\Parameters`。关闭时返回 `null`（不存在），打开时返回非空文本。
+- **调试/兼容层**：`CheckRemoteDebuggerPresent`、`ntdll!wine_get_version`。
+- **hosts 改写**：覆盖 `K|SystemRoot/System32/drivers/etc/hosts|...` 返回的匹配行；空字符串表示没有改写。
+
+更复杂的原生返回（模块枚举、固件表、TCP 表、Token 组成员、单字母命令等）没有内置字段，可用“原始查询覆盖”按实际返回格式写十六进制/Base64。
+
+## 对其它插件暴露的 RPC
+
+在渲染层或其它插件里：
+
+```js
+await claudePlugins.invoke('anti-check', 'getCatalog');
+await claudePlugins.invoke('anti-check', 'getState');
+await claudePlugins.invoke('anti-check', 'setFlag', 'enabled', true);
+await claudePlugins.invoke('anti-check', 'setRule', 'fact.d1', { mode: 'fixed', value: '10.0.26200' });
+await claudePlugins.invoke('anti-check', 'setRule', 'inner.machineGuid', { mode: 'random', value: '' });
+await claudePlugins.invoke('anti-check', 'setRules', {
+  'fact.d5': { mode: 'fixed', value: 'AMD Ryzen 7 9800X3D 8-Core Processor' },
+  'inner.vmPresence': { mode: 'fixed', value: 'false' },
+});
+await claudePlugins.invoke('anti-check', 'setRawRules', [
+  { match: 'f|kernel32|IsProcessorFeaturePresent|21|0|', encoding: 'hex', value: '00000000000000000000000000000000' },
+]);
+await claudePlugins.invoke('anti-check', 'randomizeAll');
+await claudePlugins.invoke('anti-check', 'resetAll');
+await claudePlugins.invoke('anti-check', 'getStatus');
+```
+
+规则格式：
+
+```js
+{
+  mode: 'pass' | 'random' | 'fixed',
+  value: '用于 fixed 的字符串；bool 可写 true/false，int 写数字，list 用逗号分隔'
+}
+```
+
+设置保存在 `<pluginHome>/plugin-host.json` 的 `settings['anti-check']`；主进程另外把 worker 需要的部分写到 `<pluginHome>/anti-check-runtime.json`（插件目录之外，避免被 `include_dir!("builtin-plugins")` 打进安装器）。
+
+## 实现
+
+- `catalog.cjs`：可 mock 字段、随机生成器、类型解析与原生返回编码。
+- `mock-core.cjs`：worker 侧规则匹配与 `umberFinchAsk` 包装。
+- `worker-hook.cjs`：由 `utilityProcess.fork` 注入 heavy-work worker，先 patch `@ant/claude-native` 的 `umberFinchAsk`，再加载原 worker。
+- `outer.cjs`：纯函数，修改 `sync.r`、过滤第一次响应。
+- `main.cjs`：安装 `electron.net.fetch` 和 `electron.utilityProcess.fork` hook，负责设置持久化与 RPC。
+- `renderer.js`：LiteLoaderCC 设置页。
+
+## 已知限制
+
+- 只针对 Windows 版当前观察到的查询格式；Claude 升级后若查询或返回缓冲布局变化，需要按新版本复核。
+- 只 hook `heavyWorkWorker` 里的 `umberFinchAsk`；其它 worker/进程如果也执行设备检查查询，不在此插件覆盖范围。
+- `d10/d25/d28/d31/d129/d130` 等 given 字段不是通过 `ask` 得到的，本插件只能通过过滤 `v` 把它们从检查列表里移除，不能替它们填值。
+- `inner.remoteDebugger` 的 16 字节缓冲布局是按 `CheckRemoteDebuggerPresent` 当前返回结构构造的；若实际检查逻辑变化，可用原始查询覆盖调整。
+- 过滤 `d39` 只是不在第一次响应里请求硬件证明；不会修改已经生成的硬件密钥或签名。
+- 修改 `sync.r` 不会重算客户端的其它字段；如果服务端交叉校验外层 facts 与内层报告，仍可能看出差异。
+- “全部随机”的各字段彼此独立生成，不保证交叉一致（例如 CPU 架构/型号、Windows 版本/构建号、BIOS 厂商/产品名可能不配套）；需要自然结果时请用少量“手动”值或预设值。
+- `net.fetch` hook 只解析 `init.body` 为字符串或 Buffer 的请求；若未来客户端改用 `Request`/流式正文，会直接放行。
+- 安装器重新构建后需要在插件目录里重新复制本插件并重启 Claude；`worker-hook` 需要在 Claude 启动时由主进程注入，不能对已经运行的 Claude 热加载。
+- 当前已在真实 Electron 主进程验证两个 hook 的安装，并在 Node 里验证了 `worker-hook` 对原生 addon 的补丁；尚未在 20.3155.1 的真实 1p 登录流程里端到端跑过一次完整检查。首次使用后看设置页的“worker 原生补丁”状态或 `plugin-host.log`。
+- 不要把 `anti-check-runtime.json`、`.status.json` 或真实抓包日志提交到公开仓库。

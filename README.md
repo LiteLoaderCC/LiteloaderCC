@@ -8,6 +8,7 @@
 - 内置插件 `devtools-plugin`（`F12` / `Ctrl+Shift+I` 切换独立 DevTools 窗口）
 - 内置插件 `login-notice`：在 Claude 登录小窗的登录按钮上方显示“LiteLoaderCC 注入成功，插件已启用”，文字可在设置页修改；背景换成飘落的玻璃 Claude 标，登录框为磨砂玻璃
 - 内置插件 `liteloader-home`：在 Claude 设置窗和左下角账号菜单里加入 LiteLoaderCC 主页，显示版本和插件列表，可逐个开关插件、打开插件目录与日志；插件可提供自己的设置页，在侧栏的 LiteLoaderCC 下展开
+- 内置插件 `anti-check`：设备检查 mock 工具。可在设置页里把外层 facts 和部分内层原生查询设为随机生成或手动值，支持过滤上下文项/硬件证明以及高级原始查询覆盖
 
 内置插件放在 `builtin-plugins/`，编译进安装器，每次开启注入时复制到用户插件目录，不在 `app.asar` 里。加载器也编译进安装器，开启时用本机的 Claude 现场生成 `app.asar`。改动后都只需重新构建安装器，Claude 更新后重新开启一次注入即可。
 
@@ -23,6 +24,7 @@ loader/
    ├─ runtime-preload.cjs          渲染进程 preload 桥
    └─ README.md                    插件开发文档（清单、ctx API、渲染 API）
 builtin-plugins/                   内置插件，开启注入时复制到用户插件目录
+├─ anti-check/                     设备检查 mock（外层 facts + 内层原生查询）
 ├─ devtools-plugin/                F12 独立 DevTools
 ├─ liteloader-home/                设置窗里的 LiteLoaderCC 主页
 └─ login-notice/                   登录小窗的注入成功提示
