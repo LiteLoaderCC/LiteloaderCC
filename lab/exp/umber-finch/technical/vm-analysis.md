@@ -786,6 +786,8 @@ function eB(e, t) {
 
 ## 8. 未解问题 / 后续
 
+> **2026-12-25 补记**：已与 macOS 19.39161.7 对比，两个平台的 `umber-finch.bin` 完全相同，但 3 个 chunk 的角色仍未知，见[两个平台的差异](../../../../docs/device-check-umber-finch-conclusions.md#两个平台的差异)。下文保留当时的记录。
+
 1. **3 个 chunk 的角色**：是否 key-scoped 变体、平台/架构、流程/灰度、或 dead fallback。需要合法 grant（最好多个）才能验证。
 2. **descriptor 数值与 program 行为**：需明文。哪些 action 被调用；`ask` 被传什么字符串；`wrap` 的 plaintext/info 是什么；`c[0:2]` 的含义；`c[2:]` 的内容。
 3. **`ask` 原生实现**：完整反编译 `claude-native-binding.node` 的 `umber_finch` 模块（`src\umber_finch\{mod,steps,win32}.rs`、`hardware_key`、CNG/TPM）才可定论其读写/联网/状态能力；本报告仅列出字符串与调用约定。

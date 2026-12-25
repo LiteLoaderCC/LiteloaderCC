@@ -77,7 +77,7 @@
 
 - **最关键**：一份合法 `device_check_token` 响应的 `g`（grant），或已登录且 gate 开启的 1p 环境。只需 grant 解码后的前 32 字节就能离线解 container；有完整 grant/challenge/next 才能复现入口并看它如何调用 `ask`/`wrap`。
 - 内层 program 的具体检查项、阈值、是否访问额外系统状态；`ask`/`umberFinchStep` 的原生实现；3 个候选块的真实角色；少量被点名但包装层无实现的字段。
-- 本次只分析 Windows `19.39161.4`；macOS `19.39161.7` 是否同样实现需另行核对。
+- 已与 macOS `19.39161.7` 对比（见[两个平台的差异](../../../docs/device-check-umber-finch-conclusions.md#两个平台的差异)）：加密文件相同，`d223` 和 `umber-finch-2` 是给 macOS 的 DeviceCheck 和 App Attest 用的。其他版本未核对。
 - 若要继续：由用户本人在隔离的 1p profile 中正常登录，或提供抓到的 `g`（不要把 grant/账号标识贴到公开 issue/文档）。拿到后先做静态抽取，不要先动态执行。
 
 ## 6. 技术附录

@@ -6,7 +6,7 @@
 
 > **2026-12-24 复核**：初稿有多处错误，本版对照代码改正，并新增 §0.1「上传了你的什么」。分析用的 `app.asar` 与官方原版 SHA-256 一致。
 >
-> **2026-12-25 补记（Windows 19.39161.4 设备检查）**：§0.1 的“设备检查”增加 Windows 解包件复核（见该节末尾），其余章节仍为 macOS 19.39161.7；两版未逐字比对。
+> **2026-12-25 补记（Windows 19.39161.4 设备检查）**：§0.1 的“设备检查”增加 Windows 解包件复核（见该节末尾），其余章节仍为 macOS 19.39161.7。同日又对比了两版的设备检查，差异见该节的“macOS 与 Windows 对比”。
 
 ## 0. 分析对象与方法
 
@@ -66,12 +66,23 @@
 
 > **Windows 19.39161.4 复核（2026-12-25）**
 >
-> 以下只在 Windows 解包件（`lab/unpacked/app`）上核对，未与 macOS 19.39161.7 逐字比对；其余章节仍为 macOS。包装层为 `.vite/build/index.chunk-nor0q2vm.js`（9,444 B，SHA-256 `77640181…`），入口在 `.vite/build/index.chunk-e1eazldm.js@~8735792`（`Uku`），worker 为 `.vite/build/heavy-work-worker/heavyWorkWorker.js`，载荷 `resources/umber-finch.bin`（191,337 B，SHA-256 `141b6234…`）。
+> 以下在 Windows 解包件（`lab/unpacked/app`）上核对，与 macOS 的差异见下一段；其余章节仍为 macOS。包装层为 `.vite/build/index.chunk-nor0q2vm.js`（9,444 B，SHA-256 `77640181…`），入口在 `.vite/build/index.chunk-e1eazldm.js@~8735792`（`Uku`），worker 为 `.vite/build/heavy-work-worker/heavyWorkWorker.js`，载荷 `resources/umber-finch.bin`（191,337 B，SHA-256 `141b6234…`）。
 >
 > - **触发更窄**：仅 1p，3p 不发；gate `4002574122` 无配置时返回 false（本机 2026-12-23 UTC 的 1p 缓存为默认关，当时 1p 已/正在登出，不能代表其他账号或现在）。除约 30 秒的启动/登录路径外，OAuth `grant` 路径约 45 秒触发；`launch` 每账号约 24 小时一次，`sign_in`/`grant` 不受该节流。POST 前还会 GET `/api/account` 和各 membership 组织，要求**全部** membership `hipaa === "not_regulated"` 且无 `customerKey`。
 > - **数据分流**：外层字段分两类：直接进最终 `r` 的 facts（设备/固件/显示/本地化/运行电源/安装渠道/提权等），以及只交给本地加密 worker 的 given（含 DevTools 三态、非默认 userData、TLS 非公共根标记、`--startup`/版本/构建年龄/启动耗时；grant 时还含代理整段解析、userData 完整路径、5 秒键鼠计数、本地随机值、Node/Electron 版本等），可能影响 worker 输出。`d39` 硬件密钥签名单独走 `k`。一次检查通常至少两个 POST，特殊分支最多四个；URL 路径带组织 UUID，头带 `X-Expected-Account`，有 cookie 时带 `anthropic-device-id`。
 > - **加密核心仍未解开**：`umber-finch.bin` 是 3 个互斥 AES-256-GCM 候选块，key 为服务端 grant 前 32 字节；明文为 JSON 描述 + wasm，运行在自定义受限 wasm VM。VM 没有直接 Node/文件/网络入口，但有 `agree/pad/random/wrap/ask` 外部接口：`wrap` 可把数据用服务器公钥封装外带，原生 `ask` 的实现未查清。**内层 program 未取得，不能断言它只处理外层字段，也不能断言它是否/如何校验签名或内部反调试。**
 > - **本地留存**：只看到每账号 `launch` 节流表（账号 UUID 的哈希 + 时间戳）与 safeStorage 加密的随机值；grant、challenge、响应、`n` 不落盘。字段级清单、偏移、协议细节和离线解锁器见 [Windows 设备检查复核](../lab/reports/umber-finch-re/README.md)（公开正文不展开）。
+
+> **macOS 与 Windows 对比（2026-12-25）**
+>
+> 对照 macOS `index.chunk-1gy0z3z9.js`（9,823 B）与 Windows `index.chunk-nor0q2vm.js`（9,444 B），以及两版 worker 的加载代码。
+>
+> - **相同**：`umber-finch.bin` 的 SHA-256 完全一致；worker 加载代码除变量名外相同；gate、1p、组织资格、30 秒/45 秒触发和 24 小时节流一致（macOS 入口 `index.chunk-gi3tjcrw.js@~8721195`）。
+> - **DeviceCheck**：`d223` 在 macOS 上由 `swift_addon.node` 生成令牌，属于 given，只在有 grant 时采集。Windows 没有对应采集器。
+> - **App Attest**：macOS 在有 grant 且服务端要求时，用苹果 `DCAppAttestService` 出具证明，经加密 worker 处理后放进最终请求；同时在 `r` 里附硬件公钥的 SHA-256。Windows 对应位置是 `umberFinchStep` 多轮挑战和最多两次中间 POST，macOS 没有中间 POST。
+> - **本地留存**：macOS 的 `umber-finch-2` 保存 App Attest 密钥编号、证明和时间，满 30 天后再用到时重建；Windows 创建了这个存储但没有使用。
+> - **字段差异**：macOS 没有 BIOS 项（`d45`/`d46`）；`d29` 是应用所在位置，`d40` 是是否 root，`d68` 来自会话是否在本机屏幕，`d222` 是是否登录时自动打开；`d177` 同时计入键盘和鼠标按下，Windows 只计鼠标按下。
+> - **推断**：传给 worker 的 `system` 在 macOS 为 3、Windows 为 4，多半是平台编号。
 
 ### 主机名、电脑名、硬件 UUID
 

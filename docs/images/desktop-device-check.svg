@@ -7,9 +7,9 @@
 <circle cx="70" cy="116" r="16" fill="#d9643f"/>
 <text x="70" y="122" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
 <text x="96" y="122" font-size="18" fill="#2f2a25" font-weight="700" text-anchor="start">触发</text>
-<text x="58" y="158" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">登录后，或启动后</text>
-<text x="58" y="182" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">约 30 秒。启动触发</text>
-<text x="58" y="206" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">每天约一次</text>
+<text x="58" y="158" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">仅账号登录模式，且远程</text>
+<text x="58" y="182" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">开关打开。登录或启动后</text>
+<text x="58" y="206" font-size="14.5" fill="#7a6f64" font-weight="400" text-anchor="start">约 30 秒，启动每天一次</text>
 <path d="M252 159L272 159" stroke="#d9643f" stroke-width="2.5" fill="none" marker-end="url(#a1)"/>
 <rect x="276" y="86" width="212" height="146" rx="14" fill="#ffffff" stroke="#e5dccf" stroke-width="1.5"/>
 <circle cx="306" cy="116" r="16" fill="#d9643f"/>
@@ -39,7 +39,7 @@
 <text x="60" y="350" font-size="15.5" fill="#2f2a25" font-weight="400" text-anchor="start">· 运行和电源状态</text>
 <text x="330" y="350" font-size="15.5" fill="#2f2a25" font-weight="400" text-anchor="start">· 应用安装与调试状态</text>
 <text x="60" y="380" font-size="15.5" fill="#2f2a25" font-weight="400" text-anchor="start">· 系统代理情况</text>
-<text x="330" y="380" font-size="15.5" fill="#2f2a25" font-weight="400" text-anchor="start">· 键鼠次数、硬件证明</text>
+<text x="330" y="380" font-size="15.5" fill="#2f2a25" font-weight="400" text-anchor="start">· 键鼠次数、设备证明</text>
 <rect x="620" y="256" width="340" height="166" rx="14" fill="#e2f0e7" stroke="#bedbc8" stroke-width="1.5"/>
 <text x="640" y="288" font-size="17" fill="#3f7d5a" font-weight="700" text-anchor="start">没看到收集</text>
 <text x="640" y="320" font-size="15.5" fill="#2f2a25" font-weight="400" text-anchor="start">· 聊天内容、文件名</text>

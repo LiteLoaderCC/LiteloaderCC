@@ -739,6 +739,8 @@ exports.sendUmberFinch = re;
 
 ## 8. 仍需验证 / 未解问题
 
+> **2026-12-25 补记**：已与 macOS 19.39161.7 对比，其中 `d223`、`umber-finch-2` 已有答案，`system` 多半是平台编号，见[两个平台的差异](../../../../docs/device-check-umber-finch-conclusions.md#两个平台的差异)。下文保留当时的记录。
+
 1. **协议语义**：`sync.p=4`、`sync.f=3009` 的服务端含义；`app.system=4` 是否与 `p` 同义（平台/协议/版本）。包装层只把其当常量，不解释。
 2. **`m` 的完整语义**：除了 2/4/5 映射和 grant 路径的 `===5` 校验外，其他 mode 是否可能被服务端返回；非 grant 路径忽略 `m` 是刻意还是遗留。
 3. **`d177` 槽位**：`umberFinchNow()`（native Rust `umber_finch_now`，见 `claude-native-binding.node` 字符串 `umber_finch_now` / `src\umber_finch\win32.rs`）返回的整数代表什么（哪个显示器/输入类别/时间桶）；JS 只把它当 0..2 数组索引且不校验范围。
