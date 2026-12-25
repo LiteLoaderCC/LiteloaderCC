@@ -3,6 +3,7 @@
   "name": "anti-check",
   "version": "1.0.0",
   "description": "Mock device-check fields and native probe results (outer facts, registry/security/VM/debug queries) with random or manual values",
+  "icon": "icon.svg",
   "main": "main.cjs",
   "renderer": "renderer.js"
 }

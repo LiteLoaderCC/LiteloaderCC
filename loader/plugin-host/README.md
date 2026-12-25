@@ -62,13 +62,14 @@ resources/app/loader/
 ```
 <插件目录>/
 ├─ plugin.json      清单，必需
+├─ icon.svg         图标，可选，由清单的 icon 指定
 ├─ main.cjs         主进程入口，可选，由清单的 main 指定
 ├─ renderer.js      渲染层脚本，可选，由清单的 renderer 指定
 ├─ README.md        插件说明，可选
 └─ assets/          图片、样式等资源，可选
 ```
 
-宿主只读取 `plugin.json` 以及其中 `main`、`renderer` 指向的文件。`README.md`、`assets/` 等不会自动加载，主进程代码可通过 `ctx.dir` 定位并读取。
+宿主只读取 `plugin.json` 以及其中 `main`、`renderer` 指向的文件，`icon` 由 `liteloader-home` 读取。`README.md`、`assets/` 等不会自动加载，主进程代码可通过 `ctx.dir` 定位并读取。
 
 ## 3. plugin.json
 
@@ -78,10 +79,11 @@ resources/app/loader/
 | `name` | 否 | 显示名称，默认等于 `id` |
 | `version` | 否 | 版本号，默认 `0.0.0` |
 | `description` | 否 | 描述，默认空字符串 |
+| `icon` | 否 | 插件图标，相对插件目录的路径，见下文 |
 | `main` | 否 | 主进程入口，相对插件目录的路径 |
 | `renderer` | 否 | 渲染层脚本，相对插件目录的路径 |
 
-`main` 和 `renderer` 不能指向插件目录之外。目录名不必与 `id` 相同，建议保持一致。
+`icon`、`main` 和 `renderer` 不能指向插件目录之外。目录名不必与 `id` 相同，建议保持一致。
 
 ```json
 {
@@ -89,10 +91,20 @@ resources/app/loader/
   "name": "Hello World",
   "version": "1.0.0",
   "description": "Sample plugin: main + pure-DOM renderer",
+  "icon": "icon.svg",
   "main": "main.cjs",
   "renderer": "renderer.js"
 }
 ```
+
+### 图标
+
+图标显示在 LiteLoaderCC 主页的插件卡片、插件设置页的标题和设置窗左侧的导航中。支持 `.svg`、`.png`、`.jpg`、`.jpeg` 和 `.webp`，最大 256 KB，建议用正方形。没有声明或无法读取时显示拼图图标，原因写入宿主日志。
+
+- **单色图标**：SVG 中只要出现 `currentColor`，就只取形状，颜色跟随界面文字，深浅色主题都清晰。
+- **彩色图标**：其他图片按原样显示，在卡片中会铺满图标区域。
+
+内置插件的图标画在 20×20 的网格上，线宽 1.25，可以参考 `builtin-plugins/devtools-plugin/icon.svg`。
 
 ## 4. 主进程插件
 
@@ -248,6 +260,7 @@ $env:CLAUDE_PLUGIN_HOME = 'D:\my-plugins'
 | `stage "plugins" failed: ...` | 插件目录无法创建或读取，没有加载任何插件 |
 | `plugin <id> failed to load: ...` | `main` 加载或执行失败 |
 | `renderer script of <id> skipped: ...` | 渲染层脚本无法读取 |
+| `icon of <id> ignored: ...` | 图标路径、格式或大小不符合要求，或文件无法读取 |
 | `renderer plugin failed: <id> ...` | 渲染层脚本同步执行时抛出异常 |
 | `rpc ... failed ...` | RPC 调用失败，附错误堆栈 |
 | `rpc refused: ...` | 拒绝了不属于 Claude 的页面发来的调用 |

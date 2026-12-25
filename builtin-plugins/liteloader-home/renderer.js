@@ -133,9 +133,6 @@
     chromium: 'M2.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0h15M10 2.5c2.2 2 3.3 4.6 3.3 7.5s-1.1 5.5-3.3 7.5'
       + 'c-2.2-2-3.3-4.6-3.3-7.5s1.1-5.5 3.3-7.5',
     node: 'M10 2.5l6.5 3.75v7.5L10 17.5l-6.5-3.75v-7.5z',
-    terminal: 'M4.5 3.5h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM6 7.8l2.5 2.2L6 12.2m4.5.8H14',
-    home: 'M3 9l7-6 7 6v7a1 1 0 0 1-1 1h-3.5v-5h-5v5H4a1 1 0 0 1-1-1z',
-    login: 'M11.5 3H15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3.5M8 6.5l3.5 3.5L8 13.5m3.5-3.5H3',
     puzzle: 'M8 4.5a2 2 0 1 1 4 0V6h3a1 1 0 0 1 1 1v2.5h-1a2 2 0 1 0 0 4h1V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4z',
     folder: 'M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l2 2H16a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z',
     file: 'M5.5 2.5h6l4 4V16a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 16V4a1.5 1.5 0 0 1 1.5-1.5zm6 0v4h4M7 10.5h5.5M7 13.5h4',
@@ -153,12 +150,6 @@
     + '0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56'
     + '.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38'
     + 'A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z';
-  // Icons of the plugins shipped with LiteLoaderCC; others get the puzzle piece.
-  const PLUGIN_ICONS = new Map([
-    ['devtools-plugin', 'terminal'],
-    ['liteloader-home', 'home'],
-    ['login-notice', 'login'],
-  ]);
 
   function svg(d, grid, attrs) {
     const ns = 'http://www.w3.org/2000/svg';
@@ -769,8 +760,20 @@ void main() {
     schedule(); // the navigation shows plugin names
   }
 
-  const pluginName = (id) => info?.plugins.find((p) => p.id === id)?.name || id;
-  const pluginIcon = (id, size) => icon(PLUGIN_ICONS.get(id) || 'puzzle', size);
+  const pluginInfo = (id) => info?.plugins.find((p) => p.id === id);
+  const pluginName = (id) => pluginInfo(id)?.name || id;
+
+  /** The icon a plugin declares in its plugin.json, or the puzzle piece. */
+  function pluginIcon(id) {
+    const own = pluginInfo(id)?.icon;
+    if (!own) return icon('puzzle');
+    if (!own.monochrome) return el('img', { class: 'llcc-plugin-image', src: own.url, alt: '' });
+    // As a mask, the shape takes the text color and so follows the theme.
+    const shape = el('span', { class: 'llcc-plugin-icon', 'aria-hidden': 'true' });
+    shape.style.maskImage = `url("${own.url}")`;
+    return shape;
+  }
+
   const hasSettings = (id) => claudePlugins.settingsPages.has(id);
 
   // ------------------------------------------------------------- controls
@@ -1066,7 +1069,7 @@ void main() {
   /** Update our rows. Only touches the list when it changed, see the observer. */
   function placeRows() {
     const pages = [...claudePlugins.settingsPages.keys()].map((id) => [id, pluginName(id)]);
-    const key = JSON.stringify(pages);
+    const key = JSON.stringify(pages.map(([id, name]) => [id, name, pluginInfo(id)?.icon?.url.length]));
     if (key !== subRowsKey) {
       subRowsKey = key;
       subRows = new Map(pages.map(([id, name]) => {
@@ -1156,6 +1159,12 @@ void main() {
       display: grid; flex: none; place-items: center; width: 36px; height: 36px;
       border-radius: 10px; background: var(--cds-alpha-1);
     }
+    .llcc-plugin-icon {
+      display: block; flex: none; width: 20px; height: 20px; background: currentColor;
+      mask: center / contain no-repeat; forced-color-adjust: none;
+    }
+    .llcc-plugin-image { display: block; flex: none; width: 20px; height: 20px; border-radius: 4px; object-fit: cover; }
+    .llcc-tile > .llcc-plugin-image { width: 100%; height: 100%; border-radius: inherit; }
 
     .llcc-hero {
       position: relative; isolation: isolate; overflow: hidden;
