@@ -6,10 +6,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const nodeCrypto = require('node:crypto');
+const { createRequire } = require('node:module');
 const electron = require('electron');
 const catalog = require('./catalog.cjs');
 const outer = require('./outer.cjs');
 const decrypt = require('./decrypt.cjs');
+const proof = require('./proof.cjs');
 
 const PLUGIN_ID = 'anti-check';
 // Known-working 32-byte umber-finch payload key (first 32 bytes of a captured
@@ -19,7 +21,7 @@ const PLUGIN_ID = 'anti-check';
 const BUILTIN_KEY_HEX = '89908c13caebf57114fc8ce7b4462821854f10c2a8d5213b2037b73d28920a62';
 
 function defaultSettings() {
-  return { enabled: true, hideContext: false, hideAttestation: false, rules: {}, rawRules: [] };
+  return { enabled: true, rules: {}, rawRules: [] };
 }
 
 function normalizeSettings(value) {
@@ -34,8 +36,6 @@ function normalizeSettings(value) {
   }
   return {
     enabled: src.enabled !== false,
-    hideContext: src.hideContext === true,
-    hideAttestation: src.hideAttestation === true,
     rules,
     rawRules: catalog.normalizeRawRules(src.rawRules),
   };
@@ -111,7 +111,12 @@ module.exports = function (ctx) {
 
   const observedFactsPath = configPath + '.observed-facts.json';
   const observedInnerPath = configPath + '.observed-inner.json';
+  const observedGivenPath = configPath + '.observed-given.json';
   const keyPath = path.join(path.dirname(configPath), 'anti-check-key.json');
+  const proofKeyPath = path.join(path.dirname(configPath), 'anti-check-proof-key.pem');
+  let proofKey = null;
+  let nativeAddonPatched = false;
+  let hardwareHookStarted = false;
 
   let keyInfo = null;
   let activeKeyInfo = null;
@@ -270,15 +275,127 @@ module.exports = function (ctx) {
       }
       return out;
     };
-    return { facts: flatten(observedFactsPath), inner: flatten(observedInnerPath) };
+    return { facts: flatten(observedFactsPath), inner: flatten(observedInnerPath), given: flatten(observedGivenPath) };
+  }
+
+  // ------------------------------------------- d39 software proof (main addon)
+  function ensureProofKey() {
+    if (!proofKey) proofKey = proof.loadOrCreateKey(proofKeyPath);
+    return proofKey;
+  }
+
+  function shouldFakeD39(alias) {
+    if (!settings.enabled || typeof alias !== 'string' || !alias.startsWith('umber-finch')) return false;
+    const item = catalog.BY_ID.get('given.d39');
+    const rule = catalog.normalizeRule(settings.rules['given.d39']);
+    if (rule.mode === 'pass') return false;
+    if (rule.mode === 'random') return true;
+    return catalog.parseValue(item, rule.value) === true;
+  }
+
+  function patchHardwareAddon(addon) {
+    if (!addon) return false;
+    if (addon.hardwareKeyGetOrCreate && addon.hardwareKeyGetOrCreate.__antiCheckHardwareWrapped) {
+      nativeAddonPatched = true;
+      return true;
+    }
+    if (typeof addon.hardwareKeyGetOrCreate !== 'function' || typeof addon.hardwareKeySign !== 'function') return false;
+    const originalGet = addon.hardwareKeyGetOrCreate;
+    const originalSign = addon.hardwareKeySign;
+    const wrappedGet = async function antiCheckHardwareGet(alias, ...rest) {
+      if (shouldFakeD39(alias)) {
+        try {
+          const key = ensureProofKey();
+          return { publicKeySpki: key.spki, isHardwareBacked: false, isMlDsa: false };
+        } catch (err) {
+          log('d39 proof key failed:', err && err.message ? err.message : err);
+        }
+      }
+      return originalGet.call(this, alias, ...rest);
+    };
+    const wrappedSign = async function antiCheckHardwareSign(alias, digest, ...rest) {
+      if (shouldFakeD39(alias)) {
+        try {
+          return proof.signDigest(ensureProofKey(), digest);
+        } catch (err) {
+          log('d39 proof sign failed:', err && err.message ? err.message : err);
+        }
+      }
+      return originalSign.call(this, alias, digest, ...rest);
+    };
+    wrappedGet.__antiCheckHardwareWrapped = true;
+    wrappedSign.__antiCheckHardwareWrapped = true;
+    try {
+      addon.hardwareKeyGetOrCreate = wrappedGet;
+      addon.hardwareKeySign = wrappedSign;
+      nativeAddonPatched = true;
+      return true;
+    } catch (err) {
+      log('hardware addon patch failed:', err && err.message ? err.message : err);
+      return false;
+    }
+  }
+
+  function findMainNativeAddon() {
+    const candidates = [];
+    try {
+      const appPath = electron.app.getAppPath();
+      candidates.push(createRequire(path.join(appPath, 'package.json')).resolve('@ant/claude-native'));
+    } catch {}
+    try {
+      const resources = process.resourcesPath;
+      if (resources) {
+        candidates.push(
+          path.join(resources, 'app.asar', 'node_modules', '@ant', 'claude-native'),
+          path.join(resources, 'app', 'node_modules', '@ant', 'claude-native'),
+          path.join(resources, 'app', 'node_modules', '@ant', 'claude-native', 'index.js'));
+      }
+    } catch {}
+    const seen = new Set();
+    for (const candidate of candidates) {
+      if (!candidate || seen.has(candidate)) continue;
+      seen.add(candidate);
+      try {
+        if (!fs.existsSync(candidate)) continue;
+        const addon = require(candidate);
+        if (patchHardwareAddon(addon)) return addon;
+      } catch (err) {
+        log('hardware addon candidate failed:', err && err.message ? err.message : err);
+      }
+    }
+    return null;
+  }
+
+  function installHardwareHook() {
+    try {
+      if (findMainNativeAddon()) log('hardware key hook installed');
+      else log('hardware key hook deferred to module load');
+    } catch (err) {
+      log('hardware key hook setup failed:', err && err.message ? err.message : err);
+    }
+    try {
+      const Module = require('node:module');
+      if (!Module._load.__antiCheckHardwareModuleHook) {
+        const originalLoad = Module._load;
+        const wrappedLoad = function antiCheckHardwareModuleLoad(request, parent, isMain) {
+          const result = originalLoad.apply(this, arguments);
+          try {
+            if ((request === '@ant/claude-native' || (typeof request === 'string' && request.endsWith('claude-native-binding.node'))) && result) {
+              if (patchHardwareAddon(result)) log('hardware key hook patched on module load');
+            }
+          } catch {}
+          return result;
+        };
+        wrappedLoad.__antiCheckHardwareModuleHook = true;
+        Module._load = wrappedLoad;
+      }
+    } catch {}
   }
 
   function save(next) {
     const normalized = normalizeSettings(next);
     const saved = ctx.setSettings({
       enabled: normalized.enabled,
-      hideContext: normalized.hideContext,
-      hideAttestation: normalized.hideAttestation,
       rules: normalized.rules,
       rawRules: normalized.rawRules,
     });
@@ -300,8 +417,6 @@ module.exports = function (ctx) {
     };
     return {
       enabled: settings.enabled,
-      hideContext: settings.hideContext,
-      hideAttestation: settings.hideAttestation,
       rules: settings.rules,
       rawRules: settings.rawRules,
       crypto,
@@ -352,26 +467,6 @@ module.exports = function (ctx) {
         let responseData = null;
         try { responseData = await response.clone().json(); } catch {}
         if (responseData && typeof responseData.g === 'string') captureGrant(responseData.g);
-        const sync = parsed && parsed.sync && typeof parsed.sync === 'object' ? parsed.sync : null;
-        if (settings.enabled && responseData && sync && sync.a === 1 && (settings.hideContext || settings.hideAttestation)) {
-          try {
-            if (outer.filterResponseData(responseData, settings)) {
-              const headers = new Headers(response.headers);
-              headers.delete('content-length');
-              headers.delete('content-encoding');
-              headers.delete('transfer-encoding');
-              stats.filteredResponses++;
-              stats.lastFilterAt = Date.now();
-              return new Response(JSON.stringify(responseData), {
-                status: response.status,
-                statusText: response.statusText,
-                headers,
-              });
-            }
-          } catch (err) {
-            log('response filter failed:', err && err.message ? err.message : err);
-          }
-        }
         return response;
       };
       wrapped.__antiCheckWrapped = true;
@@ -427,6 +522,7 @@ module.exports = function (ctx) {
     }
   }
 
+  installHardwareHook();
   installNetHook();
   installForkHook();
   refreshCrypto();
@@ -438,7 +534,7 @@ module.exports = function (ctx) {
   ctx.rpc.handle('getCatalog', () => catalog.publicCatalog());
   ctx.rpc.handle('getState', () => viewState());
   ctx.rpc.handle('setFlag', (name, value) => {
-    if (!['enabled', 'hideContext', 'hideAttestation'].includes(name)) throw new Error('unknown flag: ' + name);
+    if (name !== 'enabled') throw new Error('unknown flag: ' + name);
     return save({ ...settings, [name]: value === true });
   });
   ctx.rpc.handle('setRule', (id, rule) => {
@@ -462,8 +558,6 @@ module.exports = function (ctx) {
     return save({
       ...settings,
       enabled: true,
-      hideContext: true,
-      hideAttestation: true,
       rules: catalog.generateRandomProfileRules(),
     });
   });
@@ -471,8 +565,6 @@ module.exports = function (ctx) {
     return save({
       ...settings,
       enabled: true,
-      hideContext: true,
-      hideAttestation: true,
       rules: catalog.generateRandomProfileRules(),
     });
   });
@@ -494,6 +586,9 @@ module.exports = function (ctx) {
 
   ctx.onReady(() => {
     refreshCrypto();
+    if (!nativeAddonPatched) {
+      try { if (findMainNativeAddon()) log('hardware key hook installed on ready'); } catch {}
+    }
     ctx.log('anti-check ready; rules=' + Object.keys(settings.rules).length +
       ' raw=' + settings.rawRules.length + ' netHook=' + stats.netHook +
       ' forkHook=' + stats.forkHook + ' decrypt=' + cryptoState.state);

@@ -8,10 +8,6 @@
       settingsTitle: 'Detection and filtering',
       enable: 'Enable mocking',
       enableHint: 'All rules pass through when off; changes apply immediately',
-      hideContext: 'Filter extra context items from the first response',
-      hideContextHint: 'Removes d10, d25, d28, d31, d129, d130, d176 and d177 from the first response list (v)',
-      hideAttestation: 'Filter the hardware attestation request',
-      hideAttestationHint: 'Removes d39 from the first response list (v)',
       randomConfig: 'Generate random profile',
       randomConfigHint: 'Generates a coherent ordinary-desktop profile and stores it as fixed values, and enables the two filters. Clicking again generates another profile; values do not change between checks.',
       resetAll: 'Reset to passthrough',
@@ -40,7 +36,7 @@
       failed: 'failed',
       unconfirmed: 'not seen yet',
       countFacts: 'outer patched {n}',
-      countFiltered: 'responses filtered {n}',
+      countRules: 'active rules {n}',
       keyLabel: 'Umber Finch encryption module key',
       keyDesc: '32-byte AES-256-GCM key for decrypting the umber-finch.bin payload built into Claude device checks (the first 32 bytes of a device_check_token grant). It is used only locally.',
       keyEmpty: 'No working key yet — the built-in key did not match this payload; waiting for a new grant in a device_check_token response.',
@@ -65,10 +61,6 @@
       settingsTitle: '检测与过滤',
       enable: '启用 mock',
       enableHint: '关闭时所有规则直接放行；修改即时生效',
-      hideContext: '过滤第一次响应中的额外上下文项',
-      hideContextHint: '从第一次响应列表 v 中移除 d10、d25、d28、d31、d129、d130、d176、d177',
-      hideAttestation: '过滤硬件证明请求',
-      hideAttestationHint: '从第一次响应列表 v 中移除 d39',
       randomConfig: '生成随机配置',
       randomConfigHint: '随机生成一套相互搭配的普通桌面环境并固定下来，同时打开两个过滤开关。再次点击会换一套；生成后每次检查不会变化。',
       resetAll: '全部恢复原样',
@@ -97,7 +89,7 @@
       failed: '失败',
       unconfirmed: '尚未观察到',
       countFacts: '外层改写 {n} 次',
-      countFiltered: '响应过滤 {n} 次',
+      countRules: '启用规则 {n} 项',
       keyLabel: 'Umber Finch 加密模块密钥',
       keyDesc: '用于解密 Claude 设备检查内置的 umber-finch.bin 载荷的 32 字节 AES-256-GCM 密钥（device_check_token grant 的前 32 字节）。仅在本机使用，不会发送给其他插件。',
       keyEmpty: '尚无可用密钥 —— 内置已知密钥无法解密当前载荷，正在等待 device_check_token 下发新的 grant。',
@@ -122,10 +114,6 @@
       settingsTitle: '檢測與過濾',
       enable: '啟用 mock',
       enableHint: '關閉時所有規則直接放行；修改即時生效',
-      hideContext: '過濾第一次回應中的額外上下文項目',
-      hideContextHint: '從第一次回應列表 v 中移除 d10、d25、d28、d31、d129、d130、d176、d177',
-      hideAttestation: '過濾硬體證明請求',
-      hideAttestationHint: '從第一次回應列表 v 中移除 d39',
       randomConfig: '產生隨機設定',
       randomConfigHint: '隨機產生一套相互搭配的普通桌面環境並固定下來，同時開啟兩個過濾開關。再次點擊會換一套；產生後每次檢查不會變化。',
       resetAll: '全部恢復原樣',
@@ -154,7 +142,7 @@
       failed: '失敗',
       unconfirmed: '尚未觀察到',
       countFacts: '外層改寫 {n} 次',
-      countFiltered: '回應過濾 {n} 次',
+      countRules: '啟用規則 {n} 項',
       keyLabel: 'Umber Finch 加密模組金鑰',
       keyDesc: '用於解密 Claude 裝置檢查內建 umber-finch.bin 載荷的 32 位元組 AES-256-GCM 金鑰（device_check_token grant 的前 32 位元組）。僅在本機使用，不會傳送給其他外掛。',
       keyEmpty: '尚無可用金鑰 —— 內建已知金鑰無法解密目前載荷，正在等待 device_check_token 下發新的 grant。',
@@ -300,7 +288,7 @@
         const countsCard = card(text.cardCounts,
           HTML('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;' },
             plainPill(fmt(text.countFacts, { n: stats.factPatches || 0 })),
-            plainPill(fmt(text.countFiltered, { n: stats.filteredResponses || 0 }))));
+            plainPill(fmt(text.countRules, { n: Object.keys(state.rules || {}).length }))));
 
         const keyHex = c.keyHex || null;
         const keyBase64 = c.keyBase64 || null;
@@ -367,7 +355,11 @@
         add(header());
 
         const observedFor = (item) => {
-          const bucket = item.layer === 'outer' ? state.observed && state.observed.facts : state.observed && state.observed.inner;
+          const bucket = item.layer === 'outer'
+            ? state.observed && state.observed.facts
+            : item.layer === 'given'
+              ? state.observed && state.observed.given
+              : state.observed && state.observed.inner;
           return bucket ? bucket[item.id] : undefined;
         };
 
@@ -449,14 +441,6 @@
           ui.row({ title: text.enable, description: text.enableHint },
             ui.toggle(state.enabled, async (on) => {
               state = await claudePlugins.invoke(PLUGIN_ID, 'setFlag', 'enabled', on);
-            })),
-          ui.row({ title: text.hideContext, description: text.hideContextHint },
-            ui.toggle(state.hideContext, async (on) => {
-              state = await claudePlugins.invoke(PLUGIN_ID, 'setFlag', 'hideContext', on);
-            })),
-          ui.row({ title: text.hideAttestation, description: text.hideAttestationHint },
-            ui.toggle(state.hideAttestation, async (on) => {
-              state = await claudePlugins.invoke(PLUGIN_ID, 'setFlag', 'hideAttestation', on);
             })))));
 
         for (const group of catalog.groups) addGroup(group.id);

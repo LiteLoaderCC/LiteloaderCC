@@ -1,8 +1,8 @@
 {
   "id": "anti-check",
   "name": "anti-check",
-  "version": "1.3.0",
-  "description": "Mock device-check fields and native probe results with a one-click random desktop profile, original-value display, built-in key fallback, grant capture and payload decryption",
+  "version": "1.4.0",
+  "description": "Mock outer facts, inner native queries and given fields without dropping response items, with software d39 proof, random profile, original-value display and payload decryption",
   "author": "WJZ_P",
   "icon": "icon.svg",
   "main": "main.cjs",

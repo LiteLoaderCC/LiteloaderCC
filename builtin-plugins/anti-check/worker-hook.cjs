@@ -112,6 +112,84 @@ try {
   };
 } catch {}
 
+// Each task arrives on a transferred MessagePort. Wrap its message listener so
+// `umberFinch` given values can be replaced before the original worker reads them.
+function patchMessagePort(port) {
+  if (!port || typeof port.on !== 'function') return;
+  const wrap = (original) => function antiCheckPortOn(event, listener) {
+    if (event !== 'message' || typeof listener !== 'function') return original.call(this, event, listener);
+    return original.call(this, event, function antiCheckPortMessage(eventObj) {
+      try {
+        const core = getMockCore();
+        if (core && eventObj && eventObj.data) core.applyGivenToTask(eventObj.data, configPath, log);
+      } catch (err) {
+        log('given hook error: ' + (err && err.message ? err.message : String(err)));
+      }
+      return listener.call(this, eventObj);
+    });
+  };
+  try {
+    const original = port.on;
+    const wrapped = wrap(original);
+    port.on = wrapped;
+    if (port.on === wrapped) {
+      try { port.__antiCheckPortPatched = true; } catch {}
+      return;
+    }
+  } catch {}
+  try {
+    const proto = Object.getPrototypeOf(port);
+    if (proto && typeof proto.on === 'function' && !proto.on.__antiCheckPortProto) {
+      const wrapped = wrap(proto.on);
+      wrapped.__antiCheckPortProto = true;
+      proto.on = wrapped;
+    }
+  } catch {}
+}
+
+function patchParentPort() {
+  const parentPort = process.parentPort;
+  if (!parentPort) return;
+  const wrap = (original) => function antiCheckParentOnce(event, listener) {
+    if (event !== 'message' || typeof listener !== 'function') return original.call(this, event, listener);
+    return original.call(this, event, function antiCheckParentMessage(eventObj) {
+      try {
+        const ports = eventObj && eventObj.ports;
+        if (ports && ports[0]) patchMessagePort(ports[0]);
+      } catch (err) {
+        log('port hook error: ' + (err && err.message ? err.message : String(err)));
+      }
+      return listener.call(this, eventObj);
+    });
+  };
+  try {
+    const original = parentPort.once;
+    if (typeof original === 'function') {
+      const wrapped = wrap(original);
+      parentPort.once = wrapped;
+      if (parentPort.once === wrapped) {
+        try { parentPort.__antiCheckParentPatched = true; } catch {}
+        return;
+      }
+    }
+  } catch {}
+  try {
+    const proto = Object.getPrototypeOf(parentPort);
+    if (proto && typeof proto.once === 'function' && !proto.once.__antiCheckParentProto) {
+      const wrapped = wrap(proto.once);
+      wrapped.__antiCheckParentProto = true;
+      proto.once = wrapped;
+    }
+  } catch {}
+}
+
+try {
+  patchParentPort();
+  log('given hook ready');
+} catch (err) {
+  log('given hook setup failed: ' + (err && err.message ? err.message : String(err)));
+}
+
 if (entry) {
   try {
     require(entry);

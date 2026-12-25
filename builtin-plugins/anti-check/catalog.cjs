@@ -186,6 +186,86 @@ const ITEMS = [
     random: () => false,
   },
 
+  // ----------------------------------------------- given fields passed to wasm
+  {
+    id: 'given.d10', layer: 'given', group: 'inner.given', givenKey: 'd10', kind: 'bool',
+    title: { zh: 'GPU 硬件加速被禁用', en: 'GPU hardware acceleration disabled' },
+    description: { zh: '直接传给 wasm 的 given（d10）；正常硬件加速为 false', en: 'Given d10 passed to the wasm; false for normal hardware acceleration' },
+    placeholder: 'false', random: () => false,
+  },
+  {
+    id: 'given.d25', layer: 'given', group: 'inner.given', givenKey: 'd25', kind: 'string',
+    title: { zh: 'DevTools / Inspector 状态', en: 'DevTools / inspector state' },
+    description: { zh: '三位字符串：是否允许 DevTools、是否有 DevTools 打开、Inspector URL 是否存在', en: 'Three-bit string: DevTools allowed, DevTools open, inspector URL present' },
+    placeholder: '000', random: () => '000',
+  },
+  {
+    id: 'given.d28', layer: 'given', group: 'inner.given', givenKey: 'd28', kind: 'bool',
+    title: { zh: '使用非默认 userData 目录', en: 'Non-default userData directory' },
+    description: { zh: '直接传给 wasm 的 given（d28）；默认目录为 false', en: 'Given d28; false for the default userData path' },
+    placeholder: 'false', random: () => false,
+  },
+  {
+    id: 'given.d31', layer: 'given', group: 'inner.given', givenKey: 'd31', kind: 'string',
+    title: { zh: '安全存储后端', en: 'Safe storage backend' },
+    description: { zh: '直接传给 wasm 的 given（d31）；Windows 通常为 dpapi', en: 'Given d31; usually dpapi on Windows' },
+    placeholder: 'dpapi', random: () => 'dpapi',
+  },
+  {
+    id: 'given.d129', layer: 'given', group: 'inner.given', givenKey: 'd129', kind: 'int',
+    title: { zh: '本地随机值状态（d129）', en: 'Local random value state (d129)' },
+    description: { zh: '传给 wasm 的 d129 状态码；安全存储可用且有旧值时通常为 2', en: 'Given d129 status; usually 2 when safe storage has a stored value' },
+    placeholder: '2', random: () => 2,
+  },
+  {
+    id: 'given.k', layer: 'given', group: 'inner.given', givenKey: 'k', kind: 'string',
+    title: { zh: '本地随机值（k）', en: 'Local random value (k)' },
+    description: { zh: '传给 wasm 的 16 字节本地随机值（32 位 hex）', en: 'Given 16-byte local random value as 32 hex chars' },
+    placeholder: '00000000000000000000000000000000', random: () => crypto.randomBytes(16).toString('hex'),
+  },
+  {
+    id: 'given.d130', layer: 'given', group: 'inner.given', givenKey: 'd130', kind: 'bool',
+    title: { zh: '发现非公共 TLS 根证书', en: 'Non-public TLS root detected' },
+    description: { zh: '直接传给 wasm 的 given（d130）；正常公共证书为 false', en: 'Given d130; false for normal public roots' },
+    placeholder: 'false', random: () => false,
+  },
+  {
+    id: 'given.d176', layer: 'given', group: 'inner.given', givenKey: 'd176', kind: 'string',
+    title: { zh: '5 秒键鼠输入计数', en: '5-second input counts' },
+    description: { zh: '4 个逗号分隔的数字：rawKeyDown,keyDown,mouseDown,mouseMove', en: 'Four comma-separated counters: rawKeyDown, keyDown, mouseDown, mouseMove' },
+    placeholder: '0,0,0,0', random: () => '0,0,0,0',
+  },
+  {
+    id: 'given.d177', layer: 'given', group: 'inner.given', givenKey: 'd177', kind: 'string',
+    title: { zh: '5 秒鼠标按下分桶', en: '5-second mouse-down buckets' },
+    description: { zh: '3 个逗号分隔的数字，按时间桶统计鼠标按下', en: 'Three comma-separated counters bucketed by time' },
+    placeholder: '0,0,0', random: () => '0,0,0',
+  },
+  {
+    id: 'given.a', layer: 'given', group: 'inner.given', givenKey: 'a', kind: 'string',
+    title: { zh: 'userData 路径', en: 'userData path' },
+    description: { zh: '传给 wasm 的实际 userData 目录；替换为通用路径可隐藏 Windows 用户名', en: 'Given userData path; replace with a generic path to hide the Windows user name' },
+    placeholder: 'C:\\Users\\user\\AppData\\Roaming\\Claude', random: () => 'C:\\Users\\user\\AppData\\Roaming\\Claude',
+  },
+  {
+    id: 'given.b', layer: 'given', group: 'inner.given', givenKey: 'b', kind: 'string',
+    title: { zh: '代理字符串（resolveProxy）', en: 'Proxy string (resolveProxy)' },
+    description: { zh: '检查是否走代理的设置；直连为 DIRECT', en: 'Proxy setting result; DIRECT means no proxy' },
+    placeholder: 'DIRECT', random: () => 'DIRECT',
+  },
+  {
+    id: 'given.d222', layer: 'given', group: 'inner.given', givenKey: 'd222', kind: 'bool',
+    title: { zh: '通过 --startup 启动', en: 'Started with --startup' },
+    description: { zh: '直接传给 wasm 的 given（d222）', en: 'Given d222' },
+    placeholder: 'false', random: () => false,
+  },
+  {
+    id: 'given.d39', layer: 'given', group: 'inner.given', givenKey: '__d39', kind: 'bool',
+    title: { zh: '用软件密钥生成 d39 硬件证明', en: 'Generate d39 proof with a software key' },
+    description: { zh: 'true 时拦截 hardwareKeyGetOrCreate/hardwareKeySign，用持久化软件 P-384 密钥签名；false/原样则发送真实硬件证明', en: 'When true, intercepts hardware key calls and signs with a persistent software P-384 key; false/pass uses the real hardware proof' },
+    placeholder: 'true', random: () => true,
+  },
+
   // --------------------------------------------------------- inner: identity / OS
   {
     id: 'inner.machineGuid', layer: 'inner', group: 'inner.machine', kind: 'string',
@@ -479,6 +559,8 @@ const BY_ID = new Map(ITEMS.map((item) => [item.id, item]));
 const GROUPS = [
   { id: 'outer', title: { zh: '外层上报字段（设备检查请求）', en: 'Outer report fields (device-check request)' },
     description: { zh: '修改最终提交里 sync.r 的 JSON 字段；随机模式每次发送时重新生成。', en: 'Edits fields in sync.r JSON. Random mode generates a new value per request.' } },
+  { id: 'inner.given', title: { zh: '内层 given 上下文（直接传给 wasm）', en: 'Inner given context (passed directly to wasm)' },
+    description: { zh: '保持第一次响应 v 不变，直接替换传给 wasm 的 given 值；包含调试状态、TLS 根、输入计数、代理、userData 路径和 d39 证明。', en: 'Keeps the first-response v list intact and replaces given values passed to the wasm, including DevTools, TLS root, input counts, proxy, userData path and the d39 proof.' } },
   { id: 'inner.machine', title: { zh: '内层查询：机器标识与系统', en: 'Inner queries: identity and OS' },
     description: { zh: '覆盖 heavy-work worker 中原生 ask 的注册表返回值（字符串/UTF-16 或 DWORD）。', en: 'Overrides native registry values returned by ask in the heavy-work worker.' } },
   { id: 'inner.security', title: { zh: '内层查询：安全状态', en: 'Inner queries: security state' },
@@ -562,6 +644,11 @@ function resolveItemValue(item, rule, query) {
     case 'dword-bool': return dword(value ? 1 : 0);
     default: return Buffer.from(String(value), 'utf8');
   }
+}
+function resolveGivenValue(item, rule) {
+  if (!rule || rule.mode === 'pass') return undefined;
+  if (rule.mode === 'random') return randomValue(item);
+  return parseValue(item, rule.value);
 }
 function findInnerItem(e, t) {
   for (const item of ITEMS) {
@@ -751,6 +838,19 @@ function generateRandomProfileRules() {
     'inner.remoteDebugger': false,
     'inner.wine': false,
     'inner.hostsOverride': '',
+    'given.d10': false,
+    'given.d25': '000',
+    'given.d28': false,
+    'given.d31': 'dpapi',
+    'given.d129': 2,
+    'given.k': crypto.randomBytes(16).toString('hex'),
+    'given.d130': false,
+    'given.d176': '0,0,0,0',
+    'given.d177': '0,0,0',
+    'given.a': 'C:\\Users\\user\\AppData\\Roaming\\Claude',
+    'given.b': 'DIRECT',
+    'given.d222': false,
+    'given.d39': true,
   };
   const rules = {};
   for (const item of ITEMS) {
@@ -774,6 +874,6 @@ function rawTemplate() {
 module.exports = {
   ITEMS, GROUPS, BY_ID, VM_QUERIES,
   normalizeRule, normalizeRawRules, parseValue, valueToText, randomValue,
-  resolveItemValue, findInnerItem, valueFromAsk, encodeRawRule, matchesRawRule, publicCatalog, applyFacts,
+  resolveItemValue, resolveGivenValue, findInnerItem, valueFromAsk, encodeRawRule, matchesRawRule, publicCatalog, applyFacts,
   generateRandomProfileRules, recommendedRules, rawTemplate,
 };

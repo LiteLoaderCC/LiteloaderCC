@@ -68,6 +68,67 @@ function recordObserved(configPath, item, result, log) {
   }
 }
 
+function recordObservedGiven(configPath, given, log) {
+  try {
+    const file = configPath + '.observed-given.json';
+    const data = readJson(file) || {};
+    let changed = false;
+    for (const item of catalog.ITEMS) {
+      if (item.layer !== 'given' || !item.givenKey || item.givenKey.startsWith('__')) continue;
+      const key = item.givenKey;
+      if ((key === 'd129' || key === 'k') && given.d129 === undefined) continue;
+      if (!Object.prototype.hasOwnProperty.call(given, key)) continue;
+      const value = given[key];
+      if (value === undefined || value === null) continue;
+      data[item.id] = { value: typeof value === 'boolean' ? (value ? 'true' : 'false') : String(value), at: Date.now() };
+      changed = true;
+    }
+    if (!changed) return;
+    const temp = file + '.' + process.pid + '.tmp';
+    fs.writeFileSync(temp, JSON.stringify(data), 'utf8');
+    fs.renameSync(temp, file);
+  } catch (err) {
+    log('given observation write failed: ' + (err && err.message ? err.message : String(err)));
+  }
+}
+
+/**
+ * Called by worker-hook on every task message before the original worker
+ * handles it. Records the original given object, then replaces selected given
+ * keys while leaving the task message and first-response v list intact.
+ */
+function applyGivenToTask(data, configPath, log = () => {}) {
+  try {
+    if (!data || typeof data !== 'object' || data.task !== 'umberFinch') return data;
+    const given = data.params && data.params.app && data.params.app.given;
+    if (!given || typeof given !== 'object') return data;
+    recordObservedGiven(configPath, given, log);
+    let config = null;
+    try { config = readConfig(configPath); } catch {}
+    if (!config || config.enabled === false) return data;
+    const rules = config.rules && typeof config.rules === 'object' ? config.rules : {};
+    const d129Requested = given.d129 !== undefined;
+    for (const item of catalog.ITEMS) {
+      if (item.layer !== 'given' || !item.givenKey || item.givenKey.startsWith('__')) continue;
+      const key = item.givenKey;
+      if (key === 'd129' || key === 'k') {
+        if (!d129Requested) continue;
+      } else if (!Object.prototype.hasOwnProperty.call(given, key)) {
+        continue;
+      }
+      if (key === 'b' && typeof given.b !== 'string') continue;
+      const rule = catalog.normalizeRule(rules[item.id]);
+      if (rule.mode === 'pass') continue;
+      const value = catalog.resolveGivenValue(item, rule);
+      if (value === undefined) continue;
+      given[key] = value;
+    }
+  } catch (err) {
+    log('given hook error: ' + (err && err.message ? err.message : String(err)));
+  }
+  return data;
+}
+
 /**
  * Wrap an `umberFinchAsk(key, query, arg)` implementation. The config file is
  * re-read when its mtime changes, so settings take effect without restarting.
@@ -117,4 +178,4 @@ function wrapAsk(originalAsk, configPath, log = () => {}) {
   };
 }
 
-module.exports = { readConfig, resolveAsk, wrapAsk };
+module.exports = { readConfig, resolveAsk, wrapAsk, applyGivenToTask };

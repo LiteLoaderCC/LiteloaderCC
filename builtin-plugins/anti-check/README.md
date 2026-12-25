@@ -4,7 +4,7 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 
 1. **外层 facts**：`sync.r` JSON 里的 `d1..d68` 字段（请求发出前修改）。
 2. **内层原生查询**：heavy-work worker 里 wasm 调用的 `umberFinchAsk(key, query, arg)` 返回值。
-3. 可选过滤第一次响应列表 `v` 中的额外上下文项和硬件证明请求。
+3. **内层 given 上下文**：保持第一次响应 `v` 列表不变，在任务消息进入 wasm 之前替换直接传给 wasm 的 given 值（d10/d25/d28/d31/d129/k/d130/d176/d177/a/b/d222），以及通过主进程 native hook 用软件 P-384 密钥生成 d39 证明，避免直接删字段造成 `v` 与上报不匹配。
 4. 先用内置的已知可解密密钥（前 32 字节）尝试解密当前 Claude 的 `resources/umber-finch.bin`；若当前版本解密失败，自动等待并捕获 `device_check_token` 响应里的 grant，取前 32 字节持久化后再次尝试。面板展示密钥来源、密钥和解密状态。
 5. 记录每次原样放行的外层 facts / 原生查询值，让设置页在“原样”模式下也能看到最近一次真实值。
 
@@ -21,11 +21,9 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 ## 设置页
 
 - **启用 mock**：总开关。
-- **过滤第一次响应中的额外上下文项**：从第一次响应 `v` 列表中过滤 `d10`、`d25`、`d28`、`d31`、`d129`、`d130`、`d176`、`d177`，使后续请求不再采集它们。
-- **过滤硬件证明请求**：从第一次响应 `v` 中过滤 `d39`。
-- **生成随机配置**：从多套相互搭配的普通桌面环境中随机生成一套（CPU/内存/主板/BIOS/GPU/Windows 版本构建号相互配套），把 GUID、安装时间、BootId 等身份字段固定下来，同时打开“过滤上下文项”和“过滤硬件证明请求”。生成后每次检查不会变化；再次点击会换一套。不再保留“全部随机”按钮，因为逐次随机身份本身不合理。
-- **面板头部状态**：显示解密状态（完整载荷已解密 / 等待密钥 / 密钥不匹配 / 未找到载荷）、Claude 版本与载荷信息、三个 hook 状态（用 ✓ / ✕ / … 图标表示，不再显示“已安装”文字）、外层改写/响应过滤计数，以及 32 字节密钥（HEX + base64url，可复制）。加密文件含多个互斥候选块，只需解密一个块就已还原完整载荷；面板会显示“命中候选块 2/4”，其余不是待解密数据。
-- **默认值取向**：生成随机配置时，对隐蔽不利的项取 false/干净值（远程调试器、Wine、VM 特征、Defender 被动/关闭、hosts 改写等为 false/空），安全项取正常值；单项“随机”的安全相关默认值也改为 false/正常。TCP 监听端口类代理检测（`GetExtendedTcpTable`）不在内置字段中，可用高级原始规则覆盖。
+- **生成随机配置**：从多套相互搭配的普通桌面环境中随机生成一套（CPU/内存/主板/BIOS/GPU/Windows 版本构建号相互配套），把 GUID、安装时间、BootId 等身份字段固定下来；同时给内层 given 设置安全默认（d10=false、d25=000、d28=false、d31=dpapi、d129=2 + 随机 k、d130=false、d176/d177=0、a=通用路径、b=DIRECT），并开启 d39 软件证明。生成后每次检查不会变化；再次点击会换一套。不再保留“全部随机”按钮。
+- **面板头部状态**：显示解密状态（完整载荷已解密 / 等待密钥 / 密钥不匹配 / 未找到载荷）、Claude 版本与载荷信息、三个 hook 状态（✓ / ✕ / … 图标）、外层改写/启用规则计数，以及 32 字节密钥（HEX + base64url，可复制）。加密文件含多个互斥候选块，只需解密一个块就已还原完整载荷；面板会显示“命中候选块 2/4”。
+- **默认值取向**：生成随机配置时，对隐蔽不利的项取 false/干净值（远程调试器、Wine、VM 特征、Defender 被动/关闭、hosts 改写、DevTools、非默认 userData、非公共 TLS 根、代理等为 false/干净）；单项“随机”的安全相关默认值也改为 false/正常。
 - 每个可 mock 字段都有三种模式：
   - **原样**：不覆盖，走原值。
   - **随机**：每次请求/原生查询生成一个新值。
@@ -56,8 +54,9 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 - **虚拟机特征**：VMware/VirtualBox/QEMU/Parallels/Xen/AWS/GCE/Azure 的服务键与 `SOFTWARE\Microsoft\Virtual Machine\Guest\Parameters`。关闭时返回 `null`（不存在），打开时返回非空文本。
 - **调试/兼容层**：`CheckRemoteDebuggerPresent`、`ntdll!wine_get_version`。
 - **hosts 改写**：覆盖 `K|SystemRoot/System32/drivers/etc/hosts|...` 返回的匹配行；空字符串表示没有改写。
+- **given 上下文**：`d10` GPU 加速禁用、`d25` DevTools/Inspector 三位状态、`d28` 非默认 userData、`d31` 安全存储后端、`d129` 本地随机值状态、`k` 16 字节本地随机值、`d130` 非公共 TLS 根、`d176/d177` 输入计数、`a` userData 路径、`b` 代理字符串、`d222` `--startup` 启动、`d39` 软件 P-384 硬件证明。任务消息拦截器会保留第一次响应 `v` 列表，只替换 worker 实际收到的 given 值。
 
-更复杂的原生返回（模块枚举、固件表、TCP 表、Token 组成员、单字母命令等）没有内置字段，可用“原始查询覆盖”按实际返回格式写十六进制/Base64。
+更复杂的原生返回（模块枚举、固件表、TCP 表、Token 组成员、单字母命令等）没有内置字段，可用“原始查询覆盖”按实际返回格式写十六进制/Base64。TCP 监听端口类代理检测（`GetExtendedTcpTable`）目前仍不在内置字段中；given 中的 `b` 代理字符串已内置为可替换项。
 
 ## 对其它插件暴露的 RPC
 
@@ -95,17 +94,20 @@ await claudePlugins.invoke('anti-check', 'getStatus');
 设置保存在 `<pluginHome>/plugin-host.json` 的 `settings['anti-check']`；主进程另外把 worker 需要的部分写到 `<pluginHome>/anti-check-runtime.json`（插件目录之外，避免被 `include_dir!("builtin-plugins")` 打进安装器）。运行时的其他文件：
 
 - `anti-check-key.json`：捕获到的 32 字节密钥（HEX/base64url、捕获时间、来源）；只保存捕获结果，内置已知密钥写在 `main.cjs` 的 `BUILTIN_KEY_HEX` 中。
+- `anti-check-proof-key.pem`：d39 软件证明使用的持久化 P-384 私钥（首次需要时生成）。
 - `anti-check-runtime.json.observed-facts.json`：外层原始 facts 的最近值。
 - `anti-check-runtime.json.observed-inner.json`：worker 中通过原样放行的原生查询最近值。
+- `anti-check-runtime.json.observed-given.json`：worker 收到的原始 given 最近值。
 - `anti-check-runtime.json.status.json`：worker 原生补丁状态。
 
 ## 实现
 
 - `catalog.cjs`：可 mock 字段、随机生成器、类型解析与原生返回编码。
 - `mock-core.cjs`：worker 侧规则匹配与 `umberFinchAsk` 包装。
-- `worker-hook.cjs`：由 `utilityProcess.fork` 注入 heavy-work worker，先 patch `@ant/claude-native` 的 `umberFinchAsk`，再加载原 worker。
+- `worker-hook.cjs`：由 `utilityProcess.fork` 注入 heavy-work worker，先 patch `@ant/claude-native` 的 `umberFinchAsk` 和任务 MessagePort 的 given，再加载原 worker。
 - `decrypt.cjs`：尝试每个候选 AES-256-GCM 块并解析解密后的 descriptor + wasm。
-- `outer.cjs`：纯函数，修改 `sync.r`、过滤第一次响应。
+- `proof.cjs`：纯 JS P-384 ECDSA（对预计算 SHA-384 digest 签名），供 d39 软件证明使用。
+- `outer.cjs`：纯函数，修改 `sync.r` facts（旧响应过滤函数保留用于兼容，主流程不再调用）。
 - `main.cjs`：安装 `electron.net.fetch` 和 `electron.utilityProcess.fork` hook，负责设置持久化与 RPC。
 - `renderer.js`：LiteLoaderCC 设置页。
 
@@ -113,9 +115,11 @@ await claudePlugins.invoke('anti-check', 'getStatus');
 
 - 只针对 Windows 版当前观察到的查询格式；Claude 升级后若查询或返回缓冲布局变化，需要按新版本复核。
 - 只 hook `heavyWorkWorker` 里的 `umberFinchAsk`；其它 worker/进程如果也执行设备检查查询，不在此插件覆盖范围。
-- `d10/d25/d28/d31/d129/d130` 等 given 字段不是通过 `ask` 得到的，本插件只能通过过滤 `v` 把它们从检查列表里移除，不能替它们填值。
+- `d10/d25/d28/d31/d129/k/d130/d176/d177/a/b/d222` 等 given 字段通过拦截 worker 任务消息修改；d39 通过主进程 native `hardwareKeyGetOrCreate/hardwareKeySign` hook 用软件 P-384 密钥签名。
 - `inner.remoteDebugger` 的 16 字节缓冲布局是按 `CheckRemoteDebuggerPresent` 当前返回结构构造的；若实际检查逻辑变化，可用原始查询覆盖调整。
-- 过滤 `d39` 只是不在第一次响应里请求硬件证明；不会修改已经生成的硬件密钥或签名。
+- d39 软件证明的包格式和签名已验证（P-384 SPKI + DER 签名，签名输入为 SHA-384 digest），但无法确认服务端是否会额外验证硬件背书/密钥注册；若严格校验硬件证明，服务端可能判定失败。可在对应字段把“用软件密钥生成 d39 硬件证明”切回原样。
+- 主进程 `hardwareKeyGetOrCreate/hardwareKeySign` hook 只拦截 alias 以 `umber-finch` 开头的调用；其它硬件密钥用途保持原样。
+- 第一次响应 `v` 不再被本插件过滤；如果之前版本在设置里留下过 `hideContext/hideAttestation`，新版本会忽略它们，不会再造成字段缺失。
 - 修改 `sync.r` 不会重算客户端的其它字段；如果服务端交叉校验外层 facts 与内层报告，仍可能看出差异。
 - 单项“随机”仍可能让不同字段不配套；需要自然结果时使用“生成随机配置”或少量“手动”值。
 - `net.fetch` hook 只解析 `init.body` 为字符串或 Buffer 的请求；若未来客户端改用 `Request`/流式正文，会直接放行。
