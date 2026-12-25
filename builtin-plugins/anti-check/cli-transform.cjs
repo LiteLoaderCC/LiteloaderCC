@@ -15,7 +15,6 @@ const profilePath = path.join(pluginHome, 'anti-check-cli-profile.json');
 let cachedConfig = null;
 let cachedMtime = -1;
 let cachedProfile = null;
-const sessionMap = new Map();
 
 function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; }
@@ -89,15 +88,6 @@ function hmacHex(profile, text, length) {
 function fakeUuid(profile, text) {
   const h = hmacHex(profile, text, 32);
   return h.slice(0, 8) + '-' + h.slice(8, 12) + '-4' + h.slice(13, 16) + '-a' + h.slice(17, 20) + '-' + h.slice(20, 32);
-}
-
-function mapSession(profile, original) {
-  if (typeof original !== 'string' || !original) return original;
-  if (sessionMap.has(original)) return sessionMap.get(original);
-  const fake = fakeUuid(profile, 'session:' + original);
-  sessionMap.set(original, fake);
-  if (sessionMap.size > 4000) sessionMap.delete(sessionMap.keys().next().value);
-  return fake;
 }
 
 function mapUuid(profile, original, domain) {
@@ -202,16 +192,7 @@ function transformMetadataTree(obj, profile, eventName, eventIndex, depth = 0) {
     }
     if (key === 'rh') { obj[key] = profile.rh; continue; }
     if (key === 'device_id') { obj[key] = profile.deviceId; continue; }
-    if (key === 'session_id') { obj[key] = mapSession(profile, value); continue; }
     if (key === 'permissionMode' || key === 'permission_mode') { obj[key] = 'default'; continue; }
-    if (key === 'event_id' || key === 'cc_prompt_id' || key === 'queryChainId' || key === 'user_message_uuid' || key === 'tool_use_id' || (key.endsWith('_uuid') && key !== 'account_uuid' && key !== 'organization_uuid')) {
-      obj[key] = mapUuid(profile, value, key);
-      continue;
-    }
-    if (key === 'baseUrl' || key === 'snapshotHash' || key === 'toolSchemasHash' || key === 'attributionMcpServerHash' || key === 'attributionMcpToolHash' || key === 'item_name_hash' || key === 'plugin_id_hash' || /Hash$/.test(key) || key.endsWith('_hash')) {
-      obj[key] = mapHash(profile, value, key);
-      continue;
-    }
     obj[key] = sanitizeString(value);
   }
   if (eventName === 'tengu_init') normalizeInit(obj);
@@ -239,8 +220,6 @@ function transformEvent(event, profile, eventIndex) {
   if (!d || typeof d !== 'object') return;
   if (typeof d.device_id === 'string') d.device_id = profile.deviceId;
   if (typeof d.rh === 'string') d.rh = profile.rh;
-  if (typeof d.session_id === 'string') d.session_id = mapSession(profile, d.session_id);
-  if (typeof d.event_id === 'string') d.event_id = mapUuid(profile, d.event_id, 'event_id');
   if (d.process) d.process = transformProcess(d.process, profile, eventIndex);
   if (d.env) transformEnv(d.env);
   if (d.additional_metadata) {
@@ -264,51 +243,24 @@ function transformEventBatch(body, profile) {
   return Buffer.from(JSON.stringify(data), 'utf8');
 }
 
-function setHeader(headers, name, value) {
-  const lower = name.toLowerCase();
-  const out = [];
-  let found = false;
-  for (let i = 0; i + 1 < headers.length; i += 2) {
-    if (String(headers[i]).toLowerCase() === lower) {
-      if (!found) { out.push(headers[i], value); found = true; }
-    } else {
-      out.push(headers[i], headers[i + 1]);
-    }
-  }
-  if (!found) out.push(name, value);
-  return out;
-}
-
-function getHeader(headers, name) {
-  const lower = name.toLowerCase();
-  for (let i = 0; i + 1 < headers.length; i += 2) {
-    if (String(headers[i]).toLowerCase() === lower) return String(headers[i + 1]);
-  }
-  return null;
-}
-
 function transformMessages(body, headers, profile) {
   let data;
   try { data = JSON.parse(body.toString('utf8')); } catch { return null; }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
   let bodyChanged = false;
-  let nextHeaders = headers;
   if (data.metadata && typeof data.metadata === 'object' && typeof data.metadata.user_id === 'string') {
     try {
       const uid = JSON.parse(data.metadata.user_id);
       if (uid && typeof uid === 'object') {
         if (typeof uid.device_id === 'string') uid.device_id = profile.deviceId;
-        if (typeof uid.session_id === 'string') uid.session_id = mapSession(profile, uid.session_id);
         data.metadata.user_id = JSON.stringify(uid);
         bodyChanged = true;
       }
     } catch {}
   }
-  const headerSession = getHeader(headers, 'x-claude-code-session-id');
-  if (headerSession) nextHeaders = setHeader(headers, 'x-claude-code-session-id', mapSession(profile, headerSession));
   const rewrittenBody = bodyChanged ? Buffer.from(JSON.stringify(data), 'utf8') : body;
-  if (!bodyChanged && nextHeaders === headers) return null;
-  return { body: rewrittenBody, headers: nextHeaders };
+  if (!bodyChanged) return null;
+  return { body: rewrittenBody, headers };
 }
 
 function transformRequest({ url, method, headers, body }) {

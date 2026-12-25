@@ -64,17 +64,17 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 `anti-check` 提供 `cli-transform.cjs`，由同级 `network-inspector` 的 Claude Code 代理在请求转发前调用。它读取同一份 `anti-check-runtime.json`，只有当 `antiBlock` 为 true 且 `hostPid` 等于当前 Electron 主进程 PID 时才生效，避免插件禁用后残留配置误触发。
 
 - **`POST /api/event_logging/v2/batch`**：
-  - `device_id` 统一替换成持久化假 64 位 hex；`rh` 替换成假 16 位 hex；`session_id` 映射成稳定假 UUID；`event_id` 也做确定性映射。
+  - `device_id` 统一替换成持久化假 64 位 hex；`rh` 替换成假 16 位 hex。
+  - `session_id`、`event_id`、`cc_prompt_id`、`queryChainId`、`user_message_uuid`、`tool_use_id` 以及各种内容/工具哈希保留原值：它们是正常的会话/请求关联 ID，不是设备指纹，改动反而会造成与对话内容或服务端日志不一致。
   - `process`（base64 内存/CPU JSON）替换成合理的合成数值。
   - `env` 中 `is_ci / is_claubbit / is_github_action / is_claude_code_action / is_claude_code_remote / is_conductor / is_local_agent_mode` 归零。
-  - `additional_metadata` 递归改写 `device_id/session_id/rh`、`*Hash`/`*_hash`/`baseUrl`、`cc_prompt_id/queryChainId/user_message_uuid/tool_use_id` 等关联 ID，以及路径里的用户名。
+  - `additional_metadata` 递归改写 `device_id/rh`、权限字段以及路径里的用户名；会话/请求关联 ID 和内容哈希保持原样。
   - `tengu_init` 中仓库/权限/MCP 画像归一化为普通开发者形态（无 docker/secrets/private registry/移动项目等；GitHub remote；默认权限；0 MCP）。
   - `tengu_cli_flags` 归一化为无参数启动。
 - **`POST /v1/messages`**：
-  - 请求头 `X-Claude-Code-Session-Id` 替换成映射后的假 UUID。
-  - `metadata.user_id` 里的 `device_id` 和 `session_id` 同步替换；`account_uuid` 保留原值，避免和服务端登录态不一致。
+  - 只替换 `metadata.user_id` 里的 `device_id`；`session_id`、请求头 `X-Claude-Code-Session-Id`、`account_uuid` 全部保留原值，保持正常的会话关联和登录态一致。
   - `messages`、`system`、`tools`、模型参数和正文完全不动。
-- **Profile**：假 `device_id/rh` 和 HMAC 密钥持久化在 `<pluginHome>/anti-check-cli-profile.json`（0600），保证跨请求一致；session 映射在进程内保持稳定。
+- **Profile**：假 `device_id/rh` 持久化在 `<pluginHome>/anti-check-cli-profile.json`（0600），保证跨请求稳定。
 
 注意：`network-inspector` 的 CLI 代理只拦截由 Claude 启动器/主进程派生的 `claude.exe`（需开启其 `cli` 监控）；在系统终端里直接运行的 `claude` 若没有继承代理环境变量，不会经过这一层。
 
