@@ -1070,7 +1070,7 @@ void main() {
     if (key !== subRowsKey) {
       subRowsKey = key;
       subRows = new Map(pages.map(([id, name]) => {
-        const entry = el('button', { type: 'button' }, pluginIcon(id, 16), navLabel(name));
+        const entry = el('button', { type: 'button' }, pluginIcon(id), navLabel(name));
         entry.addEventListener('click', () => show(id));
         return [id, entry];
       }));
@@ -1119,12 +1119,6 @@ void main() {
     dialog.toggleAttribute(OPEN_ATTR, panel.isConnected);
   }
 
-  // The fine grain of frosted glass.
-  const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">'
-    + '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>'
-    + '<feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  .24 .24 0 0 -.18"/></filter>'
-    + '<rect width="160" height="160" filter="url(#n)"/></svg>')}")`;
-
   // Unlayered rules, so they win over Claude's layered utility classes.
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`
@@ -1150,9 +1144,8 @@ void main() {
 
     .llcc-card {
       display: flex; min-width: 0; padding: 14px;
-      border: 1px solid var(--cds-border-line); border-radius: 14px;
-      background: linear-gradient(rgb(255 255 255 / .05), transparent 70%), var(--cds-alpha-1);
-      box-shadow: inset 0 1px 0 rgb(255 255 255 / .05);
+      border: 1px solid var(--cds-border-line); border-radius: 12px;
+      background: var(--cds-fill-card, var(--cds-alpha-1));
     }
     .llcc-body { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
     .llcc-muted, .llcc-path, .llcc-hint, .llcc-stat-label, .llcc-version { color: var(--cds-text-secondary); }
@@ -1219,9 +1212,8 @@ void main() {
     .llcc-plugins {
       position: relative; isolation: isolate; overflow: hidden;
       display: flex; flex-direction: column; gap: 10px; padding: 18px;
-      border: 1px solid color-mix(in srgb, var(--cds-fill-brand-hover) 35%, transparent);
-      border-radius: 20px;
-      background: color-mix(in srgb, var(--cds-fill-brand-hover) 6%, transparent);
+      border: 1px solid var(--cds-border-line); border-radius: 16px;
+      background: var(--cds-fill-card, var(--cds-alpha-1));
     }
     .llcc-plugins-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 8px; }
     .llcc-plugins-head h3 { font-size: 18px; line-height: 24px; }
@@ -1232,20 +1224,18 @@ void main() {
     .llcc-counts .llcc-status { background: color-mix(in srgb, currentColor 14%, var(--cds-surface-2)); }
     .llcc-plugin {
       align-items: center; gap: 14px; padding: 16px; background: var(--cds-surface-2);
-      transition: border-color .15s;
+      transition: background-color .15s;
     }
     .llcc-plugin .llcc-name { font-size: 16px; line-height: 22px; font-weight: 600; }
     .llcc-plugin .llcc-tile { width: 40px; height: 40px; border-radius: 12px; background: var(--cds-alpha-2); }
     /* Frosted glass over the marks, unless the system asks for solid cards. */
     @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
       .llcc-plugins > canvas ~ .llcc-plugin {
-        border-color: rgb(255 255 255 / .1);
-        background: ${GRAIN} 0 0 / 80px, color-mix(in srgb, var(--cds-surface-2) 64%, transparent);
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 6px 20px rgb(0 0 0 / .12);
-        backdrop-filter: blur(6px) saturate(1.4);
+        background: color-mix(in srgb, var(--cds-surface-2) 58%, transparent);
+        backdrop-filter: blur(16px);
       }
       .llcc-plugins > canvas ~ .llcc-plugin:hover {
-        border-color: color-mix(in srgb, var(--cds-fill-brand-hover) 55%, transparent);
+        background: color-mix(in srgb, var(--cds-surface-2) 70%, transparent);
       }
     }
     .llcc-disabled > :not(.llcc-actions) { opacity: .6; }
@@ -1302,7 +1292,6 @@ void main() {
     .llcc-chevron:focus-visible { outline: 2px solid var(--cds-fill-accent); }
     .llcc-chevron svg { transition: transform .15s; }
     .llcc-chevron[aria-expanded="true"] svg { transform: rotate(90deg); }
-    #liteloadercc-plugin-pages { margin-inline-start: 18px; }
 
     .llcc-file .llcc-name { font-weight: 600; }
     .llcc-file { align-items: center; gap: 12px; width: 100%; }
