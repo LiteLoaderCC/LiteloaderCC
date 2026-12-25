@@ -68,7 +68,7 @@
 >
 > 以下在 Windows 解包件（`lab/unpacked/app`）上核对，与 macOS 的差异见下一段；其余章节仍为 macOS。包装层为 `.vite/build/index.chunk-nor0q2vm.js`（9,444 B，SHA-256 `77640181…`），入口在 `.vite/build/index.chunk-e1eazldm.js@~8735792`（`Uku`），worker 为 `.vite/build/heavy-work-worker/heavyWorkWorker.js`，载荷 `resources/umber-finch.bin`（191,337 B，SHA-256 `141b6234…`）。
 >
-> - **触发更窄**：仅 1p，3p 不发；gate `4002574122` 无配置时返回 false（本机 2026-12-23 UTC 的 1p 缓存为默认关，当时 1p 已/正在登出，不能代表其他账号或现在）。除约 30 秒的启动/登录路径外，OAuth `grant` 路径约 45 秒触发；`launch` 每账号约 24 小时一次，`sign_in`/`grant` 不受该节流。POST 前还会 GET `/api/account` 和各 membership 组织，要求**全部** membership `hipaa === "not_regulated"` 且无 `customerKey`。
+> - **触发更窄**：仅 1p，3p 不发；gate `4002574122` 无配置时返回 false（本机 2026-12-23 UTC 的 1p 缓存为默认关，当时 1p 已/正在登出，不能代表其他账号或现在）。除约 30 秒的启动/登录路径外，OAuth `grant` 路径约 45 秒触发；`launch` 每账号约 24 小时一次，`sign_in`/`grant` 不受该节流。POST 前还会 GET `/api/account` 和各 membership 组织，要求**全部** membership `hipaa === "not_regulated"` 且无 `customerKey`。在 macOS 版里，这个 `not_regulated` 比字面意思严格，有其他合规标记或数据保留不是默认值也不算，见 [§5.5](#55-组织标记taint)。
 > - **数据分流**：外层字段分两类：直接进最终 `r` 的 facts（设备/固件/显示/本地化/运行电源/安装渠道/提权等），以及只交给本地加密 worker 的 given（含 DevTools 三态、非默认 userData、TLS 非公共根标记、`--startup`/版本/构建年龄/启动耗时；grant 时还含代理整段解析、userData 完整路径、5 秒键鼠计数、本地随机值、Node/Electron 版本等），可能影响 worker 输出。`d39` 硬件密钥签名单独走 `k`。一次检查通常至少两个 POST，特殊分支最多四个；URL 路径带组织 UUID，头带 `X-Expected-Account`，有 cookie 时带 `anthropic-device-id`。
 > - **加密核心仍未解开**：`umber-finch.bin` 是 3 个互斥 AES-256-GCM 候选块，key 为服务端 grant 前 32 字节；明文为 JSON 描述 + wasm，运行在自定义受限 wasm VM。VM 没有直接 Node/文件/网络入口，但有 `agree/pad/random/wrap/ask` 外部接口：`wrap` 可把数据用服务器公钥封装外带，原生 `ask` 的实现未查清。**内层 program 未取得，不能断言它只处理外层字段，也不能断言它是否/如何校验签名或内部反调试。**
 > - **本地留存**：只看到每账号 `launch` 节流表（账号 UUID 的哈希 + 时间戳）与 safeStorage 加密的随机值；grant、challenge、响应、`n` 不落盘。字段级清单、偏移、协议细节和离线解锁器见 [Windows 设备检查复核](../lab/reports/umber-finch-re/README.md)（公开正文不展开）。
@@ -364,6 +364,40 @@
 - `index.chunk-gi3tjcrw.js@~2548000` 起还有多处 `current_user_access` 引用（组织访问判定在多个功能路径被复用）
 - 数据留存/历史：`sessionRetention`（chatDays/coworkDays/codeDays/legalHold 等，见 managed config）
 
+### 5.5 组织标记（`taint`）
+
+> 2026-12-25 补充，只核对了 macOS 19.39161.7。
+
+服务端在组织信息的 `capabilities` 列表里下发标记，大多以 `taint:` 开头，客户端据此收紧行为。它们来自服务端，不是用户能打开的隐私选项。客户端代码没有解释标记的含义，注明“推测”的只是按名称理解。
+
+| 标记 | 含义 | 代码里看到的作用（节选） |
+|---|---|---|
+| `taint:hipaa_regulated` | 受美国医疗隐私法 HIPAA 监管 | 触发多处限制 |
+| `taint:ferpa_regulated` | 受美国学生教育隐私法 FERPA 监管 | 与教育类套餐一起判断 |
+| `taint:claude_code_zdr` | Claude Code 零数据保留 | 使用统计不带 Claude Code 的错误文字，停用 Sentry；会话不能转到云端 |
+| `taint:cmek` | 客户自己管理加密密钥 | 会话不能转到云端 |
+| `taint:internal_limited_retention` | 限期保留数据（推测为内部用） | 会话不能转到云端 |
+| `taint:ant_hipi` | 不明 | 会话不能转到云端 |
+| `taint:legal_ops` | 法律业务（推测） | 和零保留等标记一起判断 |
+| `taint:disable_product_feedback` | 关闭产品反馈 | 参与账号类型判断 |
+| `taint:aws_managed`、`taint:gcp_managed` | 通过 AWS / Google Cloud 管理 | 识别托管组织 |
+| `taint:hybrid_3p` | 企业版，使用第三方推理 | 套餐名显示为 “Enterprise 3P” |
+| `taint:limit-to-service-terms-…` | 限定适用某种服务条款（推测） | 多处判断会忽略它，不当作限制 |
+| `zero_retention_lock` | 锁定零保留 | 与 `taint:` 标记同等对待 |
+| `retain_restricted_pii` | 与受限个人信息的保留有关（推测） | 同上 |
+| `no_anthropic_human_review_enabled` | 不允许 Anthropic 人工查看（推测） | 同上 |
+
+名称里带 `hipaa` 或 `fedramp`（美国政府云安全标准）的能力也按标记处理。
+
+**对设备检查的影响**：账号所属的组织里，只要有一个符合下面任一条，设备检查就不运行（`zwn` @2023185，经 `gnn` 供 `index.chunk-1gy0z3z9.js` 使用）：
+
+- 有上面任何一个标记，`taint:limit-to-service-terms-…` 除外
+- `data_retention` 不是 `default`，或者没有读到
+- 使用客户自己管理的密钥，或者无法确认没有使用
+- 能力列表为空，或者组织信息没有读到
+
+普通个人账号一般没有这些标记，这是按名称和用途作的推断，没有用实际账号核对。
+
 ---
 
 ## 6. Managed Config（企业/托管配置）与控制面
@@ -475,6 +509,7 @@
 | Approve / attestation | `index.chunk-gi3tjcrw.js@1902500`、`@1932600`、`@6169800` |
 | 区域/边缘拦截 | `index.chunk-gi3tjcrw.js@2667882`、`@2668031`、`@6214358`、`@8713824` |
 | 合规 taint/受限模式 | `index.chunk-gi3tjcrw.js@1612181`、`@1612827`、`@1957466` |
+| 组织标记（§5.5） | `index.chunk-gi3tjcrw.js@1882627`、`@1949702`、`@1951499`、`@1958063`、`@2023002`、`@2023185`、`@3185852`；`index.chunk-bj6s9qxd.js@3269`、`index.chunk-h6ggtfos.js@57985` |
 | Managed config schema | `managedConfigSchemas.js@468916`、`@469421`、`@280593`、`@381659`、`@423127`、`@367080`、`@353290` |
 | 更新/校验和错误分类 | `index.chunk-gi3tjcrw.js@2036212`、`@~2037000` |
 | IPC 发送方校验 | `index.chunk-gi3tjcrw.js@6213300`、`@2037289` |
