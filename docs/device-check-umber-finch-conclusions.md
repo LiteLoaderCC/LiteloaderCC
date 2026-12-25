@@ -3,6 +3,7 @@
 > 整理日期：2026-12-25  
 > 范围：Windows 桌面端 `19.39161.4` 静态分析；Windows `20.3155.1` 本机实抓、解密和离线运行；部分对照 macOS `19.39161.7` 的旧结论。
 > 说明：报告只记录机制、数据类别和隐私影响，不包含真实账号/组织标识、grant 值、本机机器标识或可直接用于绕过检查的操作配方。
+> 更正（2026-12-25）：重新核对离线运行的记录后，修正了输出长度的含义、136 个字段的适用范围、代理识别方式、`NtQueryInformationProcess` 的用途和 descriptor 长度，并补上遗漏的注入/篡改检测。
 
 ## 0. 一页结论
 
@@ -10,8 +11,8 @@
 2. 外层包装会按服务端点名，采集硬件、显示、固件、语言时区、电源/锁屏、安装与调试状态、TLS 根异常、硬件密钥证明、5 秒键鼠计数等；部分字段直接上报，部分交给本地加密组件处理。
 3. 加密文件 `resources/umber-finch.bin` 每个版本固定，里面是多个**互斥 AES-256-GCM 候选块**；key 来自服务器第一次响应里的 `grant` 前 32 字节，不是本地写死的 key。
 4. 2026-12-25 晚在 Windows `20.3155.1` 上完成了有效的 1p 抓包：`network-inspector` 从主进程 `net.fetch` 抓到了 `device_check_token` 的 200 响应，取得了 `grant`。
-5. 用这个 `grant` 解开了 `20.3155.1` 的 4 个候选块中的第 1 块，得到 descriptor + wasm，并在离线 harness 中加载新版原生 addon 运行成功：输出 8291 字节，内层实际执行了 **153 次原生查询**，最终生成 136 个字段的报告 JSON。
-6. 内层**不是只加工外层字段**：它通过原生 `ask` 查询调试器/虚拟机特征、Defender/Secure Boot/TPM/BitLocker、许可与开发者模式、MachineGuid 等机器标识、显卡/磁盘/固件、hosts 文件改写、网络/代理/远程访问状态、会话与用户环境等。
+5. 用这个 `grant` 解开了 `20.3155.1` 的 4 个候选块中的第 1 块，得到 descriptor + wasm，并在离线 harness 中加载新版原生 addon 运行成功：内层实际执行了 **153 次原生查询**，最终生成 136 个字段的报告 JSON。这份报告描述的是离线测试进程（`node.exe`，部分输入为占位值），**不等于真实 Claude 当时上报的内容**。
+6. 内层**不是只加工外层字段**：它通过原生 `ask` 查询调试器/虚拟机特征、进程已加载的模块（与注入/Hook 工具特征表比对）、进程命令行、Defender/Secure Boot/TPM/BitLocker、许可与开发者模式、MachineGuid 等机器标识、显卡/磁盘/固件、hosts 文件改写、网络/代理/远程访问状态、会话与用户环境等。
 7. `grant` key **不是“每个版本唯一”**：同一个 `20.3155.1` 抓到的 key 也能解开 `19.39161.4` 旧文件的候选块 1；两版明文长度和 wasm 不同，descriptor 相同。key 更像按 cohort/账号/轮换批次下发，而不是版本专属常量。
 8. 仍然未知的部分包括：136 个报告字段与 153 个查询的逐项对应、输出尾部 16 字节校验值的算法、服务端如何使用/保存结果、key 的轮换范围和跨账号规则，以及 macOS 上是否完全同机制。
 
@@ -26,7 +27,7 @@
 | 三、准备抓包 | 12-25 下午至晚 | 审查并安装 `network-inspector` 插件；确认 `net.fetch → net.request` 捕获链路 | 插件可记录主进程 `net.fetch` 的请求和响应正文 |
 | 四、有效抓包 | 12-25 21:59（本地） | 在 1p 登录后抓 `device_check_token` | 取得 200 响应、894 字符 `g`，随后 `a:2` 提交 204 |
 | 五、解密新版 | 12-25 22:xx | 从 `20.3155.1` 的 `app.asar` 抽出新版载荷；用 `g` 前 32 字节解密 | 4 块中第 1 块认证成功，得到 61,712 字节 wasm |
-| 六、离线运行 | 12-25 22:xx | 按新版 worker 重建 host，加载新版 `claude-native-binding.node` 执行 wasm | 153 次 `ask`、全部成功；输出 8291 字节；内存中提取到 136 字段明文报告 |
+| 六、离线运行 | 12-25 22:xx | 按新版 worker 重建 host，加载新版 `claude-native-binding.node` 执行 wasm | 153 次 `ask`，均未抛出异常；输出 8291 字节（固定长度）；内存中提取到 136 字段明文报告 |
 | 七、密钥对照 | 12-25 22:xx | 用同一个 `grant` 尝试旧版 `19.39161.4` 载荷 | 旧版候选块 1 也解开；证明不是一版一钥 |
 
 ### 1.1 各阶段产物
@@ -132,7 +133,7 @@ u32_be(L) | nonce[12] | ciphertext[L-28] | tag[16]
 - 只有候选块索引 1 通过认证；
 - 明文 62,530 字节；
 - 前 4 字节为 descriptor 长度 `814`；
-- 之后为 descriptor JSON（1,200 字节），剩余为 wasm（61,712 字节）。
+- 之后为 descriptor JSON（814 字节），剩余为 wasm（61,712 字节）；4 + 814 + 61,712 = 62,530。
 
 旧 `19.39161.4` 为 191,337 字节、3 个候选块；索引 1 明文 62,265 字节、wasm 61,447 字节；descriptor 与新版相同（SHA-256 一致）。
 
@@ -166,14 +167,20 @@ app{system,pid,given,versions,notice,ask}
 
 不联网、不修改真实 profile、不发送任何报告。
 
+与真实客户端的差别：
+
+- 运行程序的是普通 `node.exe`，不是 Claude；pid、版本、命令行和已加载模块都属于测试进程；
+- 外层传入的 `given` 不是抓包得到的原值，其中代理字符串、本地随机值、提示文字等是占位值；
+- 因此这次运行能说明内层**会查什么**，不能说明真实 Claude **报告了什么值**。
+
 ### 6.2 运行结果
 
-- `ask`：153 次，全部成功返回；
+- `ask`：153 次，均未抛出异常（记录里没有保存每次查询的返回内容）；
 - `env.agree`：1 次（server 公钥 65 字节 → 返回 97 字节临时公钥+共享密钥）；
 - `env.random`：2 次（32 字节、16 字节）；
 - `env.pad`：1 次（32 字节 key、16 字节 IV、8192 字节 keystream）；
 - `env.wrap`：未调用；
-- 结果长度：8,291 字节，与真实抓包中的 `n` 长度一致；
+- 结果长度：8,291 字节，与真实抓包中的 `n` 相同。但这个长度是固定的：另一次所有查询都返回假数据的对照运行，输出也是 8,291 字节。所以长度相同只说明**输出格式一致**，不能证明内容一致；
 - VM 内存中提取到明文报告 JSON：3,755 字符，136 个 `v` 字段，`e: []`；类型为 32 个 bool、30 个 int、47 个字符串、27 个列表（`trace-real/report.json`，本地私有）。
 
 ### 6.3 输出布局
@@ -202,20 +209,40 @@ app{system,pid,given,versions,notice,ask}
 
 | 类别 | 主要内容 |
 |---|---|
-| 调试/分析环境 | `CheckRemoteDebuggerPresent`、`NtQueryInformationProcess` 的调试相关查询、`NtQuerySystemInformation` 多类系统信息 |
+| 调试/分析环境 | `CheckRemoteDebuggerPresent`、`NtQuerySystemInformation` 多类系统信息；`NtQueryInformationProcess` 用的是信息类 60，读取**进程命令行**，不是调试查询 |
+| 注入/篡改 | 枚举进程已加载的模块，并带有注入、Hook、沙箱和代理工具的特征表；另有启动参数和环境变量标签，见 7.1 |
 | 虚拟机/沙箱 | VMware、VirtualBox、QEMU、Parallels、Xen、AWS、GCE、Azure 相关服务键/注册表/固件特征；hypervisor 标记；ACPI/SMBIOS 固件表 |
 | 安全与合规状态 | Secure Boot、Windows Defender 服务/实时/篡改/签名状态、WSC 安全提供者、BitLocker、TPM（`Tbsi_GetDeviceInfo`）、代码完整性策略、Windows 激活/许可、KMS、开发者模式、Windows Insider、第三方安全服务、管理员/组令牌 |
-| 机器标识与硬件 | MachineGuid、SQM MachineId、CPU 型号/修订、GPU 驱动、磁盘/存储型号、主板/BIOS 信息、固件表、显示器/音频设备、硬件配置文件 GUID、安装日期、产品 ID、开机 ID、处理器拓扑 |
-| 网络/代理/远程访问 | hosts 文件是否改写了 Anthropic/Claude/Cloudflare/Sentry/Datadog/Statsig/Stripe 等域名；网络接口/IP/TCP 表；网络参数/DNS；RDP 与 sshd 服务；域/AAD 加入信息；NTP 配置；代理/隧道进程名（如 clash、sing-box）与执行环境 |
+| 机器标识与硬件 | MachineGuid、SQM MachineId、CPU 型号/修订、GPU 驱动、磁盘/存储型号、主板/BIOS 信息、固件表、TPM 背书公钥与存储根公钥（`PCP_EKPUB`、`PCP_SRKPUB`）、显示器/音频设备、硬件配置文件 GUID、安装日期、产品 ID、开机 ID、处理器拓扑 |
+| 网络/代理/远程访问 | hosts 文件是否改写了 Anthropic/Claude/Cloudflare/Sentry/Datadog/Statsig/Stripe 等域名；网络接口/IP 表；本机 TCP 监听端口；网络参数/DNS；RDP 与 sshd 服务；域/AAD 加入信息；NTP 配置；代理软件标签（如 `clash`、`sing_box`），识别方式见 7.2 |
 | 会话/用户/上下文 | WTS 会话类型、用户/管理员名、环境变量、传入的 userData 路径、代理字符串、DevTools 状态、GPU 加速、TLS 根异常、d129 本地随机值、Node/Electron 版本 |
 | 密码学/输出 | 临时 P-256 ECDH、随机 IV、AES-CTR 报告加密、硬件密钥证明（d39）由外层单独处理 |
 
-### 7.1 需要修正的旧判断
+### 7.1 注入与篡改检测
+
+解密后的程序内存里有这些特征：
+
+- **注入/插桩**：`frida-agent`、`frida-gadget`；
+- **Hook 库**：MinHook、EasyHook、Detours、libsubstrate、ellekit、libdobby，统一标为 `hook_library`；
+- **沙箱/网络重定向/时间伪造**：Sandboxie（`sbiedll`）、proxychains、Proxifier、faketime；
+- **启动参数和环境变量**：`no_sandbox`、`disable_gpu`、`headless`、`proxy_server`、`user_data_dir`、`mock_keychain`、`password_store_basic`、`ELECTRON_RUN_AS_NODE` 等；
+- **系统状态**：测试签名（`test_signing`）等。
+
+离线运行时，内存中出现了测试进程的 DLL 列表，说明模块枚举在 Windows 上**实际执行了**，不只是留有字符串。
+
+对 LiteLoaderCC：它通过修改 `app.asar` 和 `claude.exe` 加载 JS，不属于上面点名的工具。在这次的内存中也没有搜到 `liteloader` 或 `asar` 字样，但程序有一部分字符串是混淆的，没搜到不代表不检查。所以是否会被识别仍是**不能确定**。
+
+### 7.2 代理软件是怎么识别的
+
+- **`clash` 来自端口，不是进程名**。程序调用 `GetExtendedTcpTable` 读取 IPv4 监听端口，所用的表类型不含进程信息；程序里有 `^7890$` 这条规则。测试机上监听 7890 的其实是另一款代理软件，报告仍标成了 `clash`。也就是说，任何程序占用这个端口都可能得到同样的标签。
+- **`sing_box` 的来源未确定**。它出现在另一个报告字段里，但没有找到对应的查询或规则，不能写成“按进程名识别”。
+
+### 7.3 需要修正的旧判断
 
 - **旧判断**：“VM 没有直接 Node/文件/网络入口，所以可能只处理外层给的字段。”
   **新结论**：VM 自身没有直接 Node 入口，但通过原生 `ask` 能读大量系统 API/注册表/固件/网络/进程状态；最终报告中的 136 个字段远多于外层 facts + given 的字段。
 - **旧判断**：“没有找到应用签名校验，所以可能不查签名。”
-  **新结论**：现已解开并执行内层，仍然没有在这次 Windows 执行路径中看到显式的应用 Authenticode/签名校验调用；但不能排除原生 `ask` 的某个单字母命令或未走到的分支另有检查。因此对 LiteLoaderCC 是否会被识别仍应回答“不能确定”。
+  **新结论**：现已解开并执行内层，仍然没有在这次 Windows 执行路径中看到显式的应用 Authenticode/签名校验调用；但不能排除原生 `ask` 的某个单字母命令或未走到的分支另有检查；而且程序确实会检查注入与 Hook 特征（见 7.1）。因此对 LiteLoaderCC 是否会被识别仍应回答“不能确定”。
 - **旧判断**：“加密代码每个版本固定，可能每版一把 key。”
   **新结论**：文件内容按版本固定，但 key 并不按版本唯一；同一个 20.3155.1 抓到的 grant 也能解 19.39161.4 的候选块 1。文件内有多个候选块，key 决定解哪一块；key 可能按 cohort/账号/轮换批次分发。
 
@@ -246,7 +273,7 @@ app{system,pid,given,versions,notice,ask}
 
 ## 9. 对隐私与现有文档的影响
 
-1. **设备检查的报告面比之前公开描述更大**。外层约 38 个字段只是起点；内层 136 个字段还覆盖了安全软件状态、虚拟机迹象、系统许可/TPM/安全启动、机器标识、网络/代理/远程访问、hosts 改写、用户会话等。
+1. **设备检查的报告面比之前公开描述更大**。外层约 38 个字段只是起点；内层 136 个字段还覆盖了注入/Hook 工具特征、进程命令行、安全软件状态、虚拟机迹象、系统许可/TPM/安全启动、机器标识、网络/代理/远程访问、hosts 改写、用户会话等。
 2. **哪些数据会最终出现在服务端报告中，仍未完全逐项对应**，但可以确认内层通过原生 `ask` 实际查询了上述类别；这比“只采硬件概况”更广。
 3. **从已执行的 153 个显式查询看，没有看到读取聊天正文或键鼠内容的调用**：键鼠只在外层按次数统计；hosts 文件只查了指定域名列表；已解析的注册表/文件查询有明确路径。但部分单字母原生命令的语义尚未逐一查清，不能据此断言所有分支都不读取其他内容。
 4. **本机验证证明了抓包可行性**：`network-inspector` 的 `net` 来源可捕获主进程 `net.fetch` 的 `device_check_token` 响应正文；页面侧 `browser_report` 是另一条路径。
@@ -262,7 +289,9 @@ app{system,pid,given,versions,notice,ask}
 - 服务端实际如何使用这些结果、保存多久、是否影响风控；
 - 其他版本、macOS / Linux 分支的实际执行路径（macOS/Linux 查询字符串已在内存中出现，但本次只跑了 Windows 分支）；
 - 旧版 19.39161.4 与新版 20.3155.1 的 wasm 差异对应的行为变化；
-- 真实客户端中 `given` 各字段与 harness 近似值的差异对报告内容的影响。
+- 真实 Claude 上报的 136 个字段的实际取值；离线结果来自 `node.exe` 和占位输入，不能代替；
+- `sing_box` 标签的判定依据；
+- 注入/Hook 特征命中后写入哪个字段、服务端如何处理。
 
 ---
 
@@ -276,7 +305,7 @@ app{system,pid,given,versions,notice,ask}
   - `unlocked/descriptor.json`、`unlocked/program.wasm`、`unlocked/program.wat`
   - `harness.mjs`、`trace-real/trace.json`、`trace-real/asks.txt`、`trace-real/report.json`
   - `ANALYSIS.md`
-- 原始抓包日志（**不入库**）：`%APPDATA%\LiteLoaderCC\plugins\network-inspector\logs\2026-12-25.jsonl`，约 39 MB，含全部网络流量，分析完后应清理或移到安全位置。
+- 原始抓包日志（**不入库**）：`%APPDATA%\LiteLoaderCC\plugins\network-inspector\logs\2026-12-25.jsonl`，约 47 MB，含全部网络流量，分析完后应清理或移到安全位置。
 
 ### 安全边界
 
