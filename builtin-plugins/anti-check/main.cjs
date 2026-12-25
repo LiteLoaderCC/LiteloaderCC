@@ -21,7 +21,7 @@ const PLUGIN_ID = 'anti-check';
 const BUILTIN_KEY_HEX = '89908c13caebf57114fc8ce7b4462821854f10c2a8d5213b2037b73d28920a62';
 
 function defaultSettings() {
-  return { enabled: true, rules: {}, rawRules: [] };
+  return { enabled: true, antiBlock: true, rules: {}, rawRules: [] };
 }
 
 function normalizeSettings(value) {
@@ -34,8 +34,10 @@ function normalizeSettings(value) {
       if (rule.mode !== 'pass') rules[id] = rule;
     }
   }
+  const enabled = src.antiBlock !== undefined ? src.antiBlock === true : src.enabled !== false;
   return {
-    enabled: src.enabled !== false,
+    enabled,
+    antiBlock: enabled,
     rules,
     rawRules: catalog.normalizeRawRules(src.rawRules),
   };
@@ -83,7 +85,13 @@ module.exports = function (ctx) {
 
   // ------------------------------------------------------------ runtime config
   function runtimeConfig() {
-    return { enabled: settings.enabled, rules: settings.rules, rawRules: settings.rawRules };
+    return {
+      enabled: settings.enabled,
+      antiBlock: settings.enabled,
+      hostPid: process.pid,
+      rules: settings.rules,
+      rawRules: settings.rawRules,
+    };
   }
   // Put runtime files beside the plugin directory (pluginHome), not inside the
   // shipped plugin folder, so an installer build never packages them.
@@ -396,6 +404,7 @@ module.exports = function (ctx) {
     const normalized = normalizeSettings(next);
     const saved = ctx.setSettings({
       enabled: normalized.enabled,
+      antiBlock: normalized.antiBlock,
       rules: normalized.rules,
       rawRules: normalized.rawRules,
     });
@@ -417,6 +426,7 @@ module.exports = function (ctx) {
     };
     return {
       enabled: settings.enabled,
+      antiBlock: settings.enabled,
       rules: settings.rules,
       rawRules: settings.rawRules,
       crypto,
@@ -534,8 +544,9 @@ module.exports = function (ctx) {
   ctx.rpc.handle('getCatalog', () => catalog.publicCatalog());
   ctx.rpc.handle('getState', () => viewState());
   ctx.rpc.handle('setFlag', (name, value) => {
-    if (name !== 'enabled') throw new Error('unknown flag: ' + name);
-    return save({ ...settings, [name]: value === true });
+    if (!['enabled', 'antiBlock'].includes(name)) throw new Error('unknown flag: ' + name);
+    const on = value === true;
+    return save({ ...settings, enabled: on, antiBlock: on });
   });
   ctx.rpc.handle('setRule', (id, rule) => {
     if (typeof id !== 'string' || !catalog.BY_ID.has(id)) throw new Error('unknown item: ' + id);
@@ -558,6 +569,7 @@ module.exports = function (ctx) {
     return save({
       ...settings,
       enabled: true,
+      antiBlock: true,
       rules: catalog.generateRandomProfileRules(),
     });
   });
@@ -565,6 +577,7 @@ module.exports = function (ctx) {
     return save({
       ...settings,
       enabled: true,
+      antiBlock: true,
       rules: catalog.generateRandomProfileRules(),
     });
   });

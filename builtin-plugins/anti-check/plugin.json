@@ -1,8 +1,8 @@
 {
   "id": "anti-check",
   "name": "anti-check",
-  "version": "1.4.0",
-  "description": "Mock outer facts, inner native queries and given fields without dropping response items, with software d39 proof, random profile, original-value display and payload decryption",
+  "version": "1.5.0",
+  "description": "Unified anti-block for desktop device-check mocks and Claude Code CLI telemetry rewriting, with random profile, given/d39 mocking, original-value display and payload decryption",
   "author": "WJZ_P",
   "icon": "icon.svg",
   "main": "main.cjs",

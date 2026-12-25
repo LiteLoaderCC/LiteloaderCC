@@ -6,8 +6,8 @@
   const TEXT = {
     en: {
       settingsTitle: 'Detection and filtering',
-      enable: 'Enable mocking',
-      enableHint: 'All rules pass through when off; changes apply immediately',
+      enable: 'Enable Anti-block (desktop + CLI)',
+      enableHint: 'One master switch for desktop device-check mocking and Claude Code CLI telemetry rewriting. Off passes everything through.',
       randomConfig: 'Generate random profile',
       randomConfigHint: 'Generates a coherent ordinary-desktop profile and stores it as fixed values, and enables the two filters. Clicking again generates another profile; values do not change between checks.',
       resetAll: 'Reset to passthrough',
@@ -59,8 +59,8 @@
     },
     'zh-CN': {
       settingsTitle: '检测与过滤',
-      enable: '启用 mock',
-      enableHint: '关闭时所有规则直接放行；修改即时生效',
+      enable: '启用 Anti-block（桌面端 + CLI）',
+      enableHint: '同时控制桌面设备检查 mock 和 Claude Code CLI 上报改写；关闭时全部透传。',
       randomConfig: '生成随机配置',
       randomConfigHint: '随机生成一套相互搭配的普通桌面环境并固定下来，同时打开两个过滤开关。再次点击会换一套；生成后每次检查不会变化。',
       resetAll: '全部恢复原样',
@@ -112,8 +112,8 @@
     },
     'zh-TW': {
       settingsTitle: '檢測與過濾',
-      enable: '啟用 mock',
-      enableHint: '關閉時所有規則直接放行；修改即時生效',
+      enable: '啟用 Anti-block（桌面端 + CLI）',
+      enableHint: '同時控制桌面裝置檢查 mock 和 Claude Code CLI 上報改寫；關閉時全部透傳。',
       randomConfig: '產生隨機設定',
       randomConfigHint: '隨機產生一套相互搭配的普通桌面環境並固定下來，同時開啟兩個過濾開關。再次點擊會換一套；產生後每次檢查不會變化。',
       resetAll: '全部恢復原樣',
@@ -439,8 +439,8 @@
 
         add(styleGroup(ui.group(text.settingsTitle,
           ui.row({ title: text.enable, description: text.enableHint },
-            ui.toggle(state.enabled, async (on) => {
-              state = await claudePlugins.invoke(PLUGIN_ID, 'setFlag', 'enabled', on);
+            ui.toggle(state.antiBlock !== undefined ? state.antiBlock : state.enabled, async (on) => {
+              state = await claudePlugins.invoke(PLUGIN_ID, 'setFlag', 'antiBlock', on);
             })))));
 
         for (const group of catalog.groups) addGroup(group.id);

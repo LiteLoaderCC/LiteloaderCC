@@ -7,6 +7,7 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 3. **内层 given 上下文**：保持第一次响应 `v` 列表不变，在任务消息进入 wasm 之前替换直接传给 wasm 的 given 值（d10/d25/d28/d31/d129/k/d130/d176/d177/a/b/d222），以及通过主进程 native hook 用软件 P-384 密钥生成 d39 证明，避免直接删字段造成 `v` 与上报不匹配。
 4. 先用内置的已知可解密密钥（前 32 字节）尝试解密当前 Claude 的 `resources/umber-finch.bin`；若当前版本解密失败，自动等待并捕获 `device_check_token` 响应里的 grant，取前 32 字节持久化后再次尝试。面板展示密钥来源、密钥和解密状态。
 5. 记录每次原样放行的外层 facts / 原生查询值，让设置页在“原样”模式下也能看到最近一次真实值。
+6. **Claude Code CLI 上报改写**：通过 `network-inspector` 的 CLI 代理读取同一份运行时配置，在转发前改写 `/api/event_logging/v2/batch` 遥测和 `/v1/messages` 请求中的设备/会话/本地画像字段；与桌面端共用 `antiBlock` 总开关。
 
 没有匹配规则时直接放行；不改 `device_check_token` 之外的请求。
 
@@ -20,7 +21,7 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 
 ## 设置页
 
-- **启用 mock**：总开关。
+- **启用 Anti-block（桌面端 + CLI）**：总开关，同时控制桌面 device-check hook 和 Claude Code CLI 上报改写；关闭时全部透传。
 - **生成随机配置**：从多套相互搭配的普通桌面环境中随机生成一套（CPU/内存/主板/BIOS/GPU/Windows 版本构建号相互配套），把 GUID、安装时间、BootId 等身份字段固定下来；同时给内层 given 设置安全默认（d10=false、d25=000、d28=false、d31=dpapi、d129=2 + 随机 k、d130=false、d176/d177=0、a=通用路径、b=DIRECT），并开启 d39 软件证明。生成后每次检查不会变化；再次点击会换一套。不再保留“全部随机”按钮。
 - **面板头部状态**：显示解密状态（完整载荷已解密 / 等待密钥 / 密钥不匹配 / 未找到载荷）、Claude 版本与载荷信息、三个 hook 状态（✓ / ✕ / … 图标）、外层改写/启用规则计数，以及 32 字节密钥（HEX + base64url，可复制）。加密文件含多个互斥候选块，只需解密一个块就已还原完整载荷；面板会显示“命中候选块 2/4”。
 - **默认值取向**：生成随机配置时，对隐蔽不利的项取 false/干净值（远程调试器、Wine、VM 特征、Defender 被动/关闭、hosts 改写、DevTools、非默认 userData、非公共 TLS 根、代理等为 false/干净）；单项“随机”的安全相关默认值也改为 false/正常。
@@ -57,6 +58,25 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 - **given 上下文**：`d10` GPU 加速禁用、`d25` DevTools/Inspector 三位状态、`d28` 非默认 userData、`d31` 安全存储后端、`d129` 本地随机值状态、`k` 16 字节本地随机值、`d130` 非公共 TLS 根、`d176/d177` 输入计数、`a` userData 路径、`b` 代理字符串、`d222` `--startup` 启动、`d39` 软件 P-384 硬件证明。任务消息拦截器会保留第一次响应 `v` 列表，只替换 worker 实际收到的 given 值。
 
 更复杂的原生返回（模块枚举、固件表、TCP 表、Token 组成员、单字母命令等）没有内置字段，可用“原始查询覆盖”按实际返回格式写十六进制/Base64。TCP 监听端口类代理检测（`GetExtendedTcpTable`）目前仍不在内置字段中；given 中的 `b` 代理字符串已内置为可替换项。
+
+## CLI 上报改写
+
+`anti-check` 提供 `cli-transform.cjs`，由同级 `network-inspector` 的 Claude Code 代理在请求转发前调用。它读取同一份 `anti-check-runtime.json`，只有当 `antiBlock` 为 true 且 `hostPid` 等于当前 Electron 主进程 PID 时才生效，避免插件禁用后残留配置误触发。
+
+- **`POST /api/event_logging/v2/batch`**：
+  - `device_id` 统一替换成持久化假 64 位 hex；`rh` 替换成假 16 位 hex；`session_id` 映射成稳定假 UUID；`event_id` 也做确定性映射。
+  - `process`（base64 内存/CPU JSON）替换成合理的合成数值。
+  - `env` 中 `is_ci / is_claubbit / is_github_action / is_claude_code_action / is_claude_code_remote / is_conductor / is_local_agent_mode` 归零。
+  - `additional_metadata` 递归改写 `device_id/session_id/rh`、`*Hash`/`*_hash`/`baseUrl`、`cc_prompt_id/queryChainId/user_message_uuid/tool_use_id` 等关联 ID，以及路径里的用户名。
+  - `tengu_init` 中仓库/权限/MCP 画像归一化为普通开发者形态（无 docker/secrets/private registry/移动项目等；GitHub remote；默认权限；0 MCP）。
+  - `tengu_cli_flags` 归一化为无参数启动。
+- **`POST /v1/messages`**：
+  - 请求头 `X-Claude-Code-Session-Id` 替换成映射后的假 UUID。
+  - `metadata.user_id` 里的 `device_id` 和 `session_id` 同步替换；`account_uuid` 保留原值，避免和服务端登录态不一致。
+  - `messages`、`system`、`tools`、模型参数和正文完全不动。
+- **Profile**：假 `device_id/rh` 和 HMAC 密钥持久化在 `<pluginHome>/anti-check-cli-profile.json`（0600），保证跨请求一致；session 映射在进程内保持稳定。
+
+注意：`network-inspector` 的 CLI 代理只拦截由 Claude 启动器/主进程派生的 `claude.exe`（需开启其 `cli` 监控）；在系统终端里直接运行的 `claude` 若没有继承代理环境变量，不会经过这一层。
 
 ## 对其它插件暴露的 RPC
 
@@ -99,6 +119,7 @@ await claudePlugins.invoke('anti-check', 'getStatus');
 - `anti-check-runtime.json.observed-inner.json`：worker 中通过原样放行的原生查询最近值。
 - `anti-check-runtime.json.observed-given.json`：worker 收到的原始 given 最近值。
 - `anti-check-runtime.json.status.json`：worker 原生补丁状态。
+- `anti-check-cli-profile.json`：CLI 假设备 ID、rh 和 HMAC 密钥。
 
 ## 实现
 
@@ -107,6 +128,7 @@ await claudePlugins.invoke('anti-check', 'getStatus');
 - `worker-hook.cjs`：由 `utilityProcess.fork` 注入 heavy-work worker，先 patch `@ant/claude-native` 的 `umberFinchAsk` 和任务 MessagePort 的 given，再加载原 worker。
 - `decrypt.cjs`：尝试每个候选 AES-256-GCM 块并解析解密后的 descriptor + wasm。
 - `proof.cjs`：纯 JS P-384 ECDSA（对预计算 SHA-384 digest 签名），供 d39 软件证明使用。
+- `cli-transform.cjs`：CLI 遥测和 `/v1/messages` 标识字段改写器，由 `network-inspector` 的 CLI 代理加载。
 - `outer.cjs`：纯函数，修改 `sync.r` facts（旧响应过滤函数保留用于兼容，主流程不再调用）。
 - `main.cjs`：安装 `electron.net.fetch` 和 `electron.utilityProcess.fork` hook，负责设置持久化与 RPC。
 - `renderer.js`：LiteLoaderCC 设置页。
