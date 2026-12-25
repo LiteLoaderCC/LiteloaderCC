@@ -25,8 +25,8 @@ use macos as platform;
 #[serde(rename_all = "camelCase")]
 enum Target {
     #[default]
-    Copy,
     InPlace,
+    Copy,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]

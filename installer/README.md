@@ -41,12 +41,12 @@ Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 
 
 ## macOS
 
-安装器优先查找 `/Applications/Claude.app`，其次查找当前用户的应用程序目录。打开开关时选择启动模式，标题栏会显示当前选择：
+安装器优先查找 `/Applications/Claude.app`，其次查找当前用户的应用程序目录。打开开关时选择启动模式，默认是“修改原版”加“共用数据”，标题栏会显示当前选择：
 
 | 选项 | 说明 |
 |---|---|
-| 独立副本 | 生成 `~/Applications/Claude LiteLoader.app`，原版不变。关闭开关时删除副本 |
 | 修改原版 | 把原版移到 `~/Library/Application Support/LiteLoaderCC/backup.noindex/Claude.original`，再替换为修改版。关闭开关时恢复，在那之前不要删除。文件夹名以 `.noindex` 结尾，聚焦搜索才不会列出第二个 Claude |
+| 独立副本 | 生成 `~/Applications/Claude LiteLoader.app`，原版不变。关闭开关时删除副本 |
 | 共用数据 | 使用 Claude 原有的数据文件夹，不能与原版同时运行 |
 | 独立数据 | 使用 `~/Library/Application Support/LiteLoaderCC/Claude`，需要重新登录；关闭开关不会删除。`~/.claude` 仍是共用的 |
 
