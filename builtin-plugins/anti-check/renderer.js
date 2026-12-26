@@ -8,6 +8,8 @@
       settingsTitle: 'Detection and filtering',
       desktopSection: 'Desktop device check',
       desktopSectionHint: 'Fields collected and evaluated by Claude Desktop device-check: outer facts, inner native queries, given context and d39 proof.',
+      umberFinchSection: 'Umber Finch module',
+      umberFinchSectionHint: 'Inner encrypted wasm: given context, native queries and raw overrides.',
       cliSection: 'Claude Code CLI',
       cliSectionHint: 'Switches for rewriting Claude Code CLI telemetry and /v1/messages identifiers before they are sent.',
       enable: 'Enable Anti-block (desktop + CLI)',
@@ -65,6 +67,8 @@
       settingsTitle: '检测与过滤',
       desktopSection: '桌面端设备检查',
       desktopSectionHint: 'Claude Desktop 设备检查采集的字段：外层 facts、内层原生查询、given 上下文和 d39 证明。',
+      umberFinchSection: 'Umber Finch 模块',
+      umberFinchSectionHint: '内层加密 wasm：given 上下文、原生查询与高级原始覆盖。',
       cliSection: 'Claude Code CLI',
       cliSectionHint: 'Claude Code CLI 上报改写开关：遥测字段和 /v1/messages 中的设备/环境标识。',
       enable: '启用 Anti-block（桌面端 + CLI）',
@@ -122,6 +126,8 @@
       settingsTitle: '檢測與過濾',
       desktopSection: '桌面端裝置檢查',
       desktopSectionHint: 'Claude Desktop 裝置檢查採集的欄位：外層 facts、內層原生查詢、given 上下文和 d39 證明。',
+      umberFinchSection: 'Umber Finch 模組',
+      umberFinchSectionHint: '內層加密 wasm：given 上下文、原生查詢與進階原始覆寫。',
       cliSection: 'Claude Code CLI',
       cliSectionHint: 'Claude Code CLI 上報改寫開關：遙測欄位和 /v1/messages 中的裝置/環境識別。',
       enable: '啟用 Anti-block（桌面端 + CLI）',
@@ -458,15 +464,28 @@
         const allGroups = catalog.groups || [];
         const desktopGroups = allGroups.filter((group) => group.platform !== 'cli');
         const cliGroups = allGroups.filter((group) => group.platform === 'cli');
+        const desktopOuterGroups = desktopGroups.filter((group) => group.module !== 'umber-finch');
+        const desktopFinchGroups = desktopGroups.filter((group) => group.module === 'umber-finch');
         const platformHeading = (title, hint) => HTML('div', {
           class: 'anti-check-platform-head',
           style: 'display:flex;flex-direction:column;gap:3px;padding-top:4px;',
         },
           HTML('h2', { style: 'margin:0;font-size:20px;line-height:26px;font-weight:700;letter-spacing:.01em;', text: title }),
           hint ? HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:18px;', text: hint }) : null);
+        const moduleHeading = (title, hint) => HTML('div', {
+          class: 'anti-check-module-head',
+          style: 'display:flex;align-items:center;gap:8px;padding-top:2px;flex-wrap:wrap;',
+        },
+          HTML('span', { style: 'width:3px;height:20px;border-radius:2px;flex:none;background:var(--cds-fill-accent,#c96442);' }),
+          HTML('h3', { style: 'margin:0;font-size:17px;line-height:23px;font-weight:700;letter-spacing:.01em;', text: title }),
+          hint ? HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:18px;', text: hint }) : null);
 
         add(platformHeading(text.desktopSection, text.desktopSectionHint));
-        for (const group of desktopGroups) addGroup(group.id);
+        for (const group of desktopOuterGroups) addGroup(group.id);
+        if (desktopFinchGroups.length) {
+          add(moduleHeading(text.umberFinchSection, text.umberFinchSectionHint));
+          for (const group of desktopFinchGroups) addGroup(group.id);
+        }
 
         const rawTemplate = state.rawRules && state.rawRules.length
           ? state.rawRules
