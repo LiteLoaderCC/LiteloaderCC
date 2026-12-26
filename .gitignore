@@ -19,15 +19,6 @@ lab/exp/umber-finch/captured_n.b64
 lab/exp/umber-finch/captured_n.bin
 lab/exp/umber-finch/grant-on-old-test/
 lab/exp/umber-finch/new-20.3155.1/
-builtin-plugins/anti-check/anti-check-runtime.json
-builtin-plugins/anti-check/anti-check-runtime.json.*
-builtin-plugins/anti-check/anti-check-key.json
-builtin-plugins/anti-check/anti-check-proof-key.pem
-builtin-plugins/anti-check/anti-check-cli-profile.json
-builtin-plugins/anti-check-cli-profile.json
-builtin-plugins/anti-check-runtime.json
-builtin-plugins/anti-check-runtime.json.*
-builtin-plugins/anti-check/mock-runtime.json
 !lab/logs/
 !lab/logs/*.log
 !lab/tools/

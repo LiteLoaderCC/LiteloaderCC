@@ -17,6 +17,7 @@ const VERSION = /^(\d{1,9})\.(\d{1,9})\.(\d{1,9})$/;
 const KNOWN = {
   'devtools-plugin': 'LiteLoaderCC/LiteloaderCC-devtools',
   'network-inspector': 'LiteLoaderCC/LiteloaderCC-network-inspector',
+  'anti-check': 'LiteLoaderCC/LiteloaderCC-anti-check',
 };
 const CACHE_TIME = 30 * 60 * 1000;
 const TIMEOUT = 15 * 1000;

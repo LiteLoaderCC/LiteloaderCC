@@ -25,7 +25,7 @@
 
 **Fuck Claude!** 想知道自己的电脑被查了什么，凭什么还得先学会读代码？
 
-所以我写了 **LiteLoaderCC**，一个给 Claude Desktop 用的开源插件框架。我做的核心插件叫 [`anti-check`](builtin-plugins/anti-check/README.zh-CN.md)，把设备检查项和本机取值放到面板里。你也可以在这里管理自己的插件。
+所以我写了 **LiteLoaderCC**，一个给 Claude Desktop 用的开源插件框架。我做的核心插件叫 [`anti-check`](https://github.com/LiteLoaderCC/LiteloaderCC-anti-check/blob/main/README.zh-CN.md)，把设备检查项和本机取值放到面板里。你也可以在这里管理自己的插件。
 
 ## Claude 采集了什么
 
@@ -55,7 +55,7 @@
 </table>
 
 1. **打开面板。** 登录页点「设置 LiteLoaderCC 插件」。已经登录了，就在 Claude 设置里找「LiteLoaderCC」。
-2. **查看检查项。** 左侧选 `anti-check`，默认只展示原始值。这里看到的是本机取值，不是服务器的接收记录。
+2. **查看检查项。** 把 [`anti-check`](https://github.com/LiteLoaderCC/LiteloaderCC-anti-check/blob/main/README.zh-CN.md) 放进插件目录后，左侧选 `anti-check`，默认只展示原始值。这里看到的是本机取值，不是服务器的接收记录。
 3. **管理插件。** 回到「LiteLoaderCC」看已加载的插件，点「检查更新」。新增、更新或停用插件后，完全退出再打开 Claude。
 
 ## 插件
@@ -63,7 +63,7 @@
 | 插件 | 用途 |
 | --- | --- |
 | `liteloader-home` · 内置 | 登录页入口、插件面板、版本和更新 |
-| [`anti-check`](builtin-plugins/anti-check/README.zh-CN.md) · 内置 | 查看设备检查项及原始值 |
+| [`anti-check`](https://github.com/LiteLoaderCC/LiteloaderCC-anti-check/blob/main/README.zh-CN.md) | 查看设备检查项及原始值 |
 | [`network-inspector`](https://github.com/LiteLoaderCC/LiteloaderCC-network-inspector/blob/main/README.zh-CN.md) | 查看桌面端发出的网络请求 |
 | [`devtools-plugin`](https://github.com/LiteLoaderCC/LiteloaderCC-devtools/blob/main/README.zh-CN.md) | 按 F12 打开开发者工具 |
 

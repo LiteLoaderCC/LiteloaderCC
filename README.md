@@ -25,7 +25,7 @@ I found [five ways Claude Desktop reports data](docs/field-reference.md#desktop)
 
 **Fuck Claude!** I shouldn't have to read code to find out what an app checks on my own computer.
 
-So I built **LiteLoaderCC**, an open-source plugin framework for Claude Desktop. Its built-in [anti-check](builtin-plugins/anti-check/README.md) plugin shows the checks and the values observed locally. You can manage your own plugins in the same panel.
+So I built **LiteLoaderCC**, an open-source plugin framework for Claude Desktop. Its [anti-check](https://github.com/LiteLoaderCC/LiteloaderCC-anti-check) plugin shows the checks and the values observed locally. You can manage your own plugins in the same panel.
 
 ## What Claude checks
 
@@ -55,7 +55,7 @@ The installer has its own window for status and logs. To view checks or manage p
 </table>
 
 1. **Open the panel.** Choose **Set up LiteLoaderCC plugins** on the sign-in screen. Already signed in? Look for **LiteLoaderCC** in Claude's settings.
-2. **View device checks.** Select **anti-check** in the sidebar. By default, the panel shows the original values observed on your computer. It's not a record of what the server received.
+2. **View device checks.** Install [`anti-check`](https://github.com/LiteLoaderCC/LiteloaderCC-anti-check) into the plugins folder, then select **anti-check** in the sidebar. By default, the panel shows the original values observed on your computer. It's not a record of what the server received.
 3. **Manage plugins.** Return to **LiteLoaderCC** to see loaded plugins and **Check for updates**. Fully quit and reopen Claude after adding, updating, or disabling a plugin.
 
 ## Plugins
@@ -63,7 +63,7 @@ The installer has its own window for status and logs. To view checks or manage p
 | Plugin | What it does |
 | --- | --- |
 | `liteloader-home` · Built in | Adds the sign-in shortcut, plugin panel, version information, and update checks. |
-| [`anti-check`](builtin-plugins/anti-check/README.md) · Built in | Shows device checks and their original values. |
+| [`anti-check`](https://github.com/LiteLoaderCC/LiteloaderCC-anti-check) | Shows device checks and their original values. |
 | [`network-inspector`](https://github.com/LiteLoaderCC/LiteloaderCC-network-inspector) | Shows network requests made by Claude Desktop. |
 | [`devtools-plugin`](https://github.com/LiteLoaderCC/LiteloaderCC-devtools) | Opens Developer Tools with F12. |
 
