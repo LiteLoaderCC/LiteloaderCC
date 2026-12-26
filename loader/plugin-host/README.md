@@ -217,7 +217,7 @@ module.exports = function (ctx) {
 | `ui.toggle(value, onChange)` | 开关；`onChange` 失败时会拨回原位 |
 | `ui.select(options, value, onChange)` | 下拉框，`options` 为 `[值, 显示文字]` 数组 |
 | `ui.text({ value, placeholder, maxLength }, onChange)` | 文本框，停止输入约 0.4 秒后触发；`maxLength` 默认 200 |
-| `ui.button(label, onClick)` | 按钮 |
+| `ui.button(label, onClick, { primary })` | 按钮，`primary: true` 为醒目的主按钮；`onClick` 完成前不会重复触发 |
 
 `onChange` 和 `onClick` 可以返回 `Promise`，出错时页面顶部会显示错误信息。设置页由 `liteloader-home` 显示，没有该插件时注册不会有任何效果。完整示例见 [`devtools-plugin`](https://github.com/LiteLoaderCC/LiteloaderCC-devtools)。
 

@@ -1,7 +1,7 @@
 {
   "id": "liteloader-home",
   "name": "LiteLoaderCC home",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "The base of LiteLoaderCC: its page in Claude's settings, account menu and login window, with versions, plugin switches, settings and updates, and the notice on the login page",
   "author": "WJZ_P",
   "icon": "icon.svg",

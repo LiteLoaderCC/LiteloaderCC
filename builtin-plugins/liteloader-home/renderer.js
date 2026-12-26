@@ -914,7 +914,15 @@ void main() {
     toggle,
     select,
     text,
-    button: (label, onClick) => button('button', () => attempt(onClick), label),
+    button(label, onClick, { primary = false } = {}) {
+      const node = button(primary ? 'button llcc-primary' : 'button', async () => {
+        if (node.hasAttribute('aria-busy')) return;
+        node.setAttribute('aria-busy', 'true');
+        await attempt(onClick);
+        node.removeAttribute('aria-busy');
+      }, label);
+      return node;
+    },
   });
 
   // ------------------------------------------------------------ home page
@@ -1294,7 +1302,10 @@ void main() {
       font-weight: 360; font-variation-settings: "GRAD" var(--cds-font-grad, 0);
     }
     .llcc-page :is(h2, h3) { margin: 0; font-weight: 600; }
-    .llcc-page button { font: inherit; color: inherit; text-align: start; cursor: pointer; }
+    .llcc-page button { font: inherit; color: inherit; text-align: start; }
+    /* Claude's desktop layout gives all buttons the arrow, with a stronger selector. */
+    .llcc-page :is(button, select) { cursor: pointer !important; }
+    .llcc-page :is(button:disabled, button[aria-busy]) { cursor: default !important; }
     .llcc-page button:focus-visible { outline: 2px solid var(--cds-fill-accent); outline-offset: 2px; }
 
     .llcc-card {
@@ -1342,12 +1353,15 @@ void main() {
     .llcc-button {
       display: flex; flex: none; align-items: center; gap: 8px; padding: 6px 12px;
       border: 0; border-radius: 8px; background: var(--cds-fill-secondary);
+      transition: background-color .15s, box-shadow .15s, transform .1s, opacity .15s;
     }
-    .llcc-button:hover { background: var(--cds-fill-secondary-hover); }
-    .llcc-button:disabled { opacity: .6; cursor: default; }
+    .llcc-button:hover { background: color-mix(in srgb, currentColor 28%, transparent); box-shadow: var(--cds-shadow-sm); }
+    .llcc-button:active { transform: scale(.96); box-shadow: none; }
+    .llcc-button:is(:disabled, [aria-busy]) { opacity: .6; transform: none; box-shadow: none; }
+    @media (prefers-reduced-motion: reduce) { .llcc-button { transition: none; } }
     .llcc-small { padding: 4px 10px; font-size: 13px; }
     .llcc-page .llcc-primary { color: #fff; background: var(--cds-fill-brand); }
-    .llcc-primary:hover { background: var(--cds-fill-brand-hover); }
+    .llcc-page .llcc-primary:hover { background: var(--cds-fill-brand-hover); }
 
     .llcc-slot:empty { display: none; }
     .llcc-content { display: flex; flex-direction: column; gap: 28px; }
