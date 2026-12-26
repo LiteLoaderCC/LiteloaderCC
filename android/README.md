@@ -1,13 +1,17 @@
-# Claude Android 静态调查
+# Claude for Android: privacy review
 
-[**隐私图解（推荐先看）**](PRIVACY-GUIDE.md) · [阅读 1.261218.19 的完整调研报告](REPORT-1.261218.19.md) · [查看本地样本](claude-android-1.261218.19/apk/) · [核对扫描结果](claude-android-1.261218.19/scan/)
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
-本目录独立于桌面端加载器。版本目录仅保存在本机，包含手机提取的 APK、原始 REA 记录和补充检查。Git 忽略版本目录，单独检出仓库时不会取得这些文件。
+[LiteLoaderCC](../README.md) · [Android findings in English](../docs/field-reference.md) · [Illustrated guide (Chinese)](PRIVACY-GUIDE.md) · [Full report for 1.261218.19 (Chinese)](REPORT-1.261218.19.md)
 
-在本目录运行以下命令可复核本次报告及样本的 SHA-256。
+This is a static review of the Android app, separate from the desktop plugin loader. The version-specific directory contains the APK extracted from a phone, raw analysis records, and supplementary checks. These files are kept locally and excluded from Git.
+
+## Verify the archive
+
+If you have the full local archive, run this command from `android/` to check the report and sample files against [SHA256SUMS](SHA256SUMS):
 
 ```sh
 shasum -a 256 -c SHA256SUMS
 ```
 
-比对基准与文件保存在同一台机器上，可检出内容变化，不能独立证明归档时间或提供第三方背书。
+A Git checkout alone does not include the sample files. The checksums and samples were stored on the same machine, so this check detects changes but does not independently establish an archive date or third-party provenance.

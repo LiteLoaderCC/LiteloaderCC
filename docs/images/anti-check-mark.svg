@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="anti-check">
+  <defs>
+    <linearGradient id="ember" x2="0.3" y2="1">
+      <stop stop-color="#f2855e"/>
+      <stop offset="1" stop-color="#e85025"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="200" height="200" rx="45"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="200" height="200" fill="url(#ember)"/>
+    <path d="M0 200 200 0V200Z" fill="#823a24"/>
+    <g transform="translate(14 14) scale(8.6)" fill="none" stroke="#fffaf3" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 2.5l6 2.2v5.3c0 3.4-2.5 5.9-6 7.5-3.5-1.6-6-4.1-6-7.5V4.7zM7.3 9.7l1.9 1.9 3.5-3.7"/>
+    </g>
+  </g>
+</svg>
