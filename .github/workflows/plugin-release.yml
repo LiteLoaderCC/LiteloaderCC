@@ -1,0 +1,57 @@
+# 插件仓库共用的发布流程：检查标签和 plugin.json，打包并创建 Release。
+# 插件仓库里的用法见 loader/plugin-host/README.md 的“发布与更新”。
+name: Plugin release
+
+on:
+  workflow_call:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check the tag and the manifest
+        id: check
+        shell: node {0}
+        run: |
+          const fs = require('fs');
+          const path = require('path');
+          const { execFileSync } = require('child_process');
+          const fail = (text) => { console.log(`::error::${text}`); process.exit(1); };
+
+          const manifest = JSON.parse(fs.readFileSync('plugin.json', 'utf8').replace(/^\uFEFF/, ''));
+          const { id, version } = manifest;
+          const tag = process.env.GITHUB_REF_NAME;
+          if (process.env.GITHUB_REF_TYPE !== 'tag') fail('run this for a tag');
+          if (!/^[a-z0-9._-]+$/i.test(id)) fail(`invalid id in plugin.json: ${id}`);
+          if (!/^\d+\.\d+\.\d+$/.test(version)) fail(`version must look like 1.2.3: ${version}`);
+          if (tag !== `v${version}`) fail(`tag ${tag} does not match version ${version} in plugin.json`);
+          for (const key of ['main', 'renderer', 'icon']) {
+            if (manifest[key] && !fs.existsSync(manifest[key])) fail(`${key} not found: ${manifest[key]}`);
+          }
+
+          // The limits of the updater in liteloader-home/updates.cjs.
+          const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0')
+            .filter((name) => name && !name.startsWith('.'));
+          const size = files.reduce((sum, name) => sum + fs.statSync(name).size, 0);
+          if (files.length > 500) fail(`more than 500 files: ${files.length}`);
+          if (size > 20 * 1024 * 1024) fail(`larger than 20 MB: ${size} bytes`);
+          for (const name of files.filter((file) => ['.js', '.cjs', '.mjs'].includes(path.extname(file)))) {
+            execFileSync(process.execPath, ['--check', name], { stdio: 'inherit' });
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `id=${id}\nversion=${version}\n`);
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.check.outputs.id }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          # Unpacks to a directory that can go straight into the plugin directory.
+          git archive --format=zip --prefix="$ID/" --output="$RUNNER_TEMP/$ID-$VERSION.zip" HEAD ':!.github' ':!.gitignore'
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/$ID-$VERSION.zip" --title "$ID $VERSION" --generate-notes --verify-tag

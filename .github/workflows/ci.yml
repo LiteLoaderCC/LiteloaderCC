@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check the translations
+        run: node installer/check-i18n.mjs
+      - name: Test the plugin updater
+        run: node --test tests/updates.test.cjs
+      - name: Test the installer
+        working-directory: installer/src-tauri
+        run: cargo test --locked --lib
