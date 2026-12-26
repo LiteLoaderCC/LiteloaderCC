@@ -24,6 +24,7 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 - 面板分成两个一级区块：**桌面端设备检查** 和 **Claude Code CLI**。桌面端内部再把 **Umber Finch 模块**（内层 given、内层原生查询、高级原始覆盖）单独标出，外层 facts 放在它前面；两边字段不会混在一起。
 - **启用 Anti-block（桌面端 + CLI）**：总开关，同时控制桌面 device-check hook 和 Claude Code CLI 上报改写；关闭时全部透传。打开且尚无规则时会自动生成一套固定随机配置，避免只切开关却没有实际屏蔽桌面字段。
 - **生成随机配置**：从多套相互搭配的普通桌面环境中随机生成一套（CPU/内存/主板/BIOS/GPU/Windows 版本构建号相互配套），把 GUID、安装时间、BootId 等身份字段固定下来；同时给内层 given 设置安全默认（d10=false、d25=000、d28=false、d31=dpapi、d129=2 + 随机 k、d130=false、d176/d177=0、a=通用路径、b=DIRECT），并开启 d39 软件证明。生成后每次检查不会变化；再次点击会换一套。不再保留“全部随机”按钮。**全部恢复原样**会清空规则并关闭 Anti-block。
+- **真实硬件候选表**：`hardware-data.cjs` 收录 325 个桌面 CPU、454 块真实主板（带 socket）、268 个桌面独立 GPU（真实 PCI vendor:device ID）和 11 档 4 GB 倍数内存容量（8~256 GB）；CPU 与主板按 socket 匹配，GPU 驱动版本按厂商（NVIDIA/AMD/Intel）匹配。数据来源见文件头注释：Wikipedia 的 AMD Ryzen / Intel Core desktop 列表、Pangoly 主板库和 pciutils 的 `pci.ids`。
 - **面板头部状态**：显示解密状态（完整载荷已解密 / 等待密钥 / 密钥不匹配 / 未找到载荷）、Claude 版本与载荷信息、三个 hook 状态（✓ / ✕ / … 图标）、外层改写/启用规则计数，以及 32 字节密钥（HEX + base64url，可复制）。加密文件含多个互斥候选块，只需解密一个块就已还原完整载荷；面板会显示“命中候选块 2/4”。
 - **默认值取向**：生成随机配置时，对隐蔽不利的项取 false/干净值（远程调试器、Wine、VM 特征、Defender 被动/关闭、hosts 改写、DevTools、非默认 userData、非公共 TLS 根、代理等为 false/干净）；单项“随机”的安全相关默认值也改为 false/正常。
 - 每个可 mock 字段都有三种模式：
@@ -144,6 +145,7 @@ await claudePlugins.invoke('anti-check', 'getStatus');
 ## 实现
 
 - `catalog.cjs`：可 mock 字段、随机生成器、类型解析与原生返回编码。
+- `hardware-data.cjs`：CPU、主板、GPU、驱动版本和内存容量的真实候选表。
 - `mock-core.cjs`：worker 侧规则匹配与 `umberFinchAsk` 包装。
 - `worker-hook.cjs`：由 `utilityProcess.fork` 注入 heavy-work worker，先 patch `@ant/claude-native` 的 `umberFinchAsk` 和任务 MessagePort 的 given，再加载原 worker。
 - `decrypt.cjs`：尝试每个候选 AES-256-GCM 块并解析解密后的 descriptor + wasm。

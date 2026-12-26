@@ -1,8 +1,8 @@
 {
   "id": "anti-check",
   "name": "anti-check",
-  "version": "1.6.2",
-  "description": "Unified anti-block with separate desktop device-check and Claude Code CLI sections, random profile, given/d39 mocking, CLI rewrite switches, original-value display and payload decryption",
+  "version": "1.7.0",
+  "description": "Unified anti-block with researched real-hardware candidate tables, socket-compatible CPU/motherboard profiles, separate desktop/CLI sections, given/d39 mocking and CLI telemetry rewriting",
   "author": "WJZ_P",
   "icon": "icon.svg",
   "main": "main.cjs",

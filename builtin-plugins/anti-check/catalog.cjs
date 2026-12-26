@@ -4,6 +4,7 @@
 // - outer items are edited in the device_check_token request's `sync.r` JSON;
 // - inner items override matching `umberFinchAsk` queries in the heavy-work worker.
 const crypto = require('node:crypto');
+const hardware = require('./hardware-data.cjs');
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const int = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
@@ -22,20 +23,16 @@ const BUILDS = [
   '22631.1.amd64fre.ni_release.220506-1250+4160',
   '19045.1.amd64fre.vb_release.191206-1406+6200',
 ];
-const CPU_MODELS = [
-  'AMD Ryzen 7 9800X3D 8-Core Processor',
-  'AMD Ryzen 9 7950X 16-Core Processor',
-  'Intel(R) Core(TM) i7-14700K',
-  'Intel(R) Core(TM) Ultra 9 285K',
-  'Intel(R) Core(TM) i5-14600K',
+const CPU_MODELS = hardware.CPUS.map((entry) => entry.model);
+const CPU_THREADS = [...new Set(hardware.CPUS.map((entry) => entry.threads))].sort((a, b) => a - b);
+const GPU_SETS = hardware.GPUS.map((entry) => [entry.id]);
+const GPU_DRIVERS = [
+  ...hardware.GPU_DRIVERS.nvidia,
+  ...hardware.GPU_DRIVERS.amd,
+  ...hardware.GPU_DRIVERS.intel,
 ];
-const GPU_SETS = [
-  ['10de:2684'], ['10de:2c05'], ['1002:744c'], ['1002:13c0'],
-  ['10de:2684', '1002:13c0'], ['10de:2c05', '1414:8c'],
-];
-const GPU_DRIVERS = ['32.0.16.2101', '31.0.15.5222', '32.0.15.7628', '31.0.240.2001'];
-const BIOS_VENDORS = ['Micro-Star International Co., Ltd.', 'Gigabyte Technology Co., Ltd.', 'ASUSTeK COMPUTER INC.', 'ASRock', 'Dell Inc.', 'Lenovo'];
-const BIOS_PRODUCTS = ['MS-7E61', 'X670E AORUS MASTER', 'B760M MORTAR', 'ROG STRIX Z790-A GAMING WIFI', '0P0F', '21H1'];
+const BIOS_VENDORS = [...new Set(hardware.MOTHERBOARDS.map((entry) => entry.manufacturer))];
+const BIOS_PRODUCTS = [...new Set(hardware.MOTHERBOARDS.map((entry) => entry.product))];
 const BUILD_NUMBERS = ['26100', '26200', '22631', '19045'];
 const EDITIONS = ['Professional', 'Home', 'Core', 'Enterprise', 'Education'];
 const START_OPTIONS = [
@@ -92,14 +89,14 @@ const ITEMS = [
     title: { zh: 'CPU 核心数', en: 'CPU core count' },
     description: { zh: '外层 d6，超过 32 会被省略', en: 'Outer d6, omitted above 32' },
     placeholder: '16',
-    random: () => int(4, 32),
+    random: () => pick(CPU_THREADS),
   },
   {
     id: 'fact.d7', layer: 'outer', group: 'outer', field: 'd7', kind: 'int',
     title: { zh: '内存（MB）', en: 'Memory (MB)' },
     description: { zh: '外层 d7', en: 'Outer d7' },
     placeholder: '32768',
-    random: () => int(8, 128) * 1024,
+    random: () => pick(hardware.MEMORY_MB),
   },
   {
     id: 'fact.d8', layer: 'outer', group: 'outer', field: 'd8', kind: 'list',
@@ -773,57 +770,29 @@ function applyFacts(facts, rules) {
   return changed;
 }
 
-const RANDOM_PROFILES = [
+const OS_PROFILES = [
   {
     osVersion: '10.0.26200',
     buildLab: '26200.1.amd64fre.ge_release.250101-1200',
     ubr: 2800,
-    cpu: 'AMD Ryzen 7 9800X3D 8-Core Processor',
-    cores: 16,
-    memoryMB: 32768,
-    gpu: ['10de:2c05'],
-    gpuDriver: '32.0.16.2101',
-    biosVendor: 'Micro-Star International Co., Ltd.',
-    biosProduct: 'MS-7E61',
     edition: 'Professional',
   },
   {
     osVersion: '10.0.26100',
     buildLab: '26100.1.amd64fre.ge_release.240331-1435',
     ubr: 1742,
-    cpu: 'Intel(R) Core(TM) i7-14700K',
-    cores: 28,
-    memoryMB: 32768,
-    gpu: ['10de:2684'],
-    gpuDriver: '32.0.15.7628',
-    biosVendor: 'ASUSTeK COMPUTER INC.',
-    biosProduct: 'ROG STRIX Z790-A GAMING WIFI',
     edition: 'Professional',
   },
   {
     osVersion: '10.0.26200',
     buildLab: '26200.1.amd64fre.ge_release.250101-1200',
     ubr: 2800,
-    cpu: 'AMD Ryzen 9 7950X 16-Core Processor',
-    cores: 32,
-    memoryMB: 65536,
-    gpu: ['1002:744c'],
-    gpuDriver: '31.0.240.2001',
-    biosVendor: 'Gigabyte Technology Co., Ltd.',
-    biosProduct: 'X670E AORUS MASTER',
     edition: 'Professional',
   },
   {
     osVersion: '10.0.26100',
     buildLab: '26100.1.amd64fre.ge_release.240331-1435',
     ubr: 3915,
-    cpu: 'Intel(R) Core(TM) Ultra 9 285K',
-    cores: 24,
-    memoryMB: 65536,
-    gpu: ['10de:2c05'],
-    gpuDriver: '32.0.16.2101',
-    biosVendor: 'ASRock',
-    biosProduct: 'Z890 Taichi',
     edition: 'Professional',
   },
 ];
@@ -832,7 +801,19 @@ const RANDOM_PROFILES = [
 // once when the user clicks generate-random-config and then stored as fixed
 // values; they do not change on every check.
 function generateRandomProfileRules() {
-  const profile = pick(RANDOM_PROFILES);
+  const profile = pick(OS_PROFILES);
+  const board = pick(hardware.MOTHERBOARDS);
+  const socketCpus = hardware.CPUS.filter((entry) => entry.socket === board.socket);
+  const cpu = pick(socketCpus.length ? socketCpus : hardware.CPUS);
+  const gpu = pick(hardware.GPUS);
+  const gpuDrivers = hardware.GPU_DRIVERS[gpu.vendor] || hardware.GPU_DRIVERS.nvidia;
+  const gpuDriver = pick(gpuDrivers);
+  const memoryPool = cpu.tier === 'high'
+    ? hardware.MEMORY_MB.filter((mb) => mb >= 16384)
+    : cpu.tier === 'mid'
+      ? hardware.MEMORY_MB.filter((mb) => mb >= 8192)
+      : hardware.MEMORY_MB.filter((mb) => mb <= 65536);
+  const memoryMB = pick(memoryPool.length ? memoryPool : hardware.MEMORY_MB);
   const buildNumber = profile.buildLab.split('.')[0];
   const buildString = `${profile.buildLab}+${profile.ubr}`;
   const values = {
@@ -840,19 +821,19 @@ function generateRandomProfileRules() {
     'fact.d2': buildString,
     'fact.d3': 'x64',
     'fact.d4': false,
-    'fact.d5': profile.cpu,
-    'fact.d6': profile.cores,
-    'fact.d7': profile.memoryMB,
-    'fact.d8': profile.gpu.slice(),
-    'fact.d9': profile.gpuDriver,
+    'fact.d5': cpu.model,
+    'fact.d6': cpu.threads,
+    'fact.d7': memoryMB,
+    'fact.d8': [gpu.id],
+    'fact.d9': gpuDriver,
     'fact.d12': 24,
     'fact.d13': int(15, 2880),
     'fact.d22': false,
     'fact.d24': false,
     'fact.d29': 'msix',
     'fact.d40': false,
-    'fact.d45': profile.biosProduct,
-    'fact.d46': profile.biosVendor,
+    'fact.d45': board.product,
+    'fact.d46': board.manufacturer,
     'fact.d59': pick([512, 1024, 2048, 4096]),
     'fact.d68': false,
     'inner.machineGuid': uuid(),
