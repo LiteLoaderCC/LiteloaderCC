@@ -6,6 +6,10 @@
   const TEXT = {
     en: {
       settingsTitle: 'Detection and filtering',
+      desktopSection: 'Desktop device check',
+      desktopSectionHint: 'Fields collected and evaluated by Claude Desktop device-check: outer facts, inner native queries, given context and d39 proof.',
+      cliSection: 'Claude Code CLI',
+      cliSectionHint: 'Switches for rewriting Claude Code CLI telemetry and /v1/messages identifiers before they are sent.',
       enable: 'Enable Anti-block (desktop + CLI)',
       enableHint: 'One master switch for desktop device-check mocking and Claude Code CLI telemetry rewriting. Off passes everything through.',
       randomConfig: 'Generate random profile',
@@ -59,6 +63,10 @@
     },
     'zh-CN': {
       settingsTitle: '检测与过滤',
+      desktopSection: '桌面端设备检查',
+      desktopSectionHint: 'Claude Desktop 设备检查采集的字段：外层 facts、内层原生查询、given 上下文和 d39 证明。',
+      cliSection: 'Claude Code CLI',
+      cliSectionHint: 'Claude Code CLI 上报改写开关：遥测字段和 /v1/messages 中的设备/环境标识。',
       enable: '启用 Anti-block（桌面端 + CLI）',
       enableHint: '同时控制桌面设备检查 mock 和 Claude Code CLI 上报改写；关闭时全部透传。',
       randomConfig: '生成随机配置',
@@ -112,6 +120,10 @@
     },
     'zh-TW': {
       settingsTitle: '檢測與過濾',
+      desktopSection: '桌面端裝置檢查',
+      desktopSectionHint: 'Claude Desktop 裝置檢查採集的欄位：外層 facts、內層原生查詢、given 上下文和 d39 證明。',
+      cliSection: 'Claude Code CLI',
+      cliSectionHint: 'Claude Code CLI 上報改寫開關：遙測欄位和 /v1/messages 中的裝置/環境識別。',
       enable: '啟用 Anti-block（桌面端 + CLI）',
       enableHint: '同時控制桌面裝置檢查 mock 和 Claude Code CLI 上報改寫；關閉時全部透傳。',
       randomConfig: '產生隨機設定',
@@ -443,7 +455,18 @@
               state = await claudePlugins.invoke(PLUGIN_ID, 'setFlag', 'antiBlock', on);
             })))));
 
-        for (const group of catalog.groups) addGroup(group.id);
+        const allGroups = catalog.groups || [];
+        const desktopGroups = allGroups.filter((group) => group.platform !== 'cli');
+        const cliGroups = allGroups.filter((group) => group.platform === 'cli');
+        const platformHeading = (title, hint) => HTML('div', {
+          class: 'anti-check-platform-head',
+          style: 'display:flex;flex-direction:column;gap:3px;padding-top:4px;',
+        },
+          HTML('h2', { style: 'margin:0;font-size:20px;line-height:26px;font-weight:700;letter-spacing:.01em;', text: title }),
+          hint ? HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:18px;', text: hint }) : null);
+
+        add(platformHeading(text.desktopSection, text.desktopSectionHint));
+        for (const group of desktopGroups) addGroup(group.id);
 
         const rawTemplate = state.rawRules && state.rawRules.length
           ? state.rawRules
@@ -465,6 +488,11 @@
             draw();
           })));
         add(styleGroup(ui.group(text.advanced, ui.row({ title: text.rawTitle, description: text.rawHint }, rawControl))));
+
+        if (cliGroups.length) {
+          add(platformHeading(text.cliSection, text.cliSectionHint));
+          for (const group of cliGroups) addGroup(group.id);
+        }
 
         container.replaceChildren(next);
       }

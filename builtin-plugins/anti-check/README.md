@@ -21,6 +21,7 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 
 ## 设置页
 
+- 面板分成两个一级区块：**桌面端设备检查**（外层 facts、内层 given、内层查询、高级原始规则）和 **Claude Code CLI**（CLI 上报改写开关），不会再混在一起。
 - **启用 Anti-block（桌面端 + CLI）**：总开关，同时控制桌面 device-check hook 和 Claude Code CLI 上报改写；关闭时全部透传。打开且尚无规则时会自动生成一套固定随机配置，避免只切开关却没有实际屏蔽桌面字段。
 - **生成随机配置**：从多套相互搭配的普通桌面环境中随机生成一套（CPU/内存/主板/BIOS/GPU/Windows 版本构建号相互配套），把 GUID、安装时间、BootId 等身份字段固定下来；同时给内层 given 设置安全默认（d10=false、d25=000、d28=false、d31=dpapi、d129=2 + 随机 k、d130=false、d176/d177=0、a=通用路径、b=DIRECT），并开启 d39 软件证明。生成后每次检查不会变化；再次点击会换一套。不再保留“全部随机”按钮。**全部恢复原样**会清空规则并关闭 Anti-block。
 - **面板头部状态**：显示解密状态（完整载荷已解密 / 等待密钥 / 密钥不匹配 / 未找到载荷）、Claude 版本与载荷信息、三个 hook 状态（✓ / ✕ / … 图标）、外层改写/启用规则计数，以及 32 字节密钥（HEX + base64url，可复制）。加密文件含多个互斥候选块，只需解密一个块就已还原完整载荷；面板会显示“命中候选块 2/4”。
@@ -62,6 +63,16 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 ## CLI 上报改写
 
 `anti-check` 提供 `cli-transform.cjs`，由同级 `network-inspector` 的 Claude Code 代理在请求转发前调用。它读取同一份 `anti-check-runtime.json`，只有当 `antiBlock` 为 true 且 `hostPid` 等于当前 Electron 主进程 PID 时才生效，避免插件禁用后残留配置误触发。
+
+设置页的 **Claude Code CLI** 区块有以下开关（随机配置会全部固定为 true；设为“原样”会写入显式 pass 规则，关闭对应改写）：
+
+- `cli.rewriteDeviceId`：替换遥测和 `/v1/messages` 中的 `device_id` / `rh`
+- `cli.rewriteProcess`：合成 `process` 内存/CPU 画像
+- `cli.rewriteEnv`：归一化 `env` 里的 CI/远程/特殊环境标志
+- `cli.rewriteInit`：归一化 `tengu_init` 仓库/权限/MCP 画像
+- `cli.rewriteFlags`：归一化 `tengu_cli_flags`
+- `cli.rewritePermissions`：归一化 `permissionMode` / `permission_mode`
+- `cli.redactPaths`：替换 metadata/路径里的用户名
 
 - **`POST /api/event_logging/v2/batch`**：
   - `device_id` 统一替换成持久化假 64 位 hex；`rh` 替换成假 16 位 hex。

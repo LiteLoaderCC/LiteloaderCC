@@ -29,9 +29,10 @@ function normalizeSettings(value) {
   const rules = {};
   if (src.rules && typeof src.rules === 'object') {
     for (const [id, raw] of Object.entries(src.rules)) {
-      if (!catalog.BY_ID.has(id)) continue;
+      const item = catalog.BY_ID.get(id);
+      if (!item) continue;
       const rule = catalog.normalizeRule(raw);
-      if (rule.mode !== 'pass') rules[id] = rule;
+      if (rule.mode !== 'pass' || item.layer === 'cli') rules[id] = rule;
     }
   }
   const enabled = src.antiBlock !== undefined ? src.antiBlock === true : src.enabled !== false;
@@ -109,6 +110,20 @@ module.exports = function (ctx) {
     } catch (err) {
       settings = normalizeSettings({ ...settings, rules: generated });
       log('auto profile failed:', err && err.message ? err.message : err);
+    }
+  }
+  // Migrate older profiles that predate the CLI rewrite switches. If any CLI
+  // switch already exists (including an explicit passthrough), leave the set
+  // untouched so user choices are preserved.
+  const cliItemIds = catalog.ITEMS.filter((item) => item.layer === 'cli').map((item) => item.id);
+  if (settings.enabled && cliItemIds.length && !cliItemIds.some((id) => Object.prototype.hasOwnProperty.call(settings.rules, id))) {
+    const rules = { ...settings.rules };
+    for (const id of cliItemIds) rules[id] = { mode: 'fixed', value: 'true' };
+    try {
+      const saved = ctx.setSettings({ ...settings, rules });
+      settings = normalizeSettings(saved && typeof saved === 'object' ? saved : { ...settings, rules });
+    } catch {
+      settings = normalizeSettings({ ...settings, rules });
     }
   }
   // Put runtime files beside the plugin directory (pluginHome), not inside the
@@ -566,13 +581,18 @@ module.exports = function (ctx) {
     const on = value === true;
     const next = { ...settings, enabled: on, antiBlock: on };
     if (on && Object.keys(settings.rules).length === 0) next.rules = catalog.generateRandomProfileRules();
+    if (on && !cliItemIds.some((id) => Object.prototype.hasOwnProperty.call(next.rules || {}, id))) {
+      next.rules = { ...(next.rules || {}) };
+      for (const id of cliItemIds) next.rules[id] = { mode: 'fixed', value: 'true' };
+    }
     return save(next);
   });
   ctx.rpc.handle('setRule', (id, rule) => {
     if (typeof id !== 'string' || !catalog.BY_ID.has(id)) throw new Error('unknown item: ' + id);
+    const item = catalog.BY_ID.get(id);
     const normalized = catalog.normalizeRule(rule);
     const rules = { ...settings.rules };
-    if (normalized.mode === 'pass') delete rules[id]; else rules[id] = normalized;
+    if (normalized.mode === 'pass' && item.layer !== 'cli') delete rules[id]; else rules[id] = normalized;
     return save({ ...settings, rules });
   });
   ctx.rpc.handle('setRules', (input) => {
@@ -580,8 +600,9 @@ module.exports = function (ctx) {
     const rules = { ...settings.rules };
     for (const [id, rule] of Object.entries(input)) {
       if (!catalog.BY_ID.has(id)) throw new Error('unknown item: ' + id);
+      const item = catalog.BY_ID.get(id);
       const normalized = catalog.normalizeRule(rule);
-      if (normalized.mode === 'pass') delete rules[id]; else rules[id] = normalized;
+      if (normalized.mode === 'pass' && item.layer !== 'cli') delete rules[id]; else rules[id] = normalized;
     }
     return save({ ...settings, rules });
   });

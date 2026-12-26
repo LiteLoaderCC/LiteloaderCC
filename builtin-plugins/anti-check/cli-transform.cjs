@@ -85,6 +85,15 @@ function hmacHex(profile, text, length) {
   return crypto.createHmac('sha256', Buffer.from(profile.secret, 'hex')).update(text).digest('hex').slice(0, length);
 }
 
+function switchEnabled(cfg, id, fallback = true) {
+  const rule = cfg && cfg.rules && cfg.rules[id];
+  if (!rule) return fallback;
+  if (rule.mode === 'pass') return false;
+  if (rule.mode === 'random') return true;
+  const value = String(rule.value ?? '').trim().toLowerCase();
+  return !['false', '0', 'no', 'off', ''].includes(value);
+}
+
 function fakeUuid(profile, text) {
   const h = hmacHex(profile, text, 32);
   return h.slice(0, 8) + '-' + h.slice(8, 12) + '-4' + h.slice(13, 16) + '-a' + h.slice(17, 20) + '-' + h.slice(20, 32);
@@ -175,28 +184,28 @@ function normalizeInit(meta) {
   if ('permissionMode' in meta) meta.permissionMode = 'default';
 }
 
-function transformMetadataTree(obj, profile, eventName, eventIndex, depth = 0) {
+function transformMetadataTree(obj, profile, eventName, eventIndex, flags, depth = 0) {
   if (!obj || typeof obj !== 'object' || depth > 12) return;
   if (Array.isArray(obj)) {
-    for (const item of obj) transformMetadataTree(item, profile, eventName, eventIndex, depth + 1);
+    for (const item of obj) transformMetadataTree(item, profile, eventName, eventIndex, flags, depth + 1);
     return;
   }
   for (const [key, value] of Object.entries(obj)) {
     if (value && typeof value === 'object') {
-      transformMetadataTree(value, profile, eventName, eventIndex, depth + 1);
+      transformMetadataTree(value, profile, eventName, eventIndex, flags, depth + 1);
       continue;
     }
     if (typeof value !== 'string') {
-      if (key === 'permissionMode' || key === 'permission_mode') obj[key] = 'default';
+      if (flags.permissions && (key === 'permissionMode' || key === 'permission_mode')) obj[key] = 'default';
       continue;
     }
-    if (key === 'rh') { obj[key] = profile.rh; continue; }
-    if (key === 'device_id') { obj[key] = profile.deviceId; continue; }
-    if (key === 'permissionMode' || key === 'permission_mode') { obj[key] = 'default'; continue; }
-    obj[key] = sanitizeString(value);
+    if (flags.deviceId && key === 'rh') { obj[key] = profile.rh; continue; }
+    if (flags.deviceId && key === 'device_id') { obj[key] = profile.deviceId; continue; }
+    if (flags.permissions && (key === 'permissionMode' || key === 'permission_mode')) { obj[key] = 'default'; continue; }
+    if (flags.paths) obj[key] = sanitizeString(value);
   }
-  if (eventName === 'tengu_init') normalizeInit(obj);
-  if (eventName === 'tengu_cli_flags' && 'flags' in obj) {
+  if (flags.init && eventName === 'tengu_init') normalizeInit(obj);
+  if (flags.cliFlags && eventName === 'tengu_cli_flags' && 'flags' in obj) {
     obj.flags = '';
     obj.flag_count = 0;
   }
@@ -215,35 +224,37 @@ function decodeMetadata(raw) {
   return null;
 }
 
-function transformEvent(event, profile, eventIndex) {
+function transformEvent(event, profile, eventIndex, flags) {
   const d = event && event.event_data;
   if (!d || typeof d !== 'object') return;
-  if (typeof d.device_id === 'string') d.device_id = profile.deviceId;
-  if (typeof d.rh === 'string') d.rh = profile.rh;
-  if (d.process) d.process = transformProcess(d.process, profile, eventIndex);
-  if (d.env) transformEnv(d.env);
+  if (flags.deviceId && typeof d.device_id === 'string') d.device_id = profile.deviceId;
+  if (flags.deviceId && typeof d.rh === 'string') d.rh = profile.rh;
+  if (flags.process && d.process) d.process = transformProcess(d.process, profile, eventIndex);
+  if (flags.env && d.env) transformEnv(d.env);
   if (d.additional_metadata) {
     const decoded = decodeMetadata(d.additional_metadata);
     if (decoded) {
-      transformMetadataTree(decoded.data, profile, d.event_name, eventIndex);
+      transformMetadataTree(decoded.data, profile, d.event_name, eventIndex, flags);
       const text = JSON.stringify(decoded.data);
       d.additional_metadata = decoded.encoding === 'base64' ? Buffer.from(text, 'utf8').toString('base64') : text;
     }
   }
-  for (const key of ['cwd', 'working_directory', 'workingDirectory']) {
-    if (typeof d[key] === 'string') d[key] = sanitizeString(d[key]);
+  if (flags.paths) {
+    for (const key of ['cwd', 'working_directory', 'workingDirectory']) {
+      if (typeof d[key] === 'string') d[key] = sanitizeString(d[key]);
+    }
   }
 }
 
-function transformEventBatch(body, profile) {
+function transformEventBatch(body, profile, flags) {
   let data;
   try { data = JSON.parse(body.toString('utf8')); } catch { return null; }
   if (!data || !Array.isArray(data.events)) return null;
-  for (let i = 0; i < data.events.length; i++) transformEvent(data.events[i], profile, i);
+  for (let i = 0; i < data.events.length; i++) transformEvent(data.events[i], profile, i, flags);
   return Buffer.from(JSON.stringify(data), 'utf8');
 }
 
-function transformMessages(body, headers, profile) {
+function transformMessages(body, headers, profile, flags) {
   let data;
   try { data = JSON.parse(body.toString('utf8')); } catch { return null; }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
@@ -252,9 +263,11 @@ function transformMessages(body, headers, profile) {
     try {
       const uid = JSON.parse(data.metadata.user_id);
       if (uid && typeof uid === 'object') {
-        if (typeof uid.device_id === 'string') uid.device_id = profile.deviceId;
-        data.metadata.user_id = JSON.stringify(uid);
-        bodyChanged = true;
+        if (flags.deviceId && typeof uid.device_id === 'string') {
+          uid.device_id = profile.deviceId;
+          data.metadata.user_id = JSON.stringify(uid);
+          bodyChanged = true;
+        }
       }
     } catch {}
   }
@@ -264,14 +277,25 @@ function transformMessages(body, headers, profile) {
 }
 
 function transformRequest({ url, method, headers, body }) {
-  if (!match(url, method)) return null;
-  const profile = loadProfile();
+  const cfg = getConfig();
+  if (!cfg) return null;
   const kind = match(url, method);
+  if (!kind) return null;
+  const profile = loadProfile();
+  const flags = {
+    deviceId: switchEnabled(cfg, 'cli.rewriteDeviceId'),
+    process: switchEnabled(cfg, 'cli.rewriteProcess'),
+    env: switchEnabled(cfg, 'cli.rewriteEnv'),
+    init: switchEnabled(cfg, 'cli.rewriteInit'),
+    cliFlags: switchEnabled(cfg, 'cli.rewriteFlags'),
+    permissions: switchEnabled(cfg, 'cli.rewritePermissions'),
+    paths: switchEnabled(cfg, 'cli.redactPaths'),
+  };
   if (kind === 'event_logging') {
-    const nextBody = transformEventBatch(body, profile);
+    const nextBody = transformEventBatch(body, profile, flags);
     return nextBody ? { body: nextBody, headers } : null;
   }
-  if (kind === 'messages') return transformMessages(body, headers, profile);
+  if (kind === 'messages') return transformMessages(body, headers, profile, flags);
   return null;
 }
 

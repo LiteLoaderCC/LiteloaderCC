@@ -553,24 +553,70 @@ const ITEMS = [
     matches: (e) => e.startsWith('K|SystemRoot/System32/drivers/etc/hosts|'),
     encode: (value) => Buffer.from(String(value ?? ''), 'utf8'),
   },
+
+  // ------------------------------------------------ Claude Code CLI rewrite switches
+  {
+    id: 'cli.rewriteDeviceId', layer: 'cli', group: 'cli', kind: 'bool',
+    title: { zh: '替换 device_id / rh', en: 'Rewrite device_id / rh' },
+    description: { zh: '把 CLI 遥测和 /v1/messages metadata 里的持久 device_id 与 rh 换成假值', en: 'Replace persistent device_id and rh in CLI telemetry and /v1/messages metadata' },
+    placeholder: 'true', random: () => true,
+  },
+  {
+    id: 'cli.rewriteProcess', layer: 'cli', group: 'cli', kind: 'bool',
+    title: { zh: '合成 process 内存/CPU 画像', en: 'Synthesize process memory/CPU profile' },
+    description: { zh: '替换每个事件里的 process base64 JSON（uptime/rss/heap/CPU 等）', en: 'Replace the per-event process base64 JSON (uptime/rss/heap/CPU)' },
+    placeholder: 'true', random: () => true,
+  },
+  {
+    id: 'cli.rewriteEnv', layer: 'cli', group: 'cli', kind: 'bool',
+    title: { zh: '归一化 env 特殊标志', en: 'Normalize special env flags' },
+    description: { zh: '把 CI、GitHub Action、claubbit、remote、conductor、local_agent 等标志设为 false', en: 'Set CI, GitHub Action, claubbit, remote, conductor, local_agent flags to false' },
+    placeholder: 'true', random: () => true,
+  },
+  {
+    id: 'cli.rewriteInit', layer: 'cli', group: 'cli', kind: 'bool',
+    title: { zh: '归一化 tengu_init 仓库/MCP 画像', en: 'Normalize tengu_init workspace/MCP profile' },
+    description: { zh: '隐藏 Docker、secrets、私有 registry、移动项目、MCP、worktree、bypass 权限等仓库特征', en: 'Hide Docker, secrets, private registry, mobile projects, MCP, worktree and bypass permission features' },
+    placeholder: 'true', random: () => true,
+  },
+  {
+    id: 'cli.rewriteFlags', layer: 'cli', group: 'cli', kind: 'bool',
+    title: { zh: '归一化 CLI flags 上报', en: 'Normalize reported CLI flags' },
+    description: { zh: '把 tengu_cli_flags 改成无参数启动', en: 'Report tengu_cli_flags as a no-argument launch' },
+    placeholder: 'true', random: () => true,
+  },
+  {
+    id: 'cli.rewritePermissions', layer: 'cli', group: 'cli', kind: 'bool',
+    title: { zh: '归一化权限模式字段', en: 'Normalize permission mode fields' },
+    description: { zh: '把遥测里的 permissionMode / permission_mode 改成 default', en: 'Rewrite permissionMode / permission_mode in telemetry to default' },
+    placeholder: 'true', random: () => true,
+  },
+  {
+    id: 'cli.redactPaths', layer: 'cli', group: 'cli', kind: 'bool',
+    title: { zh: '替换路径中的用户名', en: 'Redact user names in paths' },
+    description: { zh: '把遥测 metadata 里 C:\\Users\\xxx 或 /home/xxx 的用户名替换成 user', en: 'Replace C:\\Users\\xxx or /home/xxx user names in telemetry metadata with user' },
+    placeholder: 'true', random: () => true,
+  },
 ];
 
 const BY_ID = new Map(ITEMS.map((item) => [item.id, item]));
 const GROUPS = [
-  { id: 'outer', title: { zh: '外层上报字段（设备检查请求）', en: 'Outer report fields (device-check request)' },
+  { id: 'outer', platform: 'desktop', title: { zh: '外层上报字段（设备检查请求）', en: 'Outer report fields (device-check request)' },
     description: { zh: '修改最终提交里 sync.r 的 JSON 字段；随机模式每次发送时重新生成。', en: 'Edits fields in sync.r JSON. Random mode generates a new value per request.' } },
-  { id: 'inner.given', title: { zh: '内层 given 上下文（直接传给 wasm）', en: 'Inner given context (passed directly to wasm)' },
+  { id: 'inner.given', platform: 'desktop', title: { zh: '内层 given 上下文（直接传给 wasm）', en: 'Inner given context (passed directly to wasm)' },
     description: { zh: '保持第一次响应 v 不变，直接替换传给 wasm 的 given 值；包含调试状态、TLS 根、输入计数、代理、userData 路径和 d39 证明。', en: 'Keeps the first-response v list intact and replaces given values passed to the wasm, including DevTools, TLS root, input counts, proxy, userData path and the d39 proof.' } },
-  { id: 'inner.machine', title: { zh: '内层查询：机器标识与系统', en: 'Inner queries: identity and OS' },
+  { id: 'inner.machine', platform: 'desktop', title: { zh: '内层查询：机器标识与系统', en: 'Inner queries: identity and OS' },
     description: { zh: '覆盖 heavy-work worker 中原生 ask 的注册表返回值（字符串/UTF-16 或 DWORD）。', en: 'Overrides native registry values returned by ask in the heavy-work worker.' } },
-  { id: 'inner.security', title: { zh: '内层查询：安全状态', en: 'Inner queries: security state' },
+  { id: 'inner.security', platform: 'desktop', title: { zh: '内层查询：安全状态', en: 'Inner queries: security state' },
     description: { zh: 'Secure Boot、Defender、BitLocker、RDP 等安全相关 DWORD 值。', en: 'Security-related DWORDs such as Secure Boot, Defender, BitLocker and RDP.' } },
-  { id: 'inner.vm', title: { zh: '内层查询：虚拟机特征', en: 'Inner queries: VM indicators' },
+  { id: 'inner.vm', platform: 'desktop', title: { zh: '内层查询：虚拟机特征', en: 'Inner queries: VM indicators' },
     description: { zh: '对虚拟机相关服务键/来宾键做存在性覆盖。', en: 'Overrides existence checks for VM service/guest registry keys.' } },
-  { id: 'inner.debug', title: { zh: '内层查询：调试与兼容层', en: 'Inner queries: debug and compatibility' },
+  { id: 'inner.debug', platform: 'desktop', title: { zh: '内层查询：调试与兼容层', en: 'Inner queries: debug and compatibility' },
     description: { zh: '远程调试器检查与 Wine 检测。', en: 'Remote debugger and Wine checks.' } },
-  { id: 'inner.network', title: { zh: '内层查询：hosts 改写', en: 'Inner queries: hosts overrides' },
+  { id: 'inner.network', platform: 'desktop', title: { zh: '内层查询：hosts 改写', en: 'Inner queries: hosts overrides' },
     description: { zh: '只覆盖 hosts 文件里与 Anthropic/Claude 等域名匹配的行。', en: 'Overrides matching hosts-file lines for Anthropic/Claude domains.' } },
+  { id: 'cli', platform: 'cli', title: { zh: 'CLI 上报字段（Claude Code）', en: 'CLI report fields (Claude Code)' },
+    description: { zh: '控制 Claude Code CLI 上报改写：device_id/rh、process 画像、env、tengu_init、CLI flags、权限字段和路径用户名。', en: 'Controls Claude Code CLI report rewriting: device_id/rh, process profile, env, tengu_init, CLI flags, permission fields and path user names.' } },
 ];
 
 function parseBool(text, fallback = false) {
@@ -851,6 +897,13 @@ function generateRandomProfileRules() {
     'given.b': 'DIRECT',
     'given.d222': false,
     'given.d39': true,
+    'cli.rewriteDeviceId': true,
+    'cli.rewriteProcess': true,
+    'cli.rewriteEnv': true,
+    'cli.rewriteInit': true,
+    'cli.rewriteFlags': true,
+    'cli.rewritePermissions': true,
+    'cli.redactPaths': true,
   };
   const rules = {};
   for (const item of ITEMS) {
