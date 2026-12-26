@@ -2,7 +2,7 @@
 
 <p align="center"><a href="field-reference.md">English</a> · <strong>简体中文</strong></p>
 
-[返回 LiteLoaderCC](../README.zh-CN.md) · [桌面端](#桌面端) · [命令行](#命令行) · [安卓](#安卓)
+[返回 LiteLoaderCC](../README.md) · [桌面端](#桌面端) · [命令行](#命令行) · [安卓](#安卓)
 
 想确认某项数据时，先分清三个问题：代码里有没有读取它的逻辑？测试时有没有实际运行？本机这一次发了什么？下面按平台和证据来源整理。
 

@@ -4,7 +4,7 @@ Claude 桌面端会从你的电脑上拿走什么、发给谁、能不能关，�
 
 > **版本**：macOS 桌面端 19.39161.7（2026-12-24 整理）；Windows 桌面端 19.39161.4 静态复核、20.3155.1 设备检查本机实抓与离线分析（2026-12-25）。
 > **依据**：读了程序代码，并在 Windows 20.3155.1 上做了一次本机抓包和离线复核；其余仍以已读代码和本机缓存为依据。代码里有，不等于你的电脑一定发过；设备检查还受远程开关和账号/组织条件限制。
-> **看证据**：每条结论的代码位置在[完整技术分析](claude-desktop-risk-control.md)里；设备检查的[全流程报告](device-check-umber-finch-conclusions.md)和 [umber-finch 分析](../lab/reports/umber-finch-re/README.zh-CN.md)单独列出。用手机的话看[安卓版图解](../android/PRIVACY-GUIDE.md)。
+> **看证据**：每条结论的代码位置在[完整技术分析](claude-desktop-risk-control.md)里；设备检查的[全流程报告](device-check-umber-finch-conclusions.md)和 [umber-finch 分析](../lab/reports/umber-finch-re/README.md)单独列出。用手机的话看[安卓版图解](../android/PRIVACY-GUIDE.md)。
 
 ## 先看结论
 

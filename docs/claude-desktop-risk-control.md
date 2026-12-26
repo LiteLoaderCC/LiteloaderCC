@@ -71,7 +71,7 @@
 > - **触发更窄**：仅 1p，3p 不发；gate `4002574122` 无配置时返回 false（本机 2026-12-23 UTC 的 1p 缓存为默认关，当时 1p 已/正在登出，不能代表其他账号或现在）。除约 30 秒的启动/登录路径外，OAuth `grant` 路径约 45 秒触发；`launch` 每账号约 24 小时一次，`sign_in`/`grant` 不受该节流。POST 前还会 GET `/api/account` 和各 membership 组织，要求**全部** membership `hipaa === "not_regulated"` 且无 `customerKey`。在 macOS 版里，这个 `not_regulated` 比字面意思严格，有其他合规标记或数据保留不是默认值也不算，见 [§5.5](#55-组织标记taint)。
 > - **数据分流**：外层字段分两类：直接进最终 `r` 的 facts（设备/固件/显示/本地化/运行电源/安装渠道/提权等），以及只交给本地加密 worker 的 given（含 DevTools 三态、非默认 userData、TLS 非公共根标记、`--startup`/版本/构建年龄/启动耗时；grant 时还含代理整段解析、userData 完整路径、5 秒键鼠计数、本地随机值、Node/Electron 版本等），可能影响 worker 输出。`d39` 硬件密钥签名单独走 `k`。一次检查通常至少两个 POST，特殊分支最多四个；URL 路径带组织 UUID，头带 `X-Expected-Account`，有 cookie 时带 `anthropic-device-id`。
 > - **加密核心（当时未解开）**：`umber-finch.bin` 是 3 个互斥 AES-256-GCM 候选块，key 为服务端 grant 前 32 字节；明文为 JSON 描述 + wasm，运行在自定义受限 wasm VM。VM 没有直接 Node/文件/网络入口，但有 `agree/pad/random/wrap/ask` 外部接口。**该静态阶段未取得内层 program；同日晚已用 20.3155.1 实抓后解开，见下一段。**
-> - **本地留存**：只看到每账号 `launch` 节流表（账号 UUID 的哈希 + 时间戳）与 safeStorage 加密的随机值；grant、challenge、响应、`n` 不落盘。字段级清单、偏移、协议细节和离线解锁器见 [Windows 设备检查复核](../lab/reports/umber-finch-re/README.zh-CN.md)（公开正文不展开）。
+> - **本地留存**：只看到每账号 `launch` 节流表（账号 UUID 的哈希 + 时间戳）与 safeStorage 加密的随机值；grant、challenge、响应、`n` 不落盘。字段级清单、偏移、协议细节和离线解锁器见 [Windows 设备检查复核](../lab/reports/umber-finch-re/README.md)（公开正文不展开）。
 
 > **macOS 与 Windows 对比（2026-12-25）**
 >

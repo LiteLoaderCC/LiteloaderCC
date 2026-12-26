@@ -6,7 +6,7 @@ dev-host/
 # lab: only small text artifacts, the umber-finch analysis and the portable installer zip are tracked
 lab/*
 !lab/README.md
-!lab/README.zh-CN.md
+!lab/README.en.md
 !lab/reports/
 !lab/exp/
 lab/exp/*

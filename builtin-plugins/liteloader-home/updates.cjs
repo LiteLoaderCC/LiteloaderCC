@@ -15,9 +15,9 @@ const REPOSITORY = /^(?:https:\/\/github\.com\/)?([a-z0-9-]{1,39}\/[a-z0-9._-]{1
 const VERSION = /^(\d{1,9})\.(\d{1,9})\.(\d{1,9})$/;
 // Official plugins from before plugin.json had a repository.
 const KNOWN = {
-  'devtools-plugin': 'LiteLoaderCC/LiteloaderCC-devtools',
-  'network-inspector': 'LiteLoaderCC/LiteloaderCC-network-inspector',
-  'anti-check': 'LiteLoaderCC/LiteloaderCC-anti-check',
+  'devtools-plugin': 'LiteLoaderCC/LiteloaderCC-Devtools',
+  'network-inspector': 'LiteLoaderCC/LiteloaderCC-NetworkInspector',
+  'anti-check': 'LiteLoaderCC/LiteloaderCC-AntiCheck',
 };
 const CACHE_TIME = 30 * 60 * 1000;
 const TIMEOUT = 15 * 1000;

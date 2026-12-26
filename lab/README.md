@@ -1,31 +1,27 @@
-# LiteLoaderCC lab archive
+# lab — 本地实验场与归档
 
-<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-[LiteLoaderCC](../README.md) · [Privacy findings](../docs/field-reference.md) · [Installer guide](../installer/README.md)
+[返回 LiteLoaderCC](../README.md) · [三端字段清单](../docs/field-reference.zh-CN.md) · [安装器说明](../installer/README.md)
 
-This directory holds development reports, scripts, logs, and build artifacts. The reports describe specific versions, not necessarily the version installed on your computer.
+本目录记录 LiteLoaderCC 开发过程中的分析报告、Opus 5.6 任务脚本、运行日志与构建产物。
 
-## Repository contents
+## 入库内容
 
-| Path | Contents |
-| --- | --- |
-| `reports/` | Design notes, implementation reviews, and static analysis reports. |
-| `exp/` | Supplementary material for individual experiments. |
-| `tools/` | Local analysis and task orchestration utilities. |
-| `logs/` | Batch output and test logs. |
-| `dist/` | Archived installer builds. See the [project homepage](../README.md) for current releases. |
+- `reports/`：M2/M4/H1–H7/T2 等静态分析与实现报告
+- `exp/umber-finch/`：设备检查（umber-finch）逆向的技术附录和中间文件
+- `tools/`：解包/分析工具、Opus 任务调度脚本（API Key 已改为读取环境变量 `OPUS_API_KEY`，不包含任何密钥）
+- `logs/`：Opus 批次运行输出与测试日志
+- `dist/LiteLoaderCC-Installer.zip`：可直接分发的 Tauri 安装器便携包（约 59 MB，内含 `LiteLoaderCC-Installer.exe` 与 `resources/`）
 
-## Local files
+## 本地保留、未入库（体积超出 GitHub 单文件 100 MB 限制）
 
-Large working directories are excluded from Git. The sizes below describe the original development machine.
+| 目录 | 内容 | 约大小 |
+| --- | --- | --- |
+| `lab/runtime/` | Claude 沙箱测试副本（含已改 fuse 的 exe 与运行日志） | 1.2 GB |
+| `lab/unpacked/` | 原版 `app.asar` 解包产物 | 393 MB |
+| `lab/backup/orig-19.39161.4/` | 改造前原版 `claude.exe`、`app.asar` 与 ACL 导出 | 376 MB |
+| `lab/build/` | 重打包 asar、Tauri target、依赖缓存 | 2.4 GB |
+| `lab/dist/LiteLoaderCC-Installer/` | 解压后的便携目录（资源 asar 单文件 149 MB） | 216 MB |
 
-| Local directory | Contents | Approximate size |
-| --- | --- | ---: |
-| `runtime/` | Test copy of Claude and runtime logs | 1.2 GB |
-| `unpacked/` | Extracted application files | 393 MB |
-| `backup/orig-19.39161.4/` | Original application files and access-control records | 376 MB |
-| `build/` | Build outputs, Tauri targets, and caches | 2.4 GB |
-| `dist/LiteLoaderCC-Installer/` | Unpacked portable installer | 216 MB |
-
-A clean clone will not contain these files. Use the original local backup if you need the archived binaries.
+需要原始二进制时请从本机备份取用；源码与安装器构建说明见仓库根目录与 `installer/README.md`。

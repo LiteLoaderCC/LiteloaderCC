@@ -299,7 +299,7 @@ app{system,pid,given,versions,notice,ask}
 
 - 公开隐私图解：[desktop-privacy-guide.md](desktop-privacy-guide.md)
 - 完整静态技术分析：[claude-desktop-risk-control.md](claude-desktop-risk-control.md)
-- 旧版阶段摘要：[lab/reports/umber-finch-re/README.zh-CN.md](../lab/reports/umber-finch-re/README.zh-CN.md)
+- 旧版阶段摘要：[lab/reports/umber-finch-re/README.md](../lab/reports/umber-finch-re/README.md)
 - 容器/VM 静态技术附录：[lab/exp/umber-finch/technical/](../lab/exp/umber-finch/technical/)
 - 本地私有材料（**不入库**）：`lab/exp/umber-finch/new-20.3155.1/`
   - `unlocked/descriptor.json`、`unlocked/program.wasm`、`unlocked/program.wat`

@@ -2,7 +2,7 @@
 
 <p align="center"><strong>English</strong> · <a href="field-reference.zh-CN.md">简体中文</a></p>
 
-[Back to LiteLoaderCC](../README.md) · [Desktop](#desktop) · [CLI](#cli) · [Android](#android)
+[Back to LiteLoaderCC](../README.en.md) · [Desktop](#desktop) · [CLI](#cli) · [Android](#android)
 
 Three questions matter when reading this guide: Can the code read a value? Did the check run in a test? Did a particular device actually send the value? The evidence differs for each platform.
 

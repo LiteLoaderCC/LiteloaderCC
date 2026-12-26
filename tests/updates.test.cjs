@@ -68,8 +68,8 @@ test('reads the repository of a plugin', () => {
   assert.equal(of('../../b'), null);
   assert.equal(of(undefined), null);
   assert.equal(of(undefined, 'constructor'), null);
-  assert.equal(of(undefined, 'network-inspector'), 'LiteLoaderCC/LiteloaderCC-network-inspector');
-  assert.equal(of(undefined, 'anti-check'), 'LiteLoaderCC/LiteloaderCC-anti-check');
+  assert.equal(of(undefined, 'network-inspector'), 'LiteLoaderCC/LiteloaderCC-NetworkInspector');
+  assert.equal(of(undefined, 'anti-check'), 'LiteLoaderCC/LiteloaderCC-AntiCheck');
 });
 
 test('refuses file names outside the plugin', () => {
