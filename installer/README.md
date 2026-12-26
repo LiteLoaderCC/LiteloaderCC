@@ -68,7 +68,7 @@ npx -y @tauri-apps/cli@2.9.1 build --bundles app
 
 ### 界面功能
 
-- **开关 ON**：用已安装的 Claude 生成带加载器的 `app.asar`，备份原版文件后写入，并调整 fuse 配置，再把内置插件复制到插件目录。
+- **开关 ON**：用已安装的 Claude 生成带加载器的 `app.asar`，备份原版文件后写入，并调整 fuse 配置，再把内置插件复制到插件目录，已安装的版本相同或更新时不替换。
 - **开关 OFF**：从备份恢复原版 `claude.exe` 与 `app.asar`。
 - **桌面快捷方式检查**：开启注入完成后扫描用户桌面；如果 Claude 快捷方式直接指向 `app\claude.exe` 且缺少 MSIX 应用标识（双击会崩），自动备份旧快捷方式并用开始菜单的正规快捷方式替换，日志会打印检测与替换结果。
 - **状态徽章**：显示检查中、处理中、已检测到 Claude 或未检测到 Claude；是否已注入由开关表示。下方显示 Claude 的版本和安装路径。
@@ -81,7 +81,7 @@ npx -y @tauri-apps/cli@2.9.1 build --bundles app
 1. 完全退出 Claude Desktop（包括托盘图标）。
 2. 运行安装器（manifest 声明了 `requireAdministrator`，会触发 UAC）。
 3. 打开开关，等待日志提示完成。
-4. 从开始菜单或快捷方式启动 Claude，按 F12 可验证内置的 DevTools 插件。未登录时，登录按钮上方会显示注入成功的提示。
+4. 从开始菜单或快捷方式启动 Claude，设置窗左侧会出现 LiteLoaderCC。未登录时，登录按钮上方会显示注入成功的提示。
 
 关闭开关会恢复原版文件，需要重启 Claude 才会回到未注入状态。
 
@@ -97,7 +97,7 @@ npx -y @tauri-apps/cli@2.9.1 build --bundles app
 6. **写入**：用生成的文件流式覆盖 `app/resources/app.asar`，并校验 SHA-256。
 7. **桌面快捷方式检查**：读取桌面 `.lnk` 的目标与 `System.AppUserModel.ID`。带 `Claude_…!Claude` 标识或指向 `claude-desktop.exe` 执行别名的快捷方式保留；直接指向 `app\claude.exe` 的快捷方式会被复制到备份目录后，用开始菜单中带 AUMID 的 `Claude.lnk` 覆盖。
 
-脚本成功后，由 Rust（`src/builtin_plugins.rs`，两个平台共用）把内置插件写入插件目录，覆盖旧版本，不动其他插件。复制失败只记录警告，不影响注入。
+脚本成功后，由 Rust（`src/builtin_plugins.rs`，两个平台共用）把内置插件写入插件目录：只替换版本更旧的，保留相同或更新的，并逐个写入日志，不动其他插件。复制失败只记录警告，不影响注入。
 
 共享配置启用 `withGlobalTauri`。Windows 的应用清单声明 `requireAdministrator`，`tauri.windows.conf.json` 单独指定 NSIS 及 Windows 资源。
 
