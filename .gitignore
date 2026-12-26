@@ -23,6 +23,9 @@ builtin-plugins/anti-check/anti-check-runtime.json.*
 builtin-plugins/anti-check/anti-check-key.json
 builtin-plugins/anti-check/anti-check-proof-key.pem
 builtin-plugins/anti-check/anti-check-cli-profile.json
+builtin-plugins/anti-check-cli-profile.json
+builtin-plugins/anti-check-runtime.json
+builtin-plugins/anti-check-runtime.json.*
 builtin-plugins/anti-check/mock-runtime.json
 !lab/logs/
 !lab/logs/*.log

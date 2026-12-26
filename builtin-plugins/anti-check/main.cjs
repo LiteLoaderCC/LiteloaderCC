@@ -319,6 +319,49 @@ module.exports = function (ctx) {
     return { facts: flatten(observedFactsPath), inner: flatten(observedInnerPath), given: flatten(observedGivenPath) };
   }
 
+  function rewriteDesktopDeviceHeader(init) {
+    if (!settings.enabled || !init || !init.headers) return null;
+    let fake = null;
+    try { fake = require('./cli-transform.cjs').desktopDeviceId(); } catch { return null; }
+    if (!fake) return null;
+    try {
+      const headers = init.headers;
+      if (typeof Headers !== 'undefined' && headers instanceof Headers) {
+        if (!headers.has('anthropic-device-id')) return null;
+        const next = new Headers(headers);
+        next.set('anthropic-device-id', fake);
+        return { ...init, headers: next };
+      }
+      if (Array.isArray(headers)) {
+        let changed = false;
+        const next = [];
+        for (let i = 0; i + 1 < headers.length; i += 2) {
+          if (String(headers[i]).toLowerCase() === 'anthropic-device-id') {
+            next.push(headers[i], fake);
+            changed = true;
+          } else {
+            next.push(headers[i], headers[i + 1]);
+          }
+        }
+        return changed ? { ...init, headers: next } : null;
+      }
+      if (typeof headers === 'object') {
+        let changed = false;
+        const next = {};
+        for (const [name, value] of Object.entries(headers)) {
+          if (name.toLowerCase() === 'anthropic-device-id') {
+            next[name] = fake;
+            changed = true;
+          } else {
+            next[name] = value;
+          }
+        }
+        return changed ? { ...init, headers: next } : null;
+      }
+    } catch {}
+    return null;
+  }
+
   // ------------------------------------------- d39 software proof (main addon)
   function ensureProofKey() {
     if (!proofKey) proofKey = proof.loadOrCreateKey(proofKeyPath);
@@ -490,6 +533,10 @@ module.exports = function (ctx) {
           return originalFetch.apply(this, arguments);
         }
         let nextInit = init;
+        if (settings.enabled) {
+          const rewritten = rewriteDesktopDeviceHeader(init);
+          if (rewritten) nextInit = rewritten;
+        }
         let parsed = null;
         const text = outer.requestBodyText(init);
         if (text) {
@@ -501,7 +548,7 @@ module.exports = function (ctx) {
           const patched = outer.patchRequestBody(text, settings);
           if (patched.changed) {
             parsed = JSON.parse(patched.text);
-            nextInit = dropContentLength({ ...(init || {}), body: patched.text });
+            nextInit = dropContentLength({ ...(nextInit || {}), body: patched.text });
             stats.factPatches++;
             stats.lastFactAt = Date.now();
           }

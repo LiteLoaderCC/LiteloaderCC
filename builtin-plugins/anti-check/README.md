@@ -87,6 +87,15 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
   - `messages`、`system`、`tools`、模型参数和正文完全不动。
 - **Profile**：假 `device_id/rh` 持久化在 `<pluginHome>/anti-check-cli-profile.json`（0600），保证跨请求稳定。
 
+### 与桌面端随机配置保持一致
+
+- 桌面端规则 `fact.d3` 固定为 `x64` / `arm64` 时，同步改写 CLI `env.arch` 和 `/v1/messages` 的 `X-Stainless-Arch`。
+- 桌面端规则 `fact.d7` 固定为 N MB 时，CLI `process.constrainedMemory` 同步为 `N * 1048576` 字节；`fact.d7` 为原样时保留真实 `constrainedMemory`。
+- 同一份 `anti-check-cli-profile.json` 同时用于：
+  - CLI 遥测 / `metadata.user_id` 的假 64 位 `device_id` 和假 16 位 `rh`
+  - 桌面端 `device_check_token` 请求头 `anthropic-device-id` 的假 UUID（由同一 profile secret 确定性派生）
+- 桌面随机配置里的 CPU/GPU/BIOS 等字段目前不出现在 CLI 遥测中；若未来 CLI 增加对应硬件字段，需要继续从同一套桌面规则映射。
+
 注意：`network-inspector` 的 CLI 代理只拦截由 Claude 启动器/主进程派生的 `claude.exe`（需开启其 `cli` 监控）；在系统终端里直接运行的 `claude` 若没有继承代理环境变量，不会经过这一层。
 
 ## 对其它插件暴露的 RPC

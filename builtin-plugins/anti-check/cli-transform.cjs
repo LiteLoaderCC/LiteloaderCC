@@ -119,7 +119,7 @@ function sanitizeString(value) {
     .replace(/\/(?:Users|home)\/[^/\s"'`]+/g, (m) => m.startsWith('/Users') ? '/Users/user' : '/home/user');
 }
 
-function transformProcess(raw, profile, eventIndex) {
+function transformProcess(raw, profile, eventIndex, flags) {
   if (typeof raw !== 'string') return raw;
   let data = null;
   let decoded = null;
@@ -138,7 +138,9 @@ function transformProcess(raw, profile, eventIndex) {
   if (typeof data.heapUsed === 'number') data.heapUsed = Math.min(data.heapTotal || data.heapUsed, num('heapUsed', 12 * 1048576, 85 * 1048576));
   if (typeof data.external === 'number') data.external = num('external', 1 * 1048576, 6 * 1048576);
   if (typeof data.arrayBuffers === 'number') data.arrayBuffers = num('arrayBuffers', 128 * 1024, 3 * 1048576);
-  if (typeof data.constrainedMemory === 'number') data.constrainedMemory = 8 * 1073741824;
+  if (typeof data.constrainedMemory === 'number' && flags.memoryMB) {
+    data.constrainedMemory = Math.round(flags.memoryMB * 1048576);
+  }
   if (typeof data.cpuPercent === 'number') data.cpuPercent = num('cpuPercent', 0, 35);
   if (typeof data.cpuWindowMs === 'number') data.cpuWindowMs = num('cpuWindowMs', 1, 200);
   if (data.cpuUsage && typeof data.cpuUsage === 'object') {
@@ -153,9 +155,10 @@ const FALSE_FLAGS = [
   'is_claude_code_remote', 'is_conductor', 'is_local_agent_mode',
 ];
 
-function transformEnv(env) {
+function transformEnv(env, flags) {
   if (!env || typeof env !== 'object') return;
   for (const key of FALSE_FLAGS) if (key in env) env[key] = false;
+  if (flags.arch && 'arch' in env) env.arch = flags.arch;
 }
 
 const INIT_FALSE_KEYS = [
@@ -229,8 +232,8 @@ function transformEvent(event, profile, eventIndex, flags) {
   if (!d || typeof d !== 'object') return;
   if (flags.deviceId && typeof d.device_id === 'string') d.device_id = profile.deviceId;
   if (flags.deviceId && typeof d.rh === 'string') d.rh = profile.rh;
-  if (flags.process && d.process) d.process = transformProcess(d.process, profile, eventIndex);
-  if (flags.env && d.env) transformEnv(d.env);
+  if (flags.process && d.process) d.process = transformProcess(d.process, profile, eventIndex, flags);
+  if (flags.env && d.env) transformEnv(d.env, flags);
   if (d.additional_metadata) {
     const decoded = decodeMetadata(d.additional_metadata);
     if (decoded) {
@@ -254,11 +257,36 @@ function transformEventBatch(body, profile, flags) {
   return Buffer.from(JSON.stringify(data), 'utf8');
 }
 
+function getHeader(headers, name) {
+  const lower = name.toLowerCase();
+  for (let i = 0; i + 1 < headers.length; i += 2) {
+    if (String(headers[i]).toLowerCase() === lower) return String(headers[i + 1]);
+  }
+  return null;
+}
+
+function setHeader(headers, name, value) {
+  const lower = name.toLowerCase();
+  const out = [];
+  let found = false;
+  for (let i = 0; i + 1 < headers.length; i += 2) {
+    if (String(headers[i]).toLowerCase() === lower) {
+      if (!found) { out.push(headers[i], value); found = true; }
+    } else {
+      out.push(headers[i], headers[i + 1]);
+    }
+  }
+  if (!found) out.push(name, value);
+  return out;
+}
+
 function transformMessages(body, headers, profile, flags) {
   let data;
   try { data = JSON.parse(body.toString('utf8')); } catch { return null; }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
   let bodyChanged = false;
+  let nextHeaders = headers;
+  let headerChanged = false;
   if (data.metadata && typeof data.metadata === 'object' && typeof data.metadata.user_id === 'string') {
     try {
       const uid = JSON.parse(data.metadata.user_id);
@@ -271,9 +299,16 @@ function transformMessages(body, headers, profile, flags) {
       }
     } catch {}
   }
+  if (flags.arch) {
+    const currentArch = getHeader(headers, 'x-stainless-arch');
+    if (currentArch && currentArch !== flags.arch) {
+      nextHeaders = setHeader(headers, 'X-Stainless-Arch', flags.arch);
+      headerChanged = true;
+    }
+  }
   const rewrittenBody = bodyChanged ? Buffer.from(JSON.stringify(data), 'utf8') : body;
-  if (!bodyChanged) return null;
-  return { body: rewrittenBody, headers };
+  if (!bodyChanged && !headerChanged) return null;
+  return { body: rewrittenBody, headers: nextHeaders };
 }
 
 function transformRequest({ url, method, headers, body }) {
@@ -282,6 +317,14 @@ function transformRequest({ url, method, headers, body }) {
   const kind = match(url, method);
   if (!kind) return null;
   const profile = loadProfile();
+  const ruleValue = (id) => {
+    const rule = cfg.rules && cfg.rules[id];
+    if (!rule || rule.mode !== 'fixed') return null;
+    return String(rule.value ?? '').trim();
+  };
+  const arch = ['x64', 'arm64'].includes(ruleValue('fact.d3')) ? ruleValue('fact.d3') : null;
+  const memory = Number.parseInt(ruleValue('fact.d7') || '', 10);
+  const memoryMB = Number.isFinite(memory) && memory > 0 ? memory : null;
   const flags = {
     deviceId: switchEnabled(cfg, 'cli.rewriteDeviceId'),
     process: switchEnabled(cfg, 'cli.rewriteProcess'),
@@ -290,6 +333,8 @@ function transformRequest({ url, method, headers, body }) {
     cliFlags: switchEnabled(cfg, 'cli.rewriteFlags'),
     permissions: switchEnabled(cfg, 'cli.rewritePermissions'),
     paths: switchEnabled(cfg, 'cli.redactPaths'),
+    arch,
+    memoryMB,
   };
   if (kind === 'event_logging') {
     const nextBody = transformEventBatch(body, profile, flags);
@@ -299,4 +344,8 @@ function transformRequest({ url, method, headers, body }) {
   return null;
 }
 
-module.exports = { match, transformRequest };
+function desktopDeviceId() {
+  return fakeUuid(loadProfile(), 'desktop-device-id');
+}
+
+module.exports = { match, transformRequest, getProfile: loadProfile, desktopDeviceId };
