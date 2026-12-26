@@ -3,6 +3,7 @@
   'use strict';
 
   const PLUGIN_ID = 'anti-check';
+  const REFRESH_TIME = 5000;
   const TEXT = {
     en: {
       settingsTitle: 'Detection and filtering',
@@ -17,7 +18,9 @@
       randomConfig: 'Generate random profile',
       randomConfigHint: 'Generates a coherent ordinary-desktop profile and stores it as fixed values, and enables the two filters. Clicking again generates another profile; values do not change between checks.',
       resetAll: 'Reset to passthrough',
-      refresh: 'Refresh status',
+      profileTitle: 'Profile',
+      generated: 'Generated and saved a new profile',
+      restored: 'Everything is back to passthrough',
       cardDecrypt: 'Decryption',
       stateOk: 'Full payload decrypted',
       stateWaiting: 'Waiting for key',
@@ -76,7 +79,9 @@
       randomConfig: '生成随机配置',
       randomConfigHint: '随机生成一套相互搭配的普通桌面环境并固定下来，同时打开两个过滤开关。再次点击会换一套；生成后每次检查不会变化。',
       resetAll: '全部恢复原样',
-      refresh: '刷新状态',
+      profileTitle: '配置方案',
+      generated: '已生成并保存新的配置',
+      restored: '已全部恢复原样',
       cardDecrypt: '解密状态',
       stateOk: '完整载荷已解密',
       stateWaiting: '等待密钥',
@@ -135,7 +140,9 @@
       randomConfig: '產生隨機設定',
       randomConfigHint: '隨機產生一套相互搭配的普通桌面環境並固定下來，同時開啟兩個過濾開關。再次點擊會換一套；產生後每次檢查不會變化。',
       resetAll: '全部恢復原樣',
-      refresh: '重新整理狀態',
+      profileTitle: '設定方案',
+      generated: '已產生並儲存新的設定',
+      restored: '已全部恢復原樣',
       cardDecrypt: '解密狀態',
       stateOk: '完整載荷已解密',
       stateWaiting: '等待金鑰',
@@ -341,36 +348,53 @@
           keyBody,
           HTML('span', { class: 'llcc-muted', style: 'font-size:11px;line-height:16px;', text: text.keyNote }));
 
-        const actions = HTML('div', { style: 'display:flex;flex-direction:column;gap:6px;padding-top:2px;' },
-          HTML('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;' },
-            ui.button(text.randomConfig, async () => {
-              state = await claudePlugins.invoke(PLUGIN_ID, 'generateRandomProfile');
-              draw();
-            }),
-            ui.button(text.resetAll, async () => {
-              state = await claudePlugins.invoke(PLUGIN_ID, 'resetAll');
-              draw();
-            }),
-            ui.button(text.refresh, async () => {
-              state = await claudePlugins.invoke(PLUGIN_ID, 'refreshCrypto');
-              draw();
-            })),
-          HTML('span', { class: 'llcc-muted', style: 'font-size:11px;line-height:16px;', text: text.randomConfigHint }));
-
         return HTML('div', { style: 'display:flex;flex-direction:column;gap:10px;' },
           HTML('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;' },
             decryptCard, versionCard, hooksCard, countsCard),
           c.state === 'ok'
             ? HTML('span', { class: 'llcc-muted', style: 'font-size:11px;line-height:16px;padding:0 2px;', text: text.chunkNote })
             : null,
-          keyCard,
-          actions);
+          keyCard);
       }
+
+      // Created once, so that the buttons keep their focus when the page is redrawn.
+      const profileResult = HTML('span', {
+        role: 'status', style: 'font-size:12px;line-height:18px;color:var(--cds-text-success);',
+      });
+      let resultTimer = 0;
+      const profileButton = (label, method, done, options) => {
+        const node = ui.button(label, async () => {
+          state = await claudePlugins.invoke(PLUGIN_ID, method);
+          draw();
+          node.focus({ preventScroll: true });
+          profileResult.textContent = '✓ ' + done;
+          clearTimeout(resultTimer);
+          resultTimer = setTimeout(() => { profileResult.textContent = ''; }, 4000);
+        }, options);
+        node.style.cssText = 'justify-content:center;min-height:36px;padding:8px 16px;font-weight:600;';
+        return node;
+      };
+      const profileCard = HTML('div', {
+        class: 'llcc-card',
+        style: 'flex-wrap:wrap;align-items:center;gap:14px 20px;padding:18px;border-color:color-mix(in srgb,#d97757 45%,transparent);background:color-mix(in srgb,#d97757 9%,transparent);',
+      },
+        HTML('div', { style: 'display:flex;flex-direction:column;gap:4px;flex:1 1 260px;min-width:0;' },
+          HTML('h3', { style: 'margin:0;font-size:16px;line-height:22px;font-weight:700;', text: text.profileTitle }),
+          HTML('span', { class: 'llcc-muted', style: 'font-size:12px;line-height:18px;', text: text.randomConfigHint }),
+          profileResult),
+        HTML('div', { style: 'display:flex;flex-wrap:wrap;gap:10px;' },
+          profileButton(text.randomConfig, 'generateRandomProfile', text.generated, { primary: true }),
+          profileButton(text.resetAll, 'resetAll', text.restored)));
+
+      let statusNode = null;
+      let rawArea = null;
 
       function draw() {
         const next = document.createDocumentFragment();
         const add = (node) => next.append(node);
-        add(header());
+        add(profileCard);
+        statusNode = header();
+        add(statusNode);
 
         const observedFor = (item) => {
           const bucket = item.layer === 'outer'
@@ -490,12 +514,13 @@
         const rawTemplate = state.rawRules && state.rawRules.length
           ? state.rawRules
           : (catalog.rawTemplate || []);
-        const rawArea = HTML('textarea', {
+        rawArea = HTML('textarea', {
           class: 'llcc-field',
           spellcheck: 'false',
           style: 'width:min(720px,100%);height:160px;padding:8px 10px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;',
         });
         rawArea.value = JSON.stringify(rawTemplate, null, 2);
+        rawArea.defaultValue = rawArea.value; // to notice edits that are not saved
         const rawControl = HTML('div', {
           style: 'display:flex;flex-direction:column;gap:8px;align-items:flex-end;width:min(720px,100%);',
         }, rawArea, HTML('div', { style: 'display:flex;justify-content:flex-end;' },
@@ -517,6 +542,39 @@
       }
 
       draw();
+
+      // Follow the main process while the page is shown. The rows are only drawn
+      // again when that cannot interrupt someone who is editing them.
+      const statusOf = (s) => JSON.stringify([s.crypto, s.stats, s.rules]);
+      const rowsOf = (s) => JSON.stringify([s.observed, s.rules, s.rawRules, s.antiBlock]);
+      let reading = false;
+      const timer = setInterval(async () => {
+        if (reading || document.visibilityState !== 'visible') return;
+        reading = true;
+        try {
+          const before = state;
+          const next = await claudePlugins.invoke(PLUGIN_ID, 'getState');
+          if (state !== before) return; // changed here in the meantime
+          const active = container.contains(document.activeElement) ? document.activeElement : null;
+          const editing = active?.matches('input, select, textarea') || rawArea.value !== rawArea.defaultValue;
+          if (rowsOf(next) !== rowsOf(state) && !editing) {
+            state = next;
+            draw();
+            if (active?.isConnected) active.focus({ preventScroll: true });
+          } else if (statusOf(next) !== statusOf(state)) {
+            state = { ...state, crypto: next.crypto, stats: next.stats };
+            const status = header();
+            statusNode.replaceWith(status);
+            statusNode = status;
+          }
+        } catch { /* tried again at the next turn */ } finally {
+          reading = false;
+        }
+      }, REFRESH_TIME);
+      return () => {
+        clearInterval(timer);
+        clearTimeout(resultTimer);
+      };
     },
   });
 })();
