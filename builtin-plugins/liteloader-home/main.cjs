@@ -6,9 +6,14 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { app, shell } = require('electron');
+const { app, BrowserWindow, nativeTheme, session, shell } = require('electron');
 
 const REPOSITORY = 'https://github.com/LiteLoaderCC/LiteloaderCC';
+// The panel's own page. At this address the plugin host and the plugins treat it
+// like one of Claude's pages. Only the panel's session answers it like this.
+const PANEL_URL = 'app://localhost/liteloadercc';
+const PANEL_FILE = path.join(__dirname, 'panel.html');
+const PANEL_POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src data:";
 const ICON_TYPES = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
 };
@@ -65,6 +70,46 @@ module.exports = function (ctx) {
     if (error) throw new Error(error);
   };
 
+  let panel = null;
+
+  /** Show the panel in a window of its own, for use before signing in. */
+  async function openPanel() {
+    if (panel) {
+      if (panel.isMinimized()) panel.restore();
+      panel.show();
+      panel.focus();
+      return;
+    }
+    // In memory, apart from Claude's session: no cookies and no network.
+    const ses = session.fromPartition(ctx.id);
+    if (!ses.protocol.isProtocolHandled('app')) {
+      ses.protocol.handle('app', async ({ url }) => (url === PANEL_URL
+        ? new Response(await fs.promises.readFile(PANEL_FILE), {
+          headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': PANEL_POLICY },
+        })
+        : new Response(null, { status: 404 })));
+    }
+    const win = new BrowserWindow({
+      width: 980, height: 720, minWidth: 680, minHeight: 420, title: 'LiteLoaderCC', show: false,
+      backgroundColor: nativeTheme.shouldUseDarkColors ? '#1f1f1f' : '#ffffff',
+      webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false },
+    });
+    panel = win;
+    win.on('closed', () => { panel = null; });
+    win.setMenuBarVisibility(false);
+    win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    win.webContents.on('will-navigate', (event) => event.preventDefault());
+    win.once('ready-to-show', () => win.show());
+    try {
+      await win.loadURL(PANEL_URL);
+    } catch (e) {
+      if (win.isDestroyed()) return; // closed while it was loading
+      win.destroy();
+      throw e;
+    }
+  }
+
+  ctx.rpc.handle('openPanel', openPanel);
   ctx.rpc.handle('getInfo', () => {
     const host = getHost();
     return {

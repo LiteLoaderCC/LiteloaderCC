@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- The plugin panel in a window of its own. renderer.js fills it in. The page has
+     none of Claude's stylesheets, so the theme variables it uses are set here. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>LiteLoaderCC</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: light-dark(#0b0b0b, #fff);
+    --cds-surface-1: light-dark(#f7f7f7, #191919);
+    --cds-surface-2: light-dark(#fff, #1f1f1f);
+    --cds-text-primary: light-dark(#000000e6, #ffffffed);
+    --cds-text-secondary: light-dark(#0009, #ffffff91);
+    --cds-text-danger: light-dark(#a42528, #f49090);
+    --cds-text-success: light-dark(#006c10, #53c556);
+    --cds-text-warning: light-dark(#895902, #e49c06);
+    --cds-alpha-1: color-mix(in srgb, var(--ink) 5%, transparent);
+    --cds-alpha-2: color-mix(in srgb, var(--ink) 10%, transparent);
+    --cds-alpha-3: color-mix(in srgb, var(--ink) 20%, transparent);
+    --cds-alpha-4: color-mix(in srgb, var(--ink) 35%, transparent);
+    --cds-border: var(--cds-alpha-2);
+    --cds-border-line: color-mix(in srgb, var(--ink) 12%, transparent);
+    --cds-border-strong: var(--cds-alpha-3);
+    --cds-border-danger: color-mix(in srgb, #dc3c3d 22%, transparent);
+    --cds-bg-danger: color-mix(in srgb, #dc3c3d 16%, transparent);
+    --cds-bg-success: color-mix(in srgb, #10a122 13%, transparent);
+    --cds-bg-warning: color-mix(in srgb, #fbb315 10%, transparent);
+    --cds-fill-accent: #257de0;
+    --cds-fill-brand: #ba5b3c;
+    --cds-fill-brand-hover: #d97757;
+    --cds-fill-card: color-mix(in srgb, var(--ink) 3%, transparent);
+    --cds-fill-field: var(--cds-alpha-1);
+    --cds-fill-ghost-hover: light-dark(#0000000d, #ffffff13);
+    --cds-fill-ghost-selected: light-dark(#0000001a, #ffffff26);
+    --cds-fill-secondary: light-dark(#0000000d, #ffffff26);
+    --cds-fill-secondary-hover: light-dark(#0000001a, #ffffff37);
+    --cds-shadow-sm: 0 1px 2px #0000000f, 0 2px 8px light-dark(#00000014, #0000003d);
+  }
+  * { scrollbar-width: thin; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid; grid-template-columns: 220px minmax(0, 1fr); overflow: hidden;
+    background: var(--cds-surface-1); color: var(--cds-text-primary);
+    font: 14px/20px system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  nav { overflow-y: auto; padding: 16px 10px; border-inline-end: 1px solid var(--cds-border-line); }
+  nav ul { display: flex; flex-direction: column; gap: 2px; margin: 0 0 2px; padding: 0; list-style: none; }
+  nav button {
+    display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 36px;
+    padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: inherit;
+    font: inherit; text-align: start; cursor: pointer;
+  }
+  nav button:hover { background: var(--cds-fill-ghost-hover); }
+  nav button[aria-current] { background: var(--cds-fill-ghost-selected); font-weight: 600; }
+  nav button:focus-visible { outline: 2px solid var(--cds-fill-accent); outline-offset: -2px; }
+  nav svg { flex: none; }
+  nav button > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-liteloadercc="panel"] { overflow-y: auto; padding: 24px; background: var(--cds-surface-2); scrollbar-gutter: stable; }
+  .llcc-page { max-width: 860px; margin: 0 auto; }
+</style>
+</head>
+<body></body>
+</html>

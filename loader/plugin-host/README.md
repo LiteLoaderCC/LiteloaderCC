@@ -218,6 +218,11 @@ module.exports = function (ctx) {
 
 `onChange` 和 `onClick` 可以返回 `Promise`，出错时页面顶部会显示错误信息。设置页由 `liteloader-home` 显示，没有该插件时注册不会有任何效果。完整示例见 `devtools-plugin` 和 `login-notice`。
 
+登录页登录按钮下方的入口会在独立窗口中显示同样的设置页，方便在登录前使用。这个窗口的地址是 `app://localhost/liteloadercc`，`renderer` 脚本也会在其中执行，需要注意：
+
+- 注册设置页的代码不要放在只匹配 `https://claude.ai` 的判断之后，否则窗口里看不到该设置页。
+- 窗口里没有 Claude 的页面、样式类和登录状态，也不能访问网络。请使用 `ui` 控件和 `--cds-*` 颜色变量，其他数据通过 RPC 从主进程获取。
+
 ## 6. IPC 通道
 
 以下为内部实现，插件应使用 `claudePlugins`，不要直接依赖通道名。

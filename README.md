@@ -7,7 +7,7 @@
 - 渲染层 preload 注入：插件脚本在隔离世界里使用 `claudePlugins`（`ping / getPlugins / invoke / log` 等），只对 Claude 自己的页面开放
 - 内置插件 `devtools-plugin`（`F12` / `Ctrl+Shift+I` 切换独立 DevTools 窗口）
 - 内置插件 `login-notice`：在 Claude 登录小窗的登录按钮上方显示“LiteLoaderCC 注入成功，插件已启用”，文字可在设置页修改；背景换成飘落的玻璃 Claude 标，登录框为磨砂玻璃
-- 内置插件 `liteloader-home`：在 Claude 设置窗和左下角账号菜单里加入 LiteLoaderCC 主页，显示版本和插件列表，可逐个开关插件、打开插件目录与日志；插件可提供自己的设置页，在侧栏的 LiteLoaderCC 下展开
+- 内置插件 `liteloader-home`：在 Claude 设置窗和左下角账号菜单里加入 LiteLoaderCC 主页，显示版本和插件列表，可逐个开关插件、打开插件目录与日志；插件可提供自己的设置页，在侧栏的 LiteLoaderCC 下展开；登录页的登录按钮下方也有入口，登录前可在独立窗口中打开同样的面板
 - 内置插件 `anti-check`：统一 Anti-block 工具。通过 `antiBlock` 总开关同时 mock 桌面设备检查（外层 facts、内层原生查询、given、d39 证明）和 Claude Code CLI 遥测上报；支持随机配置、密钥解密状态与原样值展示
 
 内置插件放在 `builtin-plugins/`，编译进安装器，每次开启注入时复制到用户插件目录，不在 `app.asar` 里。加载器也编译进安装器，开启时用本机的 Claude 现场生成 `app.asar`。改动后都只需重新构建安装器，Claude 更新后重新开启一次注入即可。

@@ -5,6 +5,8 @@
 // attribute on the dialog; Claude's own page is hidden by a stylesheet, not
 // changed. The entries use Claude's class names and the page uses its CSS
 // variables, so both follow its theme and fonts.
+// Before signing in there is no settings dialog, so the login page gets a button
+// that shows the same pages in a window of their own (panel.html, see main.cjs).
 (() => {
   'use strict';
 
@@ -21,6 +23,9 @@
   // The bundled page (third-party mode) or the claude.ai one, not any website.
   if (location.origin !== 'https://claude.ai'
     && !(location.protocol === 'app:' && location.hostname === 'localhost')) return;
+
+  const IN_WINDOW = location.href === 'app://localhost/liteloadercc';
+  const onLoginPage = () => /^\/login\/?$/.test(location.pathname);
 
   const SELECTOR = {
     dialog: '[role="dialog"][data-perf-overlay="settings_modal"]',
@@ -57,6 +62,7 @@
       logFile: 'Log file',
       loading: 'Loading…',
       error: 'Something went wrong',
+      openPanel: 'Set up LiteLoaderCC plugins',
     },
     'zh-CN': {
       about: 'Claude 桌面端插件加载器',
@@ -79,6 +85,7 @@
       logFile: '日志文件',
       loading: '加载中…',
       error: '出错了',
+      openPanel: '设置 LiteLoaderCC 插件',
     },
     'zh-TW': {
       about: 'Claude 桌面版外掛載入器',
@@ -101,6 +108,7 @@
       logFile: '記錄檔',
       loading: '載入中…',
       error: '發生錯誤',
+      openPanel: '設定 LiteLoaderCC 外掛',
     },
   };
 
@@ -1086,8 +1094,8 @@ void main() {
       }));
       subList.replaceChildren(...[...subRows.values()].map((entry) => el('li', {}, entry)));
     }
-    chevron.hidden = pages.length === 0;
-    subList.hidden = !unfolded || pages.length === 0;
+    chevron.hidden = IN_WINDOW || pages.length === 0; // the window has room for all rows
+    subList.hidden = !(IN_WINDOW || unfolded) || pages.length === 0;
     chevron.setAttribute('aria-expanded', String(!subList.hidden));
     chevron.setAttribute('aria-label', texts().expand);
     setCurrent(navButton, view === PLUGIN_ID || (view !== null && subList.hidden));
@@ -1353,6 +1361,23 @@ void main() {
     .llcc-chevron svg { transition: transform .15s; }
     .llcc-chevron[aria-expanded="true"] svg { transform: rotate(90deg); }
 
+    /* Between Claude's own sign-in options, as large as them but in its brand colour.
+       The login page has other theme variables, so this only uses its text colour. */
+    .llcc-login-entry {
+      box-sizing: border-box; flex: none; position: relative;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; min-height: 40px; padding: 8px 40px;
+      border: 1px solid color-mix(in srgb, #d97757 60%, transparent); border-radius: 10px;
+      background: color-mix(in srgb, #d97757 16%, transparent);
+      color: inherit; font: inherit; font-size: 15px; font-weight: 500; line-height: 22px;
+      text-shadow: none; cursor: pointer; transition: background-color .15s, border-color .15s;
+    }
+    .llcc-login-entry:hover { border-color: #d97757; background: color-mix(in srgb, #d97757 28%, transparent); }
+    .llcc-login-entry:active { background: color-mix(in srgb, #d97757 36%, transparent); }
+    .llcc-login-entry:focus-visible { outline: 2px solid #257de0; outline-offset: 2px; }
+    .llcc-login-entry svg { flex: none; color: #d97757; }
+    .llcc-login-entry svg:last-child { position: absolute; inset-inline-end: 14px; }
+
     .llcc-file .llcc-name { font-weight: 600; }
     .llcc-file { align-items: center; gap: 12px; width: 100%; }
     .llcc-file:hover { border-color: var(--cds-border-strong); background: var(--cds-fill-ghost-hover); }
@@ -1412,12 +1437,87 @@ void main() {
     settings.after(menuItem);
   }
 
+  // ----------------------------------------------------------- login page
+
+  const loginEntry = button('login-entry', async () => {
+    try {
+      await invoke('openPanel');
+    } catch (e) {
+      claudePlugins.log(`plugin panel failed to open: ${errorText(e)}`);
+    }
+  });
+
+  const MIN_OPTION_WIDTH = 180;
+  const MIN_OPTION_HEIGHT = 30;
+  const OPTION_GAP = 12;
+
+  // The page keeps the screens of its other steps around, hidden.
+  const isShown = (node) => node.checkVisibility({ visibilityProperty: true });
+  const firstShown = (selector, test = isShown) => [...document.querySelectorAll(selector)]
+    .find((node) => node !== loginEntry && test(node));
+
+  function isSignInOption(node) {
+    const { width, height } = node.getBoundingClientRect();
+    return width >= MIN_OPTION_WIDTH && height >= MIN_OPTION_HEIGHT && isShown(node);
+  }
+
+  /** The element of the login page to put the entry after, or null. */
+  function findLoginAnchor() {
+    const google = firstShown('[data-testid="login-with-google"]');
+    const email = firstShown('[data-testid="email"], input[type="email"]');
+    if (google && email) {
+      // The part of the form with the Google button that ends before the email field.
+      let anchor = google;
+      while (!anchor.parentElement.contains(email)) anchor = anchor.parentElement;
+      return anchor;
+    }
+    // The other steps of claude.ai's form: at the end of the list of known
+    // accounts, and nowhere once a sign-in has begun.
+    if (document.querySelector('claude-sign-in')) {
+      const step = firstShown('claude-sign-in :is([data-step="chooser"], [data-step="email"])');
+      return step ? [...step.children].findLast((node) => node !== loginEntry) : null;
+    }
+    // The bundled page: below the first large button, outside its own wrappers.
+    let anchor = google || firstShown('main button', isSignInOption) || firstShown('button', isSignInOption);
+    if (!anchor) return null;
+    const { height } = anchor.getBoundingClientRect();
+    while (anchor.parentElement !== document.body
+      && anchor.parentElement.getBoundingClientRect().height <= height + 4) anchor = anchor.parentElement;
+    return anchor;
+  }
+
+  function placeOnLoginPage() {
+    // Leave the markup alone until the page has loaded and React has taken over.
+    const anchor = onLoginPage() && document.readyState === 'complete' ? findLoginAnchor() : null;
+    if (!anchor) {
+      loginEntry.remove();
+      return;
+    }
+    // Already in place: return, or our own insertion would retrigger this.
+    if (anchor.nextElementSibling === loginEntry) return;
+    loginEntry.replaceChildren(icon('plug', 20), span('login-label', texts().openPanel), icon('open', 18));
+    loginEntry.style.margin = '';
+    anchor.after(loginEntry);
+    // Most forms space their children themselves.
+    const { top, bottom } = loginEntry.getBoundingClientRect();
+    if (top - anchor.getBoundingClientRect().bottom < OPTION_GAP / 2) loginEntry.style.marginTop = `${OPTION_GAP}px`;
+    const next = loginEntry.nextElementSibling;
+    if (next && isShown(next) && next.getBoundingClientRect().top - bottom < OPTION_GAP / 2) {
+      loginEntry.style.marginBottom = `${OPTION_GAP}px`;
+    }
+  }
+
   // ------------------------------------------------------------ placement
 
   let frame = 0;
 
   function place() {
     frame = 0;
+    if (IN_WINDOW) {
+      placeRows();
+      return;
+    }
+    placeOnLoginPage();
     const menu = document.querySelector(SELECTOR.menu);
     if (menu) placeInMenu(menu);
 
@@ -1443,6 +1543,30 @@ void main() {
     frame ||= requestAnimationFrame(place);
   }
 
+  if (IN_WINDOW) {
+    // All plugins have registered their pages by then.
+    document.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.lang = language();
+      document.body.append(el('nav', { 'aria-label': TITLE }, navEntry), panel);
+      show(PLUGIN_ID);
+    });
+    return;
+  }
+
   new MutationObserver(schedule).observe(document, { childList: true, subtree: true });
-  schedule();
+  window.addEventListener('load', schedule);
+
+  // The login page switches between its steps with attributes only.
+  const loginObserver = new MutationObserver(schedule);
+  function watchLoginPage() {
+    loginObserver.disconnect();
+    if (onLoginPage()) {
+      loginObserver.observe(document, {
+        subtree: true, attributeFilter: ['class', 'hidden', 'inert', 'data-active'],
+      });
+    }
+    schedule();
+  }
+  navigation.addEventListener('currententrychange', watchLoginPage);
+  watchLoginPage();
 })();
