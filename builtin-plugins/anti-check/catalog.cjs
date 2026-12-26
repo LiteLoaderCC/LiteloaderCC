@@ -10,8 +10,37 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const int = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 const bool = () => Math.random() < 0.5;
 const pad2 = (n) => String(n).padStart(2, '0');
+const pad3 = (n) => String(n).padStart(3, '0');
 const uuid = () => crypto.randomUUID();
 const upperUuid = () => uuid().toUpperCase();
+const hexBytes = (n) => crypto.randomBytes(n).toString('hex');
+const USER_NAMES = [
+  'Alex', 'Michael', 'David', 'Kevin', 'Jason', 'Daniel', 'Eric', 'Steven',
+  'Andrew', 'Brian', 'Wei', 'Jiahao', 'Yiming', 'Haoran', 'Zihan', 'Xiaoming',
+  'Liwei', 'Chenyu', 'Wang', 'Zhang', 'Liu', 'Yang', 'Huang', 'Zhao',
+  'Wu', 'Zhou', 'Xu', 'Sun', 'Ma', 'Zhu', 'Hu', 'Guo', 'He', 'Lin',
+];
+const randomUserDataPath = () => `C:\\Users\\${pick(USER_NAMES)}\\AppData\\Roaming\\Claude`;
+// Windows hardware-profile GUIDs are normally v1-style and commonly end with the
+// same machine node; a random v4 UUID is an easy synthetic tell.
+const randomHwProfileGuid = () =>
+  `{${hexBytes(4)}-${hexBytes(2)}-11f0-${hexBytes(2)}-806e6f6e6963}`;
+function randomInputCounts() {
+  if (Math.random() < 0.45) return '0,0,0,0';
+  const rawKeyDown = int(1, 90);
+  const keyDown = int(0, rawKeyDown);
+  const mouseDown = int(0, 8);
+  const mouseMove = int(mouseDown > 0 ? 1 : 0, 180);
+  return [rawKeyDown, keyDown, mouseDown, mouseMove].join(',');
+}
+function randomMouseBuckets() {
+  if (Math.random() < 0.6) return '0,0,0';
+  const total = int(1, 6);
+  const a = int(0, total);
+  const b = int(0, total - a);
+  const c = total - a - b;
+  return [a, b, c].join(',');
+}
 const utf16z = (s) => Buffer.from(String(s).endsWith('\0') ? String(s) : String(s) + '\0', 'utf16le');
 const dword = (n) => { const b = Buffer.alloc(4); b.writeUInt32LE(Number(n) >>> 0, 0); return b; };
 const registry = (key, name) => `v|${key}|${name}`;
@@ -26,11 +55,7 @@ const BUILDS = [
 const CPU_MODELS = hardware.CPUS.map((entry) => entry.model);
 const CPU_THREADS = [...new Set(hardware.CPUS.map((entry) => entry.threads))].sort((a, b) => a - b);
 const GPU_SETS = hardware.GPUS.map((entry) => [entry.id]);
-const GPU_DRIVERS = [
-  ...hardware.GPU_DRIVERS.nvidia,
-  ...hardware.GPU_DRIVERS.amd,
-  ...hardware.GPU_DRIVERS.intel,
-];
+const GPU_DRIVERS = [...new Set(Object.values(hardware.GPU_DRIVERS).flat())];
 const BIOS_VENDORS = [...new Set(hardware.MOTHERBOARDS.map((entry) => entry.manufacturer))];
 const BIOS_PRODUCTS = [...new Set(hardware.MOTHERBOARDS.map((entry) => entry.product))];
 const BUILD_NUMBERS = ['26100', '26200', '22631', '19045'];
@@ -230,19 +255,19 @@ const ITEMS = [
     id: 'given.d176', layer: 'given', group: 'inner.given', givenKey: 'd176', kind: 'string',
     title: { zh: '5 秒键鼠输入计数', en: '5-second input counts' },
     description: { zh: '4 个逗号分隔的数字：rawKeyDown,keyDown,mouseDown,mouseMove', en: 'Four comma-separated counters: rawKeyDown, keyDown, mouseDown, mouseMove' },
-    placeholder: '0,0,0,0', random: () => '0,0,0,0',
+    placeholder: '0,0,0,0', random: randomInputCounts,
   },
   {
     id: 'given.d177', layer: 'given', group: 'inner.given', givenKey: 'd177', kind: 'string',
     title: { zh: '5 秒鼠标按下分桶', en: '5-second mouse-down buckets' },
     description: { zh: '3 个逗号分隔的数字，按时间桶统计鼠标按下', en: 'Three comma-separated counters bucketed by time' },
-    placeholder: '0,0,0', random: () => '0,0,0',
+    placeholder: '0,0,0', random: randomMouseBuckets,
   },
   {
     id: 'given.a', layer: 'given', group: 'inner.given', givenKey: 'a', kind: 'string',
     title: { zh: 'userData 路径', en: 'userData path' },
-    description: { zh: '传给 wasm 的实际 userData 目录；替换为通用路径可隐藏 Windows 用户名', en: 'Given userData path; replace with a generic path to hide the Windows user name' },
-    placeholder: 'C:\\Users\\user\\AppData\\Roaming\\Claude', random: () => 'C:\\Users\\user\\AppData\\Roaming\\Claude',
+    description: { zh: '传给 wasm 的实际 userData 目录；使用自然用户名路径可隐藏真实用户名', en: 'Given userData path; a natural user-name path hides the real Windows user name' },
+    placeholder: 'C:\\Users\\Alex\\AppData\\Roaming\\Claude', random: randomUserDataPath,
   },
   {
     id: 'given.b', layer: 'given', group: 'inner.given', givenKey: 'b', kind: 'string',
@@ -388,7 +413,7 @@ const ITEMS = [
     title: { zh: 'NTP 服务器', en: 'NTP server' },
     description: { zh: '原生查询 NtpServer', en: 'Native query: NtpServer' },
     placeholder: 'time.windows.com,0x9',
-    random: () => pick(['time.windows.com,0x9', 'pool.ntp.org,0x9', 'ntp.aliyun.com,0x9']),
+    random: () => pick(['time.windows.com,0x9', 'time.windows.com,0x9', 'pool.ntp.org,0x9']),
   },
   {
     id: 'inner.w32TimeType', layer: 'inner', group: 'inner.machine', kind: 'string',
@@ -804,16 +829,43 @@ function generateRandomProfileRules() {
   const profile = pick(OS_PROFILES);
   const board = pick(hardware.MOTHERBOARDS);
   const socketCpus = hardware.CPUS.filter((entry) => entry.socket === board.socket);
-  const cpu = pick(socketCpus.length ? socketCpus : hardware.CPUS);
-  const gpu = pick(hardware.GPUS);
-  const gpuDrivers = hardware.GPU_DRIVERS[gpu.vendor] || hardware.GPU_DRIVERS.nvidia;
+  let cpuPool = socketCpus;
+  if (board.tier === 'high') cpuPool = socketCpus.filter((entry) => entry.tier !== 'low');
+  else if (board.tier === 'low') cpuPool = socketCpus.filter((entry) => entry.tier !== 'high');
+  if (!cpuPool.length) cpuPool = socketCpus.length ? socketCpus : hardware.CPUS;
+  const cpu = pick(cpuPool);
+  let gpuPool = hardware.GPUS;
+  if (cpu.tier === 'low') gpuPool = hardware.GPUS.filter((entry) => entry.tier !== 'high');
+  else if (cpu.tier === 'high') gpuPool = hardware.GPUS.filter((entry) => entry.tier !== 'low');
+  const gpu = pick(gpuPool.length ? gpuPool : hardware.GPUS);
+  const gpuDrivers = hardware.GPU_DRIVERS[gpu.driverGroup || gpu.vendor] || hardware.GPU_DRIVERS.nvidia;
   const gpuDriver = pick(gpuDrivers);
-  const memoryPool = cpu.tier === 'high'
-    ? hardware.MEMORY_MB.filter((mb) => mb >= 16384)
-    : cpu.tier === 'mid'
-      ? hardware.MEMORY_MB.filter((mb) => mb >= 8192)
-      : hardware.MEMORY_MB.filter((mb) => mb <= 65536);
+  const memoryByTier = {
+    low: [8192, 12288, 16384, 24576, 32768],
+    mid: [16384, 24576, 32768, 49152, 65536],
+    high: [32768, 49152, 65536, 98304, 131072, 196608, 262144],
+  };
+  const socketMemoryMaxGB = {
+    AM4: 64, LGA1151: 64, LGA1200: 64,
+    LGA1700: 128, AM5: 128, LGA1851: 128,
+  }[board.socket] || 64;
+  const ddr4Board = /DDR4|\bD4\b/i.test(board.product);
+  const memoryPool = (memoryByTier[cpu.tier] || hardware.MEMORY_MB).filter((mb) => {
+    if (!hardware.MEMORY_MB.includes(mb)) return false;
+    if (mb > socketMemoryMaxGB * 1024) return false;
+    // 48 GB DIMM kits are common on DDR5, not on older DDR4 desktops.
+    if (mb === 49152 && (ddr4Board || socketMemoryMaxGB <= 64)) return false;
+    return true;
+  });
   const memoryMB = pick(memoryPool.length ? memoryPool : hardware.MEMORY_MB);
+  const diskByTier = {
+    low: [256, 512, 1024],
+    mid: [512, 1024, 2048],
+    high: [1024, 2048, 4096],
+  };
+  const diskCandidates = (diskByTier[cpu.tier] || [512, 1024, 2048]).filter((gb) =>
+    (board.socket === 'LGA1151' || board.socket === 'LGA1200' || board.socket === 'AM4') ? gb <= 2048 : true);
+  const diskGB = pick(diskCandidates.length ? diskCandidates : [512, 1024]);
   const buildNumber = profile.buildLab.split('.')[0];
   const buildString = `${profile.buildLab}+${profile.ubr}`;
   const values = {
@@ -824,22 +876,21 @@ function generateRandomProfileRules() {
     'fact.d5': cpu.model,
     'fact.d6': cpu.threads,
     'fact.d7': memoryMB,
-    'fact.d8': [gpu.id],
+    'fact.d8': [gpu.id, '1414:8c'],
     'fact.d9': gpuDriver,
     'fact.d12': 24,
-    'fact.d13': int(15, 2880),
     'fact.d22': false,
     'fact.d24': false,
     'fact.d29': 'msix',
     'fact.d40': false,
     'fact.d45': board.product,
     'fact.d46': board.manufacturer,
-    'fact.d59': pick([512, 1024, 2048, 4096]),
+    'fact.d59': diskGB,
     'fact.d68': false,
     'inner.machineGuid': uuid(),
     'inner.sqmMachineId': `{${upperUuid()}}`,
-    'inner.productId': `00330-${int(10000, 99999)}-${int(10000, 99999)}-AA${pad2(int(0, 999))}`,
-    'inner.hwProfileGuid': `{${uuid()}}`,
+    'inner.productId': `00330-${int(10000, 99999)}-${int(10000, 99999)}-AA${pad3(int(0, 999))}`,
+    'inner.hwProfileGuid': randomHwProfileGuid(),
     'inner.installationType': 'Client',
     'inner.editionId': profile.edition,
     'inner.buildLab': profile.buildLab,
@@ -848,8 +899,7 @@ function generateRandomProfileRules() {
     'inner.osMajor': 10,
     'inner.osMinor': 0,
     'inner.installDate': int(1735689600, 1767225600),
-    'inner.bootId': int(100000, 999999),
-    'inner.ntpServer': pick(['time.windows.com,0x9', 'pool.ntp.org,0x9', 'ntp.aliyun.com,0x9']),
+    'inner.ntpServer': 'time.windows.com,0x9',
     'inner.w32TimeType': 'NTP',
     'inner.startOptions': ' NOEXECUTE=OPTIN  HYPERVISORLAUNCHTYPE=AUTO',
     'inner.secureBoot': true,
@@ -872,9 +922,7 @@ function generateRandomProfileRules() {
     'given.d129': 2,
     'given.k': crypto.randomBytes(16).toString('hex'),
     'given.d130': false,
-    'given.d176': '0,0,0,0',
-    'given.d177': '0,0,0',
-    'given.a': 'C:\\Users\\user\\AppData\\Roaming\\Claude',
+    'given.a': randomUserDataPath(),
     'given.b': 'DIRECT',
     'given.d222': false,
     'given.d39': true,
@@ -891,6 +939,9 @@ function generateRandomProfileRules() {
     if (!Object.prototype.hasOwnProperty.call(values, item.id)) continue;
     rules[item.id] = { mode: 'fixed', value: valueToText(item, values[item.id]) };
   }
+  // Input counters and mouse-down buckets naturally change from check to check.
+  rules['given.d176'] = { mode: 'random', value: '' };
+  rules['given.d177'] = { mode: 'random', value: '' };
   return rules;
 }
 
