@@ -1,12 +1,13 @@
 'use strict';
 // Data and actions for the LiteLoaderCC page in Claude's settings.
-// The page's own scripts can call these RPCs too, so none of them takes an
-// argument, and paths are returned without the user's name in them.
+// Every renderer plugin can call these RPCs. The only argument is a plugin's id,
+// and paths are returned without the user's name in them.
 
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { app, BrowserWindow, nativeTheme, session, shell } = require('electron');
+const { createUpdater, installedVersion } = require('./updates.cjs');
 
 const REPOSITORY = 'https://github.com/LiteLoaderCC/LiteloaderCC';
 // The panel's own page. At this address the plugin host and the plugins treat it
@@ -53,6 +54,26 @@ module.exports = function (ctx) {
     if (!host) throw new Error('plugin host is not available');
     return host;
   };
+
+  // In memory, apart from Claude's session, so its cookies stay out of this.
+  const updater = createUpdater({
+    log: ctx.log,
+    fetch: (url, options) => session.fromPartition(`${ctx.id}-updates`).fetch(url, options),
+  });
+
+  // The login page's settings were those of a plugin of its own before 1.7.0.
+  ctx.onReady(() => {
+    const { state } = getHost();
+    const old = state.getSettings('login-notice');
+    const disabled = state.isDisabled('login-notice');
+    if (ctx.getSettings().loginMigrated || (!disabled && !old.text)) return;
+    ctx.setSettings({
+      loginMigrated: true,
+      ...(old.text ? { loginText: String(old.text) } : {}),
+      ...(disabled ? { loginNotice: false, loginBackground: false } : {}),
+    });
+    ctx.log('took over the settings of login-notice');
+  });
 
   const badIcons = new Set(); // ids, to log each problem once
   const iconOf = ({ id, dir, manifest }) => {
@@ -126,6 +147,7 @@ module.exports = function (ctx) {
           id,
           name: String(manifest.name || id),
           version: String(manifest.version || '0.0.0'),
+          installed: installedVersion(record), // another one after an update, until the next start
           description: String(manifest.description || ''),
           icon: iconOf(record),
           enabled: !host.state.isDisabled(id),
@@ -135,6 +157,12 @@ module.exports = function (ctx) {
         };
       }),
     };
+  });
+  ctx.rpc.handle('checkUpdates', (force) => updater.check([...getHost().plugins.values()], force === true));
+  ctx.rpc.handle('updatePlugin', (id) => {
+    const record = getHost().plugins.get(id);
+    if (!record) throw new Error('plugin not found');
+    return updater.update(record);
   });
   ctx.rpc.handle('openPluginHome', () => open(getHost().pluginHome));
   ctx.rpc.handle('openLogFile', () => open(getHost().logFile));

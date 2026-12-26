@@ -20,6 +20,9 @@ const PRELOAD_ID = 'claude-plugin-host-runtime';
 const PRELOAD_FILE = path.join(__dirname, 'runtime-preload.cjs');
 // Holds the page with the switches: disabling it would leave no way back.
 const HOME_PLUGIN_ID = 'liteloader-home';
+// Plugins that became part of another one. A copy left in the plugin directory
+// would do the same work twice.
+const MERGED = new Map([['login-notice', HOME_PLUGIN_ID]]);
 const PLUGIN_ID_RE = /^[a-z0-9._-]+$/i;
 const MAX_REMOTE_LOG = 4000;
 const MAX_PRELOAD_LOG = 800;
@@ -257,7 +260,14 @@ class PluginHost {
   }
 
   loadPlugins() {
-    const found = this.discover();
+    const all = this.discover();
+    const ids = new Set(all.map((item) => item.id));
+    const found = all.filter(({ id }) => {
+      const target = MERGED.get(id);
+      if (!ids.has(target)) return true;
+      this.log(`skip ${id}: now part of ${target}, its directory can be deleted`);
+      return false;
+    });
     this.log(`discovered ${found.length} plugin(s)`);
     this.state.load();
     for (const item of found) {

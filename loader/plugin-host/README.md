@@ -38,8 +38,10 @@ resources/app/loader/
 
 仓库根目录 `builtin-plugins/` 中的插件编译进安装器，每次开启注入时复制到插件目录。对宿主来说，它们与其他插件没有区别。
 
-- 复制时只覆盖内置插件自己的文件，其他插件不受影响。
-- 直接修改或删除插件目录中的内置插件，下次开启注入时会恢复。要改动请复制一份，并换用其他目录名和 `id`。
+- 按 `plugin.json` 的 `version` 比较：没有安装或已安装的更旧时写入，相同或更新时不替换，安装器日志会逐个说明。因此改动内置插件后要提高 `version`。
+- 写入时只覆盖内置插件自己的文件，其他文件和插件不受影响。
+- 删除插件目录中的内置插件，下次开启注入时会恢复。直接修改的内容在自带版本更新时会被覆盖，要长期改动请复制一份，并换用其他目录名和 `id`。
+- `login-notice` 从 1.7.0 起并入 `liteloader-home`，设置会自动迁移。插件目录里留下的旧版不再加载，可以删除。
 - 新增内置插件时，在 `builtin-plugins/` 下建立与 `id` 同名的目录，再重新构建安装器。
 
 ### 停用插件
@@ -50,7 +52,7 @@ resources/app/loader/
 
 ```json
 {
-  "disabled": ["login-notice"],
+  "disabled": ["network-inspector"],
   "settings": { "devtools-plugin": { "f12": false } }
 }
 ```
@@ -79,6 +81,7 @@ resources/app/loader/
 | `name` | 否 | 显示名称，默认等于 `id` |
 | `version` | 否 | 版本号，默认 `0.0.0` |
 | `author` | 否 | 作者，默认空字符串 |
+| `repository` | 否 | GitHub 仓库，如 `owner/name`，用于检查更新，见“发布与更新” |
 | `description` | 否 | 描述，默认空字符串 |
 | `icon` | 否 | 插件图标，相对插件目录的路径，见下文 |
 | `main` | 否 | 主进程入口，相对插件目录的路径 |
@@ -105,7 +108,7 @@ resources/app/loader/
 - **单色图标**：SVG 中只要出现 `currentColor`，就只取形状，颜色跟随界面文字，深浅色主题都清晰。
 - **彩色图标**：其他图片按原样显示，在卡片中会铺满图标区域。
 
-内置插件的图标画在 20×20 的网格上，线宽 1.25，可以参考 `builtin-plugins/devtools-plugin/icon.svg`。
+内置插件的图标画在 20×20 的网格上，线宽 1.25，可以参考 `builtin-plugins/liteloader-home/icon.svg`。
 
 ## 4. 主进程插件
 
@@ -216,14 +219,53 @@ module.exports = function (ctx) {
 | `ui.text({ value, placeholder, maxLength }, onChange)` | 文本框，停止输入约 0.4 秒后触发；`maxLength` 默认 200 |
 | `ui.button(label, onClick)` | 按钮 |
 
-`onChange` 和 `onClick` 可以返回 `Promise`，出错时页面顶部会显示错误信息。设置页由 `liteloader-home` 显示，没有该插件时注册不会有任何效果。完整示例见 `devtools-plugin` 和 `login-notice`。
+`onChange` 和 `onClick` 可以返回 `Promise`，出错时页面顶部会显示错误信息。设置页由 `liteloader-home` 显示，没有该插件时注册不会有任何效果。完整示例见 [`devtools-plugin`](https://github.com/LiteLoaderCC/LiteloaderCC-devtools)。
 
 登录页登录按钮下方的入口会在独立窗口中显示同样的设置页，方便在登录前使用。这个窗口的地址是 `app://localhost/liteloadercc`，`renderer` 脚本也会在其中执行，需要注意：
 
 - 注册设置页的代码不要放在只匹配 `https://claude.ai` 的判断之后，否则窗口里看不到该设置页。
 - 窗口里没有 Claude 的页面、样式类和登录状态，也不能访问网络。请使用 `ui` 控件和 `--cds-*` 颜色变量，其他数据通过 RPC 从主进程获取。
 
-## 6. IPC 通道
+## 6. 发布与更新
+
+在 `plugin.json` 中写上 `repository` 后，LiteLoaderCC 主页会检查新版本，并在插件卡片上显示“更新到 vX”按钮。更新由用户点击，不会自动安装，重启 Claude 后生效。
+
+### 发布新版本
+
+1. 把 `plugin.json` 的 `version` 改为新版本号，格式固定为 `1.2.3`，然后提交。
+2. 推送同名标签 `v1.2.3`。标签与 `version` 不一致时，打包和更新都会失败。
+3. GitHub Actions 检查清单和脚本语法，打包成 `<id>-1.2.3.zip` 并创建 Release。
+
+插件仓库只需要这一个文件，保存为 `.github/workflows/release.yml`：
+
+```yaml
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: LiteLoaderCC/LiteloaderCC/.github/workflows/plugin-release.yml@main
+```
+
+已发布的标签不要移动或重用：jsDelivr 会永久缓存每个版本的文件，有问题请发布新的版本号。
+
+### 更新过程
+
+- 版本号和文件来自 jsDelivr。它读取的是仓库里的 Git 标签，不是 Release 附件，所以构建产物需要提交到仓库。
+- 打开主页时检查一次，30 分钟内不重复；点“检查更新”会立即重查。新标签通常几分钟后可见，请求只包含仓库名。
+- 每个文件都校验 jsDelivr 给出的 SHA-256，新版的 `id` 必须相同。写入失败时恢复旧文件。
+- 只覆盖新版包含的文件，插件自己生成的文件会保留；新版删掉的文件也会留下。以 `.` 开头的顶层文件和目录不安装。
+- 上限为 500 个文件、共 20 MB。预发布版本（如 `1.2.3-beta`）不会提示。
+- 插件目录是链接或 Git 仓库时不更新，请在原处拉取。
+- 更新直接来自作者的标签，不经过 [plugin-list](https://github.com/LiteLoaderCC/plugin-list) 的收录检查。
+
+## 7. IPC 通道
 
 以下为内部实现，插件应使用 `claudePlugins`，不要直接依赖通道名。
 
@@ -234,7 +276,7 @@ module.exports = function (ctx) {
 | `claude-plugin-host:preload-log` | `send` | 渲染层日志 |
 | `claude-plugin-host:get-renderer-scripts` | `sendSync` | 获取渲染层脚本 |
 
-## 7. 日志与调试
+## 8. 日志与调试
 
 - 宿主日志默认位于 `<pluginHome>/plugin-host.log`，同时输出到主进程控制台，时间为 UTC。
 - 入口日志由 `plugin-loader.cjs` 写入环境变量 `LITELOADERCC_LOG` 指定的文件，默认是系统临时目录下的 `liteloadercc-loader.log`。
@@ -266,12 +308,15 @@ $env:CLAUDE_PLUGIN_HOME = 'D:\my-plugins'
 | `stage "plugins" failed: ...` | 插件目录无法创建或读取，没有加载任何插件 |
 | `plugin <id> failed to load: ...` | `main` 加载或执行失败 |
 | `renderer script of <id> skipped: ...` | 渲染层脚本无法读取 |
+| `skip <id>: now part of ...` | 该插件已并入另一个插件，旧目录可以删除 |
+| `[liteloader-home] updated <id> from ...` | 插件已更新，重启后生效 |
+| `[liteloader-home] update check of <id> failed: ...` | 无法从 jsDelivr 取得版本 |
 | `icon of <id> ignored: ...` | 图标路径、格式或大小不符合要求，或文件无法读取 |
 | `renderer plugin failed: <id> ...` | 渲染层脚本同步执行时抛出异常 |
 | `rpc ... failed ...` | RPC 调用失败，附错误堆栈 |
 | `rpc refused: ...` | 拒绝了不属于 Claude 的页面发来的调用 |
 
-## 8. 已知限制
+## 9. 已知限制
 
 **安全**
 

@@ -5,14 +5,15 @@
 - 主进程入口注入（`loader/plugin-loader.cjs`）
 - 插件宿主：扫描插件目录、`plugin.json` 清单、主进程 `ctx` API、渲染层桥
 - 渲染层 preload 注入：插件脚本在隔离世界里使用 `claudePlugins`（`ping / getPlugins / invoke / log` 等），只对 Claude 自己的页面开放
-- 内置插件 `devtools-plugin`（`F12` / `Ctrl+Shift+I` 切换独立 DevTools 窗口）
-- 内置插件 `login-notice`：在 Claude 登录小窗的登录按钮上方显示“LiteLoaderCC 注入成功，插件已启用”，文字可在设置页修改；背景换成飘落的玻璃 Claude 标，登录框为磨砂玻璃
-- 内置插件 `liteloader-home`：在 Claude 设置窗和左下角账号菜单里加入 LiteLoaderCC 主页，显示版本和插件列表，可逐个开关插件、打开插件目录与日志；插件可提供自己的设置页，在侧栏的 LiteLoaderCC 下展开；登录页的登录按钮下方也有入口，登录前可在独立窗口中打开同样的面板
+- 内置插件 `liteloader-home`：LiteLoaderCC 的基础组件，不能停用
+  - 在 Claude 设置窗和左下角账号菜单里加入主页，显示版本和插件列表，可逐个开关和更新插件、打开插件目录与日志；插件可提供自己的设置页，在侧栏的 LiteLoaderCC 下展开
+  - 登录页的登录按钮下方也有入口，登录前可在独立窗口中打开同样的面板
+  - 在登录按钮上方显示“LiteLoaderCC 注入成功，插件已启用”，背景换成飘落的玻璃 Claude 标；提示、文字和背景都可在主页设置
 - 内置插件 `anti-check`：统一 Anti-block 工具。通过 `antiBlock` 总开关同时 mock 桌面设备检查（外层 facts、内层原生查询、given、d39 证明）和 Claude Code CLI 遥测上报；支持随机配置、密钥解密状态与原样值展示
 
-内置插件放在 `builtin-plugins/`，编译进安装器，每次开启注入时复制到用户插件目录，不在 `app.asar` 里。加载器也编译进安装器，开启时用本机的 Claude 现场生成 `app.asar`。改动后都只需重新构建安装器，Claude 更新后重新开启一次注入即可。
+内置插件放在 `builtin-plugins/`，编译进安装器，每次开启注入时复制到用户插件目录，不在 `app.asar` 里。已安装的版本相同或更新时不替换，安装器日志会逐个说明。加载器也编译进安装器，开启时用本机的 Claude 现场生成 `app.asar`。改动后都只需重新构建安装器，Claude 更新后重新开启一次注入即可。
 
-其他插件收录在 [LiteLoaderCC/plugin-list](https://github.com/LiteLoaderCC/plugin-list)，欢迎提交自己的插件。例如 [`network-inspector`](https://github.com/LiteLoaderCC/LiteloaderCC-network-inspector) 可以记录 Claude 发起的网络请求。
+其他插件收录在 [LiteLoaderCC/plugin-list](https://github.com/LiteLoaderCC/plugin-list)，欢迎提交自己的插件。例如 [`network-inspector`](https://github.com/LiteLoaderCC/LiteloaderCC-network-inspector) 可以记录 Claude 发起的网络请求，[`devtools-plugin`](https://github.com/LiteLoaderCC/LiteloaderCC-devtools) 可以用 `F12` 打开独立的 DevTools 窗口。
 
 ## 仓库结构
 
@@ -25,9 +26,9 @@ loader/
    └─ README.md                    插件开发文档（清单、ctx API、渲染 API）
 builtin-plugins/                   内置插件，开启注入时复制到用户插件目录
 ├─ anti-check/                     设备检查 mock（外层 facts + 内层原生查询）
-├─ devtools-plugin/                F12 独立 DevTools
-├─ liteloader-home/                设置窗里的 LiteLoaderCC 主页
-└─ login-notice/                   登录小窗的注入成功提示
+└─ liteloader-home/                基础组件：主页、插件更新、登录页提示和入口
+tests/                             插件更新逻辑的测试
+.github/workflows/                 测试、安装器发布、插件共用的发布流程
 installer/                        Tauri v2 安装器（小窗口 + 开关 + 实时日志）
 lab/                               本地实验场（忽略，不入库）
 ```
@@ -74,6 +75,10 @@ module.exports = function (ctx) {
 
 渲染层脚本通过 `claudePlugins.invoke('plugin-id', 'method', ...args)` 调用主进程 RPC。
 
+## 发布安装器
+
+修改 `installer/src-tauri/tauri.conf.json` 的 `version`，提交后推送同名标签（如 `v0.2.0`），GitHub Actions 会构建 Windows 和 macOS 安装器并创建 Release。改动内置插件时要同时提高它的 `version`，否则已安装的用户不会得到新文件。
+
 ## 隐私图解
 
 Claude 会收集什么、发给谁、能不能关，用图说明：
@@ -86,12 +91,13 @@ Claude 会收集什么、发给谁、能不能关，用图说明：
 ## 状态与路线
 
 - [x] 副本上主进程注入 + 插件宿主 + 渲染桥
-- [x] 内置插件随安装器分发 + F12 独立 DevTools 插件
+- [x] 内置插件随安装器分发
 - [x] 重打包 `app.asar` 并以 `OnlyLoadAppFromAsar=on` 验证生产形态
 - [x] 原始安装目录手动 in-place 改造（已验证启动、插件加载与 F12 DevTools）
 - [x] Tauri v2 一键安装器（开关启用/恢复、自动备份、权限/fuse/写入、日志面板、桌面快捷方式检查与修复）
 - [ ] 打 NSIS 安装包、Store 更新后自动重新注入
-- [ ] 插件启用/禁用、热重载、管理面板
+- [x] 插件启用/禁用、管理面板、检查和安装更新
+- [ ] 插件热重载
 
 ## 许可证
 

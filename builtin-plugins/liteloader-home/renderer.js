@@ -6,12 +6,14 @@
 // changed. The entries use Claude's class names and the page uses its CSS
 // variables, so both follow its theme and fonts.
 // Before signing in there is no settings dialog, so the login page gets a button
-// that shows the same pages in a window of their own (panel.html, see main.cjs).
+// that shows the same pages in a window of their own (panel.html, see main.cjs),
+// a line saying that LiteLoaderCC is active, and an animated background.
 (() => {
   'use strict';
 
   const PLUGIN_ID = 'liteloader-home';
   const OPEN_ATTR = 'data-liteloadercc-open';
+  const SNOW_ID = 'liteloadercc-login-snow';
   const TITLE = 'LiteLoaderCC';
   // The dialog must appear this soon after a click on the account menu entry.
   const DIALOG_TIMEOUT = 5000;
@@ -63,6 +65,23 @@
       loading: 'Loading…',
       error: 'Something went wrong',
       openPanel: 'Set up LiteLoaderCC plugins',
+      required: 'Core',
+      checkUpdates: 'Check for updates',
+      checking: 'Checking…',
+      upToDate: 'All plugins are up to date',
+      updateCount: (n) => `${n} can be updated`,
+      checkFailed: (n) => `Could not check ${n}, see the log file`,
+      update: (version) => `Update to v${version}`,
+      updateOf: (name, version) => `Update ${name} to v${version}`,
+      updating: 'Updating…',
+      loginPage: 'Login page',
+      loginNotice: 'Show that LiteLoaderCC is active',
+      loginNoticeHint: 'Above the sign-in button',
+      loginText: 'Notice text',
+      loginTextHint: 'Leave empty for the default text',
+      loginDefault: 'LiteLoaderCC is active, plugins enabled',
+      loginBackground: 'Falling Claude marks',
+      loginBackgroundHint: 'Behind a frosted glass sign-in card',
     },
     'zh-CN': {
       about: 'Claude 桌面端插件加载器',
@@ -86,6 +105,23 @@
       loading: '加载中…',
       error: '出错了',
       openPanel: '设置 LiteLoaderCC 插件',
+      required: '基础组件',
+      checkUpdates: '检查更新',
+      checking: '检查中…',
+      upToDate: '所有插件都是最新版本',
+      updateCount: (n) => `${n} 个可更新`,
+      checkFailed: (n) => `${n} 个检查失败，原因见日志文件`,
+      update: (version) => `更新到 v${version}`,
+      updateOf: (name, version) => `把 ${name} 更新到 v${version}`,
+      updating: '更新中…',
+      loginPage: '登录页',
+      loginNotice: '显示注入成功提示',
+      loginNoticeHint: '位于登录按钮上方',
+      loginText: '提示文字',
+      loginTextHint: '留空则使用默认文字',
+      loginDefault: 'LiteLoaderCC 注入成功，插件已启用',
+      loginBackground: '飘落的 Claude 标',
+      loginBackgroundHint: '登录框同时变为磨砂玻璃',
     },
     'zh-TW': {
       about: 'Claude 桌面版外掛載入器',
@@ -109,6 +145,23 @@
       loading: '載入中…',
       error: '發生錯誤',
       openPanel: '設定 LiteLoaderCC 外掛',
+      required: '基礎元件',
+      checkUpdates: '檢查更新',
+      checking: '檢查中…',
+      upToDate: '所有外掛都是最新版本',
+      updateCount: (n) => `${n} 個可更新`,
+      checkFailed: (n) => `${n} 個檢查失敗，原因見記錄檔`,
+      update: (version) => `更新到 v${version}`,
+      updateOf: (name, version) => `將 ${name} 更新到 v${version}`,
+      updating: '更新中…',
+      loginPage: '登入頁',
+      loginNotice: '顯示注入成功提示',
+      loginNoticeHint: '位於登入按鈕上方',
+      loginText: '提示文字',
+      loginTextHint: '留空則使用預設文字',
+      loginDefault: 'LiteLoaderCC 注入成功，外掛已啟用',
+      loginBackground: '飄落的 Claude 標',
+      loginBackgroundHint: '登入框同時變為磨砂玻璃',
     },
   };
 
@@ -189,10 +242,8 @@
   // -------------------------------------------------------------- banner
 
   // Glass Claude marks falling like snow, in plain WebGL 2. Each layer of flakes
-  // refracts what has been drawn behind it. Other built-in plugins share it, as
-  // renderer plugins all run in the same isolated world: login-notice uses it
-  // behind the login page.
-  const startSnow = globalThis.liteloaderSnow = (() => {
+  // refracts what has been drawn behind it.
+  const startSnow = (() => {
     const COMMON = `#version 300 es
 precision highp float;
 uniform float uTime, uAspect, uDark, uAct;
@@ -728,9 +779,14 @@ void main() {
   let view = null;
   let info = null;
   let cleanup = null; // of the plugin page that is shown
+  let settings = null; // of this plugin, until they were read
+  let updates = {}; // plugin id -> newer version
+  let checking = false;
+  let checkResult = ''; // of the last check the user asked for
+  const updating = new Set(); // plugin ids
 
   const errorText = (e) => String((e && e.message) || e);
-  const invoke = (method) => claudePlugins.invoke(PLUGIN_ID, method);
+  const invoke = (method, ...args) => claudePlugins.invoke(PLUGIN_ID, method, ...args);
 
   const alertSlot = box('slot');
   const content = box('content');
@@ -880,8 +936,41 @@ void main() {
     await refresh();
   }
 
+  /** Look for new versions. Without `force`, a recent answer is good enough. */
+  async function checkUpdates(force) {
+    if (checking) return;
+    checking = true;
+    if (force) {
+      checkResult = '';
+      redrawHome();
+    }
+    try {
+      const result = await invoke('checkUpdates', force);
+      updates = result.updates;
+      if (force) {
+        const t = texts();
+        if (result.failed) checkResult = t.checkFailed(result.failed);
+        else if (Object.keys(updates).length === 0) checkResult = t.upToDate;
+      }
+    } catch (e) {
+      if (force) showError(e);
+      else claudePlugins.log(`update check failed: ${errorText(e)}`);
+    }
+    checking = false;
+    redrawHome();
+  }
+
+  async function updatePlugin(id) {
+    updating.add(id);
+    redrawHome();
+    if (await attempt(() => invoke('updatePlugin', id))) delete updates[id];
+    updating.delete(id);
+    await refresh();
+    redrawHome();
+  }
+
   function pluginStatus(t, p) {
-    if (p.enabled === p.skipped) return status('wait', t.restart);
+    if (p.enabled === p.skipped || p.installed !== p.version) return status('wait', t.restart);
     if (p.skipped) return status('off', t.disabled);
     return p.loaded ? null : status('bad', t.failed);
   }
@@ -894,8 +983,19 @@ void main() {
       gear.title = t.settings;
       gear.setAttribute('aria-label', t.settingsOf(p.name));
     }
+    let update = null;
+    if (updating.has(p.id)) {
+      update = button('button llcc-small', () => {}, t.updating);
+      update.disabled = true;
+    } else if (updates[p.id]) {
+      update = button('button llcc-small llcc-primary', () => updatePlugin(p.id), t.update(updates[p.id]));
+      update.dataset.key = `update ${p.id}`;
+      update.setAttribute('aria-label', t.updateOf(p.name, updates[p.id]));
+    }
     let power = null;
-    if (p.id !== PLUGIN_ID) { // disabling this page would leave no way back
+    if (p.id === PLUGIN_ID) { // the base of the others: disabling it would leave no way back
+      power = status('off', t.required);
+    } else {
       power = toggle(p.enabled, (enabled) => setEnabled(p.id, enabled));
       power.dataset.key = `enable ${p.id}`;
       power.setAttribute('aria-label', t.enable(p.name));
@@ -903,10 +1003,10 @@ void main() {
     return box(p.enabled ? 'card llcc-plugin' : 'card llcc-plugin llcc-disabled',
       box('tile', pluginIcon(p.id)),
       box('body',
-        box('plugin-head', box('name', p.name), span('version', `v${p.version}`), pluginStatus(t, p)),
+        box('plugin-head', box('name', p.name), span('version', `v${p.installed}`), pluginStatus(t, p)),
         p.description && box('muted', p.description),
         p.error && box('error', p.error)),
-      box('actions', gear, power));
+      box('actions', update, gear, power));
   }
 
   function pluginList(t) {
@@ -914,15 +1014,21 @@ void main() {
     const loaded = count((p) => p.loaded);
     const off = count((p) => p.skipped);
     const failed = info.plugins.length - loaded - off;
+    const updatable = count((p) => updates[p.id]);
+    const check = button('button llcc-small', () => checkUpdates(true), checking ? t.checking : t.checkUpdates);
+    check.dataset.key = 'check';
+    check.disabled = checking;
     return el('section', { class: 'llcc-plugins' },
       snowCanvas('plugins', { flakes: 32, size: 0.42 }),
       box('plugins-head',
         box('tile llcc-brand', icon('puzzle')),
-        box('body', el('h3', {}, t.plugins), box('hint', t.pluginsHint)),
+        box('body', el('h3', {}, t.plugins), box('hint', checkResult || t.pluginsHint)),
         box('counts',
           loaded && status('ok', t.loadedCount(loaded)),
           off && status('off', t.disabledCount(off)),
-          failed && status('bad', t.failedCount(failed)))),
+          failed && status('bad', t.failedCount(failed)),
+          updatable && status('wait', t.updateCount(updatable))),
+        check),
       ...info.plugins.map((p) => pluginRow(t, p)));
   }
 
@@ -932,14 +1038,33 @@ void main() {
     span('body', span('name', label), span('path', file)),
     icon('open'));
 
+  async function setSetting(patch) {
+    settings = await claudePlugins.setSettings(PLUGIN_ID, patch);
+  }
+
+  let loginSection = null; // kept while the page is redrawn, with what is being typed
+  const loginSettings = (t) => group(t.loginPage,
+    row({ title: t.loginNotice, description: t.loginNoticeHint },
+      toggle(settings.loginNotice !== false, (loginNotice) => setSetting({ loginNotice }))),
+    row({ title: t.loginText, description: t.loginTextHint },
+      text({ value: settings.loginText, placeholder: t.loginDefault, maxLength: 80 },
+        (value) => setSetting({ loginText: value.trim() || undefined }))),
+    row({ title: t.loginBackground, description: t.loginBackgroundHint },
+      toggle(settings.loginBackground !== false, (loginBackground) => setSetting({ loginBackground }))));
+
+  function redrawHome() {
+    if (view === PLUGIN_ID) renderHome();
+  }
+
   function renderHome() {
     const t = texts();
     if (!info) {
       content.replaceChildren(box('muted', t.loading));
       return;
     }
-    const focused = content.contains(document.activeElement) && document.activeElement.dataset.key;
-    content.replaceChildren(
+    const active = content.contains(document.activeElement) ? document.activeElement : null;
+    const focused = active?.dataset.key;
+    content.replaceChildren(...[
       box('card llcc-hero', snowCanvas('hero'),
         box('logo', icon('plug', 28)),
         box('body',
@@ -952,10 +1077,13 @@ void main() {
         stat('chromium', 'Chromium', info.chrome),
         stat('node', 'Node.js', info.node))),
       pluginList(t),
+      settings && (loginSection ||= loginSettings(t)),
       section(t.files, box('grid',
         fileCard('folder', t.pluginHome, info.pluginHome, 'openPluginHome'),
-        fileCard('file', t.logFile, info.logFile, 'openLogFile'))));
+        fileCard('file', t.logFile, info.logFile, 'openLogFile'))),
+    ].filter(Boolean));
     if (focused) focusKey(focused);
+    else if (active?.isConnected) active.focus({ preventScroll: true });
   }
 
   function focusKey(key) {
@@ -1005,8 +1133,11 @@ void main() {
     view = id;
     openedAt = Date.now();
     if (id === PLUGIN_ID) {
+      checkResult = '';
+      loginSection = null;
       renderHome();
       refresh();
+      checkUpdates(false);
     } else {
       renderPlugin(id);
     }
@@ -1137,6 +1268,12 @@ void main() {
     dialog.toggleAttribute(OPEN_ATTR, panel.isConnected);
   }
 
+  // The fine grain of frosted glass.
+  const GRAIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">'
+    + '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>'
+    + '<feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  .3 .3 0 0 -.23"/></filter>'
+    + '<rect width="160" height="160" filter="url(#n)"/></svg>')}")`;
+
   // Unlayered rules, so they win over Claude's layered utility classes.
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`
@@ -1186,11 +1323,11 @@ void main() {
       align-items: center; gap: 16px; padding: 20px;
     }
     :is(.llcc-hero, .llcc-plugins) > canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
-    .llcc-hero .llcc-button {
+    :is(.llcc-hero, .llcc-plugins-head) .llcc-button {
       background: color-mix(in srgb, var(--cds-surface-2) 55%, transparent);
       box-shadow: inset 0 0 0 1px var(--cds-border-line); backdrop-filter: blur(12px);
     }
-    .llcc-hero .llcc-button:hover { background: color-mix(in srgb, var(--cds-surface-2) 85%, transparent); }
+    :is(.llcc-hero, .llcc-plugins-head) .llcc-button:hover { background: color-mix(in srgb, var(--cds-surface-2) 85%, transparent); }
     .llcc-logo {
       display: grid; flex: none; place-items: center; width: 52px; height: 52px;
       border-radius: 14px; color: #fff; box-shadow: var(--cds-shadow-sm);
@@ -1207,6 +1344,10 @@ void main() {
       border: 0; border-radius: 8px; background: var(--cds-fill-secondary);
     }
     .llcc-button:hover { background: var(--cds-fill-secondary-hover); }
+    .llcc-button:disabled { opacity: .6; cursor: default; }
+    .llcc-small { padding: 4px 10px; font-size: 13px; }
+    .llcc-page .llcc-primary { color: #fff; background: var(--cds-fill-brand); }
+    .llcc-primary:hover { background: var(--cds-fill-brand-hover); }
 
     .llcc-slot:empty { display: none; }
     .llcc-content { display: flex; flex-direction: column; gap: 28px; }
@@ -1378,6 +1519,28 @@ void main() {
     .llcc-login-entry svg { flex: none; color: #d97757; }
     .llcc-login-entry svg:last-child { position: absolute; inset-inline-end: 14px; }
 
+    .llcc-login-notice {
+      display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px;
+      font-size: 13px; line-height: 20px; pointer-events: none;
+    }
+    .llcc-login-notice::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #2e9e5b; }
+    .llcc-login-notice.llcc-login-floating { position: fixed; z-index: 10; inset: auto 0 16px; margin: 0; }
+    /* The page paints plain colours on the body and on each of its screens. */
+    #${SNOW_ID} { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    body:has(> #${SNOW_ID}), body:has(> #${SNOW_ID}) main { background: none !important; }
+    /* Text right on the background stays readable when a mark passes behind it. */
+    body:has(> #${SNOW_ID}) main { text-shadow: 0 0 3px var(--si-page), 0 0 8px var(--si-page), 0 0 14px var(--si-page); }
+    body:has(> #${SNOW_ID}) :is(.si-card, .si-app-card, .si-desk-api-card, .si-desk-start) { text-shadow: none; }
+    /* Its cards become frosted glass, unless the system asks for solid ones. */
+    @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+      body:has(> #${SNOW_ID}) :is(.si-card, .si-desk-api-card) {
+        background: ${GRAIN} 0 0 / 80px, color-mix(in srgb, var(--si-surface, Canvas) 38%, transparent) !important;
+        backdrop-filter: blur(4px) saturate(1.6);
+        border-color: rgb(255 255 255 / .12);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 16px 48px rgb(0 0 0 / .22);
+      }
+    }
+
     .llcc-file .llcc-name { font-weight: 600; }
     .llcc-file { align-items: center; gap: 12px; width: 100%; }
     .llcc-file:hover { border-color: var(--cds-border-strong); background: var(--cds-fill-ghost-hover); }
@@ -1450,61 +1613,127 @@ void main() {
   const MIN_OPTION_WIDTH = 180;
   const MIN_OPTION_HEIGHT = 30;
   const OPTION_GAP = 12;
+  // Without a recognizable button, wait this long before using the page bottom.
+  const NOTICE_DELAY = 2000;
+
+  const loginNotice = box('login-notice');
+  let noticeTimer = 0;
+  let noticeDue = false;
+  let loginSnow = null;
+  let loginSnowFailed = false;
 
   // The page keeps the screens of its other steps around, hidden.
   const isShown = (node) => node.checkVisibility({ visibilityProperty: true });
+  const isOurs = (node) => node === loginEntry || node === loginNotice;
   const firstShown = (selector, test = isShown) => [...document.querySelectorAll(selector)]
-    .find((node) => node !== loginEntry && test(node));
+    .find((node) => !isOurs(node) && test(node));
 
   function isSignInOption(node) {
     const { width, height } = node.getBoundingClientRect();
     return width >= MIN_OPTION_WIDTH && height >= MIN_OPTION_HEIGHT && isShown(node);
   }
 
-  /** The element of the login page to put the entry after, or null. */
-  function findLoginAnchor() {
+  /** Where the sign-in options are: the notice goes before `first`, the entry after `last`. */
+  function findLoginOptions() {
     const google = firstShown('[data-testid="login-with-google"]');
     const email = firstShown('[data-testid="email"], input[type="email"]');
     if (google && email) {
       // The part of the form with the Google button that ends before the email field.
-      let anchor = google;
-      while (!anchor.parentElement.contains(email)) anchor = anchor.parentElement;
-      return anchor;
+      let part = google;
+      while (!part.parentElement.contains(email)) part = part.parentElement;
+      return { first: part, last: part };
     }
-    // The other steps of claude.ai's form: at the end of the list of known
-    // accounts, and nowhere once a sign-in has begun.
+    // The other steps of claude.ai's form: around the list of known accounts,
+    // and nowhere once a sign-in has begun.
     if (document.querySelector('claude-sign-in')) {
       const step = firstShown('claude-sign-in :is([data-step="chooser"], [data-step="email"])');
-      return step ? [...step.children].findLast((node) => node !== loginEntry) : null;
+      const parts = step ? [...step.children].filter((node) => !isOurs(node)) : [];
+      return parts.length ? { first: parts[0], last: parts.at(-1) } : null;
     }
-    // The bundled page: below the first large button, outside its own wrappers.
-    let anchor = google || firstShown('main button', isSignInOption) || firstShown('button', isSignInOption);
-    if (!anchor) return null;
-    const { height } = anchor.getBoundingClientRect();
-    while (anchor.parentElement !== document.body
-      && anchor.parentElement.getBoundingClientRect().height <= height + 4) anchor = anchor.parentElement;
-    return anchor;
+    // The bundled page: around the first large button, outside its own wrappers.
+    let part = google || firstShown('main button', isSignInOption) || firstShown('button', isSignInOption);
+    if (!part) return null;
+    const { height } = part.getBoundingClientRect();
+    while (part.parentElement !== document.body
+      && part.parentElement.getBoundingClientRect().height <= height + 4) part = part.parentElement;
+    return { first: part, last: part };
   }
 
-  function placeOnLoginPage() {
-    // Leave the markup alone until the page has loaded and React has taken over.
-    const anchor = onLoginPage() && document.readyState === 'complete' ? findLoginAnchor() : null;
-    if (!anchor) {
-      loginEntry.remove();
+  function placeLoginBackground() {
+    if (loginSnow?.canvas.isConnected || loginSnowFailed) return;
+    removeLoginBackground();
+    try {
+      loginSnow = startSnow({ flakes: 44, size: 0.34, calm: 'centre' });
+    } catch (e) {
+      claudePlugins.log(`login background failed: ${errorText(e)}`);
+    }
+    loginSnowFailed = !loginSnow;
+    if (!loginSnow) return;
+    loginSnow.canvas.id = SNOW_ID;
+    document.body.append(loginSnow.canvas);
+  }
+
+  function removeLoginBackground() {
+    loginSnow?.destroy();
+    loginSnow = null;
+  }
+
+  function placeLoginNotice(options) {
+    if (!options && !document.querySelector('claude-sign-in')) {
+      noticeTimer ||= setTimeout(() => {
+        noticeDue = true;
+        schedule();
+      }, NOTICE_DELAY);
+    }
+    const floating = !options && noticeDue && !document.querySelector('claude-sign-in');
+    if (!options && !floating) {
+      loginNotice.remove();
       return;
     }
     // Already in place: return, or our own insertion would retrigger this.
-    if (anchor.nextElementSibling === loginEntry) return;
+    if (floating ? loginNotice.parentElement === document.body : loginNotice.nextElementSibling === options.first) return;
+    loginNotice.textContent = settings.loginText?.trim() || texts().loginDefault;
+    loginNotice.classList.toggle('llcc-login-floating', floating);
+    if (floating) document.body.append(loginNotice);
+    else options.first.before(loginNotice);
+  }
+
+  function placeLoginEntry(options) {
+    if (!options) {
+      loginEntry.remove();
+      return;
+    }
+    const { last } = options;
+    if (last.nextElementSibling === loginEntry) return;
     loginEntry.replaceChildren(icon('plug', 20), span('login-label', texts().openPanel), icon('open', 18));
     loginEntry.style.margin = '';
-    anchor.after(loginEntry);
+    last.after(loginEntry);
     // Most forms space their children themselves.
     const { top, bottom } = loginEntry.getBoundingClientRect();
-    if (top - anchor.getBoundingClientRect().bottom < OPTION_GAP / 2) loginEntry.style.marginTop = `${OPTION_GAP}px`;
+    if (top - last.getBoundingClientRect().bottom < OPTION_GAP / 2) loginEntry.style.marginTop = `${OPTION_GAP}px`;
     const next = loginEntry.nextElementSibling;
     if (next && isShown(next) && next.getBoundingClientRect().top - bottom < OPTION_GAP / 2) {
       loginEntry.style.marginBottom = `${OPTION_GAP}px`;
     }
+  }
+
+  function placeOnLoginPage() {
+    if (!onLoginPage()) {
+      clearTimeout(noticeTimer);
+      noticeTimer = 0;
+      noticeDue = false;
+      loginSnowFailed = false;
+      loginNotice.remove();
+      loginEntry.remove();
+      removeLoginBackground();
+      return;
+    }
+    // Leave the markup alone until the page has loaded and React has taken over.
+    if (!settings || document.readyState !== 'complete') return;
+    if (settings.loginBackground !== false) placeLoginBackground();
+    const options = findLoginOptions();
+    if (settings.loginNotice !== false) placeLoginNotice(options);
+    placeLoginEntry(options);
   }
 
   // ------------------------------------------------------------ placement
@@ -1542,6 +1771,15 @@ void main() {
   function schedule() {
     frame ||= requestAnimationFrame(place);
   }
+
+  claudePlugins.getSettings(PLUGIN_ID).catch((e) => {
+    claudePlugins.log(`using the default settings: ${errorText(e)}`);
+    return {};
+  }).then((stored) => {
+    settings = stored;
+    redrawHome();
+    schedule();
+  });
 
   if (IN_WINDOW) {
     // All plugins have registered their pages by then.
