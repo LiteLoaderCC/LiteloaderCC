@@ -1,7 +1,7 @@
 {
   "id": "anti-check",
   "name": "anti-check",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "Unified anti-block with natural real-hardware profiles, matched GPU drivers, socket-compatible CPU/motherboard selection, dynamic uptime/input counters, separate desktop/CLI sections and CLI telemetry rewriting",
   "author": "WJZ_P",
   "icon": "icon.svg",

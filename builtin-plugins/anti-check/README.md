@@ -22,7 +22,7 @@ LiteLoaderCC 内置插件。用来 mock 设备检查（`device_check_token` / `u
 ## 设置页
 
 - 面板分成两个一级区块：**桌面端设备检查** 和 **Claude Code CLI**。桌面端内部再把 **Umber Finch 模块**（内层 given、内层原生查询、高级原始覆盖）单独标出，外层 facts 放在它前面；两边字段不会混在一起。
-- **启用 Anti-block（桌面端 + CLI）**：总开关，同时控制桌面 device-check hook 和 Claude Code CLI 上报改写；关闭时全部透传。打开且尚无规则时会自动生成一套固定随机配置，避免只切开关却没有实际屏蔽桌面字段。
+- **启用 Anti-block（桌面端 + CLI）**：总开关，新安装时默认关闭，同时控制桌面 device-check hook 和 Claude Code CLI 上报改写；关闭时全部透传。打开且尚无规则时会自动生成一套固定随机配置，避免只切开关却没有实际屏蔽桌面字段。
 - **生成随机配置**：从相互配套的普通桌面环境中随机生成一套（CPU/内存/主板/BIOS/GPU/Windows 版本构建号相互配套），把 GUID、安装时间等身份字段固定下来；**开机分钟数 fact.d13、BootId 保持“原样”透传**（随真实时间/重启自然变化），5 秒键鼠输入计数 `d176/d177` 使用每次请求重新采样的随机模式，避免固定值暴露合成痕迹；同时给内层 given 设置安全默认（d10=false、d25=000、d28=false、d31=dpapi、d129=2 + 随机 k、d130=false、a=自然用户名路径、b=DIRECT），并开启 d39 软件证明。固定字段生成后每次检查不会变化；再次点击会换一套。**全部恢复原样**会清空规则并关闭 Anti-block。
 - **真实硬件候选表**：`hardware-data.cjs` 收录 247 个常见桌面 CPU（过滤了低功耗 T 系列、嵌入式 B/E/GE 型号和插槽不匹配的 HEDT X/XE 型号）、409 块真实主板（带 socket 和主板 tier，MSI 只保留 `MS-7xxx` SMBIOS 型号）、99 个现代桌面独立 GPU（真实 PCI vendor:device ID，带 tier 和驱动分组）和 11 档 4 GB 倍数内存容量（8~256 GB）；CPU 与主板按 socket+定位匹配，GPU 与驱动分组严格匹配（RTX 50 只配 572.16+，Arc B 只配新驱动），内存和硬盘容量按 CPU 定位与主板平台上限约束。数据来源见文件头注释：Wikipedia 的 AMD Ryzen / Intel Core desktop 列表、Pangoly 主板库和 pciutils 的 `pci.ids`。
 - **面板头部状态**：显示解密状态（完整载荷已解密 / 等待密钥 / 密钥不匹配 / 未找到载荷）、Claude 版本与载荷信息、三个 hook 状态（✓ / ✕ / … 图标）、外层改写/启用规则计数，以及 32 字节密钥（HEX + base64url，可复制）。加密文件含多个互斥候选块，只需解密一个块就已还原完整载荷；面板会显示“命中候选块 2/4”。

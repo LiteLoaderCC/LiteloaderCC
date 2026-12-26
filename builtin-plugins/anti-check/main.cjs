@@ -20,8 +20,9 @@ const PLUGIN_ID = 'anti-check';
 // changes the payload key, refreshCrypto() fails over to a captured grant.
 const BUILTIN_KEY_HEX = '89908c13caebf57114fc8ce7b4462821854f10c2a8d5213b2037b73d28920a62';
 
+// Off until the user turns it on: a new installation reports the original values.
 function defaultSettings() {
-  return { enabled: true, antiBlock: true, rules: {}, rawRules: [] };
+  return { enabled: false, antiBlock: false, rules: {}, rawRules: [] };
 }
 
 function normalizeSettings(value) {
@@ -35,7 +36,7 @@ function normalizeSettings(value) {
       if (rule.mode !== 'pass' || item.layer === 'cli') rules[id] = rule;
     }
   }
-  const enabled = src.antiBlock !== undefined ? src.antiBlock === true : src.enabled !== false;
+  const enabled = src.antiBlock !== undefined ? src.antiBlock === true : src.enabled === true;
   return {
     enabled,
     antiBlock: enabled,
@@ -669,7 +670,7 @@ module.exports = function (ctx) {
       rules: catalog.generateRandomProfileRules(),
     });
   });
-  ctx.rpc.handle('resetAll', () => save({ ...defaultSettings(), enabled: false, antiBlock: false }));
+  ctx.rpc.handle('resetAll', () => save(defaultSettings()));
   ctx.rpc.handle('setRawRules', (list) => {
     return save({ ...settings, rawRules: catalog.normalizeRawRules(list) });
   });
