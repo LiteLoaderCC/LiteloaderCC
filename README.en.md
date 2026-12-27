@@ -35,15 +35,39 @@
 
 Long story short: Fuck Claude!
 
-I built **LiteLoaderCC**, an open-source plugin framework for Claude Desktop. Its [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.en.md) plugin shows the checks and the values observed locally. You can manage your own plugins in the same panel.
+Around July this year, I went to buy a Claude subscription. When I signed in, I was told my account had been banned back in 2024. I deleted it and signed up again. To my surprise, that worked, so I kept using it.
+
+Then on December 16, after five months on the Ultra plan, that account was banned too. It was a little after 8 p.m. and I was in the middle of debugging when the input box suddenly locked and said something like "organization is on hold". I appealed, but they wouldn't lift the ban. I was so angry that I signed up for a new Pro account the next day. It lasted three days, and I couldn't get a refund through Google either. Anthropic, you're heartless! So just for you, I'm building a plugin framework and an anti-detection plugin to go with it 😡!
+
+That's why I wrote **LiteLoaderCC**, an open-source plugin framework for Claude Desktop. Its core [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.en.md) plugin shows the checks and the values observed locally. You can manage your own plugins in the same panel.
+
+## Technical write-ups
+
+### [Bilibili article (Chinese)](https://www.bilibili.com/opus/1286375454288117800)
+### [V2EX (Chinese)](https://www.v2ex.com/t/1267917)
+### [LINUX DO (Chinese)](https://linux.do/t/topic/3436061)
+
+See the posts above ⬆️ for the details.
 
 ## What Claude checks
 
 ![Claude Desktop 20.3155.1 for Windows: one captured response requested 26 checks. In a separate offline run, 153 local queries produced a report with 136 fields.](docs/images/intro-evidence.en.svg)
 
-The surprise for me was the **five-second input counter**. When the server requests it, the desktop app counts keyboard and mouse events in its main window for five seconds. This counter doesn't read what you type or where you move the mouse. [Read the code analysis (Chinese)](docs/desktop-privacy-guide.md#设备检查是什么).
+### The data shows Anthropic collecting some pretty outrageous things:
+* Keyboard and mouse event counts over 5 seconds
 
-An [offline test (Chinese)](docs/device-check-umber-finch-conclusions.md#6-离线运行内层程序) also showed queries for machine identifiers, disk models, and listening TCP ports. You can read the [field guide for Desktop, CLI, and Android](docs/field-reference.md) without installing anything.
+My guess is that this checks whether a real person is signing in. If the count is 0, the account is more likely to be part of an account pool?
+
+* Whether you use Clash
+
+Here's a fun one. If Claude sees that something on your computer is listening on port 7890, it adds a "Clash" label to the report. That's because 7890 is the default port for Clash and many other proxy apps. (I use NekoBox, which is also on 7890.) So if your proxy app uses 7890 by default and you never changed it, congratulations: Anthropic will label you as a proxy user! 😡
+
+Some reported fields people had long suspected, which I can now confirm:
+
+* Time zone (d21)
+* System regional format, or locale (d18)
+* Country code (d19)
+* Preferred system languages (d20, up to 4)
 
 **Coming from the video?** The filenames and line numbers on screen refer to [commit `d826989`](https://github.com/LiteLoaderCC/LiteloaderCC/tree/d82698985b7819eb05f5b5c3f8cd050687759be4).
 
@@ -54,7 +78,7 @@ An [offline test (Chinese)](docs/device-check-umber-finch-conclusions.md#6-离�
 The installer has its own window for status and logs. To view checks or manage plugins, open the panel inside Claude.
 
 <p align="center">
-  <img src="docs/images/login.png" alt="The Set up LiteLoaderCC plugins button on the sign-in screen" width="300">
+  <img src="docs/images/login.png" alt="The Set up LiteLoaderCC plugins button on the sign-in screen" width="420">
 </p>
 <p align="center">The LiteLoaderCC entry below the Claude sign-in form</p>
 
@@ -89,3 +113,9 @@ LiteLoaderCC is an independent project, not affiliated with Anthropic. The insta
 ---
 
 <p align="center"><strong>Community links</strong> · <a href="https://linux.do/">LINUX DO</a></p>
+
+## It all comes down to one sentence:
+
+<p align="center">
+  <img src="docs/images/Fxxx%20Claude.jpg" alt="Fuck Claude! I hate it, so I wrote a plugin framework for it." width="100%">
+</p>

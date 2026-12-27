@@ -35,15 +35,38 @@
 
 不多说了，Fuck Claude！
 
-我写了 **LiteLoaderCC**，一个给 Claude Desktop 用的开源插件框架。我做的核心插件叫 [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.md)，把设备检查项和本机取值放到面板里。你也可以在这里管理自己的插件。
+主播我在今年的七月份左右准备购买A/订阅，一登上去告诉我说我的账号24年就被封了，接着我把账号删除，然后重新注册，没想到注册上了，就一直用了下来。
+
+结果这个五个月的Ultra号在12月16日被封了，当时是晚上八点多，我还在debug代码呢，突然输入框就被锁定了，告诉我organization is on hold什么的，后面去申诉也不给解封。我气不过，第二天又注册了个pro的，只活了三天，走谷歌退款也不给我退。。。A/你不是人啊！为了你，我要搓一个插件框架+对应插件来反检测:😡！
+
+所以我写了 **LiteLoaderCC**，一个给 Claude Desktop 用的开源插件框架。我做的核心插件叫 [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.md)，把设备检查项和本机取值放到面板里。你也可以在这里管理自己的插件。
+
+## 相关技术贴
+
+### [B站专栏](https://www.bilibili.com/opus/1286375454288117800)
+### [V2ex](https://www.v2ex.com/t/1267917)
+### [Linux Do](https://linux.do/t/topic/3436061)
+
+有兴趣详细了解的可以看⬆️的帖子
 
 ## Claude 采集了什么
 
 ![Windows 版 Claude Desktop 20.3155.1：一次抓包中服务端指定了 26 项检查；一次离线测试中组件向系统查询 153 次，生成含 136 个字段的报告。](docs/images/intro-evidence.svg)
 
-最让我意外的是**键鼠计数**。服务端要求时，桌面端会在主窗口里数 5 秒，记下键盘和鼠标事件各发生了几次。这段代码只计次数，不读你打的字或鼠标坐标。[看代码分析](docs/desktop-privacy-guide.md#设备检查是什么)
+### 从数据上能看到，A/有做一些比较丧心病狂的数据上报：
+* 5s内键鼠计数
+我猜A÷搞这个是用来检测是否为真人登录，为0的话号池的概率就比较大这样？
 
-机器标识、磁盘型号、监听中的 TCP 端口，也都出现在[离线测试](docs/device-check-umber-finch-conclusions.md#6-离线运行内层程序)里。想看某一项具体来自哪里，直接翻[三端字段清单](docs/field-reference.zh-CN.md)，不必安装任何东西。
+* 是否使用了Clash
+
+还有一个很好玩的点，当Claude检测到你监听了本地的7890端口时，就会在上报数据里给你加个“Clash”标记，因为Clash等许多代理软件的默认监听端口就是7890(我用的NekoBox，也是7890)，所以如果你恰好用了这类默认端口为7890的代理，并且没有改监听端口的话，恭喜你，A÷就会把你标记为使用了代理的用户！😡
+
+一些大家之前都猜测过，现在我实锤了的上报字段：
+
+* 时区（d21）
+* 系统区域格式设置（locale）（d18）
+* 国家代码（d19）
+* 首选系统语言列表（d20，最多 4 个）
 
 **从视频过来的？** 画面上标的文件名和行号对应[拍摄时的仓库版本 `d826989`](https://github.com/LiteLoaderCC/LiteloaderCC/tree/d82698985b7819eb05f5b5c3f8cd050687759be4)。
 
@@ -54,7 +77,7 @@
 安装器是独立窗口，用来看安装状态和运行日志。平时看数据、管理插件，打开 Claude 里的面板就行。
 
 <p align="center">
-  <img src="docs/images/login.png" alt="Claude 登录页下方的「设置 LiteLoaderCC 插件」按钮" width="360">
+  <img src="docs/images/login.png" alt="Claude 登录页下方的「设置 LiteLoaderCC 插件」按钮" width="420">
 </p>
 <p align="center">登录页下方的 LiteLoaderCC 入口</p>
 
@@ -89,3 +112,11 @@
 ---
 
 <p align="center"><strong>友情链接</strong> · <a href="https://linux.do/">LINUX DO</a></p>
+
+## 千言万语，归成一句：
+
+<p align="center">
+  <img src="docs/images/Fxxx%20Claude.jpg" alt="无语子" width="100%">
+</p>
+
+
