@@ -90,9 +90,11 @@ function Get-BackupPaths([object]$Info) {
 }
 
 # Renamed only when complete, so an interrupted copy never counts as a backup.
+# Copies the contents only: Windows keeps the files of some Store apps encrypted,
+# and File.Copy fails where the copy cannot be encrypted as well.
 function Backup-File([string]$Source, [string]$Dest) {
   $partial = $Dest + '.partial'
-  [System.IO.File]::Copy($Source, $partial, $true)
+  Copy-Stream $Source $partial 'Create'
   if ((Get-Sha256 $partial) -ne (Get-Sha256 $Source)) { throw ("备份文件与原版不一致: {0}" -f $Dest) }
   Move-Item -LiteralPath $partial -Destination $Dest -Force
 }
@@ -103,11 +105,11 @@ function Assert-ClaudeClosed([object]$Info) {
   if ($running) { throw ("{0} 正在运行，请完全退出后再试" -f 'Claude') }
 }
 
-# Overwrites the contents of an existing file, which keeps its permissions.
-function Copy-Stream([string]$Source, [string]$Dest) {
+# By default overwrites the contents of an existing file, which keeps its permissions.
+function Copy-Stream([string]$Source, [string]$Dest, [System.IO.FileMode]$Mode = 'Open') {
   $in = [System.IO.File]::Open($Source, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Read)
   try {
-    $out = [System.IO.File]::Open($Dest, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
+    $out = [System.IO.File]::Open($Dest, $Mode, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
     try {
       $out.SetLength(0)
       $in.CopyTo($out, 1048576)

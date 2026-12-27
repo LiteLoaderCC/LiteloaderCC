@@ -24,8 +24,8 @@ jobs:
           node-version: 24
       - name: Check the translations
         run: node installer/check-i18n.mjs
-      - name: Test the home plugin
-        run: node --test tests/updates.test.cjs tests/claude-code.test.cjs
+      - name: Test the home plugin and the backup
+        run: node --test tests/updates.test.cjs tests/claude-code.test.cjs tests/installer-backup.test.cjs
       - name: Test the installer
         working-directory: installer/src-tauri
         run: cargo test --locked --lib
