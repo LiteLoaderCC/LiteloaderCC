@@ -3,7 +3,16 @@ name: CI
 on:
   push:
     branches: [main]
+    # 只改了这些文件时不用测试；同时改了别的文件仍会运行。
+    paths-ignore:
+      - 'site/**'
+      - 'docs/**'
+      - '**/*.md'
   pull_request:
+    paths-ignore:
+      - 'site/**'
+      - 'docs/**'
+      - '**/*.md'
 
 permissions:
   contents: read
