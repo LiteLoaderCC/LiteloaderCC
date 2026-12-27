@@ -56,13 +56,14 @@ The installer has its own window for status and logs. To view checks or manage p
 
 1. **Open the panel.** Choose **Set up LiteLoaderCC plugins** on the sign-in screen. Already signed in? Look for **LiteLoaderCC** in Claude's settings.
 2. **View device checks.** [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.en.md) comes with the installer. Select **Anti Check** in the sidebar. By default, the panel shows the original values observed on your computer. It's not a record of what the server received.
-3. **Manage plugins.** Return to **LiteLoaderCC** to see loaded plugins and **Check for updates**. Fully quit and reopen Claude after adding, updating, or disabling a plugin.
+3. **Turn off Claude Code telemetry.** On first launch, LiteLoaderCC turns off usage statistics, error reports, surveys, `/feedback`, and other nonessential traffic. This also stops automatic updates and Remote Control. The settings are saved in `~/.claude/settings.json`, and you can change each one under **Claude Code privacy**. Restoring the original Claude doesn't undo them, so switch them off in the panel first if you don't want to keep them.
+4. **Manage plugins.** Return to **LiteLoaderCC** to see loaded plugins and **Check for updates**. Fully quit and reopen Claude after adding, updating, or disabling a plugin.
 
 ## Plugins
 
 | Plugin | What it does |
 | --- | --- |
-| `liteloader-home` · Built in | Adds the sign-in shortcut, plugin panel, version information, and update checks. |
+| `liteloader-home` · Built in | Adds the sign-in shortcut, plugin panel, version information, update checks, and Claude Code privacy switches. |
 | [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.en.md) · Built in | Shows device checks and their original values. |
 | [Network Inspector](https://github.com/LiteLoaderCC/LiteloaderCC-NetworkInspector/blob/main/README.en.md) | Shows network requests made by Claude Desktop. |
 | [DevTools on F12](https://github.com/LiteLoaderCC/LiteloaderCC-Devtools/blob/main/README.en.md) | Opens Developer Tools with F12. |

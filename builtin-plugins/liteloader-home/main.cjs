@@ -1,12 +1,13 @@
 'use strict';
 // Data and actions for the LiteLoaderCC page in Claude's settings.
-// Every renderer plugin can call these RPCs. The only argument is a plugin's id,
-// and paths are returned without the user's name in them.
+// Every renderer plugin can call these RPCs. They only take a plugin's id or one of
+// Claude Code's privacy switches, and return paths without the user's name in them.
 
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { app, BrowserWindow, nativeTheme, session, shell } = require('electron');
+const claudeCode = require('./claude-code.cjs');
 const { createUpdater, installedVersion } = require('./updates.cjs');
 
 const REPOSITORY = 'https://github.com/LiteLoaderCC/LiteloaderCC';
@@ -47,7 +48,30 @@ function displayPath(file) {
   return path.join('~', rel);
 }
 
+const withoutHome = (error) => String(error).replaceAll(os.homedir(), '~');
+
 module.exports = function (ctx) {
+  // Once, and before Claude starts Claude Code. After that the file decides, so
+  // what the user removes there stays removed.
+  if (!ctx.getSettings().claudeCodeDefaults) {
+    try {
+      const added = claudeCode.applyDefaults();
+      ctx.setSettings({ claudeCodeDefaults: true });
+      ctx.log(`added to Claude Code's settings.json: ${added.join(', ') || 'nothing'}`);
+    } catch (e) {
+      ctx.log(`Claude Code's settings.json is unchanged: ${withoutHome(e.message)}`);
+    }
+  }
+
+  const getClaudeCode = () => {
+    const file = displayPath(claudeCode.settingsFile());
+    try {
+      return { file, switches: claudeCode.getSwitches() };
+    } catch (e) {
+      return { file, error: withoutHome(e.message) };
+    }
+  };
+
   // Set by the loader once all plugins are loaded, so look it up on each call.
   const getHost = () => {
     const host = global.__CLAUDE_PLUGIN_HOST__;
@@ -141,6 +165,7 @@ module.exports = function (ctx) {
       node: process.versions.node,
       pluginHome: displayPath(host.pluginHome),
       logFile: displayPath(host.logFile),
+      claudeCode: getClaudeCode(),
       plugins: [...host.plugins.values()].map((record) => {
         const { id, manifest, skipped, loaded, error } = record;
         return {
@@ -153,7 +178,7 @@ module.exports = function (ctx) {
           enabled: !host.state.isDisabled(id),
           skipped, // disabled when Claude started
           loaded,
-          error: error ? String(error).replaceAll(os.homedir(), '~') : '',
+          error: error ? withoutHome(error) : '',
         };
       }),
     };
@@ -164,6 +189,7 @@ module.exports = function (ctx) {
     if (!record) throw new Error('plugin not found');
     return updater.update(record);
   });
+  ctx.rpc.handle('setClaudeCode', (name, on) => claudeCode.setSwitch(name, on === true));
   ctx.rpc.handle('openPluginHome', () => open(getHost().pluginHome));
   ctx.rpc.handle('openLogFile', () => open(getHost().logFile));
   ctx.rpc.handle('openRepository', () => shell.openExternal(REPOSITORY));

@@ -1,8 +1,8 @@
 {
   "id": "liteloader-home",
   "name": "LiteLoaderCC home",
-  "version": "1.7.2",
-  "description": "The base of LiteLoaderCC: its page in Claude's settings, account menu and login window, with versions, plugin switches, settings and updates, and the notice on the login page",
+  "version": "1.8.0",
+  "description": "The base of LiteLoaderCC: its page in Claude's settings, account menu and login window, with versions, plugin switches, settings and updates, the notice on the login page, and Claude Code's privacy switches",
   "author": "WJZ_P",
   "icon": "icon.svg",
   "main": "main.cjs",

@@ -82,6 +82,15 @@
       loginDefault: 'LiteLoaderCC is active, plugins enabled',
       loginBackground: 'Falling Claude marks',
       loginBackgroundHint: 'Behind a frosted glass sign-in card',
+      claudeCode: 'Claude Code privacy',
+      claudeCodeHint: (file) => `Saved in ${file}, applies to new sessions`,
+      claudeCodeSwitches: {
+        traffic: ['Turn off nonessential traffic', 'Everything below, plus automatic updates and Remote Control'],
+        telemetry: ['Turn off usage statistics', 'Some features such as Remote Control may be unavailable'],
+        errors: ['Turn off error reports', 'Errors inside Claude Code are no longer sent'],
+        survey: ['Turn off surveys', 'No more questions about how a session went'],
+        feedback: ['Turn off /feedback', 'Also /bug and /share'],
+      },
     },
     'zh-CN': {
       about: 'Claude 桌面端插件加载器',
@@ -122,6 +131,15 @@
       loginDefault: 'LiteLoaderCC 注入成功，插件已启用',
       loginBackground: '飘落的 Claude 标',
       loginBackgroundHint: '登录框同时变为磨砂玻璃',
+      claudeCode: 'Claude Code 隐私',
+      claudeCodeHint: (file) => `保存在 ${file}，对新会话生效`,
+      claudeCodeSwitches: {
+        traffic: ['关闭非必要联网', '包括下面四项，以及自动更新和远程控制'],
+        telemetry: ['关闭使用统计', '远程控制等部分功能可能无法使用'],
+        errors: ['关闭错误报告', 'Claude Code 自身出错时不再上报'],
+        survey: ['关闭满意度调查', '不再询问会话体验如何'],
+        feedback: ['关闭 /feedback 命令', '/bug 和 /share 也会一起关闭'],
+      },
     },
     'zh-TW': {
       about: 'Claude 桌面版外掛載入器',
@@ -162,6 +180,15 @@
       loginDefault: 'LiteLoaderCC 注入成功，外掛已啟用',
       loginBackground: '飄落的 Claude 標',
       loginBackgroundHint: '登入框同時變為磨砂玻璃',
+      claudeCode: 'Claude Code 隱私',
+      claudeCodeHint: (file) => `儲存在 ${file}，對新工作階段生效`,
+      claudeCodeSwitches: {
+        traffic: ['關閉非必要連線', '包括下面四項，以及自動更新和遠端控制'],
+        telemetry: ['關閉使用統計', '遠端控制等部分功能可能無法使用'],
+        errors: ['關閉錯誤報告', 'Claude Code 自身出錯時不再回報'],
+        survey: ['關閉滿意度調查', '不再詢問工作階段體驗如何'],
+        feedback: ['關閉 /feedback 命令', '/bug 和 /share 也會一起關閉'],
+      },
     },
   };
 
@@ -1060,6 +1087,25 @@ void main() {
     row({ title: t.loginBackground, description: t.loginBackgroundHint },
       toggle(settings.loginBackground !== false, (loginBackground) => setSetting({ loginBackground }))));
 
+  function claudeCodeSettings(t) {
+    const { file, switches, error } = info.claudeCode;
+    const rows = Object.entries(t.claudeCodeSwitches).map(([name, [title, description]]) => {
+      if (!switches) return null;
+      const control = toggle(switches[name], async (on) => {
+        await Promise.all([
+          invoke('setClaudeCode', name, on),
+          new Promise((resolve) => { setTimeout(resolve, SWITCH_TIME); }),
+        ]);
+        await refresh();
+      });
+      control.dataset.key = `claude-code ${name}`;
+      return row({ title, description }, control);
+    });
+    return el('section', {},
+      box('section-head', el('h3', {}, t.claudeCode), box('hint', t.claudeCodeHint(file))),
+      box('card llcc-group', ...(switches ? rows : [box('row', box('error', error))])));
+  }
+
   function redrawHome() {
     if (view === PLUGIN_ID) renderHome();
   }
@@ -1086,6 +1132,7 @@ void main() {
         stat('node', 'Node.js', info.node))),
       pluginList(t),
       settings && (loginSection ||= loginSettings(t)),
+      claudeCodeSettings(t),
       section(t.files, box('grid',
         fileCard('folder', t.pluginHome, info.pluginHome, 'openPluginHome'),
         fileCard('file', t.logFile, info.logFile, 'openLogFile'))),
