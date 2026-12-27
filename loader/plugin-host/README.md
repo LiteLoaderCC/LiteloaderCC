@@ -46,7 +46,15 @@ resources/app/loader/
 - 写入时只覆盖内置插件自己的文件，其他文件和插件不受影响。
 - 删除插件目录中的内置插件，下次开启注入时会恢复。直接修改的内容在自带版本更新时会被覆盖，要长期改动请复制一份，并换用其他目录名和 `id`。
 - `login-notice` 从 1.7.0 起并入 `liteloader-home`，设置会自动迁移。插件目录里留下的旧版不再加载，可以删除。
-- 新增内置插件时，在 `builtin-plugins/` 下建立与 `id` 同名的目录，再重新构建安装器。
+- 新增内置插件时，在 `builtin-plugins/` 下建立与 `id` 同名的目录，再重新构建安装器。以 `.` 开头的顶层文件和目录，以及 `docs/`，不会编译进去。
+- `anti-check` 有自己的[仓库](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck)，在这里是 Git 子模块。用户可以在主页里直接更新到它的新标签，不必等安装器。发布安装器前，把子模块换到新标签并提交：
+
+  ```sh
+  git submodule update --init
+  git -C builtin-plugins/anti-check fetch --tags
+  git -C builtin-plugins/anti-check checkout v1.2.3
+  git add builtin-plugins/anti-check
+  ```
 
 ### 停用插件
 

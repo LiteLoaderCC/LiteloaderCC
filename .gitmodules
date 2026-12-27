@@ -1,0 +1,3 @@
+[submodule "anti-check"]
+	path = builtin-plugins/anti-check
+	url = https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck.git

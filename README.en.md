@@ -55,7 +55,7 @@ The installer has its own window for status and logs. To view checks or manage p
 <p align="center">The LiteLoaderCC entry below the Claude sign-in form</p>
 
 1. **Open the panel.** Choose **Set up LiteLoaderCC plugins** on the sign-in screen. Already signed in? Look for **LiteLoaderCC** in Claude's settings.
-2. **View device checks.** Install [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.en.md) into the plugins folder, then select **Anti Check** in the sidebar. By default, the panel shows the original values observed on your computer. It's not a record of what the server received.
+2. **View device checks.** [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.en.md) comes with the installer. Select **Anti Check** in the sidebar. By default, the panel shows the original values observed on your computer. It's not a record of what the server received.
 3. **Manage plugins.** Return to **LiteLoaderCC** to see loaded plugins and **Check for updates**. Fully quit and reopen Claude after adding, updating, or disabling a plugin.
 
 ## Plugins
@@ -63,7 +63,7 @@ The installer has its own window for status and logs. To view checks or manage p
 | Plugin | What it does |
 | --- | --- |
 | `liteloader-home` · Built in | Adds the sign-in shortcut, plugin panel, version information, and update checks. |
-| [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.en.md) | Shows device checks and their original values. |
+| [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.en.md) · Built in | Shows device checks and their original values. |
 | [Network Inspector](https://github.com/LiteLoaderCC/LiteloaderCC-NetworkInspector/blob/main/README.en.md) | Shows network requests made by Claude Desktop. |
 | [DevTools on F12](https://github.com/LiteLoaderCC/LiteloaderCC-Devtools/blob/main/README.en.md) | Opens Developer Tools with F12. |
 

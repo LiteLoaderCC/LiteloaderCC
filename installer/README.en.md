@@ -49,7 +49,7 @@ The static [frontend](ui/) uses [Tauri configuration](src-tauri/tauri.conf.json)
 - **macOS:** Rust and the Xcode command-line tools.
 - **UI copy:** Run `node installer/check-i18n.mjs` from the repository root after editing strings. The translations live in [ui/i18n.js](ui/i18n.js).
 
-The [package scripts](package.json) use Tauri CLI 2.9.1. The loader and built-in plugins are embedded at build time; changing their source requires a fresh installer build. The Windows executable needs its accompanying resources. Keep these together when moving a build.
+The [package scripts](package.json) use Tauri CLI 2.9.1. The loader and built-in plugins are embedded at build time; changing their source requires a fresh installer build. `builtin-plugins/anti-check` is a Git submodule, so run `git submodule update --init` from the repository root before the first build. The Windows executable needs its accompanying resources. Keep these together when moving a build.
 
 ## Files
 

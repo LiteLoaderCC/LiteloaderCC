@@ -64,7 +64,7 @@ Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 
 npx -y @tauri-apps/cli@2.9.1 build --bundles app
 ```
 
-加载器和内置插件会编译进安装器，修改 `loader/` 或 `builtin-plugins/` 后需重新构建。产物为 `src-tauri/target/release/bundle/macos/LiteLoaderCC Installer.app`。在已安装正式版 Claude 的 Mac 上，可在 `src-tauri/` 下执行 `cargo test --locked --lib -- --include-ignored` 用克隆的 Claude 验证开启和恢复。
+加载器和内置插件会编译进安装器，修改 `loader/` 或 `builtin-plugins/` 后需重新构建。`builtin-plugins/anti-check` 是 Git 子模块，首次构建前在仓库根目录运行 `git submodule update --init`。产物为 `src-tauri/target/release/bundle/macos/LiteLoaderCC Installer.app`。在已安装正式版 Claude 的 Mac 上，可在 `src-tauri/` 下执行 `cargo test --locked --lib -- --include-ignored` 用克隆的 Claude 验证开启和恢复。
 
 ## Windows 安装器
 
@@ -141,7 +141,7 @@ installer/
 
 ### 执行构建
 
-`loader/` 和内置插件都编译进安装器，改动后只需重新构建；已开启注入时，需关闭再开启一次才会生效。不需要准备 `app.asar`，Claude 更新后也不用重新构建。
+`loader/` 和内置插件都编译进安装器，改动后只需重新构建；已开启注入时，需关闭再开启一次才会生效。首次构建前在仓库根目录运行 `git submodule update --init`，取得 `anti-check` 插件。不需要准备 `app.asar`，Claude 更新后也不用重新构建。
 
 在 `installer/` 目录运行：
 

@@ -6,7 +6,8 @@ use serde_json::Value;
 use std::{fs, io, path::Path};
 use tauri::AppHandle;
 
-static PLUGINS: Dir = include_dir!("$CARGO_MANIFEST_DIR/../../builtin-plugins");
+// Collected from the repository's builtin-plugins/ by build.rs.
+static PLUGINS: Dir = include_dir!("$OUT_DIR/builtin-plugins");
 
 /// What happened to one shipped plugin. Versions are as written in plugin.json.
 #[derive(Debug, PartialEq)]
@@ -149,8 +150,14 @@ mod tests {
 
     #[test]
     fn every_shipped_plugin_has_a_matching_manifest() {
-        assert!(PLUGINS.dirs().count() > 0);
+        for id in [ID, "anti-check"] {
+            assert!(PLUGINS.get_dir(id).is_some(), "{id}");
+        }
         for plugin in PLUGINS.dirs() {
+            for entry in plugin.entries() {
+                let name = entry.path().file_name().unwrap().to_str().unwrap();
+                assert!(!name.starts_with('.') && name != "docs", "{}", entry.path().display());
+            }
             let manifest = plugin.get_file(plugin.path().join("plugin.json")).unwrap();
             let manifest: Value = serde_json::from_slice(manifest.contents()).unwrap();
             assert_eq!(manifest["id"].as_str(), plugin.path().to_str());
