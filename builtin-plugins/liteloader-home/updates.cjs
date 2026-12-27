@@ -1,5 +1,6 @@
 'use strict';
-// Finds and installs new versions of plugins that have a GitHub repository.
+// Finds and installs new versions of plugins that have a GitHub repository. New
+// versions of LiteLoaderCC itself are only found: its installer brings them.
 // A version is a tag "v1.2.3" there. jsDelivr answers without an account or a
 // rate limit that matters here: the newest tag, the files of a tag with their
 // hashes, and the files themselves. It serves the repository at that tag, not
@@ -13,6 +14,7 @@ const API = 'https://data.jsdelivr.com/v1/packages/gh/';
 const CDNS = ['https://cdn.jsdelivr.net/gh/', 'https://fastly.jsdelivr.net/gh/'];
 const REPOSITORY = /^(?:https:\/\/github\.com\/)?([a-z0-9-]{1,39}\/[a-z0-9._-]{1,100}?)(?:\.git)?\/?$/i;
 const VERSION = /^(\d{1,9})\.(\d{1,9})\.(\d{1,9})$/;
+const LOADER = 'LiteLoaderCC/LiteloaderCC';
 // Official plugins from before plugin.json had a repository.
 const KNOWN = {
   'devtools-plugin': 'LiteLoaderCC/LiteloaderCC-Devtools',
@@ -141,6 +143,17 @@ function createUpdater({ fetch, log }) {
     return { updates, failed };
   }
 
+  /** The same for LiteLoaderCC, which includes the plugins without a repository. */
+  async function checkLoader(current, force) {
+    try {
+      const version = await latest(LOADER, force);
+      return { loader: version && isNewer(version, current) ? version : null, failed: 0 };
+    } catch (e) {
+      log(`update check of LiteLoaderCC failed: ${e.message}`);
+      return { loader: null, failed: 1 };
+    }
+  }
+
   async function download(repository, version, { name, hash, size }) {
     const file = `${repository}@${version}/${name.split('/').map(encodeURIComponent).join('/')}`;
     let error;
@@ -194,6 +207,7 @@ function createUpdater({ fetch, log }) {
 
   return {
     check,
+    checkLoader,
     async update(record) {
       if (busy.has(record.id)) throw new Error(`${record.id} is already being updated`);
       busy.add(record.id);

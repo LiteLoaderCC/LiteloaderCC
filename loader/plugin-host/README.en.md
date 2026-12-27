@@ -174,6 +174,7 @@ Set `version` to a stable version such as `1.2.3`, commit, and push the matching
 The updater reads **tagged repository files** through jsDelivr, not release attachments. Include runtime files in the tag and publish a new version for fixes. Don't move or reuse tags.
 
 - The panel caches update checks for 30 minutes. **Check for updates** forces a refresh. Users choose when to install, then restart Claude.
+- The panel also compares the host version with the newest LiteLoaderCC tag and links to the new installer. The loader and built-in plugins without their own repository only update that way, so raise `HOST_VERSION` in `loader/plugin-host/main.cjs` with every installer release. A test checks that both match.
 - Updates require a matching plugin ID and valid file hashes. The updater rolls back failed writes. Files absent from the new version remain in place.
 - The updater skips top-level dotfiles, prereleases, symlinked plugin directories, and Git checkouts. The package limit is 500 files and 20 MB total.
 

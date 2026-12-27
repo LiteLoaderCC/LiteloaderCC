@@ -148,3 +148,21 @@ test('restores the old files when writing fails', (t) => {
   assert.equal(read(record, 'main.cjs'), 'old');
   assert.ok(!fs.existsSync(path.join(record.dir, 'added.cjs')));
 });
+
+test('finds a new version of LiteLoaderCC itself', async () => {
+  const { fetch, requests } = fakeCdn('1.2.0', {});
+  const updater = createUpdater({ fetch, ...quiet });
+  assert.deepEqual(await updater.checkLoader('1.1.0', false), { loader: '1.2.0', failed: 0 });
+  assert.deepEqual(await updater.checkLoader('1.2.0', false), { loader: null, failed: 0 });
+  assert.deepEqual(await updater.checkLoader('1.3.0', false), { loader: null, failed: 0 });
+  assert.deepEqual(requests, ['https://data.jsdelivr.com/v1/packages/gh/LiteLoaderCC/LiteloaderCC/resolved']);
+  const offline = createUpdater({ fetch: async () => { throw new Error('offline'); }, ...quiet });
+  assert.deepEqual(await offline.checkLoader('1.1.0', false), { loader: null, failed: 1 });
+});
+
+// The notice compares the plugin host's version with the tag of the installer.
+test('the plugin host has the version of the installer', () => {
+  const text = (name) => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+  const { version } = JSON.parse(text('installer/src-tauri/tauri.conf.json'));
+  assert.equal(/HOST_VERSION = '(.+?)'/.exec(text('loader/plugin-host/main.cjs'))[1], version);
+});

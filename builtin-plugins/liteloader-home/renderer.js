@@ -74,6 +74,9 @@
       update: (version) => `Update to v${version}`,
       updateOf: (name, version) => `Update ${name} to v${version}`,
       updating: 'Updating…',
+      loaderUpdate: (version) => `LiteLoaderCC v${version} is available`,
+      loaderUpdateHint: (version) => `You have v${version}. Run the new installer once; plugins and settings are kept`,
+      download: 'Download',
       loginPage: 'Login page',
       loginNotice: 'Show that LiteLoaderCC is active',
       loginNoticeHint: 'Above the sign-in button',
@@ -123,6 +126,9 @@
       update: (version) => `更新到 v${version}`,
       updateOf: (name, version) => `把 ${name} 更新到 v${version}`,
       updating: '更新中…',
+      loaderUpdate: (version) => `LiteLoaderCC v${version} 可更新`,
+      loaderUpdateHint: (version) => `当前是 v${version}，运行一次新版安装器即可，插件和设置会保留`,
+      download: '前往下载',
       loginPage: '登录页',
       loginNotice: '显示注入成功提示',
       loginNoticeHint: '位于登录按钮上方',
@@ -172,6 +178,9 @@
       update: (version) => `更新到 v${version}`,
       updateOf: (name, version) => `將 ${name} 更新到 v${version}`,
       updating: '更新中…',
+      loaderUpdate: (version) => `LiteLoaderCC v${version} 可更新`,
+      loaderUpdateHint: (version) => `目前是 v${version}，執行一次新版安裝程式即可，外掛和設定會保留`,
+      download: '前往下載',
       loginPage: '登入頁',
       loginNotice: '顯示注入成功提示',
       loginNoticeHint: '位於登入按鈕上方',
@@ -808,6 +817,7 @@ void main() {
   let cleanup = null; // of the plugin page that is shown
   let settings = null; // of this plugin, until they were read
   let updates = {}; // plugin id -> newer version
+  let loaderUpdate = null; // newer version of LiteLoaderCC itself
   let checking = false;
   let checkResult = ''; // of the last check the user asked for
   const updating = new Set(); // plugin ids
@@ -982,10 +992,11 @@ void main() {
     try {
       const result = await invoke('checkUpdates', force);
       updates = result.updates;
+      loaderUpdate = result.loader;
       if (force) {
         const t = texts();
         if (result.failed) checkResult = t.checkFailed(result.failed);
-        else if (Object.keys(updates).length === 0) checkResult = t.upToDate;
+        else if (Object.keys(updates).length === 0 && !loaderUpdate) checkResult = t.upToDate;
       }
     } catch (e) {
       if (force) showError(e);
@@ -1106,6 +1117,18 @@ void main() {
       box('card llcc-group', ...(switches ? rows : [box('row', box('error', error))])));
   }
 
+  /** Shown for a new LiteLoaderCC, the only way to learn of new built-in plugins. */
+  function loaderCard(t) {
+    const download = button('button llcc-primary', () => attempt(() => invoke('openDownload')), t.download, icon('open', 16));
+    download.dataset.key = 'download';
+    const card = box('card llcc-loader-update',
+      box('tile llcc-brand', icon('restart')),
+      box('body', box('name', t.loaderUpdate(loaderUpdate)), box('hint', t.loaderUpdateHint(info.version))),
+      download);
+    card.setAttribute('role', 'status');
+    return card;
+  }
+
   function redrawHome() {
     if (view === PLUGIN_ID) renderHome();
   }
@@ -1125,6 +1148,7 @@ void main() {
           box('title', el('h2', {}, TITLE), span('version', `v${info.version}`)),
           box('muted', t.about)),
         button('button', () => attempt(() => invoke('openRepository')), githubIcon(), 'GitHub')),
+      loaderUpdate && loaderCard(t),
       section(t.runtime, box('stats',
         stat('claude', 'Claude', info.claude),
         stat('electron', 'Electron', info.electron),
@@ -1386,6 +1410,12 @@ void main() {
       box-shadow: inset 0 0 0 1px var(--cds-border-line); backdrop-filter: blur(12px);
     }
     :is(.llcc-hero, .llcc-plugins-head) .llcc-button:hover { background: color-mix(in srgb, var(--cds-surface-2) 85%, transparent); }
+    .llcc-loader-update {
+      flex-wrap: wrap; align-items: center; gap: 12px 14px; padding: 14px 16px;
+      border-color: color-mix(in srgb, var(--cds-fill-brand) 45%, transparent);
+      background: color-mix(in srgb, var(--cds-fill-brand) 9%, transparent);
+    }
+    .llcc-loader-update .llcc-body { flex-basis: 200px; gap: 0; }
     .llcc-logo {
       display: grid; flex: none; place-items: center; width: 52px; height: 52px;
       border-radius: 14px; color: #fff; box-shadow: var(--cds-shadow-sm);

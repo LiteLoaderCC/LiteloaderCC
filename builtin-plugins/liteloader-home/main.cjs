@@ -183,7 +183,14 @@ module.exports = function (ctx) {
       }),
     };
   });
-  ctx.rpc.handle('checkUpdates', (force) => updater.check([...getHost().plugins.values()], force === true));
+  ctx.rpc.handle('checkUpdates', async (force) => {
+    const host = getHost();
+    const [plugins, { loader, failed }] = await Promise.all([
+      updater.check([...host.plugins.values()], force === true),
+      updater.checkLoader(host.version, force === true),
+    ]);
+    return { updates: plugins.updates, loader, failed: plugins.failed + failed };
+  });
   ctx.rpc.handle('updatePlugin', (id) => {
     const record = getHost().plugins.get(id);
     if (!record) throw new Error('plugin not found');
@@ -193,4 +200,5 @@ module.exports = function (ctx) {
   ctx.rpc.handle('openPluginHome', () => open(getHost().pluginHome));
   ctx.rpc.handle('openLogFile', () => open(getHost().logFile));
   ctx.rpc.handle('openRepository', () => shell.openExternal(REPOSITORY));
+  ctx.rpc.handle('openDownload', () => shell.openExternal(`${REPOSITORY}/releases/latest`));
 };
