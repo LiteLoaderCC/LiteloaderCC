@@ -22,6 +22,15 @@ pub(super) const MARKER: &str = "Resources/liteloadercc.json";
 const FUSE_SENTINEL: &[u8] = b"dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX";
 const FUSE_ASAR_INTEGRITY: usize = 4;
 
+/// Since Claude Desktop 20.3715.0 (anchor builds such as 20.5529.0) the fuse
+/// wire is gone and the asar integrity switch lives in a `__asar_integrity`
+/// Mach-O section: a 32-byte marker, then a byte enabling the check, a version
+/// byte (1) and a 32-byte digest of the plist entries.
+const ASAR_INTEGRITY_MAGIC: &[u8] = b"AGbevlPCksUGKNL8TSn7wGmJEuJsXb2A";
+const ASAR_INTEGRITY_SIZE: usize = 66;
+const ASAR_INTEGRITY_ENABLED: usize = 32;
+const ASAR_INTEGRITY_VERSION: usize = 33;
+
 const HELPERS: [&str; 4] = ["", " (GPU)", " (Plugin)", " (Renderer)"];
 /// Entitlements that only Anthropic's provisioning profile may grant. macOS
 /// refuses to launch an ad-hoc signed app that still claims them.
@@ -107,9 +116,23 @@ fn redirect_entry(asar: &Path) -> io::Result<()> {
     file.sync_all()
 }
 
-/// Turns off the fuse that would reject the modified archive.
+/// Turns off the asar integrity check that would reject the modified archive.
+/// Claude Desktop up to 20.3155.1 still has the fuse wire; user reports start
+/// the fuse-less layout at 20.3715.0 (confirmed on the 20.5529.0 anchor build).
 fn disable_asar_integrity(framework: &Path) -> io::Result<()> {
     let mut data = fs::read(framework)?;
+    if data.windows(FUSE_SENTINEL.len()).any(|window| window == FUSE_SENTINEL) {
+        // Claude Desktop <= 20.3155.1: turn off fuse 4 (asar integrity).
+        disable_fuses(&mut data)?;
+    } else {
+        // Claude Desktop >= 20.3715.0: turn off the __asar_integrity switch.
+        disable_asar_integrity_section(&mut data)?;
+    }
+    fs::write(framework, data)
+}
+
+/// Turns off the fuse that would reject the modified archive.
+fn disable_fuses(data: &mut [u8]) -> io::Result<()> {
     let mut found = 0;
     let mut from = 0;
     while let Some(at) = data[from..].windows(FUSE_SENTINEL.len()).position(|w| w == FUSE_SENTINEL) {
@@ -127,7 +150,32 @@ fn disable_asar_integrity(framework: &Path) -> io::Result<()> {
     if found == 0 {
         return Err(invalid("未找到 Electron 配置位"));
     }
-    fs::write(framework, data)
+    Ok(())
+}
+
+/// Turns off the `__asar_integrity` section's check in every slice.
+fn disable_asar_integrity_section(data: &mut [u8]) -> io::Result<()> {
+    let mut found = 0;
+    let mut from = 0;
+    while let Some(at) = data[from..].windows(ASAR_INTEGRITY_MAGIC.len()).position(|w| w == ASAR_INTEGRITY_MAGIC) {
+        let start = from + at;
+        let end = start + ASAR_INTEGRITY_SIZE;
+        if end > data.len() {
+            return Err(invalid("Electron 配置位格式无法识别"));
+        }
+        let version = data[start + ASAR_INTEGRITY_VERSION];
+        let enabled = data[start + ASAR_INTEGRITY_ENABLED];
+        if version != 1 || !matches!(enabled, 0 | 1) {
+            return Err(invalid("Electron 配置位格式无法识别"));
+        }
+        data[start + ASAR_INTEGRITY_ENABLED] = 0;
+        found += 1;
+        from = start + ASAR_INTEGRITY_SIZE;
+    }
+    if found == 0 {
+        return Err(invalid("未找到 Electron 配置位"));
+    }
+    Ok(())
 }
 
 fn set_plist(plist: &Path, key: &str, value: &str) -> Result<(), String> {
@@ -213,4 +261,76 @@ pub(super) fn build(
     let _ = fs::remove_file(&entitlements);
     result?;
     run!("/usr/bin/codesign", "--verify", "--deep", "--strict", app).map(drop)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn disables_fuses_in_every_wire() {
+        let mut data = vec![0u8; 140];
+        for at in [12usize, 72] {
+            data[at..at + 32].copy_from_slice(FUSE_SENTINEL);
+            data[at + 32] = 1;
+            data[at + 33] = 9;
+            data[at + 34..at + 43].copy_from_slice(b"010011001");
+        }
+        disable_fuses(&mut data).unwrap();
+        for at in [12usize, 72] {
+            assert_eq!(&data[at + 34..at + 43], b"010001001");
+        }
+        // A second pass accepts the already disabled state.
+        disable_fuses(&mut data).unwrap();
+        for at in [12usize, 72] {
+            assert_eq!(&data[at + 34..at + 43], b"010001001");
+        }
+        assert!(disable_fuses(&mut [0u8; 16]).is_err());
+    }
+
+    #[test]
+    fn disables_asar_integrity_in_every_slice() {
+        assert_eq!((ASAR_INTEGRITY_ENABLED, ASAR_INTEGRITY_VERSION, ASAR_INTEGRITY_SIZE), (32, 33, 66));
+        let mut data = vec![0xaa; 64];
+        for _ in 0..2 {
+            let mut section = [0u8; 66];
+            section[..32].copy_from_slice(ASAR_INTEGRITY_MAGIC);
+            section[32] = 1;
+            section[33] = 1;
+            section[34..].fill(0x5a);
+            data.extend_from_slice(&section);
+            data.extend_from_slice(&[0xaa; 16]);
+        }
+        let before = data.clone();
+        disable_asar_integrity_section(&mut data).unwrap();
+        let positions: Vec<usize> =
+            (0..data.len()).filter(|&at| data[at..].starts_with(ASAR_INTEGRITY_MAGIC)).collect();
+        assert_eq!(positions.len(), 2);
+        for at in &positions {
+            assert_eq!((data[at + 32], data[at + 33]), (0, 1));
+            assert!(data[at + 34..at + 66].iter().all(|&b| b == 0x5a));
+        }
+        // Only the two enable bytes change, and a second pass is a no-op.
+        assert!(before.iter().zip(&data).enumerate().all(|(index, (old, new))| {
+            old == new || positions.iter().any(|&at| index == at + 32)
+        }));
+        let once = data.clone();
+        disable_asar_integrity_section(&mut data).unwrap();
+        assert_eq!(data, once);
+
+        assert!(disable_asar_integrity_section(&mut [0u8; 16]).is_err());
+        let mut short = [0u8; 50];
+        short[..32].copy_from_slice(ASAR_INTEGRITY_MAGIC);
+        assert!(disable_asar_integrity_section(&mut short).is_err());
+        let mut bad_version = [0u8; 66];
+        bad_version[..32].copy_from_slice(ASAR_INTEGRITY_MAGIC);
+        bad_version[32] = 1;
+        bad_version[33] = 2;
+        assert!(disable_asar_integrity_section(&mut bad_version).is_err());
+        let mut bad_flag = [0u8; 66];
+        bad_flag[..32].copy_from_slice(ASAR_INTEGRITY_MAGIC);
+        bad_flag[32] = 2;
+        bad_flag[33] = 1;
+        assert!(disable_asar_integrity_section(&mut bad_flag).is_err());
+    }
 }
