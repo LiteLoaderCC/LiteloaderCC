@@ -1,5 +1,9 @@
 <h1 align="center">LiteLoaderCC</h1>
 
+<p align="center">
+  <img src="docs/images/badge.jpg" alt="Claude, you've done nothing but evil! 😡" width="860">
+</p>
+
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
 <p align="center">

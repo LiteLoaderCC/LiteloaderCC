@@ -1,7 +1,7 @@
 <h1 align="center">LiteLoaderCC</h1>
 
 <p align="center">
-  <img src="docs/images/badge.png" alt="Claude你坏事做尽！😡" width="860">
+  <img src="docs/images/badge.jpg" alt="Claude你坏事做尽！😡" width="860">
 </p>
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
