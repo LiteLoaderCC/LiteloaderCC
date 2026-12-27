@@ -104,7 +104,7 @@ To add a settings page, start with the [plugin developer guide](loader/plugin-ho
 
 ## Before you install
 
-LiteLoaderCC is an independent project, not affiliated with Anthropic. The installer is unsigned and modifies local application files. Plugins run with main-process privileges, so install only plugins you trust. Changing reported data may violate the service's terms. LiteLoaderCC cannot guarantee your account will remain in good standing.
+LiteLoaderCC is an independent project, not affiliated with Anthropic. The installer modifies local application files. The Windows installer is unsigned. The macOS installer uses an ad hoc signature and lacks Apple notarization. Plugins run with main-process privileges, so install only plugins you trust. Changing reported data may violate the service's terms. LiteLoaderCC cannot guarantee your account will remain in good standing.
 
 ## License
 

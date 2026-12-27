@@ -1,6 +1,9 @@
 {
   "bundle": {
     "targets": ["app"],
-    "icon": ["icons/icon.icns"]
+    "icon": ["icons/icon.icns"],
+    "macOS": {
+      "signingIdentity": "-"
+    }
   }
 }

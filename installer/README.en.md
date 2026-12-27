@@ -30,6 +30,11 @@ Claude updates install into version-specific directories. Check the detected ver
 
 ## macOS
 
+**First launch.** The installer's ad hoc signature lets macOS check the app bundle's integrity. It does not verify the developer's identity or provide Apple notarization.
+
+- If macOS cannot verify the developer, review [Apple's guidance](https://support.apple.com/en-us/102445). Only if you trust the download, use **System Settings → Privacy & Security → Open Anyway** for this installer when offered.
+- If macOS reports damage or malware, stop and contact the maintainers with the release version and alert text.
+
 The installer looks in `/Applications` and then the current user's Applications folder. The supported build targets Apple silicon.
 
 | Choice | What it means |

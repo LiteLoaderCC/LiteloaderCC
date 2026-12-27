@@ -33,10 +33,16 @@ jobs:
       - name: Build
         working-directory: installer
         run: npm run build -- --bundles ${{ matrix.bundles }}
-      - name: Pack the macOS app
+      - name: Pack and verify the macOS app
         if: runner.os == 'macOS'
         working-directory: installer/src-tauri/target/release/bundle/macos
-        run: ditto -c -k --keepParent "LiteLoaderCC Installer.app" "LiteLoaderCC-Installer-$GITHUB_REF_NAME-macos-$(uname -m).zip"
+        run: |
+          app="LiteLoaderCC Installer.app"
+          archive="LiteLoaderCC-Installer-$GITHUB_REF_NAME-macos-$(uname -m).zip"
+          ditto -c -k --keepParent "$app" "$archive"
+          unpacked=$(mktemp -d "$RUNNER_TEMP/liteloadercc.XXXXXX")
+          ditto -x -k "$archive" "$unpacked"
+          codesign --verify --deep --strict --verbose=2 "$unpacked/$app"
       - uses: actions/upload-artifact@v7
         with:
           name: installer-${{ runner.os }}
