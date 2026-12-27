@@ -15,7 +15,7 @@ const { EventEmitter } = require('events');
 const { StateStore } = require('./state-store.cjs');
 
 const HOST_NAME = 'claude-plugin-host';
-const HOST_VERSION = '0.1.1';
+const HOST_VERSION = '1.0.0';
 const PRELOAD_ID = 'claude-plugin-host-runtime';
 const PRELOAD_FILE = path.join(__dirname, 'runtime-preload.cjs');
 // Holds the page with the switches: disabling it would leave no way back.

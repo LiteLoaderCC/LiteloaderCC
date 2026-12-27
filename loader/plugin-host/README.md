@@ -4,7 +4,7 @@
 
 [返回 LiteLoaderCC](../../README.md)
 
-适用于 `claude-plugin-host` 0.1.1（实测环境：Electron 45.7.0 / Node 24.23.0）。
+适用于 `claude-plugin-host` 1.0.0（实测环境：Electron 45.7.0 / Node 24.23.0）。
 
 ## 1. 工作流程
 
