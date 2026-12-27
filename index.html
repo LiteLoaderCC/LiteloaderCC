@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf0">
+  <title>LiteLoaderCC · Claude Desktop 开源插件框架</title>
+  <meta name="description" content="给 Claude Desktop 装上插件吧！在一个面板里管理插件、查看设备检查项，调整 Claude Code 隐私设置。支持 Windows 和 Apple 芯片 Mac。">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/mascot-02c.webp" as="image">
+  <link rel="preload" href="assets/headline.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.13c-3.2.7-3.87-1.35-3.87-1.35-.53-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.85 10.85 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04a4.46 4.46 0 0 1 1.18 3.09c0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.13c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M3 12h18"/></symbol>
+    <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 2.5v13m-5.5-5.4 5.5 5.5 5.5-5.5M3 15v4.3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V15"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-2.6-1.9-6.3-2.3-10-1.8v15c3.6-.5 7.4-.1 10 1.5 2.6-1.6 6.4-2 10-1.5v-15c-3.7-.5-7.4-.1-10 1.8v14.7"/></symbol>
+    <symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 4.9 10.1 3.8V11H2zm9.3-1.3L22 2v9H11.3zM2 12.3h8.1v7.8L2 19zm9.3 0H22V22l-10.7-1.6z"/></symbol>
+    <symbol id="mac" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M16.8 1c.1 1.3-.4 2.6-1.2 3.5-.8 1-2.1 1.8-3.4 1.7-.2-1.3.4-2.6 1.2-3.5S15.6 1.1 16.8 1Zm3.8 7.4c-3.6 2.2-3 7.3.7 8.7-.5 1.5-1.2 2.7-2.2 4-1.1 1.5-2.3 2.5-4.3 1.6-2-.9-3.1-1-5.3 0-1.8.8-2.9.1-4.2-1.6C1.2 15.6 1 9.2 5.6 7c2.1-1 3.5-.5 5.2.1 1.4.6 1.7.5 3.1 0 2-.9 4.7-1.3 6.7 1.3Z"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 7v6m-3-3h6"/></symbol>
+    <symbol id="flourish" viewBox="0 0 40 40"><path d="M5 23 10 5m5 21L28 10m-7 24 15-6" stroke-width="4.2"/></symbol>
+    <symbol id="puzzle" viewBox="0 0 24 24"><path d="M14.5 5H19v4.5a3 3 0 1 1 0 5V20h-5a3 3 0 1 0-5 0H4v-5a3 3 0 1 0 0-5V5h5a3 3 0 1 1 5.5 0Z"/></symbol>
+    <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M12 17v4H8h8M7 8h4"/></symbol>
+    <symbol id="sign-in-icon" viewBox="0 0 24 24"><path d="M13 3h5a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-5M3 12h12m-5-5 5 5-5 5"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.6 12.5C-2 6.5 6 0 12 6.8 18 0 26 6.5 20.4 12.5Z"/></symbol>
+  </svg>
+  <a class="skip" href="#main"><span lang="zh-CN">跳过导航</span><span lang="en">Skip navigation</span></a>
+  <header class="topbar">
+    <div class="wrap nav-shell">
+      <a class="brand" href="#home"><img src="assets/icon.svg" alt="" width="40" height="40">LiteLoader<span>CC</span></a>
+      <nav id="nav" aria-label="导航" data-en-label="Navigation">
+        <a href="#home" aria-current="location"><span lang="zh-CN">首页</span><span lang="en">Home</span></a>
+        <a href="#plugins"><span lang="zh-CN">插件一览</span><span lang="en">Plugins</span></a>
+        <a href="#preview"><span lang="zh-CN">界面预览</span><span lang="en">Preview</span></a>
+        <a href="#faq"><span lang="zh-CN">常见问题</span><span lang="en">FAQ</span></a>
+      </nav>
+      <div class="tools">
+        <a class="lang-link" href="?lang=en" hreflang="en" aria-label="Switch to English">
+          <svg aria-hidden="true"><use href="#globe"/></svg><span lang="zh-CN">EN</span><span lang="en">中文</span>
+        </a>
+        <a class="git-link" href="https://github.com/LiteLoaderCC/LiteloaderCC" aria-label="GitHub">
+          <svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg class="go" aria-hidden="true"><use href="#up-right"/></svg>
+        </a>
+        <button id="menu-toggle" aria-label="菜单" data-en-label="Menu" aria-expanded="false" aria-controls="nav">
+          <svg aria-hidden="true"><use href="#menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home">
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <a class="release" href="https://github.com/LiteLoaderCC/LiteloaderCC/releases/tag/v1.0.0">
+            <i></i><span>v1.0.0</span><span lang="zh-CN">正式版发布啦</span><span lang="en">is here!</span>
+            <svg aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+          <h1>
+            <span lang="zh-CN">给 Claude Desktop<br><em>装上插件吧<svg viewBox="0 0 340 23" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18Q112 -4 333 10Q231 9 131 21"/></svg></em>！</span>
+            <span lang="en">Claude Desktop,<br><em>with plugins<svg viewBox="0 0 340 23" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18Q112 -4 333 10Q231 9 131 21"/></svg></em>!</span>
+          </h1>
+          <p class="lede">
+            <span lang="zh-CN">LiteLoaderCC 是个开源的 Claude 桌面端插件框架。<br class="desktop-break">管插件、查更新、调隐私，一个面板就够啦。</span>
+            <span lang="en">LiteLoaderCC is an open-source plugin framework for Claude Desktop. Manage plugins, adjust privacy settings, and see what Claude checks on your device.</span>
+          </p>
+          <div class="ctas">
+            <a class="btn primary" href="https://github.com/LiteLoaderCC/LiteloaderCC/releases/latest"><svg aria-hidden="true"><use href="#down"/></svg><span lang="zh-CN">下载最新版</span><span lang="en">Download</span></a>
+            <a class="btn" href="https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/README.md#安装" data-en-href="https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/README.en.md#get-started"><svg aria-hidden="true"><use href="#book"/></svg><span lang="zh-CN">使用指南</span><span lang="en">Quick start</span></a>
+          </div>
+          <div class="os">
+            <span><svg aria-hidden="true"><use href="#windows"/></svg>Windows 10 / 11</span>
+            <span><svg aria-hidden="true"><use href="#mac"/></svg>macOS <span lang="zh-CN">（Apple 芯片）</span><span lang="en">(Apple silicon)</span></span>
+          </div>
+        </div>
+        <button class="art" type="button" aria-label="戳戳小橘" data-en-label="Tap the mascot">
+          <span class="halo" aria-hidden="true"></span>
+          <img class="mascot" src="assets/mascot-02c.webp" width="1254" height="1254" alt="小木锤咚地敲在头顶，小橘双手抱头，眼睛一闭，眼角挂着两滴泪" data-en-alt="A wooden mallet bonks the orange-haired mascot. She clutches her head and squeezes her eyes shut." fetchpriority="high" draggable="false">
+          <span class="greeting" aria-live="polite">呜！(＞﹏＜)</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="wrap plugins" id="plugins" aria-labelledby="plugin-title">
+      <div class="section-line">
+        <h2 id="plugin-title"><span lang="zh-CN">插件一览</span><span lang="en">Meet the plugins</span><svg aria-hidden="true"><use href="#flourish"/></svg></h2>
+        <a class="text-link" href="https://github.com/LiteLoaderCC/plugin-list" data-en-href="https://github.com/LiteLoaderCC/plugin-list/blob/main/README.en.md">
+          <span lang="zh-CN">逛逛插件库</span><span lang="en">All plugins</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+      </div>
+
+      <div class="cards">
+        <a class="card shield" href="https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck" data-en-href="https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.en.md">
+          <svg class="sticker" viewBox="0 0 72 72" aria-hidden="true">
+            <g stroke="#422d23" stroke-width="3" fill="#ff9261">
+              <path d="m36 5 23 9v19c0 15-10 26-23 32-13-6-23-17-23-32V14Z"/>
+              <path d="m36 12 16 6v15q0 15-16 24-16-9-16-24V18Z" stroke-width="2.5" fill="#ffd6ac"/>
+              <path d="m28 32 6 7 11-12" stroke-width="4"/>
+              <path d="M57 43q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10Z" fill="#fff266" stroke-width="2.5"/>
+            </g>
+          </svg>
+          <div>
+            <h3>Anti Check <small><span lang="zh-CN">内置</span><span lang="en">Built in</span></small></h3>
+            <p lang="zh-CN">Claude 查了什么？看看设备检查项和本机读到的值。</p>
+            <p lang="en">See which device details Claude checks and the values observed locally.</p>
+          </div>
+          <svg class="ext" aria-hidden="true"><use href="#up-right"/></svg>
+        </a>
+        <a class="card network" href="https://github.com/LiteLoaderCC/LiteloaderCC-NetworkInspector" data-en-href="https://github.com/LiteLoaderCC/LiteloaderCC-NetworkInspector/blob/main/README.en.md">
+          <svg class="sticker" viewBox="0 0 72 72" aria-hidden="true">
+            <g stroke="#322c30" stroke-width="3">
+              <path d="m43 47 6-6 16 14q5 6-1 10-4 3-8-1Z" fill="#52bfaa"/>
+              <circle cx="30" cy="30" r="23" fill="#84d8be"/><circle cx="30" cy="30" r="16.5" fill="#e6fff4" stroke-width="2.2"/>
+              <path d="M18 32h6l4-11 5 17 4-9h5"/>
+              <path d="M58 7v13m-6-6h13M5 51h8M9 47v8" stroke-width="2.6"/>
+            </g>
+          </svg>
+          <div>
+            <h3>Network Inspector</h3>
+            <p lang="zh-CN">请求发往哪里、传了多少数据？在独立窗口里看个明白。</p>
+            <p lang="en">See where desktop requests go and how much data they send.</p>
+          </div>
+          <svg class="ext" aria-hidden="true"><use href="#up-right"/></svg>
+        </a>
+        <a class="card tools-card" href="https://github.com/LiteLoaderCC/LiteloaderCC-Devtools" data-en-href="https://github.com/LiteLoaderCC/LiteloaderCC-Devtools/blob/main/README.en.md">
+          <svg class="sticker" viewBox="0 0 72 72" aria-hidden="true">
+            <g stroke="#342c3b" stroke-width="3">
+              <rect x="6" y="12" width="57" height="46" rx="7" fill="#e4ddff"/>
+              <path d="M6 26V19a7 7 0 0 1 7-7h43a7 7 0 0 1 7 7v7Z" fill="#bb9dfd"/>
+              <path d="M14 19h.2m6.3 0h.2m6.3 0h.2" stroke-width="3.6"/>
+              <path d="m23 34-7 7 7 7m15-14 7 7-7 7m-5-15-5 16" stroke-width="3.3"/>
+              <path d="M50 42q1 8 1 19l5-5 5 8 5-3-5-8h7Z" fill="#fff"/>
+            </g>
+          </svg>
+          <div>
+            <h3>DevTools on F12</h3>
+            <p lang="zh-CN">按一下 F12 打开开发者工具，再按一下就收起来。</p>
+            <p lang="en">Press F12 to open Developer Tools in a separate window. Press again to close.</p>
+          </div>
+          <svg class="ext" aria-hidden="true"><use href="#up-right"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="tour" id="preview" aria-labelledby="preview-title">
+      <div class="wrap tour-inner">
+        <div class="tour-info">
+          <h2 id="preview-title"><span lang="zh-CN">界面预览</span><span lang="en">Take a look</span><svg aria-hidden="true"><use href="#flourish"/></svg></h2>
+          <div class="picker" role="tablist" aria-labelledby="preview-title" aria-orientation="vertical">
+            <button role="tab" id="panel-tab" aria-controls="panel" aria-selected="true">
+              <svg aria-hidden="true"><use href="#puzzle"/></svg>
+              <span lang="zh-CN">插件面板</span><span lang="en">Plugin panel</span>
+              <svg aria-hidden="true"><use href="#arrow"/></svg>
+            </button>
+            <button role="tab" id="installer-tab" aria-controls="installer" aria-selected="false" tabindex="-1">
+              <svg aria-hidden="true"><use href="#monitor"/></svg>
+              <span lang="zh-CN">安装器</span><span lang="en">Installer</span>
+              <svg aria-hidden="true"><use href="#arrow"/></svg>
+            </button>
+            <button role="tab" id="login-tab" aria-controls="login" aria-selected="false" tabindex="-1">
+              <svg aria-hidden="true"><use href="#sign-in-icon"/></svg>
+              <span lang="zh-CN">登录页</span><span lang="en">Sign-in</span>
+              <svg aria-hidden="true"><use href="#arrow"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="gallery">
+          <figure role="tabpanel" id="panel" aria-labelledby="panel-tab">
+            <button class="shot" aria-label="放大插件面板" data-en-label="Enlarge the plugin panel">
+              <img src="assets/panel.webp" alt="LiteLoaderCC 插件面板" data-en-alt="LiteLoaderCC plugin panel" width="1500" height="991" loading="lazy">
+              <svg aria-hidden="true"><use href="#zoom"/></svg>
+            </button>
+            <figcaption><span lang="zh-CN">在 Claude 设置里打开 LiteLoaderCC，就能查看版本、管理插件和检查更新。</span><span lang="en">Open LiteLoaderCC in Claude settings to check versions, manage plugins, and look for updates.</span></figcaption>
+          </figure>
+          <figure role="tabpanel" id="installer" aria-labelledby="installer-tab" hidden>
+            <button class="shot" aria-label="放大安装器" data-en-label="Enlarge the installer">
+              <img src="assets/installer.png" alt="安装器的状态和运行日志" data-en-alt="Installer status and activity log" width="760" height="560" loading="lazy">
+              <svg aria-hidden="true"><use href="#zoom"/></svg>
+            </button>
+            <figcaption><span lang="zh-CN">独立的小窗口里，安装状态和运行日志都在这儿。</span><span lang="en">Check installation status and read the activity log in a separate window.</span></figcaption>
+          </figure>
+          <figure role="tabpanel" id="login" aria-labelledby="login-tab" hidden>
+            <button class="shot" aria-label="放大登录页" data-en-label="Enlarge the sign-in screen">
+              <img src="assets/login.webp" alt="登录页的「设置 LiteLoaderCC 插件」入口" data-en-alt="The plugin settings shortcut on the sign-in screen" width="1000" height="1000" loading="lazy">
+              <svg aria-hidden="true"><use href="#zoom"/></svg>
+            </button>
+            <figcaption><span lang="zh-CN">还没登录？点「设置 LiteLoaderCC 插件」也能打开面板。</span><span lang="en">Not signed in? Choose “Set up LiteLoaderCC plugins” to open the panel.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap faq" id="faq" aria-labelledby="faq-title">
+      <div>
+        <h2 id="faq-title"><span lang="zh-CN">常见问题</span><span lang="en">FAQ</span><svg aria-hidden="true"><use href="#flourish"/></svg></h2>
+        <a class="text-link" href="https://github.com/LiteLoaderCC/LiteloaderCC/issues">
+          <span lang="zh-CN">还有问题？来 GitHub 找我</span><span lang="en">Ask a question on GitHub</span><svg aria-hidden="true"><use href="#up-right"/></svg>
+        </a>
+      </div>
+      <div class="questions">
+        <details>
+          <summary><span lang="zh-CN">为什么做了这个项目？</span><span lang="en">Why did you build it?</span></summary>
+          <p lang="zh-CN">我只是想知道 Claude 在我的电脑上查了什么，总不能每次都去翻代码吧？于是我写了个面板，把检查项摆出来，也给大家留了<a href="#plugins">自己加插件</a>的地方。</p>
+          <p lang="en">I wanted to see what Claude checked on my computer without reading the code every time. So I built a panel for those checks and made room for <a href="#plugins">other plugins</a> too.</p>
+        </details>
+        <details>
+          <summary><span lang="zh-CN">我的电脑能用吗？</span><span lang="en">Can I run it on my computer?</span></summary>
+          <p lang="zh-CN">目前支持 Windows 10、11 和搭载 Apple 芯片的 Mac。先装好 Claude Desktop，再从发布页挑对应系统的安装器。</p>
+          <p lang="en">You'll need Claude Desktop on Windows 10 or 11, or a Mac with Apple silicon. Pick the installer for your platform on the releases page.</p>
+        </details>
+        <details>
+          <summary><span lang="zh-CN">装好后去哪里找插件？</span><span lang="en">Where do I find my plugins?</span></summary>
+          <p lang="zh-CN">登录页和 Claude 设置里都有 LiteLoaderCC 入口。Anti Check 已经随框架附带，其他插件可以去<a href="#plugins">插件一览</a>里挑。增删或更新插件后，完全退出再打开 Claude。</p>
+          <p lang="en">Look for LiteLoaderCC on the sign-in screen or in Claude settings. Anti Check is included. Browse <a href="#plugins">more plugins</a> and restart Claude after changes.</p>
+        </details>
+        <details>
+          <summary><span lang="zh-CN">Claude Code 的隐私设置在哪儿？</span><span lang="en">Where are the Claude Code privacy settings?</span></summary>
+          <p lang="zh-CN">打开 LiteLoaderCC 面板，找到「Claude Code 隐私」。首次启动会关闭使用统计等非必要联网，自动更新和远程控制也会停用。需要哪项就打开哪项，设置会保存在 <code>~/.claude/settings.json</code> 里。</p>
+          <p lang="en">Open Claude Code privacy in the LiteLoaderCC panel. On first launch, nonessential traffic such as usage statistics is disabled, along with automatic updates and remote control. You can change each setting there. Preferences are saved in <code>~/.claude/settings.json</code>.</p>
+        </details>
+        <details>
+          <summary><span lang="zh-CN">我也想写个插件，从哪开始？</span><span lang="en">Can I write my own plugin?</span></summary>
+          <p lang="zh-CN">当然可以 (ง •̀_•́)ง　先看<a href="https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/loader/plugin-host/README.md">插件开发指南</a>，从自己的设置页开始。写好了，欢迎投稿到<a href="https://github.com/LiteLoaderCC/plugin-list">插件库</a>！</p>
+          <p lang="en">Absolutely! Start with a settings page in the <a href="https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/loader/plugin-host/README.en.md">plugin developer guide</a>. When it's ready, share it in the <a href="https://github.com/LiteLoaderCC/plugin-list/blob/main/README.en.md">plugin directory</a>.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap bottom">
+      <a class="brand" href="#home"><img src="assets/icon.svg" alt="" width="30" height="30">LiteLoader<span>CC</span></a>
+      <span class="credit">Made with <svg aria-label="love"><use href="#heart"/></svg> by LiteLoaderCC</span>
+      <div class="footer-links">
+        <a href="https://github.com/LiteLoaderCC/claude-risk-control-report" data-en-href="https://github.com/LiteLoaderCC/claude-risk-control-report/blob/main/README.en.md"><span lang="zh-CN">隐私调查</span><span lang="en">Privacy research</span></a>
+        <a href="https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/LICENSE"><span lang="zh-CN">许可证</span><span lang="en">License</span></a>
+        <a href="https://linux.do/">LINUX DO <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+      </div>
+    </div>
+  </footer>
+  <dialog id="lightbox" aria-label="界面大图" data-en-label="Screenshot preview">
+    <button class="close" aria-label="关闭" data-en-label="Close" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <img alt="">
+  </dialog>
+</body>
+</html>
