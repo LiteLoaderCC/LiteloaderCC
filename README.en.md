@@ -73,7 +73,7 @@ Some reported fields people had long suspected, which I can now confirm:
 
 ## Get started
 
-**[Download the latest release](https://github.com/LiteLoaderCC/LiteloaderCC/releases/latest)** · Windows and macOS (Apple silicon) · [Installer guide](installer/README.en.md) · [Before you install](#before-you-install)
+**[Download the latest release](https://github.com/LiteLoaderCC/LiteloaderCC/releases/latest)** · Windows, macOS (Intel and Apple silicon), and Linux (Ubuntu, Debian) · [Installer guide](installer/README.en.md) · [Before you install](#before-you-install)
 
 The installer has its own window for status and logs. To view checks or manage plugins, open the panel inside Claude.
 
@@ -104,7 +104,7 @@ To add a settings page, start with the [plugin developer guide](loader/plugin-ho
 
 ## Before you install
 
-LiteLoaderCC is an independent project, not affiliated with Anthropic. The installer modifies local application files. The Windows installer is unsigned. The macOS installer uses an ad hoc signature and lacks Apple notarization. Plugins run with main-process privileges, so install only plugins you trust. Changing reported data may violate the service's terms. LiteLoaderCC cannot guarantee your account will remain in good standing.
+LiteLoaderCC is an independent project, not affiliated with Anthropic. The installer modifies local application files. The Windows and Linux installers are unsigned. The macOS installer uses an ad hoc signature and lacks Apple notarization. Plugins run with main-process privileges, so install only plugins you trust. Changing reported data may violate the service's terms. LiteLoaderCC cannot guarantee your account will remain in good standing.
 
 ## License
 

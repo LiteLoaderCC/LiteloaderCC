@@ -2,9 +2,9 @@
 
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
-[LiteLoaderCC](../README.en.md) · [Window and settings](#window-and-settings) · [Windows](#windows) · [macOS](#macos) · [Build notes](#build-notes) · [Files](#files)
+[LiteLoaderCC](../README.en.md) · [Window and settings](#window-and-settings) · [Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [Build notes](#build-notes) · [Files](#files)
 
-The installer is a separate Tauri 2 application for Windows and macOS. It shows the detected Claude Desktop version, install location, current loader status, and a live activity log. To manage individual plugins, open **LiteLoaderCC** inside Claude instead.
+The installer is a separate Tauri 2 application for Windows, macOS, and Linux. It shows the detected Claude Desktop version, install location, current loader status, and a live activity log. To manage individual plugins, open **LiteLoaderCC** inside Claude instead.
 
 > [!IMPORTANT]
 > This unofficial installer changes local application files. Keep the backup for your version of Claude until you restore the original. Closing the installer alone does not undo changes.
@@ -35,7 +35,7 @@ Claude updates install into version-specific directories. Check the detected ver
 - If macOS cannot verify the developer, review [Apple's guidance](https://support.apple.com/en-us/102445). Only if you trust the download, use **System Settings → Privacy & Security → Open Anyway** for this installer when offered.
 - If macOS reports damage or malware, stop and contact the maintainers with the release version and alert text.
 
-The installer looks in `/Applications` and then the current user's Applications folder. The supported build targets Apple silicon.
+The installer looks in `/Applications` and then the current user's Applications folder. The released app runs on both Intel and Apple silicon.
 
 | Choice | What it means |
 | --- | --- |
@@ -46,12 +46,23 @@ The installer looks in `/Applications` and then the current user's Applications 
 
 A modified copy does not carry Anthropic's original signature. macOS can ask again for app permissions or Keychain access, and features tied to the original entitlements may not work. Check for an unanswered macOS prompt if the window stays blank on first launch.
 
+## Linux
+
+The installer supports the official Claude Desktop package on Ubuntu 22.04, Debian 12, and later, on x86_64 and arm64. Install the package for your architecture, then open LiteLoaderCC Installer from the application menu:
+
+```sh
+sudo apt install ./LiteLoaderCC-Installer-*.deb
+```
+
+Claude's files belong to root, so your system asks for a password when you use the switch. The installer backs up the original `app.asar` and replaces only that file. Updating Claude through apt puts the original back; turn the loader on again afterwards. Removing the installer package does not restore Claude, so turn the loader off first. Whether a plugin works on Linux depends on the plugin.
+
 ## Build notes
 
-The static [frontend](ui/) uses [Tauri configuration](src-tauri/tauri.conf.json) and a [Rust backend](src-tauri/src/). Windows and macOS share the UI and log format. Platform configuration overrides the window settings, so keep the platform files and frontend dimensions consistent.
+The static [frontend](ui/) uses [Tauri configuration](src-tauri/tauri.conf.json) and a [Rust backend](src-tauri/src/). All platforms share the UI and log format. Platform configuration overrides the window settings, so keep the platform files and frontend dimensions consistent.
 
 - **Windows:** Windows 10 or 11, stable Rust with MSVC, Visual Studio C++ Build Tools, WebView2, and Node.js for the pinned Tauri CLI.
-- **macOS:** Rust and the Xcode command-line tools.
+- **macOS:** Rust and the Xcode command-line tools. Releases are built with `--target universal-apple-darwin`, which needs both Rust targets.
+- **Linux:** Rust, Node.js, and `libwebkit2gtk-4.1-dev`. Build with `--bundles deb`.
 - **UI copy:** Run `node installer/check-i18n.mjs` from the repository root after editing strings. The translations live in [ui/i18n.js](ui/i18n.js).
 
 The [package scripts](package.json) use Tauri CLI 2.9.1. The loader and built-in plugins are embedded at build time; changing their source requires a fresh installer build. `builtin-plugins/anti-check` is a Git submodule, so run `git submodule update --init` from the repository root before the first build. The Windows executable needs its accompanying resources. Keep these together when moving a build.
@@ -66,6 +77,8 @@ The [package scripts](package.json) use Tauri CLI 2.9.1. The loader and built-in
 | Windows startup log | `%TEMP%\liteloadercc-loader.log` or `LITELOADERCC_LOG` |
 | macOS settings and plugins | `~/Library/Application Support/LiteLoaderCC/` |
 | macOS original app backup | `~/Library/Application Support/LiteLoaderCC/backup.noindex/Claude.original` |
+| Linux settings and plugins | `~/.config/LiteLoaderCC/`, or the same folder in `XDG_CONFIG_HOME` |
+| Linux original `app.asar` | `/var/lib/liteloadercc/app.asar.original` |
 | Host log and plugin settings | `plugin-host.log` and `plugin-host.json` inside the active plugin folder |
 
 For the full platform implementation notes, see the [Chinese reference](README.md).

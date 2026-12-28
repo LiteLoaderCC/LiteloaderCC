@@ -4,11 +4,17 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+function configRoot(env) {
+  if (process.platform === 'darwin') return path.join(os.homedir(), 'Library', 'Application Support');
+  if (process.platform === 'linux') {
+    const dir = env.XDG_CONFIG_HOME;
+    return dir && path.isAbsolute(dir) ? dir : path.join(os.homedir(), '.config');
+  }
+  return env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
+}
+
 function dataRoot(env = process.env) {
-  const base = process.platform === 'darwin'
-    ? path.join(os.homedir(), 'Library', 'Application Support')
-    : env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-  return path.join(base, 'LiteLoaderCC');
+  return path.join(configRoot(env), 'LiteLoaderCC');
 }
 
 /** Returns {} when nothing was saved. Throws when the file cannot be used. */

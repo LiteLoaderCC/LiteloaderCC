@@ -2,7 +2,7 @@
 
 (() => {
   const root = document.documentElement;
-  root.dataset.platform = navigator.userAgent.includes("Windows") ? "windows" : "macos";
+  root.dataset.platform = ["Windows", "Linux"].find(name => navigator.userAgent.includes(name))?.toLowerCase() ?? "macos";
   const key = "liteloadercc.appearance";
   const LABELS = { system: "跟随系统", light: "浅色", dark: "深色" };
   const dark = matchMedia("(prefers-color-scheme: dark)");

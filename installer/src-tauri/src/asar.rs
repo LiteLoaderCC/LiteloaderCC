@@ -116,6 +116,12 @@ pub(super) fn state(path: &Path) -> io::Result<State> {
     }
 }
 
+#[cfg(target_os = "linux")]
+pub(super) fn version(path: &Path) -> io::Result<String> {
+    let package = Archive::open(path)?.package()?;
+    package["version"].as_str().map(str::to_owned).ok_or_else(|| invalid("package.json 位置无效"))
+}
+
 /// Files appended behind the original ones, whose offsets stay valid that way.
 struct Appended {
     start: u64,
@@ -175,6 +181,9 @@ pub(super) fn build(source: &Path, output: &Path) -> io::Result<()> {
     out.sync_all()
 }
 
+#[cfg(all(test, target_os = "linux"))]
+pub(super) use tests::write_sample;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -184,9 +193,14 @@ mod tests {
         env::temp_dir().join(format!("llcc-asar-{}-{name}", std::process::id()))
     }
 
+    #[cfg(target_os = "linux")]
+    pub(crate) fn write_sample(path: &Path) {
+        sample(path, CLAUDE_ENTRY);
+    }
+
     /// A small archive with a file before and after package.json.
     fn sample(path: &Path, main: &str) {
-        let package = json!({ "name": "claude", "main": main }).to_string();
+        let package = json!({ "name": "claude", "version": "1.2.3", "main": main }).to_string();
         let mut files = Appended { start: 0, data: Vec::new() };
         let header = json!({ "files": {
             ".vite": { "files": { "build": { "files": { "launcher.js": files.add(b"launch()") } } } },

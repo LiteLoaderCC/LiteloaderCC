@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter};
 
-#[cfg(target_os = "windows")]
+#[cfg(any(target_os = "windows", target_os = "linux"))]
 mod asar;
 mod builtin_plugins;
 #[cfg(target_os = "macos")]
@@ -11,6 +11,10 @@ mod bundle;
 mod claude_mode;
 #[cfg(target_os = "macos")]
 mod drawer;
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(target_os = "linux")]
+use linux as platform;
 mod plugin_home;
 mod proxy;
 mod settings;
@@ -39,7 +43,7 @@ enum Data {
     Separate,
 }
 
-/// How plugins are enabled. Windows always modifies the installed app.
+/// How plugins are enabled. Windows and Linux always modify the installed app.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 struct Launch {
@@ -48,6 +52,7 @@ struct Launch {
 }
 
 #[derive(Debug, Clone, Copy)]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 enum Action {
     Status,
     Enable(Launch),
@@ -131,6 +136,10 @@ async fn set_enabled(
 }
 
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    if let Some(code) = linux::helper() {
+        std::process::exit(code);
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![

@@ -2,16 +2,17 @@
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 520 × 344。Rust 按构建目标选择实现。前端调用 `get_status` 读取 `mode`、`installed`、`installPath` 和 `version` 等字段，`set_enabled({ enabled })` 只在平台支持时开放。
+Windows、macOS 和 Linux 共用 Tauri v2 工程、状态页和日志。默认窗口为 520 × 344。Rust 按构建目标选择实现。前端调用 `get_status` 读取 `mode`、`installed`、`installPath` 和 `version` 等字段，`set_enabled({ enabled })` 只在平台支持时开放。
 
 | 系统 | mode | 功能 |
 |---|---|---|
 | Windows | `inPlace` | 保留原版安装、恢复和运行日志 |
 | macOS | `bundle` | 生成独立副本或修改原版，可共用或分开数据 |
+| Linux | `inPlace` | 修改 apt 安装的 Claude，可恢复原版 |
 
 ## 外观
 
-标题栏由页面绘制，集中放置状态、重新检查和外观按钮，空白处可拖动窗口。macOS 保留系统的红黄绿按钮；Windows 关闭系统边框（`decorations: false`），使用页面内的最小化、最大化和关闭按钮。`tauri.windows.conf.json` 会整体覆盖 `app.windows`，修改窗口尺寸时两处都要改，最小尺寸还要同步 `ui/main.js`。
+标题栏由页面绘制，集中放置状态、重新检查和外观按钮，空白处可拖动窗口。macOS 保留系统的红黄绿按钮；Windows 和 Linux 关闭系统边框（`decorations: false`），使用页面内的最小化、最大化和关闭按钮。`tauri.windows.conf.json` 和 `tauri.linux.conf.json` 会整体覆盖 `app.windows`，修改窗口尺寸时三处都要改，最小尺寸还要同步 `ui/main.js`。
 
 右上角的外观按钮可切换跟随系统、浅色和深色。首次启动时跟随系统，手动选择后自动记住。橙色图标每 6 秒轻微缩放一次，开启系统的“减少动态效果”后保持静止。
 
@@ -21,7 +22,7 @@ Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 
 
 ## 高级选项
 
-点击窗口底部的“高级”，窗口会向下展开（macOS 由 `drawer.rs` 只改变窗口高度，网页尺寸不变，避免画面跳动），可选择、打开或恢复插件目录。设置写入 `%APPDATA%/LiteLoaderCC/settings.json`（macOS 为 `~/Library/Application Support/LiteLoaderCC/settings.json`）的 `pluginHome`，重启 Claude 后生效，不会移动已有插件和插件设置（`plugin-host.json`）；如果旧目录里有内置插件，会复制一份到新目录。设置了 `CLAUDE_PLUGIN_HOME` 时以环境变量为准。
+点击窗口底部的“高级”，窗口会向下展开（macOS 由 `drawer.rs` 只改变窗口高度，网页尺寸不变，避免画面跳动），可选择、打开或恢复插件目录。设置写入 `%APPDATA%/LiteLoaderCC/settings.json`（macOS 为 `~/Library/Application Support/LiteLoaderCC/settings.json`，Linux 为 `~/.config/LiteLoaderCC/settings.json`，设置了 `XDG_CONFIG_HOME` 时以它为准）的 `pluginHome`，重启 Claude 后生效，不会移动已有插件和插件设置（`plugin-host.json`）；如果旧目录里有内置插件，会复制一份到新目录。设置了 `CLAUDE_PLUGIN_HOME` 时以环境变量为准。
 
 ### Claude 网络代理
 
@@ -69,7 +70,30 @@ Windows 和 macOS 共用 Tauri v2 工程、状态页和日志。默认窗口为 
 npx -y @tauri-apps/cli@2.9.1 build --bundles app
 ```
 
+发布包是同时支持 Intel 和 Apple 芯片的通用应用，先运行 `rustup target add x86_64-apple-darwin aarch64-apple-darwin`，再给上面的命令加上 `--target universal-apple-darwin`，产物在 `src-tauri/target/universal-apple-darwin/` 下。
+
 加载器和内置插件会编译进安装器，修改 `loader/` 或 `builtin-plugins/` 后需重新构建。`builtin-plugins/anti-check` 是 Git 子模块，首次构建前在仓库根目录运行 `git submodule update --init`。产物为 `src-tauri/target/release/bundle/macos/LiteLoaderCC Installer.app`。在已安装正式版 Claude 的 Mac 上，可在 `src-tauri/` 下执行 `cargo test --locked --lib -- --include-ignored` 用克隆的 Claude 验证开启和恢复。
+
+## Linux
+
+支持官方 deb 版 Claude Desktop，即 Ubuntu 22.04、Debian 12 及更新版本，x86_64 和 arm64。下载对应架构的安装器后安装，再从应用菜单打开：
+
+```sh
+sudo apt install ./LiteLoaderCC-Installer-*.deb
+```
+
+- Claude 位于 `/usr/lib/claude-desktop`，属于 root。开关时安装器通过 `pkexec` 以 root 身份再次运行自己，系统会要求输入密码；界面和插件目录始终使用当前用户。
+- 开启时把原版 `app.asar` 备份到 `/var/lib/liteloadercc/app.asar.original`，再用带加载器的版本替换；关闭时从备份恢复。只改这一个文件，生成方式与 Windows 相同（`src/asar.rs`）。
+- 用 apt 更新 Claude 会换回原版，更新后需重新开启。卸载 LiteLoaderCC 安装器不会恢复 Claude，请先关闭开关。
+- 加载器和界面与其他系统相同，插件是否支持 Linux 取决于插件本身。
+
+构建需要 Rust、Node.js 和 `libwebkit2gtk-4.1-dev`，在 `installer/` 下运行：
+
+```sh
+npx -y @tauri-apps/cli@2.9.1 build --bundles deb
+```
+
+`LITELOADERCC_ASAR=<Claude 的 app.asar> cargo test --locked --lib -- --ignored linux` 会用真实文件的副本验证开启和恢复。
 
 ## Windows 安装器
 
@@ -124,12 +148,14 @@ installer/
    ├─ tauri.conf.json
    ├─ tauri.windows.conf.json
    ├─ tauri.macos.conf.json
+   ├─ tauri.linux.conf.json
    ├─ windows-manifest.xml
    ├─ capabilities/default.json
    ├─ icons/                            # 应用图标
    ├─ src/main.rs
    ├─ src/lib.rs                        # 命令 get_status / set_enabled，日志与状态转发
-   ├─ src/asar.rs                       # 用已安装的 Claude 生成带加载器的 app.asar（Windows）
+   ├─ src/asar.rs                       # 用已安装的 Claude 生成带加载器的 app.asar（Windows 和 Linux）
+   ├─ src/linux.rs                      # Linux 的检测、开启和恢复
    ├─ src/builtin_plugins.rs            # 内嵌仓库的 builtin-plugins/，开启时复制到插件目录
    └─ resources/
       └─ liteloadercc-installer.ps1     # 维护流程

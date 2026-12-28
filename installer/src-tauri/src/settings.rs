@@ -14,6 +14,8 @@ pub(super) fn data_root(app: &AppHandle) -> Result<PathBuf, String> {
     let home = app.path().home_dir().map_err(|e| e.to_string())?;
     let base = if cfg!(target_os = "macos") {
         home.join("Library/Application Support")
+    } else if cfg!(target_os = "linux") {
+        env_path("XDG_CONFIG_HOME").filter(|p| p.is_absolute()).unwrap_or_else(|| home.join(".config"))
     } else {
         env_path("APPDATA").unwrap_or_else(|| home.join("AppData").join("Roaming"))
     };

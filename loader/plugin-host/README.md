@@ -293,7 +293,7 @@ jobs:
 
 - 宿主日志默认位于 `<pluginHome>/plugin-host.log`，同时输出到主进程控制台，时间为 UTC。
 - 入口日志由 `plugin-loader.cjs` 写入环境变量 `LITELOADERCC_LOG` 指定的文件，默认是系统临时目录下的 `liteloadercc-loader.log`。
-- 插件目录默认是 `%APPDATA%\LiteLoaderCC\plugins`（安装目录不可写时也能正常读写），按以下顺序确定：环境变量 `CLAUDE_PLUGIN_HOME`、`%APPDATA%\LiteLoaderCC\settings.json` 中的 `pluginHome`（绝对路径，可在安装器的“高级”中设置）、默认目录。macOS 以 `~/Library/Application Support/LiteLoaderCC` 代替 `%APPDATA%\LiteLoaderCC`。宿主日志会随之移动。
+- 插件目录默认是 `%APPDATA%\LiteLoaderCC\plugins`（安装目录不可写时也能正常读写），按以下顺序确定：环境变量 `CLAUDE_PLUGIN_HOME`、`%APPDATA%\LiteLoaderCC\settings.json` 中的 `pluginHome`（绝对路径，可在安装器的“高级”中设置）、默认目录。macOS 以 `~/Library/Application Support/LiteLoaderCC` 代替 `%APPDATA%\LiteLoaderCC`，Linux 使用 `~/.config/LiteLoaderCC`（或 `XDG_CONFIG_HOME` 下的同名目录）。宿主日志会随之移动。
 
 ```powershell
 $env:CLAUDE_PLUGIN_HOME = 'D:\my-plugins'

@@ -235,7 +235,7 @@
     return placing;
   }
 
-  // Windows：窗口逐帧长高，主界面保持原尺寸；最大化时改为压缩日志区。
+  // Windows 和 Linux：窗口逐帧长高，主界面保持原尺寸；最大化时改为压缩日志区。
   async function resizeWindow(animate) {
     const main = document.querySelector("main");
     const win = tauri.window.getCurrentWindow();

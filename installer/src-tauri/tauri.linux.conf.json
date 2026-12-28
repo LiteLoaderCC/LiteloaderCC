@@ -1,0 +1,32 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "LiteLoaderCC",
+        "width": 520,
+        "height": 344,
+        "minWidth": 420,
+        "minHeight": 308,
+        "resizable": true,
+        "center": true,
+        "decorations": false
+      }
+    ]
+  },
+  "bundle": {
+    "targets": [
+      "deb"
+    ],
+    "category": "Utility",
+    "shortDescription": "Plugin loader for Claude Desktop",
+    "linux": {
+      "deb": {
+        "depends": [
+          "pkexec",
+          "xdg-utils"
+        ]
+      }
+    }
+  }
+}

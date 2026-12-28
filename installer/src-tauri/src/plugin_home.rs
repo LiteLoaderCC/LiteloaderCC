@@ -98,7 +98,13 @@ pub(super) async fn reset_plugin_home(app: AppHandle) -> Result<PluginHome, Stri
 pub(super) async fn open_plugin_home(app: AppHandle) -> Result<(), String> {
     let path = current(&app)?.path;
     fs::create_dir_all(&path).map_err(|e| format!("无法创建插件目录，{e}"))?;
-    let opener = if cfg!(target_os = "windows") { "explorer.exe" } else { "/usr/bin/open" };
+    let opener = if cfg!(target_os = "windows") {
+        "explorer.exe"
+    } else if cfg!(target_os = "macos") {
+        "/usr/bin/open"
+    } else {
+        "xdg-open"
+    };
     let mut child = Command::new(opener)
         .arg(&path)
         .spawn()
