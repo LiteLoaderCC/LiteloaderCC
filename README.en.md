@@ -27,6 +27,8 @@
 >
 > A word of caution, though: it's gone for now, but it could return in a future release, possibly in another form. Other data reporting still deserves attention too. I'll keep following new versions. ( •̀ω•́ )✧
 >
+> So once you're on 20.3155.2, there's not much point in downloading this plugin just to deal with `umber-finch`. But since you've read this far, **how about leaving a Star ⭐ before you go?** (๑•̀ㅂ•́)و✧
+>
 > **Full evidence: [20.3155.2 verification record](https://github.com/LiteLoaderCC/claude-risk-control-report/blob/main/evidence/umber-finch/20.3155.2/verification.json)** · [Claude risk-control disclosure report](https://github.com/LiteLoaderCC/claude-risk-control-report) · [umber-finch raw evidence](https://github.com/LiteLoaderCC/claude-risk-control-report/tree/main/evidence/umber-finch)
 
 <p align="center">
