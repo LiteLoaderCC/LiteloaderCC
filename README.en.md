@@ -13,9 +13,13 @@
 <p align="center"><strong>Plugins for Claude Desktop. Fuck Claude!</strong></p>
 
 > [!IMPORTANT]
-> 🎉 **Update (Dec 2026): thanks for spreading the word!** Claude Desktop's latest stable release, **20.3155.2**, has removed the `umber-finch` native device-check module. We verified it byte by byte in the official package: `umber-finch`, `umberFinch`, `sendUmberFinch`, `umberFinchAsk`, and `device_check_token` are **all gone** from `app.asar`, and the worker no longer carries a device-check payload (the previous stable, 20.3155.1, still had all of them).
+> **WJZ_P: Thank you all for your support and for spreading the word! (・ω・)ノ**
 >
-> 👉 **Full evidence and analysis: [Claude risk-control disclosure report](https://github.com/LiteLoaderCC/claude-risk-control-report)** · [umber-finch raw evidence](https://github.com/LiteLoaderCC/claude-risk-control-report/tree/main/evidence/umber-finch)
+> Claude Desktop **20.3155.2** has removed the `umber-finch` device-check module. The package no longer includes `umber-finch.bin`, and no related code can be found in `app.asar`. I checked the macOS and Linux builds, and a community member has verified Windows, so it's gone on all three platforms.
+>
+> A word of caution, though: it's gone for now, but it could return in a future release, possibly in another form. Other data reporting still deserves attention too. I'll keep following new versions. ( •̀ω•́ )✧
+>
+> **Full evidence: [Claude risk-control disclosure report](https://github.com/LiteLoaderCC/claude-risk-control-report)** · [umber-finch raw evidence](https://github.com/LiteLoaderCC/claude-risk-control-report/tree/main/evidence/umber-finch)
 
 <p align="center">
   <a href="#why-i-built-this">Why I built this</a> ·

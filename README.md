@@ -13,9 +13,13 @@
 <p align="center"><strong>给 Claude Desktop 装上插件，Fuck Claude！</strong></p>
 
 > [!IMPORTANT]
-> 🎉 **战报（2026-12）：感谢大家的传播！** Claude 桌面端最新稳定版 **20.3155.2** 已经移除了 `umber-finch` 原生设备检查模块。我们在官方安装包里逐字节复核确认：`umber-finch`、`umberFinch`、`sendUmberFinch`、`umberFinchAsk`、`device_check_token` 等标识在 `app.asar` 里**全部归零**，worker 里也没有了设备检查载荷（上一个稳定版 20.3155.1 还都在）。
+> **WJZ_P：感谢大家的传播与支持！(・ω・)ノ**
 >
-> 👉 **完整证据与分析：[Claude 风控上报披露报告](https://github.com/LiteLoaderCC/claude-risk-control-report)** · [umber-finch 原始证据](https://github.com/LiteLoaderCC/claude-risk-control-report/tree/main/evidence/umber-finch)
+> Claude 桌面端 **20.3155.2** 已移除 `umber-finch` 设备检查模块：安装包中不再包含 `umber-finch.bin`，`app.asar` 中也搜不到相关代码。macOS 和 Linux 版由我检查，Windows 版也已有网友验证，三个平台均已移除。
+>
+> 不过还是要提醒大家：现在下掉了，不代表以后不会再加回来，也可能换一种形式出现，其他数据上报也仍需留意。后续版本我会继续关注。( •̀ω•́ )✧
+>
+> **完整证据：[Claude 风控上报披露报告](https://github.com/LiteLoaderCC/claude-risk-control-report)** · [umber-finch 原始证据](https://github.com/LiteLoaderCC/claude-risk-control-report/tree/main/evidence/umber-finch)
 
 <p align="center">
   <a href="#为什么做这个">为什么做这个</a> ·
