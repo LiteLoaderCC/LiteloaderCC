@@ -17,7 +17,7 @@
 >
 > | Time (UTC+8) | What happened |
 > | --- | --- |
-> | Dec 27, around 02:00 | I published my full breakdown of `umber-finch` |
+> | Dec 27, around 02:00 | I published my full breakdown of `umber-finch` on [LINUX DO](https://linux.do/t/topic/3436061) |
 > | Dec 27, midday | It went up on [V2EX](https://www.v2ex.com/t/1267917) and [Bilibili](https://www.bilibili.com/opus/1286375454288117800), and people began spreading the word |
 > | Dec 28, 11:03 | Anthropic uploaded **20.3155.2**, and `umber-finch` was **gone** |
 >
