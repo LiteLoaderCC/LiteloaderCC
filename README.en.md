@@ -15,11 +15,11 @@
 > [!IMPORTANT]
 > **WJZ_P: Thank you all for your support and for spreading the word! (・ω・)ノ**
 >
-> Claude Desktop **20.3155.2** has removed the `umber-finch` device-check module. The package no longer includes `umber-finch.bin`, and no related code can be found in `app.asar`. I checked the macOS and Linux builds, and a community member has verified Windows, so it's gone on all three platforms.
+> It's confirmed: Claude Desktop **20.3155.2** has **removed the `umber-finch` device-check module on both Windows and macOS**. The official packages no longer include `umber-finch.bin`, and all related code is gone from `app.asar`. None was found in the Linux build's `app.asar` either.
 >
 > A word of caution, though: it's gone for now, but it could return in a future release, possibly in another form. Other data reporting still deserves attention too. I'll keep following new versions. ( •̀ω•́ )✧
 >
-> **Full evidence: [Claude risk-control disclosure report](https://github.com/LiteLoaderCC/claude-risk-control-report)** · [umber-finch raw evidence](https://github.com/LiteLoaderCC/claude-risk-control-report/tree/main/evidence/umber-finch)
+> **Full evidence: [20.3155.2 verification record](https://github.com/LiteLoaderCC/claude-risk-control-report/blob/main/evidence/umber-finch/20.3155.2/verification.json)** · [Claude risk-control disclosure report](https://github.com/LiteLoaderCC/claude-risk-control-report) · [umber-finch raw evidence](https://github.com/LiteLoaderCC/claude-risk-control-report/tree/main/evidence/umber-finch)
 
 <p align="center">
   <a href="#why-i-built-this">Why I built this</a> ·

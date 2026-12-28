@@ -15,11 +15,11 @@
 > [!IMPORTANT]
 > **WJZ_P：感谢大家的传播与支持！(・ω・)ノ**
 >
-> Claude 桌面端 **20.3155.2** 已移除 `umber-finch` 设备检查模块：安装包中不再包含 `umber-finch.bin`，`app.asar` 中也搜不到相关代码。macOS 和 Linux 版由我检查，Windows 版也已有网友验证，三个平台均已移除。
+> 现已确认：Claude 桌面端 **20.3155.2** 的 **Windows 和 macOS 版均已移除 `umber-finch` 设备检查模块**。官方安装包中不再包含 `umber-finch.bin`，`app.asar` 中的相关代码也已全部消失；Linux 版的 `app.asar` 中同样没有发现。
 >
 > 不过还是要提醒大家：现在下掉了，不代表以后不会再加回来，也可能换一种形式出现，其他数据上报也仍需留意。后续版本我会继续关注。( •̀ω•́ )✧
 >
-> **完整证据：[Claude 风控上报披露报告](https://github.com/LiteLoaderCC/claude-risk-control-report)** · [umber-finch 原始证据](https://github.com/LiteLoaderCC/claude-risk-control-report/tree/main/evidence/umber-finch)
+> **完整证据：[20.3155.2 核验记录](https://github.com/LiteLoaderCC/claude-risk-control-report/blob/main/evidence/umber-finch/20.3155.2/verification.json)** · [Claude 风控上报披露报告](https://github.com/LiteLoaderCC/claude-risk-control-report) · [umber-finch 原始证据](https://github.com/LiteLoaderCC/claude-risk-control-report/tree/main/evidence/umber-finch)
 
 <p align="center">
   <a href="#为什么做这个">为什么做这个</a> ·
