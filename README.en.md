@@ -21,7 +21,7 @@
 > | Dec 27, midday | It went up on [V2EX](https://www.v2ex.com/t/1267917) and [Bilibili](https://www.bilibili.com/opus/1286375454288117800), and people began spreading the word |
 > | Dec 28, 11:03 | Anthropic uploaded **20.3155.2**, and `umber-finch` was **gone** |
 >
-> **From my post to its disappearance: about 33 hours.** Coincidence? You be the judge.
+> **From my post to its disappearance: about 33 hours.** Now, could that really be a coincidence? (¬‿¬)
 >
 > It's confirmed: Claude Desktop **20.3155.2** has **removed the `umber-finch` device-check module on both Windows and macOS**. The official packages no longer include `umber-finch.bin`, and all related code is gone from `app.asar`. None was found in the Linux build's `app.asar` either.
 >
