@@ -1368,6 +1368,7 @@ void main() {
     .llcc-page {
       container: llcc / inline-size;
       display: flex; flex-direction: column; gap: 28px;
+      min-width: 0; max-width: 100%; overflow-wrap: anywhere;
       font-size: 14px; line-height: 20px; color: var(--cds-text-primary);
       /* Claude sets the weight as a font axis, which would win over font-weight. */
       font-weight: 360; font-variation-settings: "GRAD" var(--cds-font-grad, 0);
@@ -1380,7 +1381,7 @@ void main() {
     .llcc-page button:focus-visible { outline: 2px solid var(--cds-fill-accent); outline-offset: 2px; }
 
     .llcc-card {
-      display: flex; min-width: 0; padding: 14px;
+      display: flex; min-width: 0; max-width: 100%; box-sizing: border-box; padding: 14px;
       border: 1px solid var(--cds-border-line); border-radius: 12px;
       background: var(--cds-fill-card, var(--cds-alpha-1));
     }
@@ -1441,7 +1442,7 @@ void main() {
     .llcc-page .llcc-primary:hover { background: var(--cds-fill-brand-hover); }
 
     .llcc-slot:empty { display: none; }
-    .llcc-content { display: flex; flex-direction: column; gap: 28px; }
+    .llcc-content { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
     .llcc-section-head { margin-bottom: 10px; }
     .llcc-page h3 { font-size: 14px; }
     .llcc-status {
@@ -1523,11 +1524,13 @@ void main() {
     .llcc-page .llcc-back { color: var(--cds-text-secondary); }
     .llcc-back:hover { background: var(--cds-fill-ghost-hover); }
     .llcc-group { flex-direction: column; padding: 0 16px; }
-    .llcc-row { display: flex; align-items: center; gap: 12px 24px; padding: 14px 0; }
+    .llcc-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 24px; min-width: 0; padding: 14px 0; }
     .llcc-row + .llcc-row { border-top: 1px solid var(--cds-border-line); }
-    .llcc-row .llcc-body { flex-basis: 180px; gap: 2px; }
+    .llcc-row .llcc-body { flex: 1 1 280px; gap: 2px; min-width: 0; }
+    .llcc-row .llcc-muted { white-space: pre-line; overflow-wrap: anywhere; }
+    .llcc-row > :not(.llcc-body) { min-width: 0; max-width: 100%; margin-inline-start: auto; }
     .llcc-field {
-      box-sizing: border-box; width: 260px; max-width: 100%; height: 32px; padding: 0 10px;
+      box-sizing: border-box; width: 260px; min-width: 0; max-width: 100%; height: 32px; padding: 0 10px;
       border: 1px solid var(--cds-border); border-radius: 8px;
       background: var(--cds-fill-field); color: inherit; font: inherit;
     }
