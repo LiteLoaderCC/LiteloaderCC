@@ -41,6 +41,27 @@
   <a href="#风险">风险</a>
 </p>
 
+> [!WARNING]
+> <a href="https://pump.fun/coin/448BLauyZz8SxTw9g2SofnC1aVNq63JiNeKjajqppump"><img src="docs/images/community-coin.png" alt="社区代币 Liteloader CC 的图标" width="80" align="right"></a>
+>
+> **🪙 推广时间（作者有钱拿版）：社区代币 Liteloader CC**
+>
+> 号被封了，申诉也没人理 (╯°□°)╯︵ ┻━┻ 一气之下就有了 LiteLoaderCC。没想到来了这么多人，提 issue 的、帮忙转发的，甚至还有拿项目名字去发币的 Σ(°△°|||)
+>
+> 这个币的创建者来找我，问能不能挂 README。我看了一圈，它是我找到的同类币里交易量最高的，那就它了！我就是个普通的开源开发者，也想靠自己的项目赚点钱嘛 (〃▽〃)
+>
+> **不过丑话说在前头 (｀・ω・´)ゞ**
+>
+> - 🙅 **币不是我发的！** 涨跌我管不了，跟软件功能也没关系，不买照样随便用～
+> - 💰 **你交易，我赚钱！** 创建者把创作者手续费 100% 给了我，所以我说的话不中立，别当成买入建议 (¬‿¬)
+> - 📉 **随时可能砸盘，甚至归零！** 交易量高不等于安全，同类币一天跌没的都有。别借钱，亏不起就看个热闹 (＞﹏＜)
+>
+> **反抗 Claude 不用买币！** 关掉遥测、看看它查了你什么、提个 issue、把项目安利给朋友，每一样都比买币管用 (๑•̀ㅂ•́)و✧ **Fuck Claude！**
+>
+> 合约地址：`448BLauyZz8SxTw9g2SofnC1aVNq63JiNeKjajqppump` · [去 pump.fun 围观](https://pump.fun/coin/448BLauyZz8SxTw9g2SofnC1aVNq63JiNeKjajqppump)
+>
+> <sub>不构成投资建议，请遵守你所在地区的法律。</sub>
+
 <p align="center">
   <img src="docs/images/panel.png" alt="LiteLoaderCC 插件加载器首页：版本信息、插件开关与检查更新" width="860">
 </p>

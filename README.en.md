@@ -41,6 +41,27 @@
   <a href="#before-you-install">Risks</a>
 </p>
 
+> [!WARNING]
+> <a href="https://pump.fun/coin/448BLauyZz8SxTw9g2SofnC1aVNq63JiNeKjajqppump"><img src="docs/images/community-coin.png" alt="Icon of the community coin Liteloader CC" width="80" align="right"></a>
+>
+> **🪙 Promo time (yes, I get paid): Liteloader CC, a community coin**
+>
+> My account got banned and my appeal went nowhere (╯°□°)╯︵ ┻━┻ so I built LiteLoaderCC. Then a lot of you showed up: filing issues, spreading the word, and even launching coins named after the project Σ(°△°|||)
+>
+> The creator of this one asked if I'd list it here. It had the highest trading volume of the similar coins I found, so here it is! I'm just an ordinary open-source dev who'd like to earn a little from my work (〃▽〃)
+>
+> **Now the serious part (｀・ω・´)ゞ**
+>
+> - 🙅 **I didn't make this coin!** I can't control its price, and the software works exactly the same without it.
+> - 💰 **You trade, I get paid!** Its creator gave me 100% of the creator fees, so I'm not neutral. Don't take this as advice to buy (¬‿¬)
+> - 📉 **It could be dumped or go to zero at any time!** High volume doesn't mean safe, and coins like this can vanish within a day. If you can't afford to lose it, just watch (＞﹏＜)
+>
+> **You don't need a coin to fight back!** Turn off telemetry, see what Claude checks on your machine, file an issue, or tell a friend. Any of those helps more than buying (๑•̀ㅂ•́)و✧ **Fuck Claude!**
+>
+> Contract: `448BLauyZz8SxTw9g2SofnC1aVNq63JiNeKjajqppump` · [Have a look on pump.fun](https://pump.fun/coin/448BLauyZz8SxTw9g2SofnC1aVNq63JiNeKjajqppump)
+>
+> <sub>Not investment advice. Follow the laws where you live.</sub>
+
 <p align="center">
   <img src="docs/images/panel.png" alt="LiteLoaderCC plugin loader home: versions, plugin switches and update checks" width="860">
 </p>
