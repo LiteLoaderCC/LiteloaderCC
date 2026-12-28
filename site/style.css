@@ -95,10 +95,12 @@ html[lang=en] .lede { font-weight: 600; line-height: 1.62; margin-top: 32px; max
 .btn:hover { background: #fff0d6; transform: translateY(-3px); box-shadow: 0 6px 0 var(--ink) }
 .btn.primary:hover { background: #d74c18 }
 .btn:active { transform: translateY(3px); box-shadow: none }
-.os { flex-wrap: wrap; gap: 5px 18px; margin-top: 23px; font-size: 14px; color: #776b61; font-weight: 700 }
+/* The dividers sit in the gap, so the one at the start of a wrapped line is clipped. */
+.os { flex-wrap: wrap; overflow: hidden; gap: 5px 37px; margin-top: 23px; font-size: 14px; color: #776b61; font-weight: 700 }
 .os svg { width: 16px; height: 16px; margin-right: 7px }
 .os [lang="en"] { margin-left: .25em }
-.os>span+span::before { content: ""; height: 14px; width: 1px; margin-right: 18px; background: #d5c3b4 }
+.os>span { position: relative }
+.os>span+span::before { content: ""; position: absolute; left: -19px; height: 14px; width: 1px; background: #d5c3b4 }
 .art { position: relative; isolation: isolate; width: 107%; margin: 0 -3% 0 -4%; aspect-ratio: 5 / 4; align-self: center; border-radius: 24px; user-select: none }
 .mascot { display: block; width: 85%; height: auto; margin: -2.5% auto; transform-origin: 50% 97%; filter: drop-shadow(0 7px 0 #b5511912) }
 .halo { position: absolute; inset: 14% 8% 0; z-index: -1; background: #ffdfad; border-radius: 47% 53% 59% 41% / 59% 58% 42% 41%; transform: rotate(11deg); opacity: .83 }
@@ -216,8 +218,8 @@ footer { border-top: 1px solid var(--line) }
   .desktop-break { display: none }
   .ctas { gap: 13px }
   .btn, .btn.primary { font-size: 16px; padding-inline: 18px; min-height: 50px; gap: 9px }
-  .os { font-size: 12px; gap: 12px }
-  .os>span+span::before { margin-right: 12px }
+  .os { font-size: 12px; gap: 12px 25px }
+  .os>span+span::before { left: -13px }
   h1 { font-size: 4.8vw }
   html[lang=en] h1 { font-size: 5.6vw }
   .card { padding: 20px }
@@ -246,7 +248,8 @@ footer { border-top: 1px solid var(--line) }
   .lede, html[lang=en] .lede { width: 100%; max-width: 27em; margin: 0 auto; line-height: 1.7; text-wrap: balance }
   .ctas, .os { justify-content: center }
   .ctas { margin-top: 22px }
-  .os { margin-top: 18px }
+  .os { margin-top: 18px; gap: 9px 20px }
+  .os>span+span::before { display: none }
   .btn, .btn.primary { padding: 0 18px; min-height: 48px; border-radius: 13px }
   .btn svg { width: 20px; height: 20px }
   .art { width: 95%; max-width: 390px; margin: 31px auto 0 }
@@ -281,8 +284,7 @@ footer { border-top: 1px solid var(--line) }
   .picker button svg { display: none }
   .btn, .btn.primary { font-size: 15px; padding-inline: 12px }
   .ctas { gap: 11px }
-  .os { gap: 9px; font-size: 11px }
-  .os>span+span::before { margin-right: 9px }
+  .os { gap: 9px 16px; font-size: 11px }
   .os svg { margin-right: 5px }
   html[lang=en] h2 { font-size: 23px }
 }
