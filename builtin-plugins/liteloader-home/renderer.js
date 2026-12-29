@@ -199,12 +199,65 @@
         feedback: ['關閉 /feedback 命令', '/bug 和 /share 也會一起關閉'],
       },
     },
+    ja: {
+      about: 'Claude デスクトップ版のプラグインローダー',
+      runtime: '実行環境',
+      plugins: 'プラグイン',
+      pluginsHint: '変更は Claude の再起動後に反映されます',
+      disabledCount: (n) => `${n} 個が無効`,
+      disabled: '無効',
+      restart: '再起動後に反映',
+      settings: '設定',
+      back: 'LiteLoaderCC に戻る',
+      enable: (name) => `${name} を有効にする`,
+      settingsOf: (name) => `${name} の設定`,
+      expand: 'プラグインの設定',
+      loadedCount: (n) => `${n} 個を読み込み済み`,
+      failedCount: (n) => `${n} 個が失敗`,
+      failed: '読み込みに失敗しました',
+      files: 'ファイル',
+      pluginHome: 'プラグインフォルダ',
+      logFile: 'ログファイル',
+      loading: '読み込み中…',
+      error: 'エラーが発生しました',
+      openPanel: 'LiteLoaderCC プラグインを設定',
+      required: '基本コンポーネント',
+      checkUpdates: '更新を確認',
+      checking: '確認中…',
+      upToDate: 'すべてのプラグインが最新です',
+      updateCount: (n) => `${n} 個を更新できます`,
+      checkFailed: (n) => `${n} 個を確認できませんでした。詳しくはログファイルをご覧ください`,
+      update: (version) => `v${version} に更新`,
+      updateOf: (name, version) => `${name} を v${version} に更新`,
+      updating: '更新中…',
+      loaderUpdate: (version) => `LiteLoaderCC v${version} を利用できます`,
+      loaderUpdateHint: (version) => `現在は v${version} です。新しいインストーラーを一度実行してください。プラグインと設定は保持されます`,
+      download: 'ダウンロード',
+      loginPage: 'ログインページ',
+      loginNotice: 'LiteLoaderCC が有効であることを表示',
+      loginNoticeHint: 'ログインボタンの上に表示されます',
+      loginText: '表示テキスト',
+      loginTextHint: '空欄の場合は既定のテキストを使用します',
+      loginDefault: 'LiteLoaderCC は有効です。プラグインを使用できます',
+      loginBackground: '舞い落ちる Claude マーク',
+      loginBackgroundHint: 'ログイン欄がすりガラス風になります',
+      claudeCode: 'Claude Code のプライバシー',
+      claudeCodeHint: (file) => `${file} に保存され、新しいセッションから適用されます`,
+      claudeCodeSwitches: {
+        traffic: ['必須ではない通信をオフ', '以下の 4 項目に加え、自動更新とリモートコントロールも停止します'],
+        telemetry: ['使用統計をオフ', 'リモートコントロールなど一部の機能が使えなくなる場合があります'],
+        errors: ['エラーレポートをオフ', 'Claude Code 内部のエラーを送信しません'],
+        survey: ['アンケートをオフ', 'セッションの感想を尋ねられなくなります'],
+        feedback: ['/feedback コマンドをオフ', '/bug と /share もオフになります'],
+      },
+    },
   };
 
   function language() {
     const lang = (document.documentElement.lang || '').toLowerCase();
     // Claude's own UI has no Chinese, so a Chinese system still gets Chinese.
-    const locale = lang.startsWith('zh') ? lang : navigator.language.toLowerCase();
+    const locale = /^(zh|ja)\b/.test(lang) ? lang : navigator.language.toLowerCase();
+    if (/^ja\b/.test(locale)) return 'ja';
     if (/^zh-(tw|hk|mo|hant)/.test(locale)) return 'zh-TW';
     return locale.startsWith('zh') ? 'zh-CN' : 'en';
   }
@@ -945,7 +998,8 @@ void main() {
 
   /** Passed to the settings pages of plugins, see the plugin host's README. */
   const pageTools = () => ({
-    lang: language(),
+    // Plugins look their texts up by this and may not know Japanese.
+    lang: language() === 'ja' ? 'en' : language(),
     group,
     row,
     toggle,
