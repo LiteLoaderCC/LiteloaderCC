@@ -13,7 +13,7 @@ The installer is a separate Tauri 2 application for Windows, macOS, and Linux. I
 
 The default window is 520 × 344. Use the title bar to refresh the installation status or switch between light, dark, and system appearance. The theme is remembered. The animated logo respects reduced motion.
 
-- **Language:** Open **Advanced** to choose English, Simplified Chinese, Traditional Chinese, or the system default. Unsupported system languages fall back to English.
+- **Language:** Open **Advanced** to choose English, Simplified Chinese, Traditional Chinese, Japanese, or the system default. Unsupported system languages fall back to English.
 - **Plugin folder:** You can open the current folder, select another one, or restore the default. Restart Claude for changes to take effect. Changing folders does not migrate user plugins or their settings. The `CLAUDE_PLUGIN_HOME` environment variable takes precedence.
 - **Network proxy:** An invalid setting may prevent startup. If the configured proxy is unavailable, connections fail rather than silently switching to a direct connection. Local addresses and independent tools may behave differently.
 - **Claude mode (macOS):** Subscription and third-party deployments use different data folders. Changing this setting requires Claude to be closed. Administrator-managed deployments take precedence.

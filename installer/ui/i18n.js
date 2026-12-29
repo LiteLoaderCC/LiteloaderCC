@@ -151,7 +151,7 @@ const i18n = (() => {
     ["正在恢复原版", "正在恢復原版", "Restoring the original app", "元のアプリに戻しています"],
     ["原版备份缺失或已损坏，请重新下载安装 Claude", "原版備份遺失或已損壞，請重新下載安裝 Claude", "The backup is missing or damaged. Download and reinstall Claude", "元のアプリのバックアップが見つからないか破損しています。Claude をダウンロードして再インストールしてください"],
     ["{0}；自动还原失败，原应用位于 {1}，{2}", "{0}；自動還原失敗，原應用程式位於 {1}，{2}", "{0}. Undoing the change also failed; the original app is at {1}: {2}", "{0}。自動復元にも失敗しました。元のアプリは {1} にあります：{2}"],
-    ["没有修改应用的权限，请在“系统设置 › 隐私与安全性 › App 管理”中允许 LiteLoaderCC Installer", "沒有修改 App 的權限，請在「系統設定 › 隱私權與安全性 › App 管理」中允許 LiteLoaderCC Installer", "No permission to modify apps. Allow LiteLoaderCC Installer in System Settings › Privacy & Security › App Management", "アプリを変更する権限がありません。「システム設定 › プライバシーとセキュリティ › App 管理」で LiteLoaderCC Installer を許可してください"],
+    ["没有修改应用的权限，请在“系统设置 › 隐私与安全性 › App 管理”中允许 LiteLoaderCC Installer", "沒有修改 App 的權限，請在「系統設定 › 隱私權與安全性 › App 管理」中允許 LiteLoaderCC Installer", "No permission to modify apps. Allow LiteLoaderCC Installer in System Settings › Privacy & Security › App Management", "アプリを変更する権限がありません。「システム設定 › プライバシーとセキュリティ › アプリ管理」で LiteLoaderCC Installer を許可してください"],
     ["文件操作失败，{0}", "檔案操作失敗，{0}", "File operation failed: {0}", "ファイル操作に失敗しました：{0}"],
     ["{0} 正在运行，请完全退出后再试", "{0} 正在執行，請完全結束後再試", "{0} is running. Quit it completely and try again", "{0} は実行中です。完全に終了してからもう一度お試しください"],
     ["{0} 的启动设置已损坏，{1}", "{0} 的啟動設定已損壞，{1}", "The launch settings in {0} are damaged: {1}", "{0} の起動設定が破損しています：{1}"],

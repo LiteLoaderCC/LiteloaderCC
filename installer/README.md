@@ -18,7 +18,7 @@ Windows、macOS 和 Linux 共用 Tauri v2 工程、状态页和日志。默认�
 
 ## 语言
 
-支持简体中文、繁体中文和英文，默认跟随系统（其他语言显示英文），可在“高级”中切换。页面、Rust 和 PowerShell 都只写简体原文，由 `ui/i18n.js` 翻译；新增或修改文案后运行 `node installer/check-i18n.mjs` 检查遗漏。
+支持简体中文、繁体中文、英文和日文，默认跟随系统（其他语言显示英文），可在“高级”中切换。页面、Rust 和 PowerShell 都只写简体原文，由 `ui/i18n.js` 翻译；新增或修改文案后运行 `node installer/check-i18n.mjs` 检查遗漏。
 
 ## 高级选项
 

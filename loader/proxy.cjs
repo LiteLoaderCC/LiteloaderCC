@@ -54,6 +54,9 @@ function applyProxy({ app }, log) {
 /** Title and message in the system language. */
 function errorText(app) {
   const [language = ''] = app.getPreferredSystemLanguages();
+  if (/^ja\b/i.test(language)) {
+    return ['プロキシ設定が無効です', 'プロキシを経由しない直接接続を避けるため、Claude を起動しませんでした。LiteLoaderCC の「詳細設定」でプロキシを設定し直してください。'];
+  }
   if (!/^zh\b/i.test(language)) {
     return ['Invalid proxy setting', 'Claude was not started, so that it does not bypass the proxy. Set the proxy again under “Advanced” in LiteLoaderCC.'];
   }
