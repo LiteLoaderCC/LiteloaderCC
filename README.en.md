@@ -83,7 +83,7 @@ Then on December 16, after five months on the Ultra plan, that account was banne
 That's why I wrote **LiteLoaderCC**, an open-source plugin framework for Claude Desktop. Its core [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.en.md) plugin shows the checks and the values observed locally. You can manage your own plugins in the same panel.
 
 <p align="center">
-  <img src="docs/images/大肥鱼玩弄Claude.webp" alt="The big fat fish toys with Claude: a blue-haired maid holds a small orange-haired doll and plays with its hands" width="384">
+  <img src="docs/images/大肥鱼玩弄Claude.webp" alt="The big fat fish toys with Claude: a blue-haired maid holds a small orange-haired doll and plays with its hands" width="288">
 </p>
 <p align="center"><sub>The big fat fish toys with Claude: DeepSeek gives the orders, Opus writes the code (¬‿¬)</sub></p>
 

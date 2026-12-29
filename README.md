@@ -83,7 +83,7 @@
 所以我写了 **LiteLoaderCC**，一个给 Claude Desktop 用的开源插件框架。我做的核心插件叫 [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.md)，把设备检查项和本机取值放到面板里。你也可以在这里管理自己的插件。
 
 <p align="center">
-  <img src="docs/images/大肥鱼玩弄Claude.webp" alt="大肥鱼玩弄 Claude：蓝发女仆抱着橙发小人，摆弄它的双手" width="384">
+  <img src="docs/images/大肥鱼玩弄Claude.webp" alt="大肥鱼玩弄 Claude：蓝发女仆抱着橙发小人，摆弄它的双手" width="288">
 </p>
 <p align="center"><sub>大肥鱼玩弄 Claude：本项目由 DeepSeek 指挥 Opus 开发 (¬‿¬)</sub></p>
 
