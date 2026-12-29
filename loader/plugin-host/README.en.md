@@ -4,7 +4,7 @@
 
 [Back to LiteLoaderCC](../../README.en.md) · [First plugin](#your-first-plugin) · [Manifest](#manifest) · [Lifecycle](#lifecycle) · [API](#plugin-api) · [Updates](#releases-and-updates) · [Logs](#logs-and-troubleshooting)
 
-This guide covers `claude-plugin-host` 1.3.3. The reference environment is Electron 45.7.0 with Node.js 24.23.0.
+This guide covers `claude-plugin-host` 1.3.4. The reference environment is Electron 45.7.0 with Node.js 24.23.0.
 
 ## Your first plugin
 
