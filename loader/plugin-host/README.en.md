@@ -4,7 +4,7 @@
 
 [Back to LiteLoaderCC](../../README.en.md) · [First plugin](#your-first-plugin) · [Manifest](#manifest) · [Lifecycle](#lifecycle) · [API](#plugin-api) · [Updates](#releases-and-updates) · [Logs](#logs-and-troubleshooting)
 
-This guide covers `claude-plugin-host` 1.3.2. The reference environment is Electron 45.7.0 with Node.js 24.23.0.
+This guide covers `claude-plugin-host` 1.3.3. The reference environment is Electron 45.7.0 with Node.js 24.23.0.
 
 ## Your first plugin
 
@@ -96,7 +96,7 @@ Disabled plugins remain listed, but neither entry point runs on the next launch.
 
 | Member | Behavior |
 | --- | --- |
-| `ui.lang` | `en`, `zh-CN`, or `zh-TW`. |
+| `ui.lang` | `en`, `zh-CN`, or `zh-TW`. Plugins get `en` when the home page is in Japanese. |
 | `ui.group(title, ...rows)` | Creates a card. An empty title hides the heading. |
 | `ui.row({ title, description }, control)` | Pairs a control with a title and optional description. |
 | `ui.toggle(value, onChange)` | Reverts the switch if the callback fails. |

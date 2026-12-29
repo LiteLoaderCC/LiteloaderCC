@@ -4,7 +4,7 @@
 
 [返回 LiteLoaderCC](../../README.md)
 
-适用于 `claude-plugin-host` 1.3.2（实测环境：Electron 45.7.0 / Node 24.23.0）。
+适用于 `claude-plugin-host` 1.3.3（实测环境：Electron 45.7.0 / Node 24.23.0）。
 
 ## 1. 工作流程
 
@@ -223,7 +223,7 @@ module.exports = function (ctx) {
 
 | 成员 | 说明 |
 | --- | --- |
-| `ui.lang` | 界面语言：`en`、`zh-CN` 或 `zh-TW` |
+| `ui.lang` | 界面语言：`en`、`zh-CN` 或 `zh-TW`；主页为日语时传入 `en` |
 | `ui.group(title, ...rows)` | 一张卡片，`title` 为空字符串时不显示标题 |
 | `ui.row({ title, description }, control)` | 一行设置，`description` 可省略 |
 | `ui.toggle(value, onChange)` | 开关；`onChange` 失败时会拨回原位 |
