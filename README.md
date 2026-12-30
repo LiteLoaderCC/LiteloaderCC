@@ -17,6 +17,8 @@
 
 <p align="center"><strong>给 Claude Desktop 装上插件，Fuck Claude！</strong></p>
 
+<p align="center">📢 本项目作者的推特（X）账号是 <strong><a href="https://x.com/SuperWJZ">@SuperWJZ</a></strong>，不是 <a href="https://x.com/WildVariable01">@WildVariable01</a>，希望大家知道我才是作者。感谢所有帮忙传播和支持的朋友！(・ω・)ノ</p>
+
 > [!IMPORTANT]
 > **WJZ_P：感谢大家的传播与支持！(・ω・)ノ**
 >

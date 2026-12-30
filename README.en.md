@@ -17,6 +17,8 @@
 
 <p align="center"><strong>Plugins for Claude Desktop. Fuck Claude!</strong></p>
 
+<p align="center">📢 I'm the author of this project, and my X (Twitter) account is <strong><a href="https://x.com/SuperWJZ">@SuperWJZ</a></strong>, not <a href="https://x.com/WildVariable01">@WildVariable01</a>. I just want everyone to know who the author is. Thank you to everyone who helped spread the word and supported this project! (・ω・)ノ</p>
+
 > [!IMPORTANT]
 > **WJZ_P: Thank you all for your support and for spreading the word! (・ω・)ノ**
 >
