@@ -25,6 +25,8 @@
 >
 > It's confirmed: Claude Desktop **20.3155.2** has **removed the `umber-finch` device-check module on both Windows and macOS**. The official packages no longer include `umber-finch.bin`, and all related code is gone from `app.asar`. None was found in the Linux build's `app.asar` either.
 >
+> **A note on Glistening Summit:** after the recent buzz about `cai_glistening_summit`, we also tore down the latest official packages. It was indeed present in the bundled web code of `20.3155.2` (the `SendBrowserReport` browser-report component, switched off in the shipped copy), but it now has zero hits in `app.asar` / `ion-dist.asar` from the latest macOS `20.10192.0` / `20.10192.1` / `20.10767.0` and Windows `20.10192.0` / `20.10192.1` packages. Third-party Sift configuration remains. See the [disclosure report](https://github.com/LiteLoaderCC/claude-risk-control-report).
+>
 > A word of caution, though: it's gone for now, but it could return in a future release, possibly in another form. Other data reporting still deserves attention too. I'll keep following new versions. ( •̀ω•́ )✧
 >
 > So once you're on 20.3155.2, there's not much point in downloading this plugin just to deal with `umber-finch`. But since you've read this far, **how about leaving a Star ⭐ before you go?** (๑•̀ㅂ•́)و✧
