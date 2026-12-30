@@ -10,6 +10,11 @@
   <img src="installer/src-tauri/icons/icon.png" alt="LiteLoaderCC" width="180" height="180">
 </p>
 
+<p align="center">
+  <a href="https://trendshift.io/repositories/434630"><img src="https://trendshift.io/api/badge/trendshift/repositories/434630/daily?language=JavaScript" alt="Trendshift: #3 JavaScript repository of the day" width="250" height="55"></a>
+  <a href="https://trendshift.io/repositories/434630"><img src="https://trendshift.io/api/badge/trendshift/repositories/434630/daily" alt="Trendshift: #17 repository of the day" width="250" height="55"></a>
+</p>
+
 <p align="center"><strong>Plugins for Claude Desktop. Fuck Claude!</strong></p>
 
 > [!IMPORTANT]
