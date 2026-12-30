@@ -34,6 +34,8 @@
 >
 > **顺带说一下 Glistening Summit：** 针对最近外网热议的 `cai_glistening_summit`，我们也拆了最新官方包。它确实出现在 `20.3155.2` 的随包网页代码里（`SendBrowserReport` 浏览器上报组件，随包副本中默认关闭），但在最新版 macOS `20.10192.0` / `20.10192.1` / `20.10767.0` 与 Windows `20.10192.0` / `20.10192.1` 的 `app.asar` / `ion-dist.asar` 中已经零命中。第三方 Sift 配置仍在。详见[披露报告](https://github.com/LiteLoaderCC/claude-risk-control-report)。
 >
+> **第三方 Sift 信标也还在，而且已经实机抓到。** 桌面端页面会从 `s-cdn.anthropic.com/js/s-122.js` 加载 Sift 脚本：登录页（`claude.ai/login`）先发一次 1×1 GIF 信标（实测 77 个参数，无 `ui`），登录后的新会话页再发一次（79 个参数，含明文账户 UUID `ui`）。两次都带着设备 UUID `uu`（来自 `__ssid` cookie）、会话哈希 `S`、`bk`，以及 `hc`/`fdm`（实测 14 线程 / 32 GB）、`sw`/`sh`（2560×1440）和 canvas/音频/WebGL/math/插件/MIME 指纹哈希；请求没有 `Cookie` 头，`uu` 直接拼在 URL 里。Anti Check 已加入「改写 Sift 浏览器上报」开关，可在信标发出前改写这些字段。抓包见[脱敏记录](https://github.com/LiteLoaderCC/claude-risk-control-report/blob/main/evidence/sift/capture-2026-12-30.json)，字段与脚本分析见[披露报告](https://github.com/LiteLoaderCC/claude-risk-control-report)。
+>
 > 不过还是要提醒大家：现在下掉了，不代表以后不会再加回来，也可能换一种形式出现，其他数据上报也仍需留意。后续版本我会继续关注。( •̀ω•́ )✧
 >
 > 所以，升级到 20.3155.2 之后，再为了应对 `umber-finch` 下载本插件，意义已经不大了。不过既然你都看到这里了，**点个 Star ⭐ 再走吧！**(๑•̀ㅂ•́)و✧
@@ -149,7 +151,7 @@
 | 插件 | 用途 |
 | --- | --- |
 | `liteloader-home` · 内置 | 登录页入口、插件面板、版本和更新、Claude Code 隐私开关 |
-| [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.md) · 内置 | 查看设备检查项及原始值 |
+| [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.md) · 内置 | 查看设备检查项及原始值，支持改写 Sift 浏览器上报 |
 | [Network Inspector](https://github.com/LiteLoaderCC/LiteloaderCC-NetworkInspector/blob/main/README.md) | 查看桌面端发出的网络请求 |
 | [DevTools on F12](https://github.com/LiteLoaderCC/LiteloaderCC-Devtools/blob/main/README.md) | 按 F12 打开开发者工具 |
 

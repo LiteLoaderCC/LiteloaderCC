@@ -34,6 +34,8 @@
 >
 > **A note on Glistening Summit:** after the recent buzz about `cai_glistening_summit`, we also tore down the latest official packages. It was indeed present in the bundled web code of `20.3155.2` (the `SendBrowserReport` browser-report component, switched off in the shipped copy), but it now has zero hits in `app.asar` / `ion-dist.asar` from the latest macOS `20.10192.0` / `20.10192.1` / `20.10767.0` and Windows `20.10192.0` / `20.10192.1` packages. Third-party Sift configuration remains. See the [disclosure report](https://github.com/LiteLoaderCC/claude-risk-control-report).
 >
+> **The third-party Sift beacon is also still there, and we have now captured it live.** Desktop pages load the Sift script from `s-cdn.anthropic.com/js/s-122.js`: the login page (`claude.ai/login`) sends a 1×1 GIF beacon (77 parameters observed, no `ui`), and a new session page after sign-in sends another (79 parameters, now including the plaintext account UUID `ui`). Both carry the device UUID `uu` (from the `__ssid` cookie), session hash `S`, `bk`, `hc`/`fdm` (14 threads / 32 GB observed), `sw`/`sh` (2560×1440), and canvas/audio/WebGL/math/plugins/MIME fingerprint hashes; neither request carried a `Cookie` header, because `uu` is placed directly in the URL. Anti Check now has a **Rewrite Sift browser beacons** switch that replaces these fields before the beacon leaves. See the [sanitized capture](https://github.com/LiteLoaderCC/claude-risk-control-report/blob/main/evidence/sift/capture-2026-12-30.json) and the [disclosure report](https://github.com/LiteLoaderCC/claude-risk-control-report).
+>
 > A word of caution, though: it's gone for now, but it could return in a future release, possibly in another form. Other data reporting still deserves attention too. I'll keep following new versions. ( •̀ω•́ )✧
 >
 > So once you're on 20.3155.2, there's not much point in downloading this plugin just to deal with `umber-finch`. But since you've read this far, **how about leaving a Star ⭐ before you go?** (๑•̀ㅂ•́)و✧
@@ -150,7 +152,7 @@ The installer has its own window for status and logs. To view checks or manage p
 | Plugin | What it does |
 | --- | --- |
 | `liteloader-home` · Built in | Adds the sign-in shortcut, plugin panel, version information, update checks, and Claude Code privacy switches. |
-| [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.en.md) · Built in | Shows device checks and their original values. |
+| [Anti Check](https://github.com/LiteLoaderCC/LiteloaderCC-AntiCheck/blob/main/README.en.md) · Built in | Shows device checks and their original values; can also rewrite Sift browser beacons. |
 | [Network Inspector](https://github.com/LiteLoaderCC/LiteloaderCC-NetworkInspector/blob/main/README.en.md) | Shows network requests made by Claude Desktop. |
 | [DevTools on F12](https://github.com/LiteLoaderCC/LiteloaderCC-Devtools/blob/main/README.en.md) | Opens Developer Tools with F12. |
 
