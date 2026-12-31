@@ -138,6 +138,13 @@ The installer has its own window for status and logs. To view checks or manage p
 
 To add a settings page, start with the [plugin developer guide](loader/plugin-host/README.en.md). The host lives in [`loader/`](loader/) and the built-in plugins in [`builtin-plugins/`](builtin-plugins/). See the [installer guide](installer/README.en.md) for platform differences and build notes.
 
+## Update: Sift browser reporting support (v1.3.5)
+
+The built-in **Anti Check 1.12.0** in the latest **LiteLoaderCC v1.3.5** now supports Sift browser beacon rewriting: an independent **Rewrite Sift browser beacons** switch (off by default) that rewrites 38 device/environment fields in Sift 1×1 GIF beacons one by one (device UUID, CPU/memory, screen/window, time zone/language, canvas/audio/WebGL/math/plugin/MIME hashes, etc.) and rotates the `__ssid` cookie together with the random profile.
+
+> [!WARNING]
+> **This has not been strictly tested; use it with caution.** Sift is a third-party anti-fraud/risk-control service. Rewriting its reported fields may trigger extra verification, restrictions, or account risk, and may conflict with the terms of service; this project does not guarantee bypassing detection or avoiding bans. The feature only rewrites parameters in client-side 1×1 GIF beacons; it does not cover server-side events, account/session fields (`ui`, `S`, etc.), or platform-anchor fields. Evaluate the risk yourself before enabling it.
+
 ## Before you install
 
 LiteLoaderCC is an independent project, not affiliated with Anthropic. The installer modifies local application files. The Windows and Linux installers are unsigned. The macOS installer uses an ad hoc signature and lacks Apple notarization. Plugins run with main-process privileges, so install only plugins you trust. Changing reported data may violate the service's terms. LiteLoaderCC cannot guarantee your account will remain in good standing.
