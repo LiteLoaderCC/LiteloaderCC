@@ -1595,7 +1595,7 @@ checksum = "91d3c7928816ab9ebef4682f0ade7e64c74f0ecd50428cef4eeaa5aa62155307"
 
 [[package]]
 name = "liteloadercc-installer"
-version = "1.3.4"
+version = "1.3.5"
 dependencies = [
  "block2",
  "include_dir",
