@@ -52,30 +52,6 @@
   <a href="#风险">风险</a>
 </p>
 
-> [!WARNING]
-> **🪙 推广时间（作者有钱拿版）：社区代币列表**
->
-> 号被封了，申诉也没人理 (╯°□°)╯︵ ┻━┻ 一气之下就有了 LiteLoaderCC。没想到来了这么多人，提 issue 的、帮忙转发的，甚至还有拿项目名字去发币的 Σ(°△°|||)
->
-> Liteloader CC 的创建者来找我，问能不能挂 README。我看了一圈，它是我当时找到的同类币里交易量最高的，就挂上了。后来又有人发了 SUMMIT，也把我设成了手续费的领取人，那就一起放上来！我就是个普通的开源开发者，也想靠自己的项目赚点钱嘛 (〃▽〃)
->
-> **不过丑话说在前头 (｀・ω・´)ゞ**
->
-> - 🙅 **这些币都不是我发的！** 涨跌我管不了，跟软件功能也没关系，不买照样随便用～
-> - 💰 **你交易，我赚钱！** Liteloader CC 的创建者把创作者手续费 100% 给了我，SUMMIT 的手续费我也在领，所以我说的话不中立，别当成买入建议 (¬‿¬)
-> - 📉 **随时可能砸盘，甚至归零！** 交易量高不等于安全，同类币一天跌没的都有。别借钱，亏不起就看个热闹 (＞﹏＜)
-> - 🧊 **盘子小，想卖不一定卖得掉！** 这类币往往几个人一卖价格就穿了，页面上显示的市值不等于你能拿到手的钱 (´-﹏-`；)
-> - 🔍 **上了列表不等于我担保！** 我没审查过发币的人和持仓分布。同名币、仿冒币很多，我也不会私信叫你买币或者要你的助记词 (｀へ´)
->
-> **反抗 Claude 不用买币！** 关掉遥测、看看它查了你什么、提个 issue、把项目安利给朋友，每一样都比买币管用 (๑•̀ㅂ•́)و✧ **Fuck Claude！**
->
-> | 头像 | pump.fun 链接（点击直达） |
-> | :---: | :--- |
-> | <a href="https://pump.fun/coin/448BLauyZz8SxTw9g2SofnC1aVNq63JiNeKjajqppump"><img src="docs/images/community-coin.png" alt="社区代币 Liteloader CC 的图标" width="56"></a> | **Liteloader CC**<br>[https://pump.fun/coin/448BLauyZz8SxTw9g2SofnC1aVNq63JiNeKjajqppump](https://pump.fun/coin/448BLauyZz8SxTw9g2SofnC1aVNq63JiNeKjajqppump) |
-> | <a href="https://pump.fun/coin/BrNxH7JUjbqFkWeZKCtEvDHVCiaES8dK8Y97MgUjpump"><img src="docs/images/community-coin-summit.png" alt="社区代币 Glistening Summit (SUMMIT) 的图标" width="56"></a> | **Glistening Summit (SUMMIT)**<br>[https://pump.fun/coin/BrNxH7JUjbqFkWeZKCtEvDHVCiaES8dK8Y97MgUjpump](https://pump.fun/coin/BrNxH7JUjbqFkWeZKCtEvDHVCiaES8dK8Y97MgUjpump) |
->
-> <sub>不构成投资建议，请遵守你所在地区的法律。</sub>
-
 <p align="center">
   <img src="docs/images/panel.png" alt="LiteLoaderCC 插件加载器首页：版本信息、插件开关与检查更新" width="860">
 </p>
